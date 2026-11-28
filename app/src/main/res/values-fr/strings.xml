@@ -889,7 +889,7 @@
     <string name="average_speed_pedometer">Vitesse moyenne (Podomètre)</string>
     <string name="change_resolution">Changer la résolution</string>
     <string name="path_slope_flat">Plat</string>
-    <string name="path_slope_moderate">Moyen</string>
+    <string name="path_slope_moderate">Modéré</string>
     <string name="path_slope_steep">Etapes</string>
     <string name="clouds_clear">Clair</string>
     <string name="manual">Manuel</string>
@@ -1686,4 +1686,17 @@
     <string name="navigation_remaining_loss">Perte résiduelle</string>
     <string name="navigation_arrive_format">Arrivée à %s</string>
     <string name="bottom_navigation">Barre de navigation inférieure</string>
+    <string name="pref_extend_tools_under_status_bar_title">Déplier les outils situés sous la barre d\'état</string>
+    <string name="pref_extend_tools_under_status_bar_summary">Faire en sorte que des outils tels que la carte et l\'appareil photo occupent tout l\'écran derrière la barre d\'état</string>
+    <string name="pref_release_notes_title">Notes de mise à jour</string>
+    <string name="medium">Moyen</string>
+    <string name="weather_within_hours" tools:ignore="PluralsCandidate">dans un délai de %d heures</string>
+    <string name="weather_likelihood_slight_chance">Faible probabilité</string>
+    <string name="weather_likelihood_possible">Possible</string>
+    <string name="weather_likelihood_likely">Probablement</string>
+    <string name="weather_likelihood_arrival">%1$s %2$s</string>
+    <string name="weather_in_hour_range">dans %1$d à %2$d heures</string>
+    <string name="use_app_theme_for_widgets">Utiliser le thème de l\'application pour les widgets</string>
+    <string name="use_app_theme_for_widgets_summary">Les widgets reprennent les paramètres de couleurs dynamiques de l\'application au lieu d\'utiliser systématiquement les couleurs du système</string>
+    <string name="pref_show_zoom_buttons_title">Afficher les boutons de zoom</string>
 </resources>
