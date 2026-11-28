@@ -34,7 +34,10 @@ class CurrentWeatherAlerter(
         val lastTemperature = value.observation?.temperature?.convertTo(temperatureUnits)
         val icon = formatter.getWeatherImage(forecast.primaryHourly)
         val weather = formatter.formatWeather(forecast.primaryHourly)
-        val arrival = formatter.formatWeatherArrival(forecast.hourlyArrival)
+        val arrival = formatter.formatLikelihoodAndArrival(
+            forecast.primaryHourlyForecast?.likelihood,
+            forecast.hourlyArrival
+        ).lowercase()
 
         val descriptionStringBuilder = StringBuilder()
         descriptionStringBuilder.append(weather)

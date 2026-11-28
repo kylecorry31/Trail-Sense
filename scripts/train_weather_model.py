@@ -6,8 +6,9 @@ Fits the weather forecast network (WeatherNetworkCoefficients.kt) to the weather
    .agents/skills/verify-trail-sense/scripts/tsctl test unit '*ClimateFeatureExport*'
 3. Fit and write the network: python3 scripts/train_weather_model.py
 
-Inputs: the sea level pressure with the daily tide removed, its change over several past hours, the time of day and
-year, latitude, the local climate, and the clouds the user logged in the past hour and 1 to 4 hours ago. Training adds
+Inputs: the sea level pressure with the daily tide removed, its change over several past hours, how many hours of
+history there are, the time of day and year, latitude, the local climate, and the clouds (or clear sky) the user logged
+in the past hour and 1 to 4 hours ago. Training adds
 copies of each sample as a phone would record it (a short or patchy history, reading noise, a calibration offset and
 pressure jumps) and copies with only a logged sky and no pressure.
 
@@ -45,9 +46,7 @@ LOGGED_SKY_WINDOWS = {"recent": (0, 1), "earlier": (1, 4)}
 OBSERVED_SKY_SHARE = 0.3
 NO_PRESSURE_SHARE = 0.5
 NO_PRESSURE_SKY_SHARE = 0.6
-SKY_COVERS = {"CLR": "clear", "SKC": "clear", "NSC": "clear", "FEW": "partly_cloudy", "SCT": "partly_cloudy",
-              "BKN": "mostly_cloudy", "OVC": "mostly_cloudy", "VV": "mostly_cloudy"}
-SKY_COVER_NAMES = ("clear", "partly_cloudy", "mostly_cloudy")
+CLEAR_SKY_COVERS = ("CLR", "SKC", "NSC")
 CLOUD_TYPES = ("Cirrus", "Cirrocumulus", "Cirrostratus", "Altocumulus", "Altostratus", "Nimbostratus", "Stratocumulus",
                "Stratus", "Cumulus", "Cumulonimbus")
 HISTORY_HOURS = 48
@@ -154,19 +153,24 @@ def load_rows():
 
 
 def logged_sky(reports, report_times, t, newest_hours, oldest_hours):
-    """The sky reported at least newest_hours and less than oldest_hours before t as (the latest sky cover, every cloud
-    type), or None"""
+    """What a user could log from the reports at least newest_hours and less than oldest_hours before t, as (whether a
+    report was clear, every cloud type), or None. A cloudy report without cloud types can't be logged, so it is left
+    out."""
     start = bisect.bisect_right(report_times, t - timedelta(hours=oldest_hours))
     end = bisect.bisect_right(report_times, t - timedelta(hours=newest_hours))
     window = reports[start:end]
-    if not window:
-        return None
-    covers = [cover for _, cover, _ in window if cover in SKY_COVERS]
-    return covers[-1] if covers else None, set().union(*(types for _, _, types in window))
+    is_clear = any(cover in CLEAR_SKY_COVERS for _, cover, _ in window)
+    types = set().union(*(types for _, _, types in window))
+    return (is_clear, types) if is_clear or types else None
 
 
 def has_old_enough_reading(history):
     return not np.all(np.isnan(history[MINIMUM_CHANGE_HOURS:]))
+
+
+def history_hours(histories):
+    """Must match WeatherModel.getHistoryHours: the age of the oldest reading"""
+    return np.array([np.flatnonzero(~np.isnan(history)).max() for history in histories], float)
 
 
 def pressure_differences(histories):
@@ -204,27 +208,26 @@ def perturbed_histories(histories, rng):
 
 
 def observed_skies(rows):
-    """For each window in LOGGED_SKY_WINDOWS: the index of the sky cover in SKY_COVER_NAMES (-1 when unknown) and
-    whether each of CLOUD_TYPES was seen"""
+    """For each window in LOGGED_SKY_WINDOWS: whether a clear sky was seen and whether each of CLOUD_TYPES was seen"""
     skies = {}
     for window in LOGGED_SKY_WINDOWS:
         logged = [r[f"{window}_sky"] for r in rows]
-        covers = np.array([SKY_COVER_NAMES.index(SKY_COVERS[sky[0]]) if sky and sky[0] else -1 for sky in logged])
+        clear = np.array([sky is not None and sky[0] for sky in logged], bool)
         types = np.array([[sky is not None and name in sky[1] for name in CLOUD_TYPES] for sky in logged], bool)
-        skies[window] = (covers, types)
+        skies[window] = (clear, types)
     return skies
 
 
 def no_skies(count):
-    return {window: (np.full(count, -1), np.zeros((count, len(CLOUD_TYPES)), bool)) for window in LOGGED_SKY_WINDOWS}
+    return {window: (np.zeros(count, bool), np.zeros((count, len(CLOUD_TYPES)), bool)) for window in LOGGED_SKY_WINDOWS}
 
 
 def subset_skies(skies, mask):
-    return {window: (covers[mask], types[mask]) for window, (covers, types) in skies.items()}
+    return {window: (clear[mask], types[mask]) for window, (clear, types) in skies.items()}
 
 
 def has_logged_sky(skies):
-    return np.any([(covers >= 0) | types.any(1) for covers, types in skies.values()], axis=0)
+    return np.any([clear | types.any(1) for clear, types in skies.values()], axis=0)
 
 
 def without_pressure(rows, histories, skies, rng):
@@ -241,9 +244,9 @@ def without_pressure(rows, histories, skies, rng):
 def hide_skies(skies, rng, share=OBSERVED_SKY_SHARE):
     """Each window is shown on its own, as a user might log the sky once or several times"""
     hidden = {}
-    for window, (covers, types) in skies.items():
-        shown = rng.random(len(covers)) < share
-        hidden[window] = (np.where(shown, covers, -1), types & shown[:, None])
+    for window, (clear, types) in skies.items():
+        shown = rng.random(len(clear)) < share
+        hidden[window] = (clear & shown, types & shown[:, None])
     return hidden
 
 
@@ -258,6 +261,7 @@ def features(rows, histories, skies, has_pressure=True):
         "pressure_from_standard": (histories[:, 0] - STANDARD_PRESSURE_HPA) * has_pressure,
         **{f"pressure_difference_{h}h": differences[:, i] for i, h in enumerate(DIFFERENCE_HOURS)},
         "has_pressure": np.full(len(rows), float(has_pressure)),
+        "pressure_history_hours": history_hours(histories) * has_pressure,
         "solar_hour_sine": np.sin(2 * np.pi * solar_hour / 24),
         "solar_hour_cosine": np.cos(2 * np.pi * solar_hour / 24),
         "season_sine": np.sin(season),
@@ -267,19 +271,18 @@ def features(rows, histories, skies, has_pressure=True):
         "high_temperature": column("high"),
         "log_monthly_precipitation": np.log1p(column("precipitation_mm")),
         "log_annual_precipitation": np.log1p(column("annual_precipitation_mm")),
-        **{f"{window}_{name}_sky": (covers == i).astype(float)
-           for window, (covers, _) in skies.items() for i, name in enumerate(SKY_COVER_NAMES)},
+        **{f"{window}_clear": clear.astype(float) for window, (clear, _) in skies.items()},
         **{f"{window}_{name.lower()}": types[:, i].astype(float)
            for window, (_, types) in skies.items() for i, name in enumerate(CLOUD_TYPES)},
     }
 
 
 DIFFERENCES = [f"pressure_difference_{h}h" for h in DIFFERENCE_HOURS]
-FEATURES = ["pressure_from_standard"] + DIFFERENCES + ["has_pressure"] + [
+FEATURES = ["pressure_from_standard"] + DIFFERENCES + ["has_pressure", "pressure_history_hours"] + [
     "solar_hour_sine", "solar_hour_cosine", "season_sine", "season_cosine", "absolute_latitude",
     "low_temperature", "high_temperature", "log_monthly_precipitation", "log_annual_precipitation"] + [
     f"{window}_{name}" for window in LOGGED_SKY_WINDOWS
-    for name in [f"{cover}_sky" for cover in SKY_COVER_NAMES] + [name.lower() for name in CLOUD_TYPES]]
+    for name in ["clear"] + [name.lower() for name in CLOUD_TYPES]]
 EVENTS = ("precipitation", "storm", "wind")
 CONDITIONS = [f"{name}_{window}" for window in ("next_3h", "3h_to_12h") for name in EVENTS] + [
     "clear_next_3h", "overcast_next_3h", "thunderstorm_next_12h", "precipitation_12h_to_24h", "clear_12h_to_24h",

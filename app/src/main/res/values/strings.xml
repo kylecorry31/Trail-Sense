@@ -1257,6 +1257,14 @@
     <!--As in, Precipitation Later-->
     <string name="later">Later</string>
     <string name="weather_within_hours" tools:ignore="PluralsCandidate">within %d hours</string>
+    <!--Shown under a forecast condition, ex. Slight chance within 3 hours.-->
+    <string name="weather_likelihood_slight_chance">Slight chance</string>
+    <!--Shown under a forecast condition, ex. Possible within 3 hours.-->
+    <string name="weather_likelihood_possible">Possible</string>
+    <!--Shown under a forecast condition, ex. Likely within 3 hours.-->
+    <string name="weather_likelihood_likely">Likely</string>
+    <!--%1$s is how likely the weather is, ex. Likely. %2$s is when it arrives, ex. within 3 hours.-->
+    <string name="weather_likelihood_arrival">%1$s %2$s</string>
     <string name="weather_in_hour_range">in %1$d to %2$d hours</string>
     <string name="now">Now</string>
     <string name="pref_show_map_previews" translatable="false">pref_show_map_previews</string>

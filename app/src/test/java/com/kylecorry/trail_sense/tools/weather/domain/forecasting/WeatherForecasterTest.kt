@@ -441,7 +441,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun aThunderstormUsesTheEarliestArrivalOfTheOtherWeather() = runBlocking {
+    fun aThunderstormHasNoArrival() = runBlocking {
         val forecaster = WeatherForecaster(temperatureService, prefs, climate = climate(150f, low = 22f, high = 32f))
         val weather = listOf(subtropicalNorthLocation, subtropicalSouthLocation).firstNotNullOfOrNull { location ->
             (0..60).firstNotNullOfOrNull { step ->
@@ -452,12 +452,7 @@ internal class WeatherForecasterTest {
         }
 
         assertNotNull(weather, "Expected a fall to predict a thunderstorm")
-        val earliest = weather!!.prediction.hourly
-            .filter { it.condition != WeatherCondition.Thunderstorm }
-            .mapNotNull { it.arrival }
-            .minOrNull()
-        assertNotNull(earliest)
-        assertEquals(earliest, weather.prediction.hourlyArrival)
+        assertNull(weather!!.prediction.hourlyArrival)
     }
 
     @Test

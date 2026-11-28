@@ -82,7 +82,6 @@ internal class WeatherForecaster(
         val laterConditions = prediction?.laterConditions.orEmpty()
         val primary = primarySelector.getWeather(conditions)
         val arrival = conditions.firstOrNull { it.condition == primary }?.arrival
-            ?: conditions.filter { it.condition in WEATHER_CONDITIONS }.mapNotNull { it.arrival }.minOrNull()
 
         val precipitationType = prediction?.let {
             getPrecipitationType(conditions, it.isPrecipitationSnow, it.snowChance)
@@ -160,11 +159,5 @@ internal class WeatherForecaster(
     companion object {
         private val MIN_DURATION = Duration.ofMinutes(10)
         private val MIN_MAX_READING_AGE = Duration.ofHours(3)
-        private val WEATHER_CONDITIONS = setOf(
-            WeatherCondition.Precipitation,
-            WeatherCondition.Storm,
-            WeatherCondition.Wind,
-            WeatherCondition.Thunderstorm
-        )
     }
 }

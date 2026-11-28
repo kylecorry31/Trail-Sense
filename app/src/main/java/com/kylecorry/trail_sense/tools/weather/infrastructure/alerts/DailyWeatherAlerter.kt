@@ -18,13 +18,15 @@ class DailyWeatherAlerter(
     private val prefs: IWeatherPreferences
 ) : IValueAlerter<WeatherPrediction> {
     override fun alert(value: WeatherPrediction) {
-        val weather = if (prefs.dailyWeatherIsForTomorrow) {
-            value.primaryDaily ?: value.primaryHourly
+        val forecast = if (prefs.dailyWeatherIsForTomorrow) {
+            value.primaryDailyForecast ?: value.primaryHourlyForecast
         } else {
-            value.primaryHourly
+            value.primaryHourlyForecast
         }
-        val icon = formatter.getWeatherImage(weather)
-        val condition = formatter.formatWeather(weather)
+        val icon = formatter.getWeatherImage(forecast?.condition)
+        val name = formatter.formatWeather(forecast?.condition)
+        val likelihood = formatter.formatLikelihoodAndArrival(forecast?.likelihood, null).lowercase()
+        val condition = if (likelihood.isEmpty()) name else "$name $likelihood"
 
         val low = value.temperature?.low
         val high = value.temperature?.high

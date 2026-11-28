@@ -42,6 +42,7 @@ import com.kylecorry.trail_sense.shared.domain.BuiltInCoordinateFormat
 import com.kylecorry.trail_sense.shared.domain.Probability
 import com.kylecorry.trail_sense.tools.paths.domain.hiking.HikingDifficulty
 import com.kylecorry.trail_sense.tools.offline_maps.domain.photo_maps.projections.MapProjectionType
+import com.kylecorry.trail_sense.tools.weather.domain.ForecastLikelihood
 import com.kylecorry.trail_sense.tools.weather.domain.RelativeArrivalTime
 import java.time.Duration
 import java.time.Instant
@@ -85,6 +86,25 @@ class FormatService private constructor(private val context: Context) {
             WeatherCondition.Snow -> strings.getString(R.string.precipitation_snow)
             WeatherCondition.Thunderstorm -> strings.getString(R.string.weather_thunderstorm)
             null -> strings.getString(R.string.weather_no_change)
+        }
+    }
+
+    fun formatLikelihood(likelihood: ForecastLikelihood?): String {
+        return when (likelihood) {
+            ForecastLikelihood.SlightChance -> strings.getString(R.string.weather_likelihood_slight_chance)
+            ForecastLikelihood.Chance -> strings.getString(R.string.weather_likelihood_possible)
+            ForecastLikelihood.Likely -> strings.getString(R.string.weather_likelihood_likely)
+            ForecastLikelihood.Expected, null -> ""
+        }
+    }
+
+    fun formatLikelihoodAndArrival(likelihood: ForecastLikelihood?, arrival: RelativeArrivalTime?): String {
+        val likelihoodText = formatLikelihood(likelihood)
+        val arrivalText = formatWeatherArrival(arrival)
+        return when {
+            likelihoodText.isEmpty() -> arrivalText
+            arrivalText.isEmpty() -> likelihoodText
+            else -> strings.getString(R.string.weather_likelihood_arrival, likelihoodText, arrivalText)
         }
     }
 

@@ -5,9 +5,16 @@ Use the Weather tool to roughly predict the weather without an Internet connecti
 ## Read the weather prediction
 The weather prediction is shown at the top of the screen. It doesn't use the Internet. It uses the pressure history, historic temperatures and precipitation (the 30-year averages), and the clouds you logged in the Clouds tool in the past 4 hours. If there's no recent pressure history, the prediction uses only the logged clouds.
 
-An estimate of when the weather will arrive is shown below the prediction: **within 3 hours** or **in 3–12 hours**.
+Below the prediction is how likely the weather is and when it will arrive, such as "Likely within 3 hours":
 
-To see all of the predicted conditions, tap the prediction. Each condition shows when it's expected and its chance of happening, such as "Precipitation - within 3 hours (70%)". A condition expected in 3–12 hours shows its chance of happening within 12 hours, and rain or snow shows the chance of that type of precipitation. A thunderstorm shows only that it's likely in the next 12 hours, because the prediction can't tell whether it will arrive within 3 hours or in 3–12 hours.
+- **Slight chance**: Under 25%.
+- **Possible**: 25–55%.
+- **Likely**: 55–80%.
+- No wording: 80% or more.
+
+The weather is expected **within 3 hours** or **in 3–12 hours**.
+
+To see all of the predicted conditions, tap the prediction. Each condition shows when it's expected and how likely it is.
 
 The predicted conditions mean the following:
 

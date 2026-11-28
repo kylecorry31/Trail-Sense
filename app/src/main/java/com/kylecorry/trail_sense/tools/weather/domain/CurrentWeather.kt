@@ -48,6 +48,8 @@ data class WeatherPrediction(
 
     val primaryHourly = primarySelector.getWeather(hourly)
     val primaryDaily = primarySelector.getWeather(daily)
+    val primaryHourlyForecast = hourly.firstOrNull { it.condition == primaryHourly }
+    val primaryDailyForecast = daily.firstOrNull { it.condition == primaryDaily }
 }
 
 data class WeatherObservation(

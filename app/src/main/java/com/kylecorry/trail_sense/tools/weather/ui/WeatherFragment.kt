@@ -4,7 +4,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
-import com.kylecorry.andromeda.alerts.dialog
 import com.kylecorry.andromeda.alerts.toast
 import com.kylecorry.andromeda.core.system.Resources
 import com.kylecorry.andromeda.core.ui.setCompoundDrawables
@@ -13,7 +12,6 @@ import com.kylecorry.andromeda.fragments.inBackground
 import com.kylecorry.andromeda.fragments.observe
 import com.kylecorry.luna.concurrency.onIO
 import com.kylecorry.luna.concurrency.onMain
-import com.kylecorry.sol.science.meteorology.WeatherCondition
 import com.kylecorry.sol.units.Pressure
 import com.kylecorry.sol.units.PressureUnits
 import com.kylecorry.sol.units.Reading
@@ -34,7 +32,6 @@ import com.kylecorry.trail_sense.tools.tools.infrastructure.getFeatureState
 import com.kylecorry.trail_sense.tools.tools.infrastructure.observe
 import com.kylecorry.trail_sense.tools.weather.WeatherToolRegistration
 import com.kylecorry.trail_sense.tools.weather.domain.CurrentWeather
-import com.kylecorry.trail_sense.tools.weather.domain.ForecastCondition
 import com.kylecorry.trail_sense.tools.weather.domain.WeatherObservation
 import com.kylecorry.trail_sense.tools.weather.infrastructure.WeatherLogger
 import com.kylecorry.trail_sense.tools.weather.infrastructure.commands.ChangeWeatherFrequencyCommand
@@ -43,6 +40,7 @@ import com.kylecorry.trail_sense.tools.weather.quickactions.WeatherQuickActionBi
 import com.kylecorry.trail_sense.tools.weather.ui.charts.HumidityChart
 import com.kylecorry.trail_sense.tools.weather.ui.charts.PressureChart
 import com.kylecorry.trail_sense.tools.weather.ui.charts.TemperatureChart
+import com.kylecorry.trail_sense.tools.weather.ui.dialogs.ShowForecastConditionsCommand
 import com.kylecorry.trail_sense.tools.weather.ui.dialogs.ShowHighLowTemperatureDialogCommand
 import com.kylecorry.trail_sense.tools.weather.ui.dialogs.ShowHistoricTemperatureDisclaimerCommand
 import com.kylecorry.trail_sense.tools.weather.ui.fields.AlertWeatherField
@@ -277,26 +275,21 @@ class WeatherFragment : BoundFragment<ActivityWeatherBinding>() {
         val prediction = weather.prediction
         onMain {
             binding.weatherTitle.title.text = formatService.formatWeather(prediction.primaryHourly)
-            binding.weatherTitle.title.setOnClickListener {
+            val showConditions = View.OnClickListener {
                 if (prediction.hourly.isNotEmpty()) {
-                    val conditions = getDisplayedConditions(prediction.hourly).joinToString("\n") { (condition, probability, arrival) ->
-                        val name = formatService.formatWeather(condition)
-                        val timed = arrival?.let {
-                            getString(R.string.dash_separated_pair, name, formatService.formatWeatherArrival(it))
-                        } ?: name
-                        probability?.let {
-                            getString(R.string.parenthesized_pair, timed, formatService.formatPercentage(it * 100))
-                        } ?: timed
-                    }
-                    dialog(getString(R.string.weather), conditions, cancelText = null)
+                    ShowForecastConditionsCommand(requireContext(), prediction.hourly).execute()
                 }
             }
+            binding.weatherTitle.title.setOnClickListener(showConditions)
+            binding.weatherTitle.subtitle.setOnClickListener(showConditions)
             binding.weatherTitle.title.setCompoundDrawables(
                 size = Resources.dp(requireContext(), 24f).toInt(),
                 left = formatService.getWeatherImage(prediction.primaryHourly)
             )
-            val arrival =
-                formatService.formatWeatherArrival(weather.prediction.hourlyArrival)
+            val arrival = formatService.formatLikelihoodAndArrival(
+                prediction.primaryHourlyForecast?.likelihood,
+                prediction.hourlyArrival
+            )
             val then = getString(
                 R.string.then_weather,
                 formatService.formatWeather(prediction.primaryDaily).lowercase()
@@ -343,11 +336,6 @@ class WeatherFragment : BoundFragment<ActivityWeatherBinding>() {
         }
     }
 
-    private fun getDisplayedConditions(conditions: List<ForecastCondition>): List<ForecastCondition> {
-        val hasPrecipitationType = conditions.any { it.condition in PRECIPITATION_TYPES }
-        return conditions.filterNot { hasPrecipitationType && it.condition == WeatherCondition.Precipitation }
-    }
-
     private fun showTemperatureChart() {
         val readings = history.map {
             Reading(it.temperature.convertTo(temperatureUnits).value, it.time)
@@ -373,9 +361,5 @@ class WeatherFragment : BoundFragment<ActivityWeatherBinding>() {
         container: ViewGroup?
     ): ActivityWeatherBinding {
         return ActivityWeatherBinding.inflate(layoutInflater, container, false)
-    }
-
-    companion object {
-        private val PRECIPITATION_TYPES = setOf(WeatherCondition.Rain, WeatherCondition.Snow)
     }
 }

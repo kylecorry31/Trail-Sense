@@ -25,59 +25,27 @@ internal class LoggedSkyTest {
             return genera.map { Reading(it, now.minus(Duration.ofMinutes(minutesAgo))) }
         }
 
-        private fun sky(cover: SkyCover, vararg clouds: CloudGenus): SkyLog {
-            return SkyLog(cover, clouds.toSet())
-        }
-
         @JvmStatic
         fun provideClouds(): Stream<Arguments> {
             return Stream.of(
-                Arguments.of(emptyList<Reading<CloudGenus?>>(), LoggedSky(null, null)),
-                Arguments.of(log(300, CloudGenus.Stratus), LoggedSky(null, null)),
-                Arguments.of(log(-10, CloudGenus.Stratus), LoggedSky(null, null)),
-                Arguments.of(log(10, null), LoggedSky(sky(SkyCover.Clear), null)),
-                Arguments.of(log(10, CloudGenus.Cumulus), LoggedSky(sky(SkyCover.PartlyCloudy, CloudGenus.Cumulus), null)),
-                Arguments.of(log(10, CloudGenus.Cirrus), LoggedSky(sky(SkyCover.PartlyCloudy, CloudGenus.Cirrus), null)),
-                Arguments.of(
-                    log(10, CloudGenus.Cumulonimbus),
-                    LoggedSky(sky(SkyCover.PartlyCloudy, CloudGenus.Cumulonimbus), null)
-                ),
-                Arguments.of(log(10, CloudGenus.Stratus), LoggedSky(sky(SkyCover.MostlyCloudy, CloudGenus.Stratus), null)),
-                Arguments.of(
-                    log(10, CloudGenus.Nimbostratus),
-                    LoggedSky(sky(SkyCover.MostlyCloudy, CloudGenus.Nimbostratus), null)
-                ),
-                Arguments.of(
-                    log(10, CloudGenus.Altostratus),
-                    LoggedSky(sky(SkyCover.MostlyCloudy, CloudGenus.Altostratus), null)
-                ),
-                Arguments.of(
-                    log(10, CloudGenus.Cirrostratus),
-                    LoggedSky(sky(SkyCover.MostlyCloudy, CloudGenus.Cirrostratus), null)
-                ),
-                Arguments.of(
-                    log(10, CloudGenus.Stratocumulus),
-                    LoggedSky(sky(SkyCover.MostlyCloudy, CloudGenus.Stratocumulus), null)
-                ),
+                Arguments.of(emptyList<Reading<CloudGenus?>>(), LoggedSky.none),
+                Arguments.of(log(300, CloudGenus.Stratus), LoggedSky.none),
+                Arguments.of(log(-10, CloudGenus.Stratus), LoggedSky.none),
+                Arguments.of(log(10, null), LoggedSky(setOf(null), emptySet())),
+                Arguments.of(log(10, CloudGenus.Cumulus), LoggedSky(setOf(CloudGenus.Cumulus), emptySet())),
                 Arguments.of(
                     log(10, CloudGenus.Cumulus, CloudGenus.Altostratus),
-                    LoggedSky(sky(SkyCover.MostlyCloudy, CloudGenus.Cumulus, CloudGenus.Altostratus), null)
+                    LoggedSky(setOf(CloudGenus.Cumulus, CloudGenus.Altostratus), emptySet())
                 ),
                 Arguments.of(
                     log(40, CloudGenus.Stratus) + log(10, null),
-                    LoggedSky(sky(SkyCover.Clear, CloudGenus.Stratus), null)
+                    LoggedSky(setOf(CloudGenus.Stratus, null), emptySet())
                 ),
                 Arguments.of(
                     log(200, CloudGenus.Cirrus) + log(120, CloudGenus.Cirrostratus) + log(20, CloudGenus.Altostratus),
-                    LoggedSky(
-                        sky(SkyCover.MostlyCloudy, CloudGenus.Altostratus),
-                        sky(SkyCover.MostlyCloudy, CloudGenus.Cirrus, CloudGenus.Cirrostratus)
-                    )
+                    LoggedSky(setOf(CloudGenus.Altostratus), setOf(CloudGenus.Cirrus, CloudGenus.Cirrostratus))
                 ),
-                Arguments.of(
-                    log(90, CloudGenus.Cumulus),
-                    LoggedSky(null, sky(SkyCover.PartlyCloudy, CloudGenus.Cumulus))
-                )
+                Arguments.of(log(90, CloudGenus.Cumulus), LoggedSky(emptySet(), setOf(CloudGenus.Cumulus)))
             )
         }
     }

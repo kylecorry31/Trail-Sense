@@ -35,7 +35,7 @@ internal class WeatherModel(
      */
     fun predict(
         pressures: List<Reading<Pressure>>,
-        sky: LoggedSky = LoggedSky(null, null),
+        sky: LoggedSky = LoggedSky.none,
         now: Instant = pressures.lastOrNull()?.time ?: Instant.now()
     ): WeatherModelPrediction? {
         val pressureFeatures = getPressureFeatures(pressures)
@@ -82,7 +82,7 @@ internal class WeatherModel(
 
     /**
      * @return the event within 3 hours when its next 3 hours output reaches its threshold, otherwise in 3 to 12 hours
-     * when that output does, with the chance it happens by the end of that window
+     * when that output does, with the chance it first happens in that window
      */
     private fun getEventCondition(probabilities: Map<WeatherOutput, Float>, event: Event): ForecastCondition? {
         val soonChance = probabilities.getValue(event.soon)
@@ -97,7 +97,7 @@ internal class WeatherModel(
 
             isPredicted(laterChance, event.laterForecast) -> ForecastCondition(
                 event.condition,
-                soonChance + laterChance,
+                laterChance,
                 RelativeArrivalTime.Later,
                 laterChance / event.laterForecast.thresholds.medium
             )
@@ -150,14 +150,15 @@ internal class WeatherModel(
 
     private fun getPressureFeatures(pressures: List<Reading<Pressure>>): Map<String, Float>? {
         val current = pressures.lastOrNull() ?: return null
-        val hasOldEnoughReading = pressures.any { Duration.between(it.time, current.time) >= MINIMUM_HISTORY }
-        if (!hasOldEnoughReading) {
+        val recent = pressures.filter { Duration.between(it.time, current.time) <= HISTORY_WINDOW }
+        val historyHours = Duration.between(recent.first().time, current.time).toMillis() / MILLIS_PER_HOUR
+        if (historyHours < MINIMUM_HISTORY_HOURS) {
             return null
         }
-        val recent = pressures.filter { Duration.between(it.time, current.time) <= HISTORY_WINDOW }
         return mapOf(
             "pressure_from_standard" to current.value.hpa().value - STANDARD_PRESSURE_HPA,
-            "has_pressure" to 1f
+            "has_pressure" to 1f,
+            "pressure_history_hours" to historyHours
         ) +
                 DIFFERENCE_HOURS.associate { "pressure_difference_${it}h" to getPressureDifference(recent, it) }
     }
@@ -187,14 +188,10 @@ internal class WeatherModel(
         return getSkyFeatures("recent", sky.recent) + getSkyFeatures("earlier", sky.earlier)
     }
 
-    private fun getSkyFeatures(window: String, log: SkyLog?): Map<String, Float> {
-        val covers = SKY_COVER_NAMES.entries.associate { (cover, name) ->
-            "${window}_${name}_sky" to if (log?.cover == cover) 1f else 0f
+    private fun getSkyFeatures(window: String, clouds: Set<CloudGenus?>): Map<String, Float> {
+        return (listOf(null) + CloudGenus.entries).associate {
+            "${window}_${it?.name?.lowercase() ?: "clear"}" to if (it in clouds) 1f else 0f
         }
-        val clouds = CloudGenus.entries.associate {
-            "${window}_${it.name.lowercase()}" to if (log?.clouds?.contains(it) == true) 1f else 0f
-        }
-        return covers + clouds
     }
 
     private fun Distance.millimeters(): Float {
@@ -203,11 +200,6 @@ internal class WeatherModel(
 
     companion object {
         private val network by lazy { WeatherNetwork() }
-        private val SKY_COVER_NAMES = mapOf(
-            SkyCover.Clear to "clear",
-            SkyCover.PartlyCloudy to "partly_cloudy",
-            SkyCover.MostlyCloudy to "mostly_cloudy"
-        )
         private const val TENDENCY_HOURS = 3
         private const val TENDENCY_CHANGE_HPA = 1.5f
         private const val TENDENCY_FAST_CHANGE_HPA = 3.5f
@@ -236,12 +228,16 @@ internal class WeatherModel(
             )
         )
         private val HISTORY_WINDOW = Duration.ofHours(48)
-        private val MINIMUM_HISTORY = Duration.ofHours(2)
+        private const val MINIMUM_HISTORY_HOURS = 2f
         private const val SOUTHERN_SEASON_OFFSET_DAYS = 182.5f
         private const val DAYS_PER_YEAR = 365.25f
         private const val MILLIS_PER_HOUR = 3_600_000f
         private val DIFFERENCE_HOURS = listOf(1, 2, 3, 4, 6, 8, 10, 12, 15, 18, 21, 24, 30, 36, 42, 48)
-        private val NO_PRESSURE_FEATURES = mapOf("pressure_from_standard" to 0f, "has_pressure" to 0f) +
+        private val NO_PRESSURE_FEATURES = mapOf(
+            "pressure_from_standard" to 0f,
+            "has_pressure" to 0f,
+            "pressure_history_hours" to 0f
+        ) +
                 DIFFERENCE_HOURS.associate { "pressure_difference_${it}h" to 0f }
 
         /**
