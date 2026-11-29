@@ -645,9 +645,6 @@
     <string name="partial">偏食 (%s)</string>
     <string name="total">全食</string>
     <string name="lunar_eclipses">月食</string>
-    <string name="high_amount">高 (%s)</string>
-    <string name="medium_amount">中等 (%s)</string>
-    <string name="low_amount">低 (%s)</string>
     <string name="units_mmhg">毫米汞柱</string>
     <string name="season_fall">秋季</string>
     <string name="season_summer">夏季</string>
@@ -779,8 +776,6 @@
     </plurals>
     <string name="weather_no_change">不变</string>
     <string name="weather_storm">暴风雨</string>
-    <string name="very_soon">很快</string>
-    <string name="soon">不久</string>
     <string name="tool_temperature_estimation_title">温度预估</string>
     <string name="tool_temperature_estimation_description">预测不同海拔、风速和湿度的气温</string>
     <string name="pressure_tendency">趋势</string>
@@ -882,9 +877,6 @@
     <string name="high_pressure_system_description">与好天气、晴朗的天空和较凉爽的温度有关。</string>
     <string name="pressure_system">气压系统</string>
     <string name="low_pressure">低</string>
-    <string name="weather_front">锋面</string>
-    <string name="weather_warm_front">暖锋</string>
-    <string name="weather_cold_front">冷锋</string>
     <string name="then_weather">随后 %s</string>
     <string name="weather_clear">晴天</string>
     <string name="weather_overcast">多云</string>
@@ -1422,7 +1414,6 @@
     <string name="widget_theme_white_text">白色文本</string>
     <string name="default_widget_theme">默认小部件主题</string>
     <string name="elevation_value">海拔：%s</string>
-    <string name="show_pressure_forecast">在图表上显示气压预报</string>
     <string name="moa_amount">%s 角分</string>
     <string name="mil_amount">%s 密位</string>
     <string name="uses_g1_drag_model">使用 G1 阻力模型</string>

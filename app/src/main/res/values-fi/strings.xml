@@ -191,7 +191,6 @@
     <string name="merge">Yhdistä</string>
     <string name="duration_of_charge">Latausaika</string>
     <string name="preview">Esikatselu</string>
-    <string name="high_amount">Korkea (%s)</string>
     <string name="pref_include_leading_zero_title">Lisää alkunolla aikaan</string>
     <string name="precipitation_chance">Sateen mahdollisuus: %s</string>
     <string name="compass_unavailable">Kompassi ei ole käytettävissä</string>
@@ -260,7 +259,6 @@
     <string name="distance_alert_distance_reached">Olet saavuttanut %s</string>
     <string name="onboarding_privacy">- Trail Sense kunnioittaa yksityisyyttäsi ja sijaintitietosi eivät koskaan poistu laitteestasi\n\n- Trail Sense ei koskaan tarvitse lupaa Internetin käyttöön\n\n- Katso [tietosuojakäytäntö](https://kylecorry.com/Trail-Sense/privacy_policy.html) (avautuu puhelimesi selaimessa)\n\n- Osa Trail Sensen ominaisuuksista vaativat pääsyn sijaintiisi\n\n- Sijaintiluvan myöntäminen mahdollistaa seuraavat ominaisuudet:\n\n\t- Navigointi tallennetuille majakoille\n\n\t- Parannettu sääennusteen tarkkuus (ei käytettävissä kaikissa laitteissa)\n\n\t- Reitintallennus\n\n\t- Aurinko- ja kuuajat nykyiselle sijainnillesi (auringonlaskuhälytykset saattavat vaatia taustasijainnin)\n\n- Jos et anna sijaintilupaa, voit syöttää manuaalisen sijainnin kohdassa Trail Sensen Asetukset &gt; Anturit &gt; GPS-kalibrointi -valikosta.\n\n- Kun napautat Jatka, sinua pyydetään myöntämään sijaintilupa. Tämän luvan kieltäminen estää Trail Senseä pääsemästä sijaintiisi, joten sijainnin manuaalinen syöttäminen on suositeltavaa.</string>
     <string name="autofill">Automaattinen täyttö</string>
-    <string name="weather_cold_front">Kylmä</string>
     <string name="rotation_amount">Kierto: %s</string>
     <string name="tool_cliff_height_disclaimer">Käytä tätä työkalua vain kun se on turvallista, ja muista tarkistaa mitä kielekkeen alapuolella on loukkaantumisen välttämiseksi. Katso ohjeet käyttöoppaasta.</string>
     <string name="power_saving_mode_resolution">Poista virransäästötila käytöstä</string>
@@ -506,7 +504,6 @@
     <string name="weather_precipitation">Sadetta</string>
     <string name="astronomy_alerts">Astronomiailmoitukset</string>
     <string name="solid">Kiinteä</string>
-    <string name="soon">Pian</string>
     <string name="group">Ryhmä</string>
     <string name="distance_from_flashlight">Etäisyys puhelimesta taskulamppuun</string>
     <string name="sun_moon_position_template">### %1$s \n**Korkeus**: %2$s \n \n**Atsimuutti**: %3$s</string>
@@ -521,7 +518,6 @@
     <string name="crop_map_instructions_long">Vedä laatikon kulmat kartan kulmiin rajausta varten. Rajaus vähentää kartan resoluutiota.</string>
     <string name="previous">Edellinen</string>
     <string name="map_auto_rotated">Kartan kierto säädetty kalibroinnilla</string>
-    <string name="very_soon">Erittäin pian</string>
     <string name="pref_backfill_temperatures_title">Päivitä tallennetut lämpötilat</string>
     <string name="backup">Varmuuskopioi</string>
     <string name="tool_white_noise_title">Valkoista Kohinaa</string>
@@ -570,7 +566,6 @@
     <string name="get_gps_signal">Mene ulos ja hae esteetön näköala taivaalle.</string>
     <string name="permission_alarms_and_reminders">Hälytykset ja muistutukset</string>
     <string name="change_map_projection">Muuta projektiota</string>
-    <string name="weather_front">Säärintama</string>
     <string name="altostratus_forecast" tools:ignore="PluralsCandidate">Saattaa osoittaa sadetta seuraavan %d:n tunnin aikana.</string>
     <string name="cumulonimbus_forecast">Saattavat osoittaa ukkosmyrskyä seuraavan muutaman minuutin kuluessa.</string>
     <string name="unit_centimeters">Senttimetriä</string>
@@ -788,7 +783,6 @@
     <string name="no_issues">Ei havaittuja ongelmia</string>
     <string name="elevation">Korkeus</string>
     <string name="up_to_amount">Jopa %s</string>
-    <string name="low_amount">Matala (%s)</string>
     <string name="pack_sort_weight_low_to_high">Paino (pienestä suureen)</string>
     <string name="packed_amount">Pakattu määrä</string>
     <string name="old">Vanha</string>
@@ -799,7 +793,6 @@
     <string name="half_tide">Puoli</string>
     <string name="pounds">Paunaa</string>
     <string name="battery_health_dead">Kuollut</string>
-    <string name="weather_warm_front">Lämmin</string>
     <string name="reduce_map_resolution_crop_disclaimer">Kartan rajaus heikentää silti resoluutiota. Jos haluat rajata karttaa korkealla resoluutiolla, käytä kuvankäsittelysovellusta. Asia on tarkoitus korjata tulevaisuudessa.</string>
     <string name="meteors_per_hour" tools:ignore="PluralsCandidate">Max %d meteoria / t</string>
     <string name="battery_health">Terveys: %s</string>
@@ -993,7 +986,6 @@
     <string name="sort">Lajittele</string>
     <string name="no_qr_code_detected">Ei havaittua QR-koodia</string>
     <string name="units_mmhg_short">mm</string>
-    <string name="medium_amount">Keskiverto (%s)</string>
     <string name="astronomy_direction_peak">Huipun suunta</string>
     <string name="tilt">Kallistus</string>
     <string name="precipitation_ice_pellets">Jääpalloja</string>
@@ -1368,7 +1360,6 @@
     <string name="widget_theme_white_text">Valkoinen teksti</string>
     <string name="default_widget_theme">Pienoissovellusten oletusteema</string>
     <string name="elevation_value">Korkeus: %s</string>
-    <string name="show_pressure_forecast">Näytä ilmanpaineen ennuste kaaviossa</string>
     <string name="moa_amount">%s MOA</string>
     <string name="mil_amount">%s mil</string>
     <string name="uses_g1_drag_model">Käyttää G1-ilmanvastusmallia</string>

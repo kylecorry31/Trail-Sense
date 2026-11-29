@@ -497,9 +497,7 @@
     <string name="noon">Mezzogiorno</string>
     <string name="delete_path_group_message">%s e tutti i suoi percorsi verranno eliminati.</string>
     <string name="update_gps_override">Aggiorna l\'override GPS</string>
-    <string name="very_soon">Molto presto</string>
     <string name="weather_storm">Tempesta</string>
-    <string name="soon">Presto</string>
     <string name="photo_maps">Mappe fotografiche</string>
     <string name="location_override_updated">Override della posizione aggiornato</string>
     <string name="map_fractional_separator">:</string>
@@ -769,9 +767,7 @@
     <string name="season_spring">Primavera</string>
     <string name="current_speed_pedometer">Velocità attuale (Pedometro)</string>
     <string name="tide_instructions">Utilizzare sempre una tabella delle maree ufficiale per inserire le maree di riferimento per la durata del proprio viaggio.</string>
-    <string name="weather_warm_front">Caldo</string>
     <string name="now_value">Attuale: %s</string>
-    <string name="high_amount">Alto (%s)</string>
     <string name="lunar_eclipse">Eclissi lunare</string>
     <string name="astronomy_alerts">Avvisi astronomici</string>
     <string name="precipitation_small_hail">Piccola grandine</string>
@@ -789,7 +785,6 @@
         <item quantity="other">%d maree</item>
     </plurals>
     <string name="pref_map_url_source_title">Mappa di condivisione della posizione</string>
-    <string name="low_amount">Basso (%s)</string>
     <string name="partial">Parziale (%s)</string>
     <string name="total">Totale</string>
     <string name="no_camera_access">Impossibile accedere alla fotocamera</string>
@@ -829,7 +824,6 @@
     <string name="change_resolution">Cambia risoluzione</string>
     <string name="samples">Campioni</string>
     <string name="historic">Storico</string>
-    <string name="weather_front">Fronte metereologico</string>
     <string name="accelerometer">Accelerometro</string>
     <string name="battery_settings_limit_accuracy">Le restrizioni sull\'utilizzo della batteria potrebbero ridurre la precisione delle misurazioni</string>
     <string name="clinometer_measure_distance_instructions">Per misurare la distanza dell\'obbiettivo che si trova a %s di altezza:
@@ -893,12 +887,10 @@
     <string name="allow_ignore_battery_restrictions">Consenti a %s di ignorare le restrizioni sull\'utilizzo della batteria</string>
     <string name="allow_schedule_exact_alarms">Consenti a %s di impostare notifiche e promemoria</string>
     <string name="sun">Sole</string>
-    <string name="medium_amount">Medio (%s)</string>
     <string name="error">Errore</string>
     <string name="exporting_map">Esportazione della mappa</string>
     <string name="map_exported">Mappa esportata</string>
     <string name="camera_capture">Acquisisci</string>
-    <string name="weather_cold_front">Freddo</string>
     <string name="hot">Molto caldo</string>
     <string name="weather_thunderstorm">Temporale</string>
     <string name="unable_to_find_next_astronomy">Impossibile trovare la prossima %s</string>
@@ -1576,7 +1568,6 @@
     <string name="widget_theme_white_text">Testo bianco</string>
     <string name="default_widget_theme">Tema predefinito dei widget</string>
     <string name="elevation_value">Altitudine: %s</string>
-    <string name="show_pressure_forecast">Visualizza le previsioni di pressione sul grafico</string>
     <string name="moa_amount">%s MOA</string>
     <string name="mil_amount">%s mil</string>
     <string name="uses_g1_drag_model">Utilizza il modello di trascinamento G1</string>

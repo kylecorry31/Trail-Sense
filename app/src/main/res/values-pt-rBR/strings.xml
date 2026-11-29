@@ -653,9 +653,6 @@
     <string name="partial">Parcial (%s)</string>
     <string name="total">Total</string>
     <string name="lunar_eclipses">Eclipses lunares</string>
-    <string name="high_amount">Alta (%s)</string>
-    <string name="medium_amount">Média (%s)</string>
-    <string name="low_amount">Baixa (%s)</string>
     <string name="pick_file">Escolha o arquivo</string>
     <string name="navigate">Navegar</string>
     <string name="units_mmhg">mmHg</string>
@@ -707,8 +704,6 @@
     <string name="take_photo">Tirar foto</string>
     <string name="paths">Percursos</string>
     <string name="keep_forever">Manter para sempre</string>
-    <string name="very_soon">Muito em breve</string>
-    <string name="soon">Em breve</string>
     <string name="weather_no_change">Sem alterações</string>
     <string name="weather_storm">Tempestade</string>
     <plurals name="waypoints_deleted">
@@ -858,7 +853,6 @@
     <string name="weather_precipitation">Precipitação</string>
     <string name="pref_show_temperature_in_notification_title">Mostrar temperatura na notificação</string>
     <string name="camera_unavailable">Câmara indisponível</string>
-    <string name="weather_cold_front">Frio</string>
     <string name="photo_maps">Mapas fotográficos</string>
     <string name="start_time">Início</string>
     <string name="magnitude">Magnitude</string>
@@ -868,7 +862,6 @@
     <string name="high_pressure_system_description">Associado a um clima bom, céu aberto e temperaturas mais baixas.</string>
     <string name="pressure_system">Sistema de pressão</string>
     <string name="manual">Manual</string>
-    <string name="weather_warm_front">Quente</string>
     <string name="weather_clear">Limpo</string>
     <string name="weather_overcast">Nublado</string>
     <string name="later">Mais tarde</string>
@@ -902,7 +895,6 @@
     <string name="next_24_hours">Próximas 24 horas</string>
     <string name="tool_climate_summary">Ver temperaturas históricas</string>
     <string name="for_historic_temperatures">Para temperaturas históricas</string>
-    <string name="weather_front">Frente climática</string>
     <string name="path_slope">Declive</string>
     <string name="cloud_stratus_forecast" tools:ignore="PluralsCandidate">Pode indicar um clima bom nas próximas %d horas se estiver nebuloso, caso contrário, pode indicar precipitação em breve.</string>
     <string name="pref_backfill_temperatures_title">Atualizar temperaturas registradas</string>
@@ -1408,7 +1400,6 @@
     <string name="widget_theme_white_text">Texto branco</string>
     <string name="default_widget_theme">Tema de widget padrão</string>
     <string name="elevation_value">Altitude: %s</string>
-    <string name="show_pressure_forecast">Mostrar previsão de pressão no gráfico</string>
     <string name="moa_amount">%s MOA</string>
     <string name="mil_amount">%s mil</string>
     <string name="uses_g1_drag_model">Utiliza modelo de arrasto G1</string>

@@ -588,9 +588,6 @@
     <string name="astronomy_alerts">Alerty astronomiczne</string>
     <string name="lunar_eclipse">Zaćmienie księżyca</string>
     <string name="lunar_eclipses">Zaćmienia księżyca</string>
-    <string name="high_amount">Wysoka (%s)</string>
-    <string name="medium_amount">Średnia (%s)</string>
-    <string name="low_amount">Niska (%s)</string>
     <string name="pick_file">Wybierz plik</string>
     <string name="no_paths">Brak ścieżek</string>
     <string name="navigate">Nawigacja</string>
@@ -683,8 +680,6 @@
     <string name="keep_forever">Zachowaj na zawsze</string>
     <string name="weather_no_change">Bez zmian</string>
     <string name="weather_storm">Burza</string>
-    <string name="very_soon">Niebawem</string>
-    <string name="soon">Niedługo</string>
     <string name="dashed">Przerywany</string>
     <string name="distance_unset">Odległość nieustawiona</string>
     <string name="pref_clinometer_lock_with_volume_buttons_title">Blokuj przyciskami głośności</string>
@@ -828,7 +823,6 @@
     <string name="no">Nie</string>
     <string name="historic_temperatures">Historyczne temperatury</string>
     <string name="historic_temperatures_full_disclaimer" tools:ignore="PluralsCandidate">Temperatury są oparte na %d letniej średniej danych historycznych oraz mogą nie odzwierciedlać aktualnych warunków pogodowych.</string>
-    <string name="weather_cold_front">Zimno</string>
     <string name="tool_climate_summary">Wyświetl historyczne temperatury</string>
     <string name="cold">Zimno</string>
     <string name="print">Drukuj</string>
@@ -839,7 +833,6 @@
         <item quantity="other">%d pływów</item>
     </plurals>
     <string name="rotation_amount">Rotacja: %s</string>
-    <string name="weather_warm_front">Ciepło</string>
     <string name="now">Teraz</string>
     <string name="altimeter_cache">Pamięć podręczna wysokościomierza</string>
     <plurals name="waypoints_deleted">
@@ -898,7 +891,6 @@
     <string name="weather_clear">Bezchmurno</string>
     <string name="weather_precipitation">Opad</string>
     <string name="solar_eclipse">Zaćmienie słońca</string>
-    <string name="weather_front">Front pogodowy</string>
     <string name="low_tide_letter">O</string>
     <string name="altocumulus_forecast" tools:ignore="PluralsCandidate">Mogą wskazywać na opady lub burzę w ciągu najbliższych %d godzin.</string>
     <string name="gps_satellites">Satelity GPS</string>
@@ -1382,7 +1374,6 @@
     <string name="battery_tip_other">Wyłącz urządzenie, wymuś zatrzymanie aplikacji, wyłącz lub odinstaluj aplikacje, wyłącz automatyczną aktualizację/kopie zapasową.</string>
     <string name="default_widget_theme">Domyślny motyw widżetu</string>
     <string name="elevation_value">Wysokość: %s</string>
-    <string name="show_pressure_forecast">Pokaż prognozę ciśnienia na wykresie</string>
     <string name="moa_amount">%s MOA</string>
     <string name="mil_amount">%s mil</string>
     <string name="uses_g1_drag_model">Użyj modelu oporu G1</string>

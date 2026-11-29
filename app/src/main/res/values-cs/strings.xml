@@ -176,8 +176,6 @@
     <string name="no_data">Žádná data</string>
     <string name="weather_no_change">Neměnící se</string>
     <string name="weather_storm">Bouře</string>
-    <string name="very_soon">Velmi brzy</string>
-    <string name="soon">Brzy</string>
     <string name="theme_sunset_sunrise">Východ/západ</string>
     <string name="compass_declination">Magnetická deklinace</string>
     <string name="pref_elevation_override_sea_level_title">Použití známého tlaku u hladiny moře</string>
@@ -582,7 +580,6 @@
     <string name="auto">Auto</string>
     <string name="autofill">Automatické vyplňování</string>
     <string name="lightning_dangerously_close">Blesk byl nebezpečně blízko</string>
-    <string name="low_amount">Nízká (%s)</string>
     <string name="beacon">Maják</string>
     <string name="low_tide_letter">O</string>
     <string name="distance_alert_distance_reached">Dosáhli jste %s</string>
@@ -665,9 +662,7 @@
     <string name="notifications_blocked">Oznámení jsou blokována</string>
     <string name="old">Zastaralé</string>
     <string name="location_override_not_set_resolution">Nastavte přepsání polohy v nastavení</string>
-    <string name="high_amount">Vysoká (%s)</string>
     <string name="gps_unavailable_resolution">Povolte polohu nebo změňte zdroj polohy na „Pouze zařízení“ nebo „Vysoká přesnost“</string>
-    <string name="medium_amount">Střední (%s)</string>
     <string name="daylight">Denní světlo</string>
     <string name="no_permission">Povolení nebylo uděleno</string>
     <string name="no_issues">Nebyly zjištěny žádné problémy</string>
@@ -928,9 +923,6 @@
     <string name="low_pressure">Nízký</string>
     <string name="clouds_clear">Jasno</string>
     <string name="manual">Manuální</string>
-    <string name="weather_front">Předpověď počasí</string>
-    <string name="weather_warm_front">Teplé</string>
-    <string name="weather_cold_front">Chladné</string>
     <string name="samples">Vzorky</string>
     <string name="sensor_summary">Kompas, GPS, výškoměr, barometr atd.</string>
     <string name="pref_include_leading_zero_title">Přidat počáteční nuly k času</string>
@@ -1462,7 +1454,6 @@
     <string name="widget_theme_white_text">Bílý text</string>
     <string name="default_widget_theme">Výchozí motiv widgetu</string>
     <string name="elevation_value">Stoupání: %s</string>
-    <string name="show_pressure_forecast">Zobrazit předpověď tlaku na grafu</string>
     <string name="moa_amount">%s MOA</string>
     <string name="mil_amount">%s mil</string>
     <string name="uses_g1_drag_model">Používá model G1</string>

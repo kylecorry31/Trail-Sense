@@ -486,8 +486,6 @@
     <string name="old">Régi</string>
     <string name="navigate">Navigálás</string>
     <string name="no_paths">Nincsenek ösvények</string>
-    <string name="low_amount">Alacsony (%s)</string>
-    <string name="medium_amount">Közepes (%s)</string>
     <string name="lunar_eclipse">Holdfogyatkozás</string>
     <string name="astronomy_alerts">Csillagászati figyelmeztetések</string>
     <string name="tilt">Dőlés</string>
@@ -550,7 +548,6 @@
     <string name="precise_percent_format">%s%%</string>
     <string name="battery_capacity_format">%s mAh</string>
     <string name="charging_slow">Lassú töltés (%s)</string>
-    <string name="soon">Hamarosan</string>
     <string name="other">Egyéb</string>
     <string name="one">1</string>
     <string name="water_boil_timer_done_title">A vízforralás kész</string>
@@ -560,7 +557,6 @@
     <string name="weather_no_change">Változatlan marad</string>
     <string name="waning_crescent">Fogyó sarló</string>
     <string name="weather_storm">Vihar</string>
-    <string name="very_soon">Nagyon hamar</string>
     <string name="third_quarter">Utolsó negyed</string>
     <string name="first_quarter">Első negyed</string>
     <string name="waxing_crescent">Növekvő sarló</string>
@@ -706,7 +702,6 @@
     <string name="packing_lists">Csomagjegyzékek</string>
     <string name="base_elevation">Kezdő magasság</string>
     <string name="no_packing_lists">Nincsenek csomagjegyzékek</string>
-    <string name="high_amount">Magas (%s)</string>
     <string name="lunar_eclipses">Holdfogyatkozások</string>
     <string name="total">Teljes</string>
     <string name="partial">Részleges (%s)</string>
@@ -865,9 +860,6 @@
     <string name="camera_unavailable">Kamera nem elérhető</string>
     <string name="high_pressure">Magas</string>
     <string name="pressure_system">Nyomásrendszer</string>
-    <string name="weather_front">Időjárási Front</string>
-    <string name="weather_warm_front">Meleg</string>
-    <string name="weather_cold_front">Hideg</string>
     <string name="weather_clear">Tiszta</string>
     <string name="weather_overcast">Felhős</string>
     <string name="weather_wind">Szél</string>

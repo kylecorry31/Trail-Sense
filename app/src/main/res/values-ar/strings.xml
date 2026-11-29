@@ -409,7 +409,6 @@
     <string name="units_mmhg">مم زئبق</string>
     <string name="alerts">التنبيهات</string>
     <string name="delete">حذف</string>
-    <string name="soon">قريبًا</string>
     <string name="tool_triangulate_title">تحديد الموقع بالتثليث</string>
     <string name="edit_item_title">تعديل عنصر</string>
     <string name="create_item_title">إنشاء عنصر</string>
@@ -439,7 +438,6 @@
     <string name="dialog_item_amount">الكمية</string>
     <string name="beacon_invalid_name">اسم غير صالح</string>
     <string name="compass_auto_declination">تعديل الانحراف تلقائيًا</string>
-    <string name="very_soon">قريبًا جدًا</string>
     <string name="map_auto_calibrated">تمت معايرة الخريطة تلقائيًا، يرجى التحقق من دقتها</string>
     <string name="unit_nautical_miles">ميل بحري</string>
     <string name="pref_backtrack_save_cell_title">تسجيل إشارة الهاتف</string>

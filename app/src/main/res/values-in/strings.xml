@@ -94,7 +94,6 @@
     <string name="estimated">Diperkirakan</string>
     <string name="weather_no_change">Tidak ada perubahan</string>
     <string name="weather_storm">Badai</string>
-    <string name="very_soon">Sebentar lagi</string>
     <string name="edit">Sunting</string>
     <string name="theme_black">Hitam</string>
     <string name="theme_sunset_sunrise">Matahari terbit/terbenam</string>
@@ -106,7 +105,6 @@
     <string name="pref_coordinate_format_title">Format koordinat</string>
     <string name="celsius">Celsius</string>
     <string name="temperature">Temperatur</string>
-    <string name="soon">Segera</string>
     <string name="general">Umum</string>
     <string name="tomorrow">Besok</string>
     <string name="yesterday">Kemarin</string>
@@ -703,7 +701,6 @@
     <string name="units_mmhg_short">mm</string>
     <string name="navigate">Navigasi</string>
     <string name="clear_amounts">Kosongkan bawaan</string>
-    <string name="low_amount">Rendah (%s)</string>
     <string name="weather_monitoring_disabled">Pemantauan cuaca dinonaktifkan</string>
     <string name="ounces_weight">Ons</string>
     <string name="packed_amount">Jumlah yang dikemas</string>
@@ -732,8 +729,6 @@
     <string name="precipitation_none">Tidak ada curah hujan</string>
     <string name="precipitation_small_hail">Hujan es kecil</string>
     <string name="precipitation_ice_pellets">Butiran es</string>
-    <string name="medium_amount">Sedang (%s)</string>
-    <string name="high_amount">Tinggi (%s)</string>
     <string name="duration_of_charge">Durasi pengisian</string>
     <string name="pref_export_weather_csv_title">Ekspor pembacaan cuaca</string>
     <string name="sun_moon_position_template">### %1$s
@@ -945,9 +940,6 @@
     <string name="pressure_system">Sistem tekanan</string>
     <string name="high_pressure_system_description">Berkaitan dengan cuaca cerah, langit bersih, dan suhu lebih dingin.</string>
     <string name="low_pressure_system_description">Berkaitan dengan cuaca buruk, langit mendung, dan suhu lebih hangat.</string>
-    <string name="weather_front">Front cuaca</string>
-    <string name="weather_warm_front">Hangat</string>
-    <string name="weather_cold_front">Dingin</string>
     <string name="cloud_stratus_forecast" tools:ignore="PluralsCandidate">Dapat menandakan cuaca cerah selama %d jam ke depan jika berkabut, jika tidak mungkin menandakan akan segera hujan.</string>
     <string name="then_weather">lalu %s</string>
     <string name="weather_clear">Cerah</string>
@@ -1447,7 +1439,6 @@
     <string name="widget_theme_white_text">Teks putih</string>
     <string name="default_widget_theme">Tema widget default</string>
     <string name="elevation_value">Ketinggian: %s</string>
-    <string name="show_pressure_forecast">Tampilkan prakiraan tekanan pada grafik</string>
     <string name="moa_amount">%s MOA</string>
     <string name="mil_amount">%s mil</string>
     <string name="uses_g1_drag_model">Menggunakan model hambatan G1</string>

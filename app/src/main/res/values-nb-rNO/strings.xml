@@ -665,8 +665,6 @@
     <string name="qr_text_too_long">Teksten er for lang, QR-kode ble avkortet</string>
     <string name="pref_flashlight_should_timeout_title">Slå av automatisk</string>
     <string name="pref_flashlight_timeout_title">Slå av etter</string>
-    <string name="very_soon">Veldig snart</string>
-    <string name="soon">Snart</string>
     <string name="weather_storm">Uvær</string>
     <string name="weather_no_change">Uendret</string>
     <string name="unit_inches_abbreviation">in</string>
@@ -676,9 +674,6 @@
     <string name="temporary">Midlertidig</string>
     <string name="importing">Importerer</string>
     <string name="saving">Lagrer</string>
-    <string name="low_amount">Lav (%s)</string>
-    <string name="medium_amount">Middels (%s)</string>
-    <string name="high_amount">Høy (%s)</string>
     <string name="diagnostic_message_template">%1$s: %2$s
 \n
 \n### Påvirkede verktøy
@@ -823,9 +818,6 @@
     <string name="clouds_clear">Klart</string>
     <string name="pref_tiles_enabled_summary">Kan hindre batterisparingsapper fra å stoppe Trail Sense helt</string>
     <string name="path">Sti</string>
-    <string name="weather_front">Værfront</string>
-    <string name="weather_warm_front">Varm</string>
-    <string name="weather_cold_front">Kald</string>
     <string name="sighting_compass">Peilekompass</string>
     <string name="then_weather">så %s</string>
     <string name="later">Senere</string>
@@ -1190,7 +1182,6 @@
     <string name="sun_moon_chart">Sol- &amp; månediagram</string>
     <string name="pressure_chart">Lufttrykkdiagram</string>
     <string name="tide_chart">Tidevannsdiagram</string>
-    <string name="show_pressure_forecast">Vis lufttrykkprognose i diagram</string>
     <string name="map_layer_base_map_description">Farget verdenskart med lav oppløsning</string>
     <string name="map_layer_elevation_description">Fargekodede høyder fra den digitale høydemodellen</string>
     <string name="map_layer_hillshade_description">Skyggelagt terreng for å visualisere høydeendringer</string>

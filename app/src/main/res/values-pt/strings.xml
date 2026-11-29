@@ -654,9 +654,6 @@
     <string name="lunar_eclipses">Eclipses lunares</string>
     <string name="path_exported">Percurso exportado</string>
     <string name="no_paths">Sem percursos</string>
-    <string name="high_amount">Alta (%s)</string>
-    <string name="medium_amount">Média (%s)</string>
-    <string name="low_amount">Baixa (%s)</string>
     <string name="pick_file">Escolher ficheiro</string>
     <string name="export_path_error">Não foi possível exportar o percurso</string>
     <string name="navigate">Navegar</string>
@@ -738,7 +735,6 @@
     <string name="reduce_map_resolution">Reduzir resolução do mapa</string>
     <string name="slope_amount">%s inclinação</string>
     <string name="temp_c_short">°C</string>
-    <string name="very_soon">Muito em breve</string>
     <string name="weather_no_change">Sem alterações</string>
     <string name="humidity_history">Histórico de humidade - último %s</string>
     <string name="avalanche_risk">Risco de avalanche</string>
@@ -749,7 +745,6 @@
     <string name="duration_second_format">%ds</string>
     <string name="activity_recognition_permission_denied">Permissão de atividade física negada, não foi possível ligar os recursos do pedómetro. Pode ativar nas configurações.</string>
     <string name="temp_f_short">°F</string>
-    <string name="soon">Em breve</string>
     <string name="saving">A guardar</string>
     <string name="move_to">Mover para</string>
     <string name="square">Quadrado</string>
@@ -902,9 +897,6 @@
     <string name="later">Mais tarde</string>
     <string name="now">Agora</string>
     <string name="smoothing">Suavização</string>
-    <string name="weather_front">Frente meteorológica</string>
-    <string name="weather_warm_front">Quente</string>
-    <string name="weather_cold_front">Fria</string>
     <string name="weather_overcast">Nublado</string>
     <string name="pref_show_map_previews_title">Mostrar pré-visualizações no mapa</string>
     <string name="sensor_summary">Bússola, GPS, altímetro, barómetro, etc.</string>
@@ -1498,7 +1490,6 @@
     <string name="widget_theme_white_text">Texto branco</string>
     <string name="default_widget_theme">Tema de widget padrão</string>
     <string name="elevation_value">Altitude: %s</string>
-    <string name="show_pressure_forecast">Mostrar previsão de pressão no gráfico</string>
     <string name="moa_amount">%s MOA</string>
     <string name="mil_amount">%s mil</string>
     <string name="uses_g1_drag_model">Utiliza modelo de arrasto G1</string>
