@@ -7,7 +7,7 @@ class WeatherNetworkTest {
 
     @Test
     fun theNetworkMatchesTheProbabilitiesFromTraining() {
-        val lines = javaClass.getResourceAsStream("/weather_benchmark/weather_network_golden.csv")!!
+        val lines = javaClass.getResourceAsStream("/weather/weather_network_golden.csv")!!
             .bufferedReader().use { it.readLines() }.filter { it.isNotBlank() }
         val header = lines.first().split(",")
         val network = WeatherNetwork()
