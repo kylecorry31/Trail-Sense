@@ -42,6 +42,7 @@ import com.kylecorry.trail_sense.shared.domain.BuiltInCoordinateFormat
 import com.kylecorry.trail_sense.shared.domain.Probability
 import com.kylecorry.trail_sense.tools.paths.domain.hiking.HikingDifficulty
 import com.kylecorry.trail_sense.tools.offline_maps.domain.photo_maps.projections.MapProjectionType
+import com.kylecorry.trail_sense.tools.weather.domain.ForecastCondition
 import com.kylecorry.trail_sense.tools.weather.domain.ForecastLikelihood
 import com.kylecorry.trail_sense.tools.weather.domain.RelativeArrivalTime
 import java.time.Duration
@@ -106,6 +107,11 @@ class FormatService private constructor(private val context: Context) {
             arrivalText.isEmpty() -> likelihoodText
             else -> strings.getString(R.string.weather_likelihood_arrival, likelihoodText, arrivalText)
         }
+    }
+
+    fun formatForecastCondition(forecast: ForecastCondition): String {
+        val likelihoodAndArrival = formatLikelihoodAndArrival(forecast.likelihood, forecast.arrival).lowercase()
+        return "${formatWeather(forecast.condition)} $likelihoodAndArrival".trim()
     }
 
     fun formatWeatherArrival(arrival: RelativeArrivalTime?): String {

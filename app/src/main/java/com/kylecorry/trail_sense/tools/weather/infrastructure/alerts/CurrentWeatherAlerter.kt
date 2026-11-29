@@ -38,11 +38,14 @@ class CurrentWeatherAlerter(
             forecast.primaryHourlyForecast?.likelihood,
             forecast.hourlyArrival
         ).lowercase()
+        val secondary = forecast.secondaryHourlyForecast?.let { formatter.formatForecastCondition(it).lowercase() }
 
         val descriptionStringBuilder = StringBuilder()
         descriptionStringBuilder.append(weather)
 
-        if (arrival.isNotEmpty()) {
+        if (secondary != null) {
+            descriptionStringBuilder.append(", $secondary")
+        } else if (arrival.isNotEmpty()) {
             descriptionStringBuilder.append(" $arrival")
         }
 

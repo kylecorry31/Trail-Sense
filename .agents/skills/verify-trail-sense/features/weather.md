@@ -30,7 +30,7 @@ Preconditions:
 - **Tendency.** It is the network's 3 hour pressure difference with the daily tide removed, so it differs from the raw readings by up to about 0.5 hPa. The falling history above shows `-0.133 in / 3h` with a down arrow.
 - **Rain or snow.** The network decides it from the climate, not a temperature rule. The same falling history at 71.29, -156.79 in November shows `Snow` over `within 3 hours`; at 42.36, -71.06 it shows `Rain`.
 - **Network matches its training.** Run `$T test unit '*WeatherNetworkTest*'`. The app's network gives the same probabilities as `scripts/train_weather_model.py` wrote to `weather_network_golden.csv`.
-- **Sky.** The network has no clear or overcast output for 3 to 12 hours; the sky shows for the next 3 hours and in the later forecast (12 to 24 hours). The sky never outranks a forecast event as the title.
+- **Sky.** The network has no clear or overcast output for 3 to 12 hours; the sky shows for the next 3 hours and in the later forecast (12 to 24 hours). The sky is the title unless a storm or thunderstorm is forecast, or an event is at least `Possible` and its chance times its importance reaches the sky's chance; the most important event then shows in the subtitle. An exported 48 hour CSV from Chepachet, RI (41.915, -71.672) (proven on 2026-11-29) shows `Overcast` over `Wind slight chance within 3 hours`, and the dialog lists Overcast (67%), Wind (19%) and Snow (14%).
 - **Proof.** Snap the weather screen; save the db output and the benchmark report.
 
 ## Gotchas

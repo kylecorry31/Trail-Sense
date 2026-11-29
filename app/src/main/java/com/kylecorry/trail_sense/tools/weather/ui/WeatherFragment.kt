@@ -286,10 +286,11 @@ class WeatherFragment : BoundFragment<ActivityWeatherBinding>() {
                 size = Resources.dp(requireContext(), 24f).toInt(),
                 left = formatService.getWeatherImage(prediction.primaryHourly)
             )
-            val arrival = formatService.formatLikelihoodAndArrival(
-                prediction.primaryHourlyForecast?.likelihood,
-                prediction.hourlyArrival
-            )
+            val arrival = prediction.secondaryHourlyForecast?.let { formatService.formatForecastCondition(it) }
+                ?: formatService.formatLikelihoodAndArrival(
+                    prediction.primaryHourlyForecast?.likelihood,
+                    prediction.hourlyArrival
+                )
             val then = getString(
                 R.string.then_weather,
                 formatService.formatWeather(prediction.primaryDaily).lowercase()

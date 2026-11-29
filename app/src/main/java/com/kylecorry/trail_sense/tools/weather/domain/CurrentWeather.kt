@@ -46,10 +46,15 @@ data class WeatherPrediction(
 
     private val primarySelector = PrimaryWeatherSelector()
 
-    val primaryHourly = primarySelector.getWeather(hourly)
-    val primaryDaily = primarySelector.getWeather(daily)
-    val primaryHourlyForecast = hourly.firstOrNull { it.condition == primaryHourly }
-    val primaryDailyForecast = daily.firstOrNull { it.condition == primaryDaily }
+    val primaryHourlyForecast = primarySelector.getPrimary(hourly)
+    val primaryDailyForecast = primarySelector.getPrimary(daily)
+    val primaryHourly = primaryHourlyForecast?.condition
+    val primaryDaily = primaryDailyForecast?.condition
+
+    /**
+     * The most important event in the next 12 hours when it isn't likely enough to be [primaryHourly]
+     */
+    val secondaryHourlyForecast = primarySelector.getSecondary(hourly)
 }
 
 data class WeatherObservation(

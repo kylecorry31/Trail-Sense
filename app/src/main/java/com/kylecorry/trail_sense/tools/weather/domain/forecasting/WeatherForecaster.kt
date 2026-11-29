@@ -78,23 +78,22 @@ internal class WeatherForecaster(
         }
 
         val prediction = getPrediction(pressures, clouds, location)
-        val conditions = prediction?.conditions.orEmpty()
-        val laterConditions = prediction?.laterConditions.orEmpty()
-        val primary = primarySelector.getWeather(conditions)
-        val arrival = conditions.firstOrNull { it.condition == primary }?.arrival
+        val modelConditions = prediction?.conditions.orEmpty()
+        val modelLaterConditions = prediction?.laterConditions.orEmpty()
 
         val precipitationType = prediction?.let {
-            getPrecipitationType(conditions, it.isPrecipitationSnow, it.snowChance)
+            getPrecipitationType(modelConditions, it.isPrecipitationSnow, it.snowChance)
         }
         val laterPrecipitationType = prediction?.let {
-            getPrecipitationType(laterConditions, it.isLaterPrecipitationSnow, it.laterSnowChance)
+            getPrecipitationType(modelLaterConditions, it.isLaterPrecipitationSnow, it.laterSnowChance)
         }
+        val conditions = modelConditions + listOfNotNull(precipitationType)
 
         return Forecast(
             WeatherModel.getTendency(pressures),
-            conditions + listOfNotNull(precipitationType),
-            laterConditions + listOfNotNull(laterPrecipitationType),
-            arrival,
+            conditions,
+            modelLaterConditions + listOfNotNull(laterPrecipitationType),
+            primarySelector.getPrimary(conditions)?.arrival,
             prediction?.isStormAlert == true
         )
     }
@@ -132,7 +131,8 @@ internal class WeatherForecaster(
         val typeChance = if (isSnow) snowChance else 1 - snowChance
         return precipitation.copy(
             condition = if (isSnow) WeatherCondition.Snow else WeatherCondition.Rain,
-            probability = precipitation.probability?.times(typeChance)
+            probability = precipitation.probability?.times(typeChance),
+            relativeProbability = precipitation.relativeProbability?.times(typeChance)
         )
     }
 
