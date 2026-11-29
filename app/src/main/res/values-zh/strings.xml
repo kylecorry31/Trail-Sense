@@ -1665,4 +1665,20 @@
     <string name="weather_likelihood_possible">可能</string>
     <string name="weather_likelihood_likely">较有可能</string>
     <string name="weather_likelihood_arrival">%1$s %2$s</string>
+    <string name="pressure_6_hours">6 小时</string>
+    <string name="weather_hour_range">%1$d 到 %2$d 小时</string>
+    <string name="weather_monitor_off_banner">天气监测程序关闭。不会在后台更新预报。</string>
+    <string name="turn_on">打开</string>
+    <string name="weather_based_on_readings">基于读书的 %s</string>
+    <string name="weather_updated_time_ago">%s 前更新</string>
+    <string name="weather_not_enough_history">正在记录气压。预报需要读数的 %s。</string>
+    <string name="typical_temperature_range">通常 %1$s 到 %2$s</string>
+    <string name="dew_point_value">露点 %s</string>
+    <string name="seen_time_ago">%s 前见到</string>
+    <string name="pressure_system_value">气压系统：%s</string>
+    <string name="pressure_falling_fast">快速下降</string>
+    <string name="pressure_falling">下降</string>
+    <string name="pressure_steady">平稳</string>
+    <string name="pressure_rising">上升</string>
+    <string name="pressure_rising_fast">快速上升</string>
 </resources>
