@@ -263,8 +263,6 @@
     <string name="hours_format">%s 小時</string>
     <string name="minutes_format">%s 分</string>
     <string name="pack_sort_weight_high_to_low">重量（高至低）</string>
-    <string name="very_soon">很快</string>
-    <string name="soon">不久</string>
     <string name="pref_forecast_sensitivity_title">預測靈敏度</string>
     <string name="pref_storm_alert_sensitivity_title">暴風雨靈敏度</string>
     <string name="tool_solar_panel_summary">調整太陽能板的位置以實現最佳發電效果</string>
@@ -502,7 +500,6 @@
     <string name="desired_amount">所需數量</string>
     <string name="on">開</string>
     <string name="delete_path">刪除路線？</string>
-    <string name="high_amount">高（%s）</string>
     <string name="pref_export_weather_csv_title">匯出天氣讀數</string>
     <string name="weather_exported">天氣已匯出</string>
     <string name="keep_forever">永久保留</string>
@@ -882,8 +879,6 @@
     <string name="auto">自動</string>
     <string name="old">舊</string>
     <string name="new_text">新</string>
-    <string name="low_amount">低（%s）</string>
-    <string name="medium_amount">中（%s）</string>
     <string name="solar_eclipses">日食</string>
     <string name="temperature_high_low">高／低</string>
     <string name="continuous_calibration">持續校正</string>
@@ -922,8 +917,6 @@
     <string name="step_length_walk">沿直線行走，當你完成後按下停止</string>
     <string name="point_added">點已增加至路線</string>
     <string name="fast_path_rendering_summary">以犧牲外觀為代價提高性能</string>
-    <string name="weather_front">鋒</string>
-    <string name="weather_cold_front">寒冷</string>
     <string name="autofill_source">自動填寫來源</string>
     <string name="time_until_empty">直至耗盡</string>
     <string name="path_slope">斜坡</string>
@@ -941,7 +934,6 @@
     <string name="tide_instructions">使用官方潮汐表輸入你行程期間的參考潮汐。</string>
     <string name="tide_user_guide_recommendation">可在使用者指南中找到官方潮汐表網站。</string>
     <string name="path_slope_steep">陡峭</string>
-    <string name="weather_warm_front">溫暖</string>
     <string name="historic">歷史性</string>
     <string name="fast_path_rendering">快速路線渲染</string>
     <string name="use_path_elevation">使用路線海拔</string>
@@ -1395,7 +1387,6 @@
     <string name="bluetooth">藍牙</string>
     <string name="nfc">NFC</string>
     <string name="battery_tip_disable_services">停用你不使用的服務。</string>
-    <string name="show_pressure_forecast">在圖表上顯示氣壓預測</string>
     <string name="climate_hot_description">為全年高溫做好計劃。</string>
     <string name="climate_cold_description">為全年低溫做好計劃。</string>
     <string name="alarm_time_range">僅於 %1$s 至 %2$s 播放</string>

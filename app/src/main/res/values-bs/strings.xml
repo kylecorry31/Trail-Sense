@@ -668,7 +668,6 @@
     <string name="get_gps_signal">Izađite napolje sa neometanim pogledom na nebo.</string>
     <string name="unblock_notification_channel">Deblokirajte %s obavještenje za Trail Sense</string>
     <string name="weather_no_change">Nema promjene</string>
-    <string name="soon">Uskoro</string>
     <string name="cross">Križ</string>
     <string name="pref_default_path_color_title">Zadana boja putanje</string>
     <string name="diagnostic_message_template">%1$s: %2$s
@@ -686,10 +685,7 @@
     <string name="path_exported">Putanja je izvezena</string>
     <string name="export_path_error">Nije moguće izvesti putanju</string>
     <string name="pick_file">Izaberite dodatak</string>
-    <string name="medium_amount">Srednje (%s)</string>
     <string name="lunar_eclipses">Pomračenja Mjeseca</string>
-    <string name="low_amount">Nisko (%s)</string>
-    <string name="high_amount">Visoko (%s)</string>
     <string name="supermoon">Supermjesec</string>
     <string name="duration_of_charge">Trajanje punjenja</string>
     <string name="astronomy_alerts">Astronomska upozorenja</string>
@@ -754,11 +750,9 @@
     <string name="manual">Priručnik</string>
     <string name="pressure_system">Sistem pritiska</string>
     <string name="temperature_high_low">Visoka / Niska</string>
-    <string name="weather_front">Vremenski Paravan</string>
     <string name="cloud_stratus_forecast">Može ukazivati na lijepo vrijeme u narednih %d sati ako je magla, suprotno može ukazivati na uskoro padavine.</string>
     <string name="then_weather">zatim %s</string>
     <string name="weather_overcast">Oblačno</string>
-    <string name="weather_warm_front">Topli</string>
     <string name="smoothing">Glađenje</string>
     <string name="samples">Uzorci</string>
     <string name="weather_precipitation">Padavine</string>
@@ -782,7 +776,6 @@
     <string name="point">Točka</string>
     <string name="point_added">Točka je dodata u putanju</string>
     <string name="tide_diurnal">Diurnal</string>
-    <string name="weather_cold_front">Hladni</string>
     <string name="weather_clear">Vedro</string>
     <string name="path_slope">Nagib</string>
     <string name="high_pressure">Visok</string>
@@ -919,7 +912,6 @@
     <string name="temp_f_short">°F</string>
     <string name="temp_c_short">°C</string>
     <string name="weather_storm">Oluja</string>
-    <string name="very_soon">Vrlo uskoro</string>
     <string name="delete_path_group_message">%s I svi njegovi putevi će biti izbrisani.</string>
     <string name="square">Kvadrat</string>
     <string name="humidity">Vlažnost</string>

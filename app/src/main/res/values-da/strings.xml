@@ -41,7 +41,6 @@
     <string name="no_data">Ingen data</string>
     <string name="weather_no_change">Uforandret</string>
     <string name="weather_storm">Storm</string>
-    <string name="very_soon">Meget snart</string>
     <string name="sun_does_not_rise">står ikke op</string>
     <string name="sun_up_no_set">Solen er stået op</string>
     <string name="sun_down_no_set">Solen er gået ned</string>
@@ -100,7 +99,6 @@
     <string name="notification_storm_alert_title">Stormvarsel</string>
     <string name="storm_alerts">Stormvarsler</string>
     <string name="sunset_alert_notification_text">Solen går ned kl. %s</string>
-    <string name="soon">Snart</string>
     <string name="waning_gibbous">Aftagende gibbous</string>
     <string name="waxing_crescent">Voksende halvmåne</string>
     <string name="sunset_alert_channel_title">Solnedgangsalarm</string>
@@ -245,9 +243,7 @@
     <string name="pref_category_about">Om</string>
     <string name="pref_flashlight_toggle_with_volume_summary">Mens Trail Sense er åben</string>
     <string name="pref_tiles_enabled_summary">Kan forhindre batterispareapps i at stoppe Trail Sense fuldstændigt</string>
-    <string name="low_amount">Lav (%s)</string>
     <string name="sighting_compass">Sigtekompas</string>
-    <string name="medium_amount">Middel (%s)</string>
     <string name="tilt">Inklination</string>
     <string name="kwh_per_meter_squared_format">%s kWh / m²</string>
     <string name="precipitation_snow_grains">Snekorn</string>
@@ -530,9 +526,6 @@
     <string name="path_slope_steep">Stejl</string>
     <string name="path_slope">Hældning</string>
     <string name="clouds_clear">Klart</string>
-    <string name="weather_front">Vejrfront</string>
-    <string name="weather_warm_front">Varm</string>
-    <string name="weather_cold_front">Kold</string>
     <plurals name="path_group_summary">
         <item quantity="one">%d sti</item>
         <item quantity="other">%d stier</item>
@@ -746,7 +739,6 @@
     <string name="no_resolution">Ingen opløsning</string>
     <string name="elevation_override_resolution">Aktiver autokalibrering i indstillinger.</string>
     <string name="delete_path">Slet sti\?</string>
-    <string name="high_amount">Høj (%s)</string>
     <string name="lunar_eclipse">Måneformørkelse</string>
     <plurals name="waypoints_to_be_deleted">
         <item quantity="one">%d rutepunkt bliver slettet</item>

@@ -25,8 +25,6 @@
     <string name="notification_storm_alert_title">புயல் எச்சரிக்கை</string>
     <string name="weather_no_change">எந்த மாற்றமும் இல்லை</string>
     <string name="weather_storm">புயல்</string>
-    <string name="very_soon">மிக விரைவில்</string>
-    <string name="soon">விரைவில்</string>
     <string name="sun_does_not_set">அமைக்கவில்லை</string>
     <string name="sun_does_not_rise">உயரவில்லை</string>
     <string name="sun_up_no_set">சூரியன் மேலே உள்ளது</string>
@@ -245,7 +243,6 @@
     <string name="overridden">மேலெழுதல்</string>
     <string name="on">ஆன்</string>
     <string name="export_path_error">பாதை ஏற்றுமதி செய்ய முடியவில்லை</string>
-    <string name="low_amount">குறைந்த (%s)</string>
     <string name="precipitation_drizzle">தூறல்</string>
     <string name="precipitation_snow">பனி</string>
     <string name="saving">சேமிப்பு</string>
@@ -444,7 +441,6 @@
     <string name="units_mmhg_short">மிமீ</string>
     <string name="old">பழைய</string>
     <string name="new_text">புதிய</string>
-    <string name="medium_amount">நடுத்தர (%s)</string>
     <plurals name="waypoints_to_be_deleted">
         <item quantity="one">%d வே பாயிண்ட் நீக்கப்படும்</item>
         <item quantity="other">%d வழுப்பொருட்கள் நீக்கப்படும்</item>
@@ -482,9 +478,6 @@
     <string name="pressure_system">அழுத்தம் அமைப்பு</string>
     <string name="high_pressure_system_description">நியாயமான வானிலை, தெளிவான வானம் மற்றும் குளிரான வெப்பநிலையுடன் தொடர்புடையது.</string>
     <string name="low_pressure_system_description">மோசமான வானிலை, மேகமூட்டமான வானம் மற்றும் வெப்பமான வெப்பநிலையுடன் தொடர்புடையது.</string>
-    <string name="weather_front">வானிலை முன்</string>
-    <string name="weather_warm_front">சூடான</string>
-    <string name="weather_cold_front">குளிர்</string>
     <string name="then_weather">பின்னர் %s</string>
     <string name="weather_clear">தெளிவான</string>
     <string name="weather_wind">காற்று</string>
@@ -885,7 +878,6 @@
     <string name="no_paths">பாதைகள் இல்லை</string>
     <string name="path_exported">பாதை ஏற்றுமதி செய்யப்பட்டது</string>
     <string name="pick_file">கோப்பைத் தேர்ந்தெடுங்கள்</string>
-    <string name="high_amount">உயர் (%s)</string>
     <string name="lunar_eclipses">சந்திர கிரகணங்கள்</string>
     <string name="total">மொத்தம்</string>
     <string name="partial">பகுதி (%s)</string>
@@ -1355,7 +1347,6 @@
     <string name="widget_theme_white_text">வெள்ளை உரை</string>
     <string name="default_widget_theme">இயல்புநிலை விட்செட் கருப்பொருள்</string>
     <string name="elevation_value">உயரம்: %s</string>
-    <string name="show_pressure_forecast">விளக்கப்படத்தில் அழுத்த முன்னறிவிப்பைக் காட்டு</string>
     <string name="moa_amount">%s MOA</string>
     <string name="mil_amount">%s மில்</string>
     <string name="uses_g1_drag_model">G1 இழுவை மாதிரியைப் பயன்படுத்துகிறது</string>

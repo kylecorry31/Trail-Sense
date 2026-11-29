@@ -67,7 +67,6 @@
     <string name="waxing_crescent">هلال افزاینده</string>
     <string name="always">همیشه</string>
     <string name="sun_moon_compass_when_up">وقتی بالا هست</string>
-    <string name="high_amount">بالا (%s)</string>
     <string name="dash">-</string>
     <plurals name="water_boil_timer_content">
         <item quantity="one">%d ثانیه تا قابل شرب</item>
@@ -131,8 +130,6 @@
     <string name="pedometer">گام شمار</string>
     <string name="unit_yards">حیاط ها</string>
     <string name="milliliter_format">%s ml</string>
-    <string name="low_amount">پایین (%s)</string>
-    <string name="medium_amount">متوسط (%s)</string>
     <string name="precipitation_chance">شانس بارندگی: %s</string>
     <string name="on">روشن</string>
     <string name="subtract">تفریق کردن</string>
@@ -442,7 +439,6 @@
     <string name="hygiene">بهداشت</string>
     <string name="battery_usage_restricted">مصرف باتری محدود شده است</string>
     <string name="clinometer_rotate_device">گوشی خود را به صورت عمودی نگه دارید</string>
-    <string name="soon">به زودی</string>
     <string name="diamond">الماس</string>
     <string name="elevation_from_pressure">تنظیم نادیده گرفتن از فشارسنج</string>
     <string name="pref_elevation_override_title">نادیده گرفتن ارتفاع</string>
@@ -584,7 +580,6 @@
     <string name="alerts">هشدارها</string>
     <string name="notification_storm_alert_text">ممکن است یک طوفان نزدیک شود</string>
     <string name="weather_no_change">بدون تغییر</string>
-    <string name="very_soon">خیلی زود</string>
     <string name="sunset_alert_channel_title">هشدار غروب آفتاب</string>
     <string name="moon_phase">فاز ماه</string>
     <string name="clinometer_title">کلینومتر</string>

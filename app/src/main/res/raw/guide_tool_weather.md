@@ -3,13 +3,29 @@ Use the Weather tool to roughly predict the weather without an Internet connecti
 **Warning:** The weather prediction is a best guess from the available sensor data, and it might not be accurate. If Trail Sense predicts clear weather but you see what look like storm clouds rolling in, trust your instincts. Storms can roll in with gradual changes in pressure. Seek shelter if you sense a storm approaching, regardless of what Trail Sense predicts.
 
 ## Read the weather prediction
-The weather prediction is shown at the top of the screen. It doesn't use the Internet. It uses the pressure history, historic temperatures (the 30-year average), and the clouds from the Clouds tool.
+The weather prediction is shown at the top of the screen. It doesn't use the Internet. It uses the pressure history, historic temperatures and precipitation (the 30-year averages), and the clouds you logged in the Clouds tool in the past 4 hours. If there's no recent pressure history, the prediction uses only the logged clouds.
 
-To see all of the predicted conditions, tap the prediction.
+Below the prediction is how likely the weather is and when it will arrive, such as "Likely within 3 hours":
 
-An estimate of when the weather will change is shown below the prediction. The accuracy of the time frame depends on whether the clouds indicate a weather front. If a front is detected, an approximate time is shown. Otherwise, the estimate is vaguer, such as "soon" or "later".
+- **Slight chance**: Under 25%.
+- **Possible**: 25–55%.
+- **Likely**: 55–80%.
+- No wording: 80% or more.
 
-To change how sensitive the prediction is, set **Settings > Weather > Forecast sensitivity**. Higher sensitivity can detect more patterns but might produce more false predictions.
+The weather is expected **within 3 hours** or **in 3–12 hours**.
+
+To see all of the predicted conditions, tap the prediction. Each condition shows when it's expected and how likely it is.
+
+The predicted conditions mean the following:
+
+- **Clear**: Mostly clear skies or a few clouds.
+- **Overcast**: Mostly cloudy skies.
+- **Precipitation**: Any rain, snow, drizzle, sleet or hail. Rain or snow may be predicted based on the historic temperatures and the other inputs.
+- **Wind**: Gusts of about 45 km/h (30 mph) or more, or steady wind of about 35 km/h (25 mph) or more.
+- **Storm**: Thunder, gusts of about 65 km/h (40 mph) or more, or heavy rain of about 6 mm (0.25 in) or more in an hour.
+- **Thunderstorm**: Thunder.
+
+To change how sensitive the prediction is, set **Settings > Weather > Forecast sensitivity**. Higher sensitivity predicts precipitation, wind, storms and thunderstorms more often, so it misses less weather but produces more false predictions. Lower sensitivity predicts them less often. Sensitivity doesn't change the predicted sky or the storm alerts.
 
 ## Record pressure history
 If the weather monitor is on, it records the pressure history automatically. Otherwise, the pressure updates only when you open the Weather tool. For accuracy, record the pressure every 30 minutes.
@@ -55,6 +71,8 @@ To get a daily weather notification, do the following:
 2. Enable **Settings > Weather > Daily weather notification**.
 3. Optional: Set the time of the notification in **Settings > Weather > Daily weather time**.
 
+A notification sent before 4:00 PM shows today's forecast, the prediction for the next 12 hours. A notification sent at 4:00 PM or later shows tomorrow's forecast, the prediction for 12 to 24 hours later.
+
 ## Get storm alerts
 If the weather monitor is on, Trail Sense can notify you of storms. To turn on storm alerts, do the following:
 
@@ -93,9 +111,6 @@ If your device has a humidity sensor, the current humidity is shown. To see a hu
 
 ### Clouds
 The last logged cloud type appears in the weather list. To see a description of the cloud type, tap it.
-
-### Weather front
-The current weather front appears in the weather list. Fronts typically indicate weather changes and are often associated with precipitation and wind. To see a description of the weather front, tap it.
 
 ### Last updated
 The time of the last weather update appears in the weather list.

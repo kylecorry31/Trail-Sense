@@ -702,9 +702,7 @@
     <string name="temporary">Tijdelijk</string>
     <string name="points">Punten</string>
     <string name="weather_no_change">Onveranderlijk</string>
-    <string name="very_soon">Zeer spoedig</string>
     <string name="weather_storm">Storm</string>
-    <string name="soon">Spoedig</string>
     <string name="diagnostic_message_template">%1$s: %2$s
 \n
 \n### Beïnvloedde gereedschappen
@@ -750,9 +748,7 @@
     <string name="units_mmhg_short">mm</string>
     <string name="path_exported">Pad geëxporteerd</string>
     <string name="export_path_error">Pad kon niet geëxporteerd worden</string>
-    <string name="low_amount">Laag (%s)</string>
     <string name="total">Geheel</string>
-    <string name="medium_amount">Gemiddeld (%s)</string>
     <string name="partial">Deels (%s)</string>
     <string name="lunar_eclipse">Maansverduistering</string>
     <string name="supermoon">Supermaan</string>
@@ -823,7 +819,6 @@
     <string name="sun">Zon</string>
     <string name="moon">Maan</string>
     <string name="humidity">Luchtvochtigheid</string>
-    <string name="high_amount">Hoog (%s)</string>
     <string name="lunar_eclipses">Maansverduisteringen</string>
     <string name="season_fall">Herfst</string>
     <string name="merging">Samenvoegen</string>
@@ -892,10 +887,8 @@
     <string name="sensor">Sensor</string>
     <string name="high_pressure_system_description">Geassocieerd met mooi weer, heldere hemel en koelere temperaturen.</string>
     <string name="low_pressure_system_description">Geassocieerd met slecht weer, bewolking en warmere temperaturen.</string>
-    <string name="weather_cold_front">Koud</string>
     <string name="weather_overcast">Bewolkt</string>
     <string name="weather_precipitation">Neerslag</string>
-    <string name="weather_warm_front">Warm</string>
     <string name="later">Later</string>
     <string name="now">Nu</string>
     <string name="pref_show_map_previews_title">Kaartvoorbeelden weergeven</string>
@@ -916,7 +909,6 @@
     <string name="ascent">Opstijging</string>
     <string name="cloud_precipitation_forecast_hour_range">Kan duiden op neerslag in de komende %1$d tot %2$d uur.</string>
     <string name="altocumulus_forecast">Kan duiden op neerslag of onweer in de komende %d uren.</string>
-    <string name="weather_front">Weerfront</string>
     <string name="size">Omvang</string>
     <string name="pref_include_leading_zero_title">Voorloopnul aan tijd toevoegen</string>
     <string name="center">Centrum</string>
@@ -1438,7 +1430,6 @@
     <string name="widget_theme_white_text">Witte tekst</string>
     <string name="default_widget_theme">Standaard widgetthema</string>
     <string name="elevation_value">Hoogte: %s</string>
-    <string name="show_pressure_forecast">Drukverwachting op grafiek weergeven</string>
     <string name="moa_amount">%s Hoekminuut</string>
     <string name="mil_amount">%s mil</string>
     <string name="uses_g1_drag_model">Gebruikt G1-luchtweerstandsmodel</string>

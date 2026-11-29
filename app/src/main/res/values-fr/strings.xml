@@ -398,8 +398,6 @@
     <string name="units_mmhg">mmHg</string>
     <string name="weather_no_change">Inchangé</string>
     <string name="weather_storm">Tempête</string>
-    <string name="very_soon">Très bientôt</string>
-    <string name="soon">Bientôt</string>
     <string name="temp_f_short">°F</string>
     <string name="temp_c_short">°C</string>
     <string name="action_inventory_clear_confirm">Effacer toutes les quantités \?</string>
@@ -519,9 +517,6 @@
     <string name="old">Ancien</string>
     <string name="export_path_error">Erreur d’exportation du chemin</string>
     <string name="pick_file">Choisir un fichier</string>
-    <string name="medium_amount">Modéré (%s)</string>
-    <string name="high_amount">Élevé (%s)</string>
-    <string name="low_amount">Faible (%s)</string>
     <string name="partial">Partielle (%s)</string>
     <string name="season_fall">Automne</string>
     <string name="kwh_per_meter_squared_format">%s kWh / m²</string>
@@ -821,7 +816,6 @@
     <string name="camera_unavailable">Caméra indisponible</string>
     <string name="high_pressure">Elevé</string>
     <string name="low_pressure_system_description">Associé au mauvais temps, au ciel couvert et aux températures plus chaudes.</string>
-    <string name="weather_front">Front météorologique</string>
     <string name="sensor">Senseur</string>
     <string name="temperature_high_low">Elevé / Bas</string>
     <string name="altimeter_cache">Cache altimétrique</string>
@@ -877,9 +871,7 @@
     <string name="tide_instructions">Utilisez un tableau des marées officiel pour entrer les marées de référence pour la durée de votre voyage.</string>
     <string name="frequency">Fréquence</string>
     <string name="tide_frequency_description">Le nombre de marées hautes par jour. La plupart des marées sont semi-diurnes.</string>
-    <string name="weather_cold_front">Froid</string>
     <string name="high_pressure_system_description">Associé au beau temps, au ciel dégagé et aux températures plus fraîches.</string>
-    <string name="weather_warm_front">Chaud</string>
     <string name="cloud_stratus_forecast">Peut indiquer du beau temps pour les prochaines %d heures si elle est brumeuse, sinon il peut indiquer des précipitations bientôt.</string>
     <string name="weather_wind">Vent</string>
     <string name="later">Plus tard</string>
@@ -1473,7 +1465,6 @@
     <string name="widget_theme_white_text">Texte blanc</string>
     <string name="default_widget_theme">Thème par défaut du widget</string>
     <string name="elevation_value">Altitude : %s</string>
-    <string name="show_pressure_forecast">Afficher les prévisions de pression sur la carte</string>
     <string name="moa_amount">%s MOA</string>
     <string name="mil_amount">%s mil</string>
     <string name="uses_g1_drag_model">Utilise le modèle de traînée G1</string>

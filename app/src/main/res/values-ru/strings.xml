@@ -675,9 +675,6 @@
     <string name="partial">Частично (%s)</string>
     <string name="total">Всего</string>
     <string name="lunar_eclipses">Лунные затмения</string>
-    <string name="high_amount">Высокий (%s)</string>
-    <string name="medium_amount">Средний (%s)</string>
-    <string name="low_amount">Низкий (%s)</string>
     <string name="pick_file">Выберите файл</string>
     <string name="export_path_error">Не удалось экспортировать путь</string>
     <string name="path_exported">Путь экспортирован</string>
@@ -814,7 +811,6 @@
     <string name="disclaimer_estimated_tide_title">Приблизительный прилив</string>
     <string name="pressure_tendency">Тенденция</string>
     <string name="weather_no_change">Без изменений</string>
-    <string name="very_soon">Очень скоро</string>
     <string name="temperature_history">История температуры - последняя %s</string>
     <string name="tool_temperature_estimation_title">Оценка температуры</string>
     <string name="humidity_history">История влажности - последняя %s</string>
@@ -837,7 +833,6 @@
 \n
 \n- И многое другое!</string>
     <string name="weather_storm">Буря</string>
-    <string name="soon">Скоро</string>
     <string name="explore">Изучить</string>
     <string name="average_speed">Средняя скорость</string>
     <string name="steps">Шаги</string>
@@ -895,7 +890,6 @@
     <string name="permission_alarms_and_reminders">Оповещения и напоминания</string>
     <string name="change_resolution">Изменить разрешение</string>
     <string name="descent">Спуск</string>
-    <string name="weather_front">Погодный фронт</string>
     <string name="nimbostratus_forecast">Возможны осадки в течение следующих %d часов.</string>
     <string name="lowest_point_elevation">Низшая точка</string>
     <string name="cloud_fair_forecast_hours">Может указывать на хорошую погоду на ближайшие %d часов.</string>
@@ -920,8 +914,6 @@
     <string name="done">Готово</string>
     <string name="clouds_clear">Ясно</string>
     <string name="manual">Вручную</string>
-    <string name="weather_warm_front">Теплый</string>
-    <string name="weather_cold_front">Холодный</string>
     <string name="camera_unavailable">Камера недоступна</string>
     <string name="next_24_hours">Следующие 24 часа</string>
     <string name="smoothing">Сглаживание</string>

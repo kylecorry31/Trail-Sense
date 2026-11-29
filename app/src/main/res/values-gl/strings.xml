@@ -91,8 +91,6 @@
     <string name="no_data">Sen datos</string>
     <string name="weather_no_change">Sen trocos</string>
     <string name="weather_storm">Tormenta</string>
-    <string name="very_soon">Moi pronto</string>
-    <string name="soon">Pronto</string>
     <string name="sun_does_not_set">non se pon</string>
     <string name="sun_does_not_rise">non sae</string>
     <string name="sun_up_no_set">Saíu o sol</string>
@@ -676,9 +674,6 @@
     <string name="path_exported">Ruta exportada</string>
     <string name="export_path_error">Non se puido exportar a ruta</string>
     <string name="pick_file">Escoller ficheiro</string>
-    <string name="low_amount">Baixa (%s)</string>
-    <string name="medium_amount">Media (%s)</string>
-    <string name="high_amount">Alta (%s)</string>
     <string name="lunar_eclipses">Eclipses lunares</string>
     <string name="total">Total</string>
     <string name="partial">Parcial (%s)</string>
@@ -866,9 +861,6 @@
     <string name="pressure_system">Sistema de presión</string>
     <string name="high_pressure_system_description">Asociado con bo tempo, ceos despexados e temperaturas máis frescas.</string>
     <string name="low_pressure_system_description">Asociado con mal tempo, ceos nubrados e temperaturas máis cálidas.</string>
-    <string name="weather_front">Fronte meteorolóxica</string>
-    <string name="weather_warm_front">Cálido</string>
-    <string name="weather_cold_front">Frío</string>
     <string name="cloud_stratus_forecast" tools:ignore="PluralsCandidate">Pode indicar bo tempo para as próximas %d horas se hai néboa; se non, pode indicar precipitacións en breve.</string>
     <string name="then_weather">entón %s</string>
     <string name="weather_clear">Despexado</string>
@@ -1371,7 +1363,6 @@
     <string name="widget_theme_white_text">Texto branco</string>
     <string name="default_widget_theme">Tema predeterminado do widget</string>
     <string name="elevation_value">Elevación: %s</string>
-    <string name="show_pressure_forecast">Amosar a previsión de presión no gráfico</string>
     <string name="moa_amount">%s MDA</string>
     <string name="mil_amount">%s mil</string>
     <string name="uses_g1_drag_model">Usa o modelo de arrastre G1</string>

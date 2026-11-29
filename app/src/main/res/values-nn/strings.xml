@@ -103,8 +103,6 @@
     <string name="no_data">Ingen data</string>
     <string name="weather_no_change">Som før</string>
     <string name="weather_storm">Storm</string>
-    <string name="very_soon">Svært snart</string>
-    <string name="soon">Snart</string>
     <string name="sun_does_not_set">gjeng ikkje ned</string>
     <string name="sun_does_not_rise">gjeng ikkje opp</string>
     <string name="sun_up_no_set">Sola har stade opp</string>
@@ -479,9 +477,6 @@
     <string name="pressure_system">Lufttrykksystem</string>
     <string name="high_pressure_system_description">Gjev gjerne fint og kjøligare vêr med klår himmel.</string>
     <string name="low_pressure_system_description">Gjev gjerne dåleg og varmare vêr med skya himmel.</string>
-    <string name="weather_front">Vêrfront</string>
-    <string name="weather_warm_front">Varm</string>
-    <string name="weather_cold_front">Kald</string>
     <string name="cloud_stratus_forecast" tools:ignore="PluralsCandidate">Kan gje klår himmel i dei neste %d timane om det er skodde, elles kan det tyde på at det snart vert nedbør.</string>
     <string name="then_weather">so %s</string>
     <string name="weather_clear">Klår himmel</string>

@@ -97,10 +97,8 @@
     <string name="pref_coordinate_format_title">Μορφή συντεταγμένων</string>
     <string name="share_action_send">Αποστολή</string>
     <string name="altimeter_mode_gps_barometer">GPS + Βαρόμετρο</string>
-    <string name="soon">Σύντομα</string>
     <string name="new_moon">Νουμηνία</string>
     <string name="location">Τοποθεσία</string>
-    <string name="very_soon">Πολύ σύντομα</string>
     <string name="tomorrow">Αύριο</string>
     <string name="direction_south">Ν</string>
     <string name="request_permission">Παραχώρηση άδειας</string>
@@ -823,7 +821,6 @@
     <string name="average_speed_pedometer">Μέση ταχύτητα (Βηματομετρητής)</string>
     <string name="point_style">Λειτουργία ένδειξης</string>
     <string name="low_pressure_system_description">Σχετίζεται με κακές καιρικές συνθήκες, νεφελώδη ουρανό, και σχετικά υψηλές θερμοκρασίες.</string>
-    <string name="weather_cold_front">Ψυχρό</string>
     <string name="ascent">Άνοδος</string>
     <string name="path_slope_moderate">Ήπια</string>
     <plurals name="paths_imported">
@@ -834,7 +831,6 @@
     <string name="clouds_clear">Ανέφελος</string>
     <string name="path_slope_steep">Απότομη</string>
     <string name="path_slope_flat">Επίπεδο</string>
-    <string name="weather_front">Μέτωπο Καιρού</string>
     <string name="manual">Χειροκίνητα</string>
     <string name="camera_unavailable">Η φωτογραφική μηχανή δεν είναι διαθέσιμη</string>
     <string name="updating_weather">Ενημέρωση δεδομένων καιρού</string>
@@ -845,7 +841,6 @@
     </plurals>
     <string name="descent">Κάθοδος</string>
     <string name="highest_point_elevation">Ανώτατο σημείο</string>
-    <string name="weather_warm_front">Θερμό</string>
     <string name="lowest_point_elevation">Κατώτατο σημείο</string>
     <string name="meteors_per_hour" tools:ignore="PluralsCandidate">Μέγιστη συχνότητα %d μετεωριτών / h</string>
     <string name="location_override_not_set_resolution">Ορίστε την παράκαμψη των προκαθορισμένων δεδομένων τοποθεσίας στις ρυθμίσεις</string>
@@ -931,15 +926,12 @@
     <string name="on">Ενεργό</string>
     <string name="no">Όχι</string>
     <string name="yes">Ναι</string>
-    <string name="medium_amount">Μεσαίο (%s)</string>
-    <string name="high_amount">Υψηλό (%s)</string>
     <string name="magnitude">Κλίμακα</string>
     <string name="base_elevation">Υψομετρική βάση</string>
     <string name="error_banners">Μηνύματα σφάλματος</string>
     <string name="gps_timeouts">Λήξη χρόνου GPS</string>
     <string name="no_resolution">Χωρίς ανάλυση</string>
     <string name="astronomy_direction_peak">Κορυφαία κατεύθυνση</string>
-    <string name="low_amount">Χαμηλό (%s)</string>
     <string name="precipitation_snow_grains">Κόκκοι χιονιού</string>
     <string name="peak_time">Κορυφή</string>
     <string name="saving">Αποθήκευση</string>

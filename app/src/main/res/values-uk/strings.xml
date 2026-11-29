@@ -668,9 +668,6 @@
     <string name="partial">Частково (%s)</string>
     <string name="total">Загалом</string>
     <string name="lunar_eclipses">Місячні затемнення</string>
-    <string name="high_amount">Високо (%s)</string>
-    <string name="medium_amount">Середньо (%s)</string>
-    <string name="low_amount">Низько (%s)</string>
     <string name="units_mmhg">мм рт.ст.</string>
     <string name="season_fall">Осінь</string>
     <string name="season_summer">Літо</string>
@@ -837,8 +834,6 @@
     <string name="weather_storm">Буря</string>
     <string name="pressure_tendency">Тенденція</string>
     <string name="weather_no_change">Без змін</string>
-    <string name="soon">Скоро</string>
-    <string name="very_soon">Дуже скоро</string>
     <string name="humidity_history">Історія вологості – остан. %s</string>
     <string name="temperature_history">Історія температури - остан. %s</string>
     <string name="tool_temperature_estimation_title">Оцінка температури</string>
@@ -920,9 +915,6 @@
     <string name="low_pressure_system_description">Пов\'язаний з поганою погодою, похмурим небом та підвищенням температури.</string>
     <string name="low_pressure">Низький</string>
     <string name="high_pressure_system_description">Пов\'язаний з гарною погодою, ясним небом та прохолодною температурою.</string>
-    <string name="weather_front">Погодний фронт</string>
-    <string name="weather_warm_front">Теплий</string>
-    <string name="weather_cold_front">Холодний</string>
     <string name="cloud_stratus_forecast">Може вказувати на ясну погоду на найближчі %d години, якщо в цей час там туман, в іншому випадку це може свідчити про швидке випадання опадів.</string>
     <string name="then_weather">потім %s</string>
     <string name="weather_clear">Ясно</string>

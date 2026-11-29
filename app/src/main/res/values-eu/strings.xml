@@ -340,8 +340,6 @@
     <string name="discharging_fast">Azkar deskargatzen (%s)</string>
     <string name="no_data">Daturik ez</string>
     <string name="weather_storm">Ekaitza</string>
-    <string name="soon">Laster</string>
-    <string name="very_soon">Berehala</string>
     <string name="tool_clinometer_summary">Elur-jausien arriskua eta objektuen altuera estimatu</string>
     <string name="weather_no_change">Aldaketik gabe</string>
     <string name="error_occurred">Errore bat gertatu da</string>

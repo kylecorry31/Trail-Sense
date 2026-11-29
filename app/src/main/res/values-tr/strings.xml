@@ -515,9 +515,6 @@
     <string name="partial">Kısmi (%s)</string>
     <string name="total">Toplam</string>
     <string name="lunar_eclipses">Ay tutulmaları</string>
-    <string name="high_amount">Yüksek (%s)</string>
-    <string name="medium_amount">Orta (%s)</string>
-    <string name="low_amount">Düşük (%s)</string>
     <string name="pick_file">Dosya seç</string>
     <string name="export_path_error">Yol dışa aktarılamadı</string>
     <string name="path_exported">Yol dışa aktarıldı</string>
@@ -695,8 +692,6 @@
     <string name="gps_unavailable">GPS kullanılamıyor</string>
     <string name="temp_f_short">°F</string>
     <string name="temp_c_short">°C</string>
-    <string name="very_soon">Çok yakında</string>
-    <string name="soon">Yakında</string>
     <string name="pref_clinometer_lock_with_volume_buttons_title">Ses düğmeleriyle kilitle</string>
     <string name="temperature_history">Sıcaklık geçmişi - son %s</string>
     <string name="measure">Ölç</string>
@@ -874,9 +869,6 @@
     <string name="high_pressure">Yüksek</string>
     <string name="low_pressure">Düşük</string>
     <string name="low_pressure_system_description">Kötü hava koşulları, kapalı gökyüzü ve daha yüksek sıcaklıklarla ilişkilidir.</string>
-    <string name="weather_cold_front">Soğuk</string>
-    <string name="weather_front">Hava Cephesi</string>
-    <string name="weather_warm_front">Ilık</string>
     <string name="now">Şimdi</string>
     <string name="cloud_stratus_forecast">Sisli olması durumunda önümüzdeki %d saat için güzel havaya işaret edebilir, aksi takdirde yakında yağışa işaret edebilir.</string>
     <string name="weather_clear">Açık</string>
@@ -1414,7 +1406,6 @@
     <string name="pref_night_mode_fullscreen_title">Gece modunda tam ekran</string>
     <string name="pref_night_mode_fullscreen_summary">Gece görüşünü korumak için sistem arayüzünü gizle</string>
     <string name="show_below_horizon">Ufuğun altını göster</string>
-    <string name="show_pressure_forecast">Basınç tahminini grafikte göster</string>
     <string name="lock_bearing_to_location">Yönü konuma kilitle</string>
     <string name="lock_bearing_to_location_description">Yön çizgisini başlangıç konumuna kilitle</string>
     <string name="plugins">Eklentiler</string>

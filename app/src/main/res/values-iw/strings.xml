@@ -68,7 +68,6 @@
     <string name="duration">משך</string>
     <string name="easy">קל</string>
     <string name="noon">צהריים</string>
-    <string name="high_amount">גבוה (%s)</string>
     <string name="points">נקודות</string>
     <string name="num_satellites">%d לוויינים</string>
     <string name="grams_format">%s גרם</string>
@@ -102,7 +101,6 @@
     <string name="gps_unavailable_resolution">הפעלת מיקום או שינוי מקור המיקום שלך ל\'התקן בלבד\' או ל\'דיוק גבוה\'</string>
     <string name="diagnostic_message_template">%1$s: %2$s\n\n### כלים מושפעים\n%3$s\n\n### פתרון הבעיה\n%4$s</string>
     <string name="autofill">מילוי אוטומטי</string>
-    <string name="low_amount">נמוך (%s)</string>
     <string name="units_mmhg_short">מ\"מ</string>
     <string name="navigate">נווט</string>
     <string name="delete_path">למחוק נתיב\?</string>
@@ -113,7 +111,6 @@
     <string name="precipitation_drizzle">טיפטוף</string>
     <string name="no_paths">אין נתיבים</string>
     <string name="pick_file">בחר קובץ</string>
-    <string name="medium_amount">בינוני (%s)</string>
     <string name="lunar_eclipses">ליקוי ירח</string>
     <string name="total">סך הכל</string>
     <string name="partial">חלקי (%s)</string>
@@ -269,8 +266,6 @@
     <string name="temp_f_short">°F</string>
     <string name="no_data">אין מידע</string>
     <string name="weather_no_change">ללא שינוי</string>
-    <string name="very_soon">בקרוב מאוד</string>
-    <string name="soon">בקרוב</string>
     <string name="waxing_crescent">סהר שעווני</string>
     <string name="sunset_alert_notification_title">השמש תשקע בקרוב</string>
     <string name="sun_up_no_set">השמש עולה</string>
@@ -907,9 +902,6 @@
     <string name="highest_point_elevation">הנקודה הגבוהה ביותר</string>
     <string name="high_pressure">גבוה</string>
     <string name="low_pressure">נמוך</string>
-    <string name="weather_front">חזית מזג האוויר</string>
-    <string name="weather_warm_front">חם</string>
-    <string name="weather_cold_front">קר</string>
     <string name="i_agree">מסכים</string>
     <string name="allow_ignore_battery_restrictions">אפשר ל-%s להתעלם מהגבלות הסוללה</string>
     <string name="allow_schedule_exact_alarms">אפשר ל-%s להגדיר התראות ותזכורות</string>
