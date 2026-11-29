@@ -1663,4 +1663,8 @@
     <string name="medium">中</string>
     <string name="weather_within_hours" tools:ignore="PluralsCandidate">%d 小时内</string>
     <string name="weather_in_hour_range">%1$d 到 %2$d 小时内</string>
+    <string name="weather_likelihood_slight_chance">不太可能</string>
+    <string name="weather_likelihood_possible">可能</string>
+    <string name="weather_likelihood_likely">较有可能</string>
+    <string name="weather_likelihood_arrival">%1$s %2$s</string>
 </resources>
