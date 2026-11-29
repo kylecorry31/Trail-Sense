@@ -11,8 +11,9 @@ internal class PrimaryWeatherSelector {
     }
 
     /**
-     * @return the most important event when it is severe, or at least a chance and more likely than the sky after
-     * weighting by importance, otherwise the sky, or the most important event when there is no sky
+     * @return the most important event when it is severe, likely and more likely than the sky after weighting by
+     * importance, or a chance and more likely than the sky, otherwise the sky, or the most important event when there
+     * is no sky
      */
     fun getPrimary(conditions: List<ForecastCondition>): ForecastCondition? {
         val events = rankEvents(conditions)
@@ -30,15 +31,36 @@ internal class PrimaryWeatherSelector {
         return rankEvents(conditions).firstOrNull()
     }
 
+    /**
+     * @return the events in each window they are forecast in, other than the primary, likeliest first, without the
+     * generic precipitation when its type is known
+     */
+    fun getOtherEvents(conditions: List<ForecastCondition>): List<ForecastCondition> {
+        val primary = getPrimary(conditions)
+        return getEvents(conditions)
+            .filter { it != primary }
+            .sortedByDescending { it.probability ?: 1f }
+    }
+
+    /**
+     * @return each event once, in the first window it is forecast in, most important first
+     */
     private fun rankEvents(conditions: List<ForecastCondition>): List<ForecastCondition> {
-        val hasPrecipitationType = conditions.any { it.condition in PRECIPITATION_TYPES }
-        return conditions
-            .filter { it.condition in EVENT_IMPORTANCE }
-            .filterNot { hasPrecipitationType && it.condition == WeatherCondition.Precipitation }
+        return getEvents(conditions)
+            .groupBy { it.condition }
+            .values
+            .map { windows -> windows.minBy { it.arrival?.ordinal ?: 0 } }
             .sortedWith(
                 compareByDescending<ForecastCondition> { getScore(it) }
                     .thenBy { EVENT_IMPORTANCE.keys.indexOf(it.condition) }
             )
+    }
+
+    private fun getEvents(conditions: List<ForecastCondition>): List<ForecastCondition> {
+        val hasPrecipitationType = conditions.any { it.condition in PRECIPITATION_TYPES }
+        return conditions
+            .filter { it.condition in EVENT_IMPORTANCE }
+            .filterNot { hasPrecipitationType && it.condition == WeatherCondition.Precipitation }
     }
 
     private fun outweighs(event: ForecastCondition, sky: ForecastCondition): Boolean {
@@ -47,8 +69,11 @@ internal class PrimaryWeatherSelector {
         }
         val likelihood = event.likelihood ?: return true
         val chance = event.probability ?: return true
-        return likelihood >= ForecastLikelihood.Chance &&
-                chance * EVENT_IMPORTANCE.getValue(event.condition) >= (sky.probability ?: 0f)
+        val skyChance = sky.probability ?: 0f
+        val isLikelyAndImportant = likelihood >= ForecastLikelihood.Likely &&
+                chance * EVENT_IMPORTANCE.getValue(event.condition) >= skyChance
+        val isPossibleAndLikelier = likelihood >= ForecastLikelihood.Chance && chance >= skyChance
+        return isLikelyAndImportant || isPossibleAndLikelier
     }
 
     private fun getScore(event: ForecastCondition): Float {

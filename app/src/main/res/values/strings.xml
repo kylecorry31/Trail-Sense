@@ -295,6 +295,7 @@
     <string name="pressure_24_hours">24 hours</string>
     <string name="pressure_12_hours">12 hours</string>
     <string name="pressure_4_hours">4 hours</string>
+    <string name="pressure_6_hours">6 hours</string>
     <string name="pref_monitor_weather_summary">In the background</string>
     <string name="pref_monitor_weather_title">Monitor weather</string>
     <string name="pref_forecast_sensitivity_title">Forecast sensitivity</string>
@@ -1266,6 +1267,21 @@
     <!--%1$s is how likely the weather is, ex. Likely. %2$s is when it arrives, ex. within 3 hours.-->
     <string name="weather_likelihood_arrival">%1$s %2$s</string>
     <string name="weather_in_hour_range">in %1$d to %2$d hours</string>
+    <string name="weather_hour_range">%1$d to %2$d hours</string>
+    <string name="weather_monitor_off_banner">Weather monitor is off. The forecast won\'t update in the background.</string>
+    <string name="turn_on">Turn on</string>
+    <string name="weather_based_on_readings">Based on %s of readings</string>
+    <string name="weather_updated_time_ago">Updated %s ago</string>
+    <string name="weather_not_enough_history">Recording pressure. The forecast needs %s of readings.</string>
+    <string name="typical_temperature_range">Typical %1$s to %2$s</string>
+    <string name="dew_point_value">Dew point %s</string>
+    <string name="seen_time_ago">Seen %s ago</string>
+    <string name="pressure_system_value">Pressure system: %s</string>
+    <string name="pressure_falling_fast">Falling fast</string>
+    <string name="pressure_falling">Falling</string>
+    <string name="pressure_steady">Steady</string>
+    <string name="pressure_rising">Rising</string>
+    <string name="pressure_rising_fast">Rising fast</string>
     <string name="now">Now</string>
     <string name="pref_show_map_previews" translatable="false">pref_show_map_previews</string>
     <string name="pref_show_map_previews_title">Show map previews</string>

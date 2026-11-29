@@ -56,4 +56,6 @@
     <color name="md_theme_surfaceContainer">#22201f</color>
     <color name="md_theme_surfaceContainerHigh">#2D2A29</color>
     <color name="md_theme_surfaceContainerHighest">#383533</color>
+    <color name="weather_caution_container">#5A4300</color>
+    <color name="weather_on_caution_container">#FFE08A</color>
 </resources>

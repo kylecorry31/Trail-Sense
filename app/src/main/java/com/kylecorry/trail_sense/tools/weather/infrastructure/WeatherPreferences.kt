@@ -78,10 +78,13 @@ class WeatherPreferences(private val context: Context) : IWeatherPreferences {
         0f
     )
 
-    override val pressureHistory: Duration
+    override var pressureHistory: Duration
         get() {
             val raw = cache.getString(context.getString(R.string.pref_pressure_history)) ?: "48"
             return Duration.ofHours(raw.toLong())
+        }
+        set(value) {
+            cache.putString(context.getString(R.string.pref_pressure_history), value.toHours().toString())
         }
 
     override val sendStormAlerts: Boolean

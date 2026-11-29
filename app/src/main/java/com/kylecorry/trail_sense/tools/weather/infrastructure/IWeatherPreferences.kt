@@ -16,7 +16,7 @@ interface IWeatherPreferences {
     val useSeaLevelPressure: Boolean
     val seaLevelFactorInTemp: Boolean
     var barometerOffset: Float
-    val pressureHistory: Duration
+    var pressureHistory: Duration
     val sendStormAlerts: Boolean
     val forecastSensitivity: ForecastSensitivity
     val stormSensitivity: ForecastSensitivity

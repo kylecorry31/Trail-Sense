@@ -111,7 +111,7 @@ class PreferenceMigrator private constructor() {
         internal const val LEGACY_LAST_VERTICAL_ACCURACY = "last_vertical_accuracy"
         internal const val LEGACY_AUTO_LOCATION = "pref_auto_location"
 
-        internal const val version = 41
+        internal const val version = 42
         internal val migrations = listOf(
             PreferenceMigration(0, 1) { _, prefs ->
                 if (prefs.contains("pref_enable_experimental")) {
@@ -644,6 +644,13 @@ class PreferenceMigrator private constructor() {
                 val key = context.getString(R.string.pref_barometer_pressure_smoothing)
                 if (prefs.getInt(key) != 0) {
                     prefs.remove(key)
+                }
+            },
+            PreferenceMigration(41, 42) { context, prefs ->
+                val key = context.getString(R.string.pref_pressure_history)
+                // WHY: The pressure chart no longer offers 4 hours, so the closest option replaces it
+                if (prefs.getString(key) == "4") {
+                    prefs.putString(key, "6")
                 }
             }
         )

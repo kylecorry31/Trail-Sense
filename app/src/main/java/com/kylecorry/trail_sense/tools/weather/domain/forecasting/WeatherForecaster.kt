@@ -82,17 +82,17 @@ internal class WeatherForecaster(
         val modelLaterConditions = prediction?.laterConditions.orEmpty()
 
         val precipitationType = prediction?.let {
-            getPrecipitationType(modelConditions, it.isPrecipitationSnow, it.snowChance)
-        }
+            getPrecipitationType(modelConditions, it.isPrecipitationSnow)
+        }.orEmpty()
         val laterPrecipitationType = prediction?.let {
-            getPrecipitationType(modelLaterConditions, it.isLaterPrecipitationSnow, it.laterSnowChance)
-        }
-        val conditions = modelConditions + listOfNotNull(precipitationType)
+            getPrecipitationType(modelLaterConditions, it.isLaterPrecipitationSnow)
+        }.orEmpty()
+        val conditions = modelConditions + precipitationType
 
         return Forecast(
             WeatherModel.getTendency(pressures),
             conditions,
-            modelLaterConditions + listOfNotNull(laterPrecipitationType),
+            modelLaterConditions + laterPrecipitationType,
             primarySelector.getPrimary(conditions)?.arrival,
             prediction?.isStormAlert == true
         )
@@ -119,21 +119,9 @@ internal class WeatherForecaster(
         return Duration.between(reading.time, Instant.now(clock)) <= maxAge
     }
 
-    /**
-     * @param snowChance the chance from 0 to 1 that the precipitation is mostly snow or ice
-     */
-    private fun getPrecipitationType(
-        conditions: List<ForecastCondition>,
-        isSnow: Boolean,
-        snowChance: Float
-    ): ForecastCondition? {
-        val precipitation = conditions.firstOrNull { it.condition == WeatherCondition.Precipitation } ?: return null
-        val typeChance = if (isSnow) snowChance else 1 - snowChance
-        return precipitation.copy(
-            condition = if (isSnow) WeatherCondition.Snow else WeatherCondition.Rain,
-            probability = precipitation.probability?.times(typeChance),
-            relativeProbability = precipitation.relativeProbability?.times(typeChance)
-        )
+    private fun getPrecipitationType(conditions: List<ForecastCondition>, isSnow: Boolean): List<ForecastCondition> {
+        val type = if (isSnow) WeatherCondition.Snow else WeatherCondition.Rain
+        return conditions.filter { it.condition == WeatherCondition.Precipitation }.map { it.copy(condition = type) }
     }
 
     private fun removeTide(reading: Reading<Pressure>, location: Coordinate): Reading<Pressure> {

@@ -129,18 +129,18 @@ internal class WeatherForecastBenchmarkTest {
                 .forecast(history, emptyList(), station.location)
             val hourly = weather.prediction.hourly
             val conditions = hourly.map { it.condition }
-            fun arrival(condition: WeatherCondition) = hourly.firstOrNull { it.condition == condition }?.arrival
+            fun isForecast(condition: WeatherCondition, window: RelativeArrivalTime) =
+                hourly.any { it.condition == condition && it.arrival == window }
             for ((name, condition, isEvent) in EVENTS) {
-                val isSoon = soonWindow.any(isEvent)
-                score.add("${name}_soon", arrival(condition) == RelativeArrivalTime.Soon, isSoon)
-                score.add("${name}_later", arrival(condition) == RelativeArrivalTime.Later, !isSoon && laterWindow.any(isEvent))
+                score.add("${name}_soon", isForecast(condition, RelativeArrivalTime.Soon), soonWindow.any(isEvent))
+                score.add("${name}_later", isForecast(condition, RelativeArrivalTime.Later), laterWindow.any(isEvent))
             }
             score.add("thunderstorm", WeatherCondition.Thunderstorm in conditions, next.any { it.isThunder })
             for ((name, condition, isSky) in SKIES) {
                 val isSoon = mostly(soonWindow, isSky) ?: continue
-                score.add("${name}_soon", arrival(condition) == RelativeArrivalTime.Soon, isSoon)
+                score.add("${name}_soon", isForecast(condition, RelativeArrivalTime.Soon), isSoon)
                 mostly(laterWindow, isSky)?.let {
-                    score.add("${name}_later", arrival(condition) == RelativeArrivalTime.Later, !isSoon && it)
+                    score.add("${name}_later", isForecast(condition, RelativeArrivalTime.Later), !isSoon && it)
                 }
             }
             val later = observations.subList(

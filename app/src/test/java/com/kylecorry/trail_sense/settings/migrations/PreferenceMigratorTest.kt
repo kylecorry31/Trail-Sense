@@ -129,6 +129,19 @@ class PreferenceMigratorTest {
     }
 
     @Test
+    fun migratesFourHourPressureHistoryToSixHours() {
+        val cases = listOf(null to null, "4" to "6", "12" to "12", "48" to "48")
+        for ((stored, expected) in cases) {
+            val settings = InMemoryPreferences()
+            stored?.let { settings.putString("pressure_history", it) }
+
+            PreferenceMigrator.migrations.first { it.fromVersion == 41 }.action(pressureHistoryContext(), settings)
+
+            assertEquals(expected, settings.getString("pressure_history"))
+        }
+    }
+
+    @Test
     fun runsEveryMigrationInOrderForANewInstall() {
         val ran = migrate()
 
@@ -275,6 +288,12 @@ class PreferenceMigratorTest {
         return mock<Context>().also {
             whenever(it.getString(R.string.pref_navigation_lock_screen_mode))
                 .thenReturn("pref_navigation_lock_screen_mode")
+        }
+    }
+
+    private fun pressureHistoryContext(): Context {
+        return mock<Context>().also {
+            whenever(it.getString(R.string.pref_pressure_history)).thenReturn("pressure_history")
         }
     }
 

@@ -48,8 +48,6 @@ internal class WeatherModel(
         return WeatherModelPrediction(
             getConditions(probabilities),
             getLaterConditions(probabilities),
-            probabilities.getValue(WeatherOutput.SnowNext12h),
-            probabilities.getValue(WeatherOutput.Snow12hTo24h),
             isPredicted(probabilities.getValue(WeatherOutput.SnowNext12h), WeatherForecast.SnowNext12h),
             isPredicted(probabilities.getValue(WeatherOutput.Snow12hTo24h), WeatherForecast.Snow12hTo24h),
             isStormAlert(probabilities)
@@ -59,7 +57,9 @@ internal class WeatherModel(
     private fun getConditions(probabilities: Map<WeatherOutput, Float>): List<ForecastCondition> {
         val sky = getSkyCondition(probabilities, WeatherOutput.ClearNext3h, WeatherOutput.OvercastNext3h)
             ?.copy(arrival = RelativeArrivalTime.Soon)
-        val weather = EVENTS.mapNotNull { getEventCondition(probabilities, it) }
+        val weather = RelativeArrivalTime.entries.flatMap { window ->
+            EVENTS.mapNotNull { getEventCondition(probabilities, it, window) }
+        }
         val thunderstorm = getCondition(
             probabilities,
             WeatherCondition.Thunderstorm,
@@ -81,29 +81,19 @@ internal class WeatherModel(
     }
 
     /**
-     * @return the event within 3 hours when its next 3 hours output reaches its threshold, otherwise in 3 to 12 hours
-     * when that output does, with the chance it first happens in that window
+     * @return the event when its chance of happening at any time in the window reaches its threshold
      */
-    private fun getEventCondition(probabilities: Map<WeatherOutput, Float>, event: Event): ForecastCondition? {
-        val soonChance = probabilities.getValue(event.soon)
-        val laterChance = probabilities.getValue(event.later)
-        return when {
-            isPredicted(soonChance, event.soonForecast) -> ForecastCondition(
-                event.condition,
-                soonChance,
-                RelativeArrivalTime.Soon,
-                soonChance / event.soonForecast.thresholds.medium
-            )
-
-            isPredicted(laterChance, event.laterForecast) -> ForecastCondition(
-                event.condition,
-                laterChance,
-                RelativeArrivalTime.Later,
-                laterChance / event.laterForecast.thresholds.medium
-            )
-
-            else -> null
+    private fun getEventCondition(
+        probabilities: Map<WeatherOutput, Float>,
+        event: Event,
+        window: RelativeArrivalTime
+    ): ForecastCondition? {
+        val (outputs, forecast) = event.windows.getValue(window)
+        val chance = outputs.sumOf { probabilities.getValue(it).toDouble() }.toFloat()
+        if (!isPredicted(chance, forecast)) {
+            return null
         }
+        return ForecastCondition(event.condition, chance, window, chance / forecast.thresholds.medium)
     }
 
     private fun getCondition(
@@ -139,8 +129,9 @@ internal class WeatherModel(
     }
 
     private fun isStormAlert(probabilities: Map<WeatherOutput, Float>): Boolean {
-        val chance = probabilities.getValue(WeatherOutput.StormNext3h) +
-                probabilities.getValue(WeatherOutput.Storm3hTo12h)
+        val chance = probabilities.getValue(WeatherOutput.StormNext3hOnly) +
+                probabilities.getValue(WeatherOutput.StormNext3hAnd3hTo12h) +
+                probabilities.getValue(WeatherOutput.Storm3hTo12hOnly)
         return chance >= WeatherNetworkCoefficients.stormAlertThresholds.get(stormSensitivity)
     }
 
@@ -207,24 +198,36 @@ internal class WeatherModel(
         private val EVENTS = listOf(
             Event(
                 WeatherCondition.Precipitation,
-                WeatherOutput.PrecipitationNext3h,
-                WeatherOutput.Precipitation3hTo12h,
-                WeatherForecast.PrecipitationNext3h,
-                WeatherForecast.Precipitation3hTo12h
+                EventWindow(
+                    listOf(WeatherOutput.PrecipitationNext3hOnly, WeatherOutput.PrecipitationNext3hAnd3hTo12h),
+                    WeatherForecast.PrecipitationNext3h
+                ),
+                EventWindow(
+                    listOf(WeatherOutput.PrecipitationNext3hAnd3hTo12h, WeatherOutput.Precipitation3hTo12hOnly),
+                    WeatherForecast.Precipitation3hTo12h
+                )
             ),
             Event(
                 WeatherCondition.Storm,
-                WeatherOutput.StormNext3h,
-                WeatherOutput.Storm3hTo12h,
-                WeatherForecast.StormNext3h,
-                WeatherForecast.Storm3hTo12h
+                EventWindow(
+                    listOf(WeatherOutput.StormNext3hOnly, WeatherOutput.StormNext3hAnd3hTo12h),
+                    WeatherForecast.StormNext3h
+                ),
+                EventWindow(
+                    listOf(WeatherOutput.StormNext3hAnd3hTo12h, WeatherOutput.Storm3hTo12hOnly),
+                    WeatherForecast.Storm3hTo12h
+                )
             ),
             Event(
                 WeatherCondition.Wind,
-                WeatherOutput.WindNext3h,
-                WeatherOutput.Wind3hTo12h,
-                WeatherForecast.WindNext3h,
-                WeatherForecast.Wind3hTo12h
+                EventWindow(
+                    listOf(WeatherOutput.WindNext3hOnly, WeatherOutput.WindNext3hAnd3hTo12h),
+                    WeatherForecast.WindNext3h
+                ),
+                EventWindow(
+                    listOf(WeatherOutput.WindNext3hAnd3hTo12h, WeatherOutput.Wind3hTo12hOnly),
+                    WeatherForecast.Wind3hTo12h
+                )
             )
         )
         private val HISTORY_WINDOW = Duration.ofHours(48)
@@ -287,11 +290,12 @@ internal class WeatherModel(
         }
     }
 
-    private data class Event(
-        val condition: WeatherCondition,
-        val soon: WeatherOutput,
-        val later: WeatherOutput,
-        val soonForecast: WeatherForecast,
-        val laterForecast: WeatherForecast
-    )
+    private data class Event(val condition: WeatherCondition, val soon: EventWindow, val later: EventWindow) {
+        val windows = mapOf(RelativeArrivalTime.Soon to soon, RelativeArrivalTime.Later to later)
+    }
+
+    /**
+     * @param outputs the outputs whose sum is the chance of the event at any time in the window
+     */
+    private data class EventWindow(val outputs: List<WeatherOutput>, val forecast: WeatherForecast)
 }

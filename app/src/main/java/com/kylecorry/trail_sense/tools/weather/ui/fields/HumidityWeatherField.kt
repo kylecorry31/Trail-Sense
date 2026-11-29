@@ -2,32 +2,33 @@ package com.kylecorry.trail_sense.tools.weather.ui.fields
 
 import android.content.Context
 import com.kylecorry.andromeda.sense.Sensors
-import com.kylecorry.andromeda.views.list.ListItem
-import com.kylecorry.andromeda.views.list.ResourceListIcon
+import com.kylecorry.sol.science.meteorology.Meteorology
+import com.kylecorry.sol.units.Temperature
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.FormatService
-import com.kylecorry.trail_sense.shared.colors.AppColor
+import com.kylecorry.trail_sense.shared.UserPreferences
 
 class HumidityWeatherField(
     private val humidity: Float?,
+    private val temperature: Temperature?,
     private val onClick: () -> Unit
 ) : WeatherField {
-    override fun getListItem(context: Context): ListItem? {
+    override fun getStat(context: Context): WeatherStat? {
         humidity ?: return null
         if (!Sensors.hasHygrometer(context)) {
             return null
         }
-
         val formatter = FormatService.getInstance(context)
-        val value = formatter.formatPercentage(humidity)
-
-        return ListItem(
-            6,
-            context.getString(R.string.humidity),
-            icon = ResourceListIcon(R.drawable.ic_category_water, AppColor.Blue.color),
-            trailingText = value
-        ) {
-            onClick()
+        val units = UserPreferences(context).temperatureUnits
+        val dewPoint = temperature?.let {
+            val dewPoint = Temperature.celsius(Meteorology.getDewPoint(it.celsius().value, humidity))
+            context.getString(R.string.dew_point_value, formatter.formatTemperature(dewPoint.convertTo(units)))
         }
+        return WeatherStat(
+            context.getString(R.string.humidity),
+            formatter.formatPercentage(humidity),
+            dewPoint,
+            onClick = onClick
+        )
     }
 }

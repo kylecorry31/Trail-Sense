@@ -6,58 +6,130 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-
     <com.kylecorry.trail_sense.shared.views.Toolbar
         android:id="@+id/weather_title"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
-
-
-    <com.kylecorry.andromeda.views.chart.Chart
-        android:id="@+id/chart"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/chart_height"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp" />
-
-    <TextView
-        android:id="@+id/pressure_marker"
-        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:layout_marginTop="8dp"
-        android:visibility="gone"
-        tools:text="999 hPa, 3h ago"
-        tools:visibility="visible" />
+        app:showSubtitle="false"
+        app:title="@string/weather" />
 
-    <com.kylecorry.andromeda.views.list.AndromedaListView
-        android:id="@+id/weather_list"
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/weather_scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
-        android:layout_weight="1" />
+        android:layout_weight="1">
 
-    <TextView
-        android:id="@+id/weather_updating"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:layout_marginTop="8dp"
-        android:drawablePadding="8dp"
-        android:gravity="center"
-        android:text="@string/updating_weather"
-        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-        android:visibility="gone"
-        app:drawableSize="12dp"
-        app:drawableStartCompat="@drawable/ic_update"
-        app:drawableTint="?android:textColorSecondary"
-        tools:visibility="visible" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="12dp"
+            android:paddingBottom="8dp">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/monitor_banner"
+                style="@style/Widget.Material3.CardView.Filled"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginVertical="4dp"
+                android:visibility="gone"
+                app:cardBackgroundColor="?attr/colorSecondaryContainer"
+                tools:visibility="visible">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="4dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:paddingVertical="8dp"
+                        android:text="@string/weather_monitor_off_banner"
+                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                        android:textColor="?attr/colorOnSecondaryContainer" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/monitor_banner_button"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/turn_on" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.kylecorry.trail_sense.tools.weather.ui.ForecastCardView
+                android:id="@+id/forecast_card"
+                style="@style/Widget.Material3.CardView.Elevated"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginVertical="4dp" />
+
+            <com.kylecorry.trail_sense.tools.weather.ui.PressureCardView
+                android:id="@+id/pressure_card"
+                style="@style/Widget.Material3.CardView.Elevated"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginVertical="4dp" />
+
+            <com.google.android.flexbox.FlexboxLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:alignItems="stretch"
+                app:flexWrap="wrap"
+                app:justifyContent="space_between">
+
+                <com.kylecorry.trail_sense.tools.weather.ui.WeatherStatCardView
+                    android:id="@+id/temperature_card"
+                    style="@style/Widget.Material3.CardView.Elevated"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="4dp"
+                    app:layout_flexBasisPercent="48%" />
+
+                <com.kylecorry.trail_sense.tools.weather.ui.WeatherStatCardView
+                    android:id="@+id/humidity_card"
+                    style="@style/Widget.Material3.CardView.Elevated"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="4dp"
+                    app:layout_flexBasisPercent="48%" />
+
+                <com.kylecorry.trail_sense.tools.weather.ui.WeatherStatCardView
+                    android:id="@+id/clouds_card"
+                    style="@style/Widget.Material3.CardView.Elevated"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="4dp"
+                    app:layout_flexBasisPercent="48%" />
+            </com.google.android.flexbox.FlexboxLayout>
+
+            <TextView
+                android:id="@+id/weather_updating"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginTop="8dp"
+                android:drawablePadding="8dp"
+                android:gravity="center"
+                android:text="@string/updating_weather"
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                android:visibility="gone"
+                app:drawableSize="12dp"
+                app:drawableStartCompat="@drawable/ic_update"
+                app:drawableTint="?android:textColorSecondary"
+                tools:visibility="visible" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 
     <com.kylecorry.trail_sense.shared.views.PlayBarView
         android:id="@+id/weather_play_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
         android:tag="@string/tag_play_bar"
         app:playBarIcon="@drawable/ic_weather"
         app:playBarTitle="@string/weather_monitor" />

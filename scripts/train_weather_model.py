@@ -12,7 +12,8 @@ in the past hour and 1 to 4 hours ago. Training adds
 copies of each sample as a phone would record it (a short or patchy history, reading noise, a calibration offset and
 pressure jumps) and copies with only a logged sky and no pressure.
 
-Outputs: precipitation, storm and wind in the next 3 hours or starting in 3 to 12 hours, thunderstorm in 12 hours,
+Outputs: precipitation, storm and wind in only the next 3 hours, in both the next 3 hours and 3 to 12 hours, or in
+only 3 to 12 hours, thunderstorm in 12 hours,
 precipitation in 12 to 24 hours, clear or overcast sky in the next 3 hours and in 12 to 24 hours, and whether the
 precipitation is mostly snow. Outputs that can't happen together share a softmax with a "none" case; the rest are
 sigmoids.
@@ -141,8 +142,8 @@ def load_rows():
                 solar_hour=(t.hour + t.minute / 60 + longitude / 15) % 24,
                 **{f"{window}_sky": logged_sky(sky_reports, sky_times, t, *hours)
                    for window, hours in LOGGED_SKY_WINDOWS.items()},
-                **{f"{name}_next_3h": any(flags[i0:i3]) for name, flags in events},
-                **{f"{name}_3h_to_12h": not any(flags[i0:i3]) and any(flags[i3:i12]) for name, flags in events},
+                **{f"{name}_{window}": label for name, flags in events
+                   for window, label in event_windows(any(flags[i0:i3]), any(flags[i3:i12])).items()},
                 **{f"{name}_next_3h": majority(flags[i0:i3]) for name, flags in skies},
                 thunderstorm_next_12h=any(thunder[i0:i12]), precipitation_12h_to_24h=any(wet[i12:i24]), clear_12h_to_24h=majority(clear[i12:i24]),
                 overcast_12h_to_24h=majority(overcast[i12:i24]),
@@ -150,6 +151,11 @@ def load_rows():
                 snow_12h_to_24h=mostly_frozen(wet[i12:i24], frozen[i12:i24]),
             ))
     return rows
+
+
+def event_windows(soon, later):
+    return {"next_3h_only": soon and not later, "next_3h_and_3h_to_12h": soon and later,
+            "3h_to_12h_only": later and not soon}
 
 
 def logged_sky(reports, report_times, t, newest_hours, oldest_hours):
@@ -284,12 +290,18 @@ FEATURES = ["pressure_from_standard"] + DIFFERENCES + ["has_pressure", "pressure
     f"{window}_{name}" for window in LOGGED_SKY_WINDOWS
     for name in ["clear"] + [name.lower() for name in CLOUD_TYPES]]
 EVENTS = ("precipitation", "storm", "wind")
-CONDITIONS = [f"{name}_{window}" for window in ("next_3h", "3h_to_12h") for name in EVENTS] + [
+EVENT_WINDOWS = ("next_3h_only", "next_3h_and_3h_to_12h", "3h_to_12h_only")
+OTHER_CONDITIONS = [
     "clear_next_3h", "overcast_next_3h", "thunderstorm_next_12h", "precipitation_12h_to_24h", "clear_12h_to_24h",
     "overcast_12h_to_24h", "snow_next_12h", "snow_12h_to_24h"]
+CONDITIONS = [f"{name}_{window}" for window in EVENT_WINDOWS for name in EVENTS] + OTHER_CONDITIONS
 # Each group is a softmax over its outputs and the implicit case where none of them happen
-SOFTMAX_GROUPS = [[f"{name}_next_3h", f"{name}_3h_to_12h"] for name in EVENTS] + [
+SOFTMAX_GROUPS = [[f"{name}_{window}" for window in EVENT_WINDOWS] for name in EVENTS] + [
     ["clear_next_3h", "overcast_next_3h"], ["clear_12h_to_24h", "overcast_12h_to_24h"]]
+EVENT_WINDOW_PARTS = {"next_3h": ("next_3h_only", "next_3h_and_3h_to_12h"),
+                      "3h_to_12h": ("next_3h_and_3h_to_12h", "3h_to_12h_only"),
+                      "next_12h": EVENT_WINDOWS}
+DERIVED = [f"{name}_{window}" for window in EVENT_WINDOW_PARTS for name in EVENTS] + OTHER_CONDITIONS
 GROUP_COLUMNS = [[CONDITIONS.index(c) for c in group] for group in SOFTMAX_GROUPS]
 SIGMOID_COLUMNS = [j for j in range(len(CONDITIONS)) if not any(j in group for group in GROUP_COLUMNS)]
 # The outputs the app compares to a threshold; the sky is the likeliest of clear, overcast and neither instead
@@ -309,6 +321,21 @@ FOLDS = 5
 SEED = 0
 # WHY: Hurricane event stations repeat the site of a normal station, so they must be held out together
 SITES = {"MSY_IDA_2021": "MSY"}
+
+
+def derive(values, known=None):
+    """The outputs in DERIVED order, summing an event's outputs for each window. Labels sum the same way because an
+    event's outputs can't both happen. With known, a window is known where all of its outputs are."""
+    columns, known_columns = [], []
+    for name in DERIVED:
+        event, _, window = name.partition("_")
+        parts = [CONDITIONS.index(f"{event}_{part}") for part in EVENT_WINDOW_PARTS[window]] \
+            if event in EVENTS and window in EVENT_WINDOW_PARTS else [CONDITIONS.index(name)]
+        columns.append(values[:, parts].sum(1))
+        if known is not None:
+            known_columns.append(known[:, parts].all(1))
+    derived = np.column_stack(columns)
+    return derived if known is None else (derived, np.column_stack(known_columns))
 
 
 def activate(logits):
@@ -446,71 +473,47 @@ def threshold_for_share(probability, share):
 
 
 def forecast_chance(probability, name):
-    """The chance of an output, or for an event's "<name>_next_12h" the sum of its two outputs, which can't both happen"""
-    event = name.removesuffix("_next_12h")
-    if event in EVENTS:
-        return probability[:, CONDITIONS.index(f"{event}_next_3h")] + probability[:, CONDITIONS.index(f"{event}_3h_to_12h")]
-    return probability[:, CONDITIONS.index(name)]
+    """The chance of a DERIVED output"""
+    return probability[:, DERIVED.index(name)]
 
 
 def forecast_label(Y, known, name):
-    """Whether an output or an event's "<name>_next_12h" happened, and where that is known"""
-    event = name.removesuffix("_next_12h")
-    if event in EVENTS:
-        soon, later = CONDITIONS.index(f"{event}_next_3h"), CONDITIONS.index(f"{event}_3h_to_12h")
-        return (Y[:, soon] > 0) | (Y[:, later] > 0), known[:, soon]
-    j = CONDITIONS.index(name)
+    """Whether a DERIVED output happened, and where that is known"""
+    j = DERIVED.index(name)
     return Y[:, j] > 0, known[:, j]
 
 
-def later_gates(probability, thresholds):
-    """For each event's 3 to 12 hour output, the samples where the app looks at it: the next 3 hours output says no"""
-    return {f"{name}_3h_to_12h": probability[:, CONDITIONS.index(f"{name}_next_3h")] < thresholds[f"{name}_next_3h"]
-            for name in EVENTS}
-
-
 def best_thresholds(probability, Y, known):
-    """Thresholds that maximize HSS, with a 3 to 12 hour output's tuned on the samples where the app looks at it"""
+    """Thresholds that maximize HSS"""
     thresholds = {}
     for name in FORECASTS:
-        j = CONDITIONS.index(name)
+        j = DERIVED.index(name)
         thresholds[name] = best_threshold(probability[known[:, j], j], Y[known[:, j], j] > 0)
-    for name, gate in later_gates(probability, thresholds).items():
-        j = CONDITIONS.index(name)
-        thresholds[name] = best_threshold(np.where(gate, probability[:, j], -1.0)[known[:, j]], Y[known[:, j], j] > 0)
     return thresholds
 
 
 def sensitivity_thresholds(probability, known, medium):
-    """For each sensitivity, thresholds that forecast each sensitive output its rate times as often as Medium, with a
-    3 to 12 hour output's threshold picked after that sensitivity's next 3 hours thresholds decide when it is used"""
+    """For each sensitivity, thresholds that forecast each sensitive output its rate times as often as Medium"""
     medium_forecast = forecast(probability, medium)
     levels = {"medium": medium}
     for level, rate in SENSITIVITY_RATES.items():
         thresholds = dict(medium)
-        for name in [n for n in SENSITIVE_FORECASTS if "3h_to_12h" not in n]:
-            j = CONDITIONS.index(name)
+        for name in SENSITIVE_FORECASTS:
+            j = DERIVED.index(name)
             share = medium_forecast[known[:, j], j].mean() * rate
             thresholds[name] = threshold_for_share(probability[known[:, j], j], share)
-        for name, gate in later_gates(probability, thresholds).items():
-            j = CONDITIONS.index(name)
-            gated = known[:, j] & gate
-            share = medium_forecast[known[:, j], j].sum() * rate / max(gated.sum(), 1)
-            thresholds[name] = threshold_for_share(probability[gated, j], share)
         levels[level] = thresholds
     return levels
 
 
 def forecast(probability, thresholds):
-    """What the app shows for each output: an output at its threshold, with a 3 to 12 hour output only when its next 3
-    hours output says no, and the likeliest sky of clear, overcast and neither"""
+    """What the app shows for each DERIVED output: an output at its threshold, and the likeliest sky of clear, overcast
+    and neither"""
     predicted = np.zeros(probability.shape, bool)
     for name in FORECASTS:
-        predicted[:, CONDITIONS.index(name)] = probability[:, CONDITIONS.index(name)] >= thresholds[name]
-    for name, gate in later_gates(probability, thresholds).items():
-        predicted[:, CONDITIONS.index(name)] &= gate
+        predicted[:, DERIVED.index(name)] = probability[:, DERIVED.index(name)] >= thresholds[name]
     for clear, overcast in SKIES:
-        c, o = CONDITIONS.index(clear), CONDITIONS.index(overcast)
+        c, o = DERIVED.index(clear), DERIVED.index(overcast)
         likeliest = np.argmax(np.column_stack([1 - probability[:, c] - probability[:, o], probability[:, c],
                                                probability[:, o]]), 1)
         predicted[:, c] = likeliest == 1
@@ -521,8 +524,8 @@ def forecast(probability, thresholds):
 def forecast_shown(predicted, name):
     event = name.removesuffix("_next_12h")
     if event in EVENTS:
-        return predicted[:, CONDITIONS.index(f"{event}_next_3h")] | predicted[:, CONDITIONS.index(f"{event}_3h_to_12h")]
-    return predicted[:, CONDITIONS.index(name)]
+        return predicted[:, DERIVED.index(f"{event}_next_3h")] | predicted[:, DERIVED.index(f"{event}_3h_to_12h")]
+    return predicted[:, DERIVED.index(name)]
 
 
 def storm_chance(probability):
@@ -530,7 +533,7 @@ def storm_chance(probability):
 
 
 def storm_happened(Y):
-    return forecast_label(Y, np.ones(Y.shape, bool), "storm_next_12h")[0]
+    return Y[:, DERIVED.index("storm_next_12h")] > 0
 
 
 def storm_alert_thresholds(probability, Y):
@@ -622,10 +625,16 @@ def write_golden(network, X):
 
 
 def held_out_predictions(fold_networks, X, fold):
+    """The DERIVED chances from the networks that didn't train on each sample's fold"""
     probability = np.zeros((len(X), len(CONDITIONS)))
     for k, fold_network in enumerate(fold_networks):
         probability[fold == k] = fold_network.predict(X[fold == k])
-    return probability
+    return derive(probability)
+
+
+def reported_conditions():
+    """The DERIVED outputs the app forecasts on their own, without an event's next 12 hours"""
+    return [(j, c) for j, c in enumerate(DERIVED) if not c.endswith("_next_12h") or c.removesuffix("_next_12h") not in EVENTS]
 
 
 def report(name, held_out, Y, known, fold, stations):
@@ -635,7 +644,7 @@ def report(name, held_out, Y, known, fold, stations):
         predicted[fold == k] = forecast(held_out[fold == k], best_thresholds(held_out[other], Y[other], known[other]))
     print(name, flush=True)
     evaluated = lambda valid: [valid & (stations == s) for s in sorted(set(stations)) if (valid & (stations == s)).sum() > 100]
-    for j, condition in enumerate(CONDITIONS):
+    for j, condition in reported_conditions():
         valid, observed = known[:, j], Y[:, j] > 0
         station_hss = [hss(predicted[m, j], observed[m]) for m in evaluated(valid)]
         station_bss = [brier_skill_score(held_out[m, j], observed[m]) for m in evaluated(valid)]
@@ -655,14 +664,14 @@ def report(name, held_out, Y, known, fold, stations):
 def report_with_thresholds(name, probability, held_out, Y, known, fold, rows):
     """Pooled scores of probability on rows, forecast with the thresholds the app uses, which are chosen on the held
     out forecasts with pressure of the other folds"""
-    predicted = np.zeros((rows.sum(), len(CONDITIONS)), bool)
+    predicted = np.zeros((rows.sum(), len(DERIVED)), bool)
     row_fold = fold[rows]
     for k in range(FOLDS):
         other = fold != k
         predicted[row_fold == k] = forecast(probability[row_fold == k],
                                             best_thresholds(held_out[other], Y[other], known[other]))
     print(name, flush=True)
-    for j, condition in enumerate(CONDITIONS):
+    for j, condition in reported_conditions():
         valid = known[rows, j]
         observed = Y[rows, j][valid] > 0
         hits = (predicted[valid, j] & observed).sum()
@@ -702,7 +711,7 @@ def report_snow_rule(rows, Y, known):
     """The rule the network replaced: snow when the climate's mean daily temperature is at or below freezing"""
     mean_temperature = np.array([(r["low"] + r["high"]) / 2 for r in rows])
     for condition in ("snow_next_12h", "snow_12h_to_24h"):
-        j = CONDITIONS.index(condition)
+        j = DERIVED.index(condition)
         valid = known[:, j]
         print(f"  {condition} freezing rule: pooled HSS {hss(mean_temperature[valid] <= 0, Y[valid, j] > 0):.3f}")
 
@@ -756,6 +765,7 @@ def main():
     perturbed_terms = features(rows, perturbed_histories(histories, np.random.default_rng(SEED + 1)), unlogged)
     X_perturbed = np.column_stack([perturbed_terms[n] for n in FEATURES])
 
+    Y, known = derive(Y, known)
     held_out = held_out_predictions(fold_networks, X, fold)
     report("Station readings", held_out, Y, known, fold, stations)
     report("Station readings with phone noise, calibration offset and jumps",

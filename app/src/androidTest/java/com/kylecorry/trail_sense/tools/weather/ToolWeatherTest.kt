@@ -41,7 +41,7 @@ class ToolWeatherTest : ToolTestBase(Tools.WEATHER) {
             hasText("Updating weather")
         }
 
-        hasText(R.id.weather_title) {
+        hasText(R.id.forecast_condition) {
             it == string(R.string.weather_no_change) ||
                     it == string(R.string.weather_overcast) ||
                     it == string(R.string.weather_clear)
@@ -50,28 +50,26 @@ class ToolWeatherTest : ToolTestBase(Tools.WEATHER) {
         waitFor(15000) {
             // The readings may still be loading while scrolling
             scrollToStart()
-            scrollUntil { hasText(string(R.string.pressure)) }
+            scrollUntil { isVisible(R.id.pressure_value) }
         }
         hasText(Regex("\\d+(\\.\\d+)? in"))
 
         optional {
-            hasText(string(R.string.temperature))
-            hasText(string(R.string.historic_temperature_years, 30))
+            scrollUntil { hasText(string(R.string.temperature)) }
             hasText(Regex("\\d+(\\.\\d+)? °F"))
+            hasText(Regex("Typical \\d+(\\.\\d+)? °F to \\d+(\\.\\d+)? °F"))
         }
 
-        optional {
-            hasText(string(R.string.temperature_high_low))
-            hasText(Regex("\\d+(\\.\\d+)? °F / \\d+(\\.\\d+)? °F"))
-        }
-
-        scrollUntil { hasText(string(R.string.last_updated)) }
+        scrollToStart()
+        scrollUntil { isVisible(R.id.forecast_footer) }
+        hasText(R.id.forecast_footer, Regex("Updated .+ ago"))
         scrollToStart()
 
-        isVisible(R.id.chart)
+        scrollUntil { isVisible(R.id.chart) }
 
         optional {
-            click(string(R.string.temperature_high_low))
+            scrollUntil { hasText(Regex("Typical .+")) }
+            click(Regex("Typical .+"))
             hasText(string(R.string.next_24_hours))
             isVisible(R.id.chart)
             clickOk()
@@ -164,20 +162,19 @@ class ToolWeatherTest : ToolTestBase(Tools.WEATHER) {
     fun rapidlyFallingPressureShowsAStormAlert() {
         openWithPressureTrend(1020f, 1010f, Duration.ofHours(3))
 
-        hasText(R.id.weather_title) {
+        hasText(R.id.forecast_condition) {
             it.startsWith(string(R.string.weather_storm)) ||
                     it.startsWith(string(R.string.precipitation_rain)) ||
                     it.startsWith(string(R.string.precipitation_snow))
         }
-        hasText(R.id.weather_title, string(R.string.weather_within_hours, 3))
-        hasTendency(-10f)
-        hasText("1010.0 hPa", exact = true)
-
-        hasText(string(R.string.alerts), exact = true)
-        hasText(string(R.string.weather_storm))
-        click(string(R.string.alerts), exact = true)
+        hasText(R.id.forecast_arrival, string(R.string.weather_within_hours, 3), ignoreCase = true)
+        hasText(R.id.forecast_alerts, string(R.string.weather_storm))
+        click(R.id.alert_title)
         hasText(string(R.string.weather_alert_storm_description))
         clickOk()
+
+        hasTendency(-10f)
+        hasText("1010.0 hPa", exact = true)
     }
 
     @Test
@@ -199,7 +196,7 @@ class ToolWeatherTest : ToolTestBase(Tools.WEATHER) {
             interval = Duration.ofMinutes(1)
         )
 
-        hasText(R.id.weather_title, string(R.string.weather_no_change))
+        hasText(R.id.forecast_condition, string(R.string.weather_no_change))
         doesNotHaveText(string(R.string.weather_storm), waitForTime = 0)
     }
 
@@ -207,20 +204,20 @@ class ToolWeatherTest : ToolTestBase(Tools.WEATHER) {
     fun pressureIsConvertedToTheSelectedUnits() {
         openWithPressureTrend(1013.25f, 1013.25f, Duration.ofHours(6), units = "in")
 
-        hasText(Regex("29\\.92 in"))
+        scrollUntil { hasText(Regex("29\\.92 in")) }
     }
 
     @Test
     fun pressureHistoryIsCharted() {
         openWithPressureTrend(1018f, 1012f, Duration.ofHours(6))
 
-        isVisible(R.id.chart)
+        scrollUntil { isVisible(R.id.chart) }
     }
 
     // WHY: The forecast removes the daily pressure tide, which shifts the tendency by up to about 0.2 hPa at Tromsø depending on the time of day
     private fun hasTendency(hpa: Float) {
         val accepted = (-TENDENCY_TOLERANCE_HUNDREDTHS..TENDENCY_TOLERANCE_HUNDREDTHS).map { "%.2f hPa / 3h".format(hpa + it / 100f) }.distinct()
-        hasText(Regex(accepted.joinToString("|") { Regex.escape(it) }), exact = true)
+        scrollUntil { hasText(Regex(accepted.joinToString("|") { Regex.escape(it) }), exact = true) }
     }
 
     private fun setPressureUnits(units: String) {

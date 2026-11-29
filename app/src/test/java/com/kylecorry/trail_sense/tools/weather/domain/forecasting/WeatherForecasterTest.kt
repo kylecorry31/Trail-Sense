@@ -303,7 +303,7 @@ internal class WeatherForecasterTest {
         val probabilities = weather.probabilities
         assertTrue(WeatherCondition.Precipitation in probabilities)
         assertTrue(probabilities.values.all { it in 0f..1f })
-        assertTrue(probabilities.getValue(WeatherCondition.Rain) < probabilities.getValue(WeatherCondition.Precipitation))
+        assertEquals(probabilities.getValue(WeatherCondition.Precipitation), probabilities.getValue(WeatherCondition.Rain))
     }
 
     @Test

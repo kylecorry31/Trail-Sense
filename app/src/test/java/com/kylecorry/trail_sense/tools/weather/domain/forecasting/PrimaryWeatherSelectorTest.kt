@@ -2,6 +2,7 @@ package com.kylecorry.trail_sense.tools.weather.domain.forecasting
 
 import com.kylecorry.sol.science.meteorology.WeatherCondition
 import com.kylecorry.trail_sense.tools.weather.domain.ForecastCondition
+import com.kylecorry.trail_sense.tools.weather.domain.RelativeArrivalTime
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -22,16 +23,15 @@ internal class PrimaryWeatherSelectorTest {
     }
 
     @Test
-    fun aSlightChanceOfSnowUnderAnOvercastSkyIsSecondary() {
+    fun aChanceOfPrecipitationUnderALikelierOvercastSkyIsSecondary() {
         val conditions = listOf(
             ForecastCondition(WeatherCondition.Overcast, 0.67f),
-            ForecastCondition(WeatherCondition.Precipitation, 0.38f, relativeProbability = 1.34f),
-            ForecastCondition(WeatherCondition.Snow, 0.18f, relativeProbability = 0.65f)
+            ForecastCondition(WeatherCondition.Precipitation, 0.38f, relativeProbability = 1.34f)
         )
         val selector = PrimaryWeatherSelector()
 
         assertEquals(WeatherCondition.Overcast, selector.getWeather(conditions))
-        assertEquals(WeatherCondition.Snow, selector.getSecondary(conditions)?.condition)
+        assertEquals(WeatherCondition.Precipitation, selector.getSecondary(conditions)?.condition)
     }
 
     @Test
@@ -43,6 +43,41 @@ internal class PrimaryWeatherSelectorTest {
         )
 
         assertNull(PrimaryWeatherSelector().getSecondary(conditions))
+    }
+
+    @Test
+    fun theOtherEventsAreLikeliestFirstWithoutThePrimaryOrSky() {
+        val overcast = ForecastCondition(WeatherCondition.Overcast, 0.67f)
+        val wind = ForecastCondition(WeatherCondition.Wind, 0.27f, relativeProbability = 1.69f)
+        val snow = ForecastCondition(WeatherCondition.Snow, 0.18f, relativeProbability = 0.65f)
+        val conditions = listOf(
+            overcast,
+            ForecastCondition(WeatherCondition.Precipitation, 0.38f, relativeProbability = 1.34f),
+            wind,
+            snow
+        )
+
+        assertEquals(listOf(wind, snow), PrimaryWeatherSelector().getOtherEvents(conditions))
+    }
+
+    @Test
+    fun theOtherEventsAreSortedByChanceNotImportance() {
+        val wind = ForecastCondition(WeatherCondition.Wind, 0.2f, relativeProbability = 2f)
+        val precipitation = ForecastCondition(WeatherCondition.Precipitation, 0.3f, relativeProbability = 1.1f)
+        val conditions = listOf(ForecastCondition(WeatherCondition.Overcast, 0.7f), wind, precipitation)
+
+        assertEquals(listOf(precipitation, wind), PrimaryWeatherSelector().getOtherEvents(conditions))
+    }
+
+    @Test
+    fun anEventInBothWindowsIsPrimaryInTheFirstAndOtherInTheSecond() {
+        val soonRain = ForecastCondition(WeatherCondition.Rain, 0.6f, RelativeArrivalTime.Soon, 2f)
+        val laterRain = ForecastCondition(WeatherCondition.Rain, 0.7f, RelativeArrivalTime.Later, 2.1f)
+        val conditions = listOf(ForecastCondition(WeatherCondition.Overcast, 0.5f), laterRain, soonRain)
+        val selector = PrimaryWeatherSelector()
+
+        assertEquals(soonRain, selector.getPrimary(conditions))
+        assertEquals(listOf(laterRain), selector.getOtherEvents(conditions))
     }
 
     companion object {
@@ -69,6 +104,14 @@ internal class PrimaryWeatherSelectorTest {
                 ),
                 Arguments.of(
                     listOf(sky(WeatherCondition.Overcast, 0.6f), event(WeatherCondition.Rain, 0.45f, 1.6f)),
+                    WeatherCondition.Overcast
+                ),
+                Arguments.of(
+                    listOf(sky(WeatherCondition.Overcast, 0.7f), event(WeatherCondition.Rain, 0.6f, 2f)),
+                    WeatherCondition.Rain
+                ),
+                Arguments.of(
+                    listOf(sky(WeatherCondition.Overcast, 0.4f), event(WeatherCondition.Rain, 0.45f, 1.6f)),
                     WeatherCondition.Rain
                 ),
                 Arguments.of(
