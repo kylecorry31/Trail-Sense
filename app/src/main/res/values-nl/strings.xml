@@ -1680,4 +1680,8 @@
     <string name="medium">Gemiddeld</string>
     <string name="weather_within_hours" tools:ignore="PluralsCandidate">Binnen %d uur</string>
     <string name="weather_in_hour_range">over %1$d tot %2$d uur</string>
+    <string name="weather_likelihood_slight_chance">Kleine kans</string>
+    <string name="weather_likelihood_possible">Mogelijk</string>
+    <string name="weather_likelihood_likely">Waarschijnlijk</string>
+    <string name="weather_likelihood_arrival">%1$s%2$s</string>
 </resources>
