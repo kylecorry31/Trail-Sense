@@ -21,7 +21,7 @@ $T <group> <cmd> --help   # flags for one command
 | Purpose | Commands |
 | --- | --- |
 | Readiness and targets | `doctor`, `devices`, `grants add\|remove\|list`, `emu start\|stop\|status\|list` |
-| Build and test | `build`, `lint`, `test unit\|android` |
+| Build and test | `build`, `lint`, `test unit\|android`, `gradle-stop` |
 | The app | `app install\|seed\|launch\|kill\|idle\|clear\|restore...`, `open`, `tools`, `perm grant\|revoke\|reset\|list`, `widget` |
 | App state | `pref`, `db` |
 | Fake the world (emulator only) | `env geo`, `env sensor set\|get\|status`, `env display`, `env doze`; `env torch` reads the torch on any device |
@@ -213,6 +213,7 @@ $T env display status ; $T env display reset    # always reset when done
 
 - `$T build [variant...]`
 - `$T lint`: detekt, Android lint with `--android`, or regenerate `app/detekt-baseline.xml` with `--baseline`.
+- `$T gradle-stop`: stop the Gradle daemons (and with them their Kotlin daemons) to free their memory.
 - `$T test unit 'com.kylecorry.trail_sense.tools.beacons*'`. Use the package-qualified name or a `*` wildcard: a bare class name like `Flashlight` finds no tests and Gradle fails.
 - `$T test android com.kylecorry.trail_sense.tools.beacons.ToolBeaconsTest [--timeout 600] [--shard 0/4]`. It pins `ANDROID_SERIAL` to the target, and reports go to `app/build/reports/androidTests/connected`.
 

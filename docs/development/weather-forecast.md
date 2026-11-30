@@ -9,7 +9,7 @@ The weather forecast is a neural network trained on up to a year of hourly obser
 - **History length**: The hours from the oldest reading in the past 48 hours to the latest.
 - **Time**: The solar time of day and the time of year, each as a sine and cosine. The time of year is shifted by half a year in the southern hemisphere.
 - **Location**: The absolute latitude.
-- **Climate**: The historic low and high temperatures for the day, and the log of the historic monthly and annual precipitation.
+- **Climate**: The historic low and high temperatures for the day, the log of the historic monthly and annual precipitation, the historic mean wind for the day (east and north), and the historic mean cloud cover for the day.
 - **Logged clouds**: For the past hour and for 1 to 4 hours ago, whether a clear sky was logged and each cloud type logged.
 
 ## Outputs
@@ -25,8 +25,8 @@ Each output is the probability of a condition:
 A condition is forecast when its probability is above a threshold that maximizes HSS. The forecast sensitivity setting scales how often precipitation, storm, wind and thunderstorm are forecast.
 ## Architecture
 
-- 50 inputs, standardized.
-- Two hidden layers of 28 and 21 ReLU units.
+- 53 inputs, standardized.
+- Two hidden layers of 31 and 26 ReLU units.
 - 17 outputs, with a softmax over outputs that can't happen together.
 
 It is trained with Adam on the cross entropy of each output, with L2 regularization. Training includes copies of each sample with a shorter, thinned and noisy pressure history, as a phone records it, and copies with no pressure history.
@@ -38,16 +38,16 @@ Heidke skill score (HSS) at stations held out of training (5 folds by station). 
 | Condition                 | Pressure, no clouds (station mean) | Pressure, no clouds | Pressure and clouds | Clouds, no pressure |
 |---------------------------|------------------------------------|---------------------|---------------------|---------------------|
 | Precipitation, next 3 h   | 0.16                               | 0.29                | 0.43                | 0.40                |
-| Storm, next 3 h           | 0.10                               | 0.12                | 0.29                | 0.20                |
-| Wind, next 3 h            | 0.14                               | 0.24                | 0.21                | 0.07                |
-| Precipitation, 3 to 12 h  | 0.19                               | 0.31                | 0.36                | 0.34                |
-| Storm, 3 to 12 h          | 0.13                               | 0.17                | 0.19                | 0.16                |
-| Wind, 3 to 12 h           | 0.15                               | 0.26                | 0.24                | 0.10                |
-| Clear, next 3 h           | 0.16                               | 0.26                | 0.57                | 0.57                |
-| Overcast, next 3 h        | 0.14                               | 0.25                | 0.50                | 0.50                |
-| Thunderstorm, next 12 h   | 0.07                               | 0.21                | 0.32                | 0.27                |
-| Precipitation, 12 to 24 h | 0.17                               | 0.30                | 0.32                | 0.30                |
-| Clear, 12 to 24 h         | 0.14                               | 0.27                | 0.39                | 0.39                |
-| Overcast, 12 to 24 h      | 0.13                               | 0.27                | 0.35                | 0.35                |
+| Storm, next 3 h           | 0.10                               | 0.13                | 0.28                | 0.19                |
+| Wind, next 3 h            | 0.13                               | 0.26                | 0.22                | 0.13                |
+| Precipitation, 3 to 12 h  | 0.19                               | 0.32                | 0.36                | 0.34                |
+| Storm, 3 to 12 h          | 0.13                               | 0.18                | 0.19                | 0.17                |
+| Wind, 3 to 12 h           | 0.15                               | 0.29                | 0.26                | 0.15                |
+| Clear, next 3 h           | 0.17                               | 0.28                | 0.57                | 0.57                |
+| Overcast, next 3 h        | 0.15                               | 0.27                | 0.51                | 0.51                |
+| Thunderstorm, next 12 h   | 0.09                               | 0.23                | 0.32                | 0.29                |
+| Precipitation, 12 to 24 h | 0.18                               | 0.31                | 0.33                | 0.31                |
+| Clear, 12 to 24 h         | 0.14                               | 0.28                | 0.39                | 0.39                |
+| Overcast, 12 to 24 h      | 0.13                               | 0.28                | 0.36                | 0.36                |
 | Snow, next 12 h           | 0.26                               | 0.72                | 0.76                | 0.76                |
-| Snow, 12 to 24 h          | 0.25                               | 0.72                | 0.75                | 0.76                |
+| Snow, 12 to 24 h          | 0.24                               | 0.71                | 0.75                | 0.75                |

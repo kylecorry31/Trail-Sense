@@ -631,6 +631,11 @@ def cmd_lint(ctx):
     return Out({"exit_code": code}, code=code)
 
 
+def cmd_gradle_stop(ctx):
+    code = gradle(ctx, ["--stop"])
+    return Out({"exit_code": code}, code=code)
+
+
 def cmd_test_unit(ctx):
     code = gradle(ctx, ["testDebugUnitTest"] + (["--tests", ctx.args.filter, "-PmanualTests"] if ctx.args.filter else []))
     return Out({"exit_code": code, "reports": str(REPO / "app/build/reports/tests/testDebugUnitTest")}, code=code)
@@ -1396,6 +1401,7 @@ def build_parser():
     ln = leaf(top, "lint", cmd_lint, NO_DEVICE_DRY, "detekt, Android lint with --android, or regenerate the detekt baseline with --baseline")
     ln.add_argument("--android", action="store_true")
     ln.add_argument("--baseline", action="store_true", help="regenerate app/detekt-baseline.xml")
+    leaf(top, "gradle-stop", cmd_gradle_stop, NO_DEVICE_DRY, "stop the Gradle daemons to free their memory (for example before a long training run)")
 
     test = group("test", "unit tests on the JVM or instrumented tests on the target")
     tu = leaf(test, "unit", cmd_test_unit, NO_DEVICE_DRY, "JVM unit tests", "example: tsctl test unit '*BeaconNavigatorTest'")

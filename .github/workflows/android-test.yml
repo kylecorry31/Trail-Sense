@@ -41,6 +41,7 @@ jobs:
         id: testing
         uses: reactivecircus/android-emulator-runner@v2.38.0
         continue-on-error: true
+        timeout-minutes: 90
         with:
           api-level: ${{ matrix.api-level }}
           arch: x86_64

@@ -11,7 +11,9 @@ import com.kylecorry.trail_sense.shared.io.FileSubsystem
 import com.kylecorry.trail_sense.test_utils.TestStatistics.assertBias
 import com.kylecorry.trail_sense.test_utils.TestStatistics.assertQuantile
 import com.kylecorry.trail_sense.test_utils.TestStatistics.assertWithin
+import com.kylecorry.trail_sense.tools.climate.infrastructure.cloud.HistoricMonthlyCloudRepo
 import com.kylecorry.trail_sense.tools.climate.infrastructure.temperatures.HistoricMonthlyTemperatureRangeRepo
+import com.kylecorry.trail_sense.tools.climate.infrastructure.wind.HistoricMonthlyWindRepo
 import com.kylecorry.trail_sense.tools.weather.infrastructure.subsystem.WeatherSubsystem
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -115,6 +117,56 @@ internal class WeatherSubsystemTest {
     }
 
     @Test
+    fun monthlyWindModel() = runBlocking {
+        // Reference: the full resolution MERRA-2 monthly mean 10 m wind (m/s) at the precipitation test points, from
+        // generate-wind-test-data.py in the Earth Model project, so this shows the error added by shrinking the model.
+        val errors = mutableListOf<Float>()
+        for (point in loadMonthlyPoints("wind_tests/points.csv")) {
+            val actual = HistoricMonthlyWindRepo.getMonthlyWind(point.location)
+            Month.entries.forEachIndexed { i, month ->
+                errors.add(actual[month]!!.x - point.values[i])
+                errors.add(actual[month]!!.y - point.values[i + 12])
+            }
+        }
+
+        assertQuantile(errors, 0.17f, 0.5f, "Wind")
+        assertQuantile(errors, 0.45f, 0.9f, "Wind")
+        assertQuantile(errors, 0.8f, 0.99f, "Wind")
+        assertWithin(errors, 0.5f, 0.95f, "Wind")
+        assertBias(errors, 0.04f, "Wind")
+    }
+
+    @Test
+    fun monthlyCloudModel() = runBlocking {
+        // Reference: the full resolution MERRA-2 monthly mean cloud cover (0 to 1) at the precipitation test points, from
+        // generate-cloud-test-data.py in the Earth Model project, so this shows the error added by shrinking the model.
+        val errors = mutableListOf<Float>()
+        for (point in loadMonthlyPoints("cloud_tests/points.csv")) {
+            val actual = HistoricMonthlyCloudRepo.getMonthlyCloudCover(point.location)
+            Month.entries.forEachIndexed { i, month ->
+                errors.add(actual[month]!! - point.values[i])
+            }
+        }
+
+        assertQuantile(errors, 0.014f, 0.5f, "Cloud")
+        assertQuantile(errors, 0.04f, 0.9f, "Cloud")
+        assertQuantile(errors, 0.08f, 0.99f, "Cloud")
+        assertWithin(errors, 0.05f, 0.95f, "Cloud")
+        assertBias(errors, 0.005f, "Cloud")
+    }
+
+    private fun loadMonthlyPoints(file: String): List<MonthlyPoint> {
+        val assets = InstrumentationRegistry.getInstrumentation().context.assets
+        return assets.open(file).bufferedReader().readLines()
+            .drop(1)
+            .filter { it.isNotBlank() }
+            .map { line ->
+                val row = line.split(",")
+                MonthlyPoint(Coordinate(row[0].toDouble(), row[1].toDouble()), row.drop(2).map { it.toFloat() })
+            }
+    }
+
+    @Test
     fun precipitation() = runBlocking {
         // Reference: the full resolution ERA5 precipitation (in mm) at 100 points in hiking areas and across the land
         // of the world, from generate-precipitation-test-data.py in the Earth Model project, so this shows the error
@@ -171,6 +223,11 @@ internal class WeatherSubsystemTest {
         val location: Coordinate,
         val highs: List<Float>,
         val lows: List<Float>
+    )
+
+    private class MonthlyPoint(
+        val location: Coordinate,
+        val values: List<Float>
     )
 
     private class PrecipitationPoint(

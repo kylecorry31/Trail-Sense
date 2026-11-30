@@ -1,6 +1,7 @@
 package com.kylecorry.trail_sense.tools.weather.domain.forecasting
 
 import com.kylecorry.sol.math.Range
+import com.kylecorry.sol.math.Vector2
 import com.kylecorry.sol.science.meteorology.Meteorology
 import com.kylecorry.sol.science.meteorology.PressureCharacteristic
 import com.kylecorry.sol.science.meteorology.WeatherCondition
@@ -499,7 +500,9 @@ internal class WeatherForecasterTest {
     private fun climate(monthlyPrecipitationMm: Float, low: Float = 10f, high: Float = 20f): LocalClimate {
         return LocalClimate(
             Month.entries.associateWith { Distance.from(monthlyPrecipitationMm, DistanceUnits.Millimeters) },
-            Range(Temperature.celsius(low), Temperature.celsius(high))
+            Range(Temperature.celsius(low), Temperature.celsius(high)),
+            temperatePrevailingWind,
+            TEMPERATE_CLOUD_COVER
         )
     }
 
@@ -534,6 +537,8 @@ internal class WeatherForecasterTest {
     companion object {
         private val polarLocation = Coordinate(90.0, 0.0)
         private val temperateLocation = Coordinate(42.0, -71.0)
+        private val temperatePrevailingWind = Vector2(2f, 0.5f)
+        private const val TEMPERATE_CLOUD_COVER = 0.6f
         private val subtropicalNorthLocation = Coordinate(29.9, -90.1)
         private val subtropicalSouthLocation = Coordinate(-27.5, 153.0)
         private const val DRY_MONTHLY_PRECIPITATION_MM = 40f

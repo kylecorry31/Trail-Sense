@@ -317,9 +317,12 @@ class WeatherSubsystem private constructor(private val context: Context) : IWeat
         temperatureService: ITemperatureService
     ): LocalClimate? {
         return try {
+            val today = LocalDate.now()
             LocalClimate(
                 getMonthlyPrecipitation(location),
-                temperatureService.getTemperatureRange(LocalDate.now())
+                temperatureService.getTemperatureRange(today),
+                climate.getPrevailingWind(location, today),
+                climate.getCloudCover(location, today)
             )
         } catch (e: CancellationException) {
             throw e

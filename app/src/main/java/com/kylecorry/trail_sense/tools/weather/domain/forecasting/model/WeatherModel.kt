@@ -171,7 +171,10 @@ internal class WeatherModel(
             "low_temperature" to climate.dailyTemperatures.start.celsius().value,
             "high_temperature" to climate.dailyTemperatures.end.celsius().value,
             "log_monthly_precipitation" to ln(1 + monthPrecipitation),
-            "log_annual_precipitation" to ln(1 + annualPrecipitation)
+            "log_annual_precipitation" to ln(1 + annualPrecipitation),
+            "prevailing_wind_east" to climate.prevailingWind.x,
+            "prevailing_wind_north" to climate.prevailingWind.y,
+            "cloud_cover" to climate.cloudCover
         )
     }
 
