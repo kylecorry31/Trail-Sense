@@ -1699,4 +1699,20 @@
     <string name="use_app_theme_for_widgets">Utiliser le thème de l\'application pour les widgets</string>
     <string name="use_app_theme_for_widgets_summary">Les widgets reprennent les paramètres de couleurs dynamiques de l\'application au lieu d\'utiliser systématiquement les couleurs du système</string>
     <string name="pref_show_zoom_buttons_title">Afficher les boutons de zoom</string>
+    <string name="pressure_6_hours">6 heures</string>
+    <string name="weather_hour_range">%1$d à %2$d heures</string>
+    <string name="weather_monitor_off_banner">Le suivi météo est désactivé. Les prévisions ne seront pas mises à jour en arrière-plan.</string>
+    <string name="turn_on">Activer</string>
+    <string name="weather_based_on_readings">Sur la base de %s relevés</string>
+    <string name="weather_updated_time_ago">Mis à jour il y a %s</string>
+    <string name="weather_not_enough_history">Enregistrement de la pression. Les prévisions nécessitent %s mesures.</string>
+    <string name="typical_temperature_range">Exemple : %1$s à %2$s</string>
+    <string name="dew_point_value">Point de rosée %s</string>
+    <string name="seen_time_ago">Vu il y a %s</string>
+    <string name="pressure_system_value">Système de pression : %s</string>
+    <string name="pressure_falling_fast">Chute vertigineuse</string>
+    <string name="pressure_falling">Chute</string>
+    <string name="pressure_steady">Stable</string>
+    <string name="pressure_rising">En hausse</string>
+    <string name="pressure_rising_fast">En progression rapide</string>
 </resources>
