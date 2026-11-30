@@ -35,6 +35,19 @@ class ToolClimateTest : ToolTestBase(Tools.CLIMATE, Coordinate(42.0, -72.0)) {
     }
 
     @Test
+    fun showsTheWindAndCloudCoverForADate() {
+        selectLocationAndDate()
+
+        scrollUntil {
+            hasText("Wind: 1.1 mph from SW")
+        }
+
+        scrollUntil {
+            hasText("Cloud cover: 42%")
+        }
+    }
+
+    @Test
     fun showsTheClimateZoneAndEcologyForADate() {
         selectLocationAndDate()
 
