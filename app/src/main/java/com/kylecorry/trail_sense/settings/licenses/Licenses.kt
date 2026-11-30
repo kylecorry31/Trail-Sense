@@ -399,7 +399,11 @@ F. Point of Contact: Any Recipient contact with Government Agency is to be direc
             "MERRA-2",
             "https://disc.gsfc.nasa.gov/datasets/M2SMNXSLV_5.12.4/summary?keywords=statM_2d_slv_Nx"
         ) {
-            """Global Modeling and Assimilation Office (GMAO) (2015), MERRA-2 statM_2d_slv_Nx: 2d,Monthly,Aggregated Statistics,Single-Level,Assimilation,Single-Level Diagnostics V5.12.4, Greenbelt, MD, USA, Goddard Earth Sciences Data and Information Services Center (GES DISC), Accessed: 2023-05-22, 10.5067/KVIMOMCUO83U"""
+            """Global Modeling and Assimilation Office (GMAO) (2015), MERRA-2 statM_2d_slv_Nx: 2d,Monthly,Aggregated Statistics,Single-Level,Assimilation,Single-Level Diagnostics V5.12.4, Greenbelt, MD, USA, Goddard Earth Sciences Data and Information Services Center (GES DISC), Accessed: 2023-05-22, 10.5067/KVIMOMCUO83U
+
+Global Modeling and Assimilation Office (GMAO) (2015), MERRA-2 tavgM_2d_slv_Nx: 2d,Monthly mean,Time-Averaged,Single-Level,Assimilation,Single-Level Diagnostics V5.12.4, Greenbelt, MD, USA, Goddard Earth Sciences Data and Information Services Center (GES DISC), Accessed: 2026-11-30, 10.5067/AP1B0BA5PD2K
+
+Global Modeling and Assimilation Office (GMAO) (2015), MERRA-2 tavgM_2d_rad_Nx: 2d,Monthly mean,Time-Averaged,Single-Level,Assimilation,Radiation Diagnostics V5.12.4, Greenbelt, MD, USA, Goddard Earth Sciences Data and Information Services Center (GES DISC), Accessed: 2026-11-30, 10.5067/OU3HJDS973O0"""
         },
         Library(
             "ERA5",
@@ -408,6 +412,18 @@ F. Point of Contact: Any Recipient contact with Government Agency is to be direc
             """Contains modified Copernicus Climate Change Service information 1991 - 2020. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains.
 
 Hersbach, H., Bell, B., Berrisford, P., Biavati, G., Horányi, A., Muñoz Sabater, J., Nicolas, J., Peubey, C., Radu, R., Rozum, I., Schepers, D., Simmons, A., Soci, C., Dee, D., Thépaut, J-N. (2023): ERA5 monthly averaged data on pressure levels from 1940 to present. Copernicus Climate Change Service (C3S) Climate Data Store (CDS), DOI: 10.24381/cds.6860a573 (Accessed on 17-NOV-2023)"""
+        },
+        Library(
+            "NOAA Integrated Surface Database",
+            "https://registry.opendata.aws/noaa-isd"
+        ) {
+            """NOAA Integrated Surface Database (ISD) was accessed on 2026-11-29 from https://registry.opendata.aws/noaa-isd."""
+        },
+        Library(
+            "Iowa Environmental Mesonet",
+            "https://mesonet.agron.iastate.edu"
+        ) {
+            """ASOS weather observations from the Iowa Environmental Mesonet of Iowa State University (https://mesonet.agron.iastate.edu), accessed on 2026-11-29."""
         },
         Library(
             "EOT20",
