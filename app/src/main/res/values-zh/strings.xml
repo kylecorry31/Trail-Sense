@@ -1681,4 +1681,6 @@
     <string name="pressure_steady">平稳</string>
     <string name="pressure_rising">上升</string>
     <string name="pressure_rising_fast">快速上升</string>
+    <string name="climate_wind_amount">风：来自 %2$s 的 %1$s</string>
+    <string name="climate_cloud_cover_amount">云层覆盖：%s</string>
 </resources>
