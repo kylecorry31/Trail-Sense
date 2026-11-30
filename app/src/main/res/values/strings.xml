@@ -1804,6 +1804,8 @@
     <string name="speed">Speed</string>
     <string name="climate_temperature_amount">Temperature: %s</string>
     <string name="climate_precipitation_amount">Precipitation: %s monthly total</string>
+    <string name="climate_wind_amount">Wind: %1$s from %2$s</string>
+    <string name="climate_cloud_cover_amount">Cloud cover: %s</string>
     <string name="source_era5">Source: ERA5</string>
     <string name="source_merra_2">Source: MERRA-2</string>
     <string name="climate_tropical_monsoon">Tropical monsoon</string>
