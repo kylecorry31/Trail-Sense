@@ -27,6 +27,7 @@
     <ID>ConstructorParameterNaming:DigitalElevationModelLoader.kt:DigitalElevationModelIndex$val has_water_mask: Boolean? = null</ID>
     <ID>ConstructorParameterNaming:DigitalElevationModelLoader.kt:DigitalElevationModelIndex$val resolution_arc_seconds: Int</ID>
     <ID>CyclomaticComplexMethod:AstronomyGuidanceTargetPicker.kt:AstronomyGuidanceTargetPicker$private suspend fun getGuidanceOptions: List&lt;AstronomyGuidanceOption&gt;</ID>
+    <ID>CyclomaticComplexMethod:ClimateFragment.kt:ClimateFragment$override fun update</ID>
     <ID>CyclomaticComplexMethod:ClimateFragment.kt:ClimateFragment$private fun getClimateDescription: Pair&lt;String, String&gt;</ID>
     <ID>CyclomaticComplexMethod:EnhancedImageView.kt:EnhancedImageView$override fun tileVisible: Boolean</ID>
     <ID>CyclomaticComplexMethod:FieldGuideTagNameMapper.kt:FieldGuideTagNameMapper$fun getName: String</ID>
@@ -63,7 +64,6 @@
     <ID>LoopWithTooManyJumpStatements:PhenologyService.kt:PhenologyService$for</ID>
     <ID>LoopWithTooManyJumpStatements:TideModel.kt:TideModel$for</ID>
     <ID>LoopWithTooManyJumpStatements:TileQueue.kt:TileQueue$while</ID>
-    <ID>LoopWithTooManyJumpStatements:TimeSeriesEnsemble.kt:TimeSeriesEnsemble$for</ID>
     <ID>LoopWithTooManyJumpStatements:ToolKeywordLoader.kt:ToolKeywordLoader$for</ID>
     <ID>MatchingDeclarationName:MapLayerExtensions.kt:MapLayerParams</ID>
     <ID>NestedBlockDepth:EncodedDataImageReader.kt:EncodedDataImageReader$override suspend fun getRegion: Pair&lt;FloatBitmap, Boolean&gt;?</ID>
