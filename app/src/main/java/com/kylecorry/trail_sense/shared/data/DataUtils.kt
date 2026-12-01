@@ -71,7 +71,6 @@ object DataUtils {
     }
 
     /**
-     * Smooths the data based on how noisy it is: clean data is barely smoothed while noisy data gets a wide span.
      * @param smoothingStrength 0 (none) to 1 (most), where 0.5 is the automatic amount
      * @param y the value to smooth, null values are ignored when estimating the noise
      */

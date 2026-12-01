@@ -21,16 +21,13 @@ internal class WeatherNetwork {
         val logits = WeatherOutput.entries.zip(
             network.predict(WeatherNetworkCoefficients.features.map { features.getValue(it) })
         ).toMap()
-        val grouped = WeatherNetworkCoefficients.softmaxGroups.flatMap { softmax(it, logits).entries }
+        val grouped = WeatherNetworkCoefficients.softmaxGroups.flatMap { softmaxWithNoneAtZeroLogit(it, logits).entries }
         val probabilities = logits.mapValues { 1 / (1 + exp(-it.value)) }.toMutableMap()
         grouped.forEach { probabilities[it.key] = it.value }
         return probabilities
     }
 
-    /**
-     * A softmax over the group and the case where none of the group happens, which has a logit of 0
-     */
-    private fun softmax(group: List<WeatherOutput>, logits: Map<WeatherOutput, Float>): Map<WeatherOutput, Float> {
+    private fun softmaxWithNoneAtZeroLogit(group: List<WeatherOutput>, logits: Map<WeatherOutput, Float>): Map<WeatherOutput, Float> {
         val largest = maxOf(0f, group.maxOf { logits.getValue(it) })
         val exponentials = group.associateWith { exp(logits.getValue(it) - largest) }
         val total = exp(-largest) + exponentials.values.sum()

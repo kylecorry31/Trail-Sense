@@ -61,6 +61,7 @@ class ClimateSubsystem private constructor() : ITemperatureRepo {
      */
     suspend fun getCloudCover(location: Coordinate, date: LocalDate): Float {
         return cloudInterpolator.interpolate(date, HistoricMonthlyCloudRepo.getMonthlyCloudCover(location))
+            .coerceIn(0f, 1f)
     }
 
     companion object {

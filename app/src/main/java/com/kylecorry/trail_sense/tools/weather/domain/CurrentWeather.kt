@@ -55,28 +55,16 @@ data class WeatherPrediction(
     val primaryHourly = primaryHourlyForecast?.condition
     val primaryDaily = primaryDailyForecast?.condition
 
-    /**
-     * The most important event in the next 12 hours when it isn't likely enough to be [primaryHourly]
-     */
     val secondaryHourlyForecast = primarySelector.getSecondary(hourly)
 
     val otherHourlyEvents = primarySelector.getOtherEvents(hourly)
 
-    /**
-     * The sky in the next 3 hours, or null when it's the primary condition or not predicted
-     */
     val hourlySky = hourly.firstOrNull { it.condition in SKY_CONDITIONS && it != primaryHourlyForecast }
 
-    /**
-     * The condition to show beside the primary: the most important event when the sky is primary, otherwise the sky
-     */
     val secondaryHourlyCondition = secondaryHourlyForecast ?: hourlySky
 
     private val hasDailyPrecipitationType = daily.any { it.condition in PRECIPITATION_TYPES }
 
-    /**
-     * The 12 to 24 hour conditions, likeliest first, without the generic precipitation when its type is known
-     */
     val dailyConditions = daily
         .filterNot { it.condition == WeatherCondition.Precipitation && hasDailyPrecipitationType }
         .sortedByDescending { it.probability ?: 1f }

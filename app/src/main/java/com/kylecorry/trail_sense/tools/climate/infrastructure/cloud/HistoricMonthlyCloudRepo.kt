@@ -28,7 +28,7 @@ internal object HistoricMonthlyCloudRepo {
     suspend fun getMonthlyCloudCover(location: Coordinate): Map<Month, Float> = onIO {
         cache.getOrPut(model.getPixel(location)) {
             val values = model.getMonthlyValues(location)
-            Month.entries.associateWith { values[it.ordinal] }
+            Month.entries.associateWith { values[it.ordinal].coerceIn(0f, 1f) }
         }
     }
 }

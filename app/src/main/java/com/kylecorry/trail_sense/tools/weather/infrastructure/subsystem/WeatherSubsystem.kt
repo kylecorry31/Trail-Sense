@@ -113,12 +113,14 @@ class WeatherSubsystem private constructor(private val context: Context) : IWeat
         cachedValue.getOrPut { populateCache() }
     }
 
-    override suspend fun getHistory(): List<WeatherObservation> = onIO {
+    override suspend fun getHistory(): List<WeatherObservation> = getHistory(forceSeaLevel = false)
+
+    private suspend fun getHistory(forceSeaLevel: Boolean): List<WeatherObservation> = onIO {
         val readings = getRawHistory()
 
         val precalibrated = calibrateHumidity(calibrateTemperatures(readings))
 
-        val calibrator = SeaLevelCalibrationFactory().create(prefs)
+        val calibrator = SeaLevelCalibrationFactory().create(prefs, forceSeaLevel)
         val pressures = calibrator.calibrate(precalibrated)
 
         val offset = prefs.weather.barometerOffset
@@ -135,7 +137,7 @@ class WeatherSubsystem private constructor(private val context: Context) : IWeat
             )
         }
 
-        onIO {
+        if (!forceSeaLevel) {
             DebugWeatherCommand(
                 context,
                 readings,
@@ -353,11 +355,13 @@ class WeatherSubsystem private constructor(private val context: Context) : IWeat
 
     private suspend fun populateCache(): CurrentWeather {
         val history = getHistory()
+        // WHY: The forecast model was trained on sea level pressure, even when the user views station pressure
+        val seaLevelHistory = if (prefs.weather.useSeaLevelPressure) history else getHistory(forceSeaLevel = true)
         val allClouds = getCloudHistory()
         val last = history.lastOrNull()
         val (location, elevation) = getLocationAndElevation(last?.id)
         val forecaster = getWeatherForecaster(location, elevation)
-        return forecaster.forecast(history, allClouds, location)
+        return forecaster.forecast(seaLevelHistory, allClouds, location).copy(observation = last)
     }
 
     private suspend fun getLocationAndElevation(lastReadingId: Long? = null): Pair<Coordinate, Distance> {

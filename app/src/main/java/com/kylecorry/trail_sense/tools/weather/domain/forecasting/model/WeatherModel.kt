@@ -16,7 +16,6 @@ import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
 import kotlin.math.PI
-import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.ln
 import kotlin.math.min
@@ -157,7 +156,6 @@ internal class WeatherModel(
     private fun getClimateFeatures(now: Instant): Map<String, Float> {
         val time = now.atZone(ZoneOffset.UTC)
         val monthPrecipitation = climate.monthlyPrecipitation[time.month]?.millimeters() ?: 0f
-        val annualPrecipitation = climate.monthlyPrecipitation.values.sumOf { it.millimeters().toDouble() }.toFloat()
         val solarHour = ((time.hour + time.minute / 60f + location.longitude.toFloat() / 15f) % 24 + 24) % 24
         val seasonDay = time.dayOfYear + if (location.latitude < 0) SOUTHERN_SEASON_OFFSET_DAYS else 0f
         val season = 2 * PI.toFloat() * seasonDay / DAYS_PER_YEAR
@@ -167,11 +165,9 @@ internal class WeatherModel(
             "solar_hour_cosine" to cos(2 * PI.toFloat() * solarHour / 24),
             "season_sine" to sin(season),
             "season_cosine" to cos(season),
-            "absolute_latitude" to abs(location.latitude.toFloat()),
             "low_temperature" to climate.dailyTemperatures.start.celsius().value,
             "high_temperature" to climate.dailyTemperatures.end.celsius().value,
             "log_monthly_precipitation" to ln(1 + monthPrecipitation),
-            "log_annual_precipitation" to ln(1 + annualPrecipitation),
             "prevailing_wind_east" to climate.prevailingWind.x,
             "prevailing_wind_north" to climate.prevailingWind.y,
             "cloud_cover" to climate.cloudCover

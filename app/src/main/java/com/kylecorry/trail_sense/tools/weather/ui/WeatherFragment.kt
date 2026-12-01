@@ -32,6 +32,7 @@ import com.kylecorry.trail_sense.tools.tools.infrastructure.observe
 import com.kylecorry.trail_sense.tools.weather.WeatherToolRegistration
 import com.kylecorry.trail_sense.tools.weather.domain.CurrentWeather
 import com.kylecorry.trail_sense.tools.weather.domain.WeatherObservation
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherForecaster
 import com.kylecorry.trail_sense.tools.weather.infrastructure.WeatherLogger
 import com.kylecorry.trail_sense.tools.weather.infrastructure.commands.ChangeWeatherFrequencyCommand
 import com.kylecorry.trail_sense.tools.weather.infrastructure.subsystem.WeatherSubsystem
@@ -182,7 +183,12 @@ class WeatherFragment : BoundFragment<ActivityWeatherBinding>() {
     private fun updateCards() {
         if (!isBound) return
         val weather = weather ?: return
-        binding.forecastCard.show(weather.prediction, getHistoryDuration(), weather.observation?.time)
+        binding.forecastCard.show(
+            weather.prediction,
+            getHistoryDuration(),
+            weather.observation?.time,
+            WeatherForecaster.getMaxReadingAge(prefs.weather.weatherUpdateFrequency)
+        )
         binding.pressureCard.show(
             weather.observation?.pressure,
             weather.pressureTendency,

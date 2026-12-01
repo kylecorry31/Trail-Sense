@@ -115,8 +115,7 @@ internal class WeatherForecaster(
 
     private fun isRecent(reading: Reading<Pressure>?): Boolean {
         reading ?: return false
-        val maxAge = maxOf(MIN_MAX_READING_AGE, updateFrequency.multipliedBy(2))
-        return Duration.between(reading.time, Instant.now(clock)) <= maxAge
+        return Duration.between(reading.time, Instant.now(clock)) <= getMaxReadingAge(updateFrequency)
     }
 
     private fun getPrecipitationType(conditions: List<ForecastCondition>, isSnow: Boolean): List<ForecastCondition> {
@@ -147,5 +146,9 @@ internal class WeatherForecaster(
     companion object {
         private val MIN_DURATION = Duration.ofMinutes(10)
         private val MIN_MAX_READING_AGE = Duration.ofHours(3)
+
+        fun getMaxReadingAge(updateFrequency: Duration): Duration {
+            return maxOf(MIN_MAX_READING_AGE, updateFrequency.multipliedBy(2))
+        }
     }
 }
