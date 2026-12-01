@@ -141,7 +141,7 @@ internal class WeatherSubsystemTest {
         // Reference: the full resolution MERRA-2 monthly mean cloud cover (0 to 1) at the precipitation test points, from
         // generate-cloud-test-data.py in the Earth Model project, so this shows the error added by shrinking the model.
         val errors = mutableListOf<Float>()
-        for (point in loadMonthlyPoints("cloud_tests/points.csv")) {
+        for (point in loadMonthlyPoints("cloud_cover_tests/points.csv")) {
             val actual = HistoricMonthlyCloudRepo.getMonthlyCloudCover(point.location)
             Month.entries.forEachIndexed { i, month ->
                 errors.add(actual[month]!! - point.values[i])
