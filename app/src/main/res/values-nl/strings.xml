@@ -1702,4 +1702,9 @@
     <string name="pressure_steady">Stabiel</string>
     <string name="pressure_rising">Stijgend</string>
     <string name="pressure_rising_fast">Snel stijgend</string>
+    <string name="show_more">Meer tonen</string>
+    <string name="show_less">Minder tonen</string>
+    <string name="weather_readings_out_of_date">Geen drukmetingen in de laatste %s. De voorspelling zal de volgende meting bijwerken.</string>
+    <string name="climate_wind_amount">Wind: %1$s vanaf %2$s</string>
+    <string name="climate_cloud_cover_amount">Bewolking: %s</string>
 </resources>
