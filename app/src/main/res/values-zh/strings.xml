@@ -1685,4 +1685,7 @@
     <string name="pressure_rising_fast">快速上升</string>
     <string name="climate_wind_amount">风：来自 %2$s 的 %1$s</string>
     <string name="climate_cloud_cover_amount">云层覆盖：%s</string>
+    <string name="show_more">显示更多</string>
+    <string name="show_less">显示较少</string>
+    <string name="weather_readings_out_of_date">过去 %s 没有气压读数。预测将在下个读数后更新。</string>
 </resources>
