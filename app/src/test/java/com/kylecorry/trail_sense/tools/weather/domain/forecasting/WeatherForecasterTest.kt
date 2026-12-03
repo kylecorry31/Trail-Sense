@@ -4,7 +4,7 @@ import com.kylecorry.sol.math.Range
 import com.kylecorry.sol.math.Vector2
 import com.kylecorry.sol.science.meteorology.Meteorology
 import com.kylecorry.sol.science.meteorology.PressureCharacteristic
-import com.kylecorry.sol.science.meteorology.WeatherCondition
+import com.kylecorry.trail_sense.tools.weather.domain.WeatherCondition
 import com.kylecorry.sol.science.meteorology.clouds.CloudGenus
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.Distance
@@ -13,15 +13,18 @@ import com.kylecorry.sol.units.Pressure
 import com.kylecorry.sol.units.Reading
 import com.kylecorry.sol.units.Temperature
 import com.kylecorry.trail_sense.tools.weather.domain.CurrentWeather
+import com.kylecorry.trail_sense.tools.weather.domain.ForecastCondition
 import com.kylecorry.trail_sense.tools.weather.domain.ForecastSensitivity
 import com.kylecorry.trail_sense.tools.weather.domain.RelativeArrivalTime
 import com.kylecorry.trail_sense.tools.weather.domain.WeatherAlert
 import com.kylecorry.trail_sense.tools.weather.domain.WeatherObservation
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.model.testWeatherNetworks
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.temperatures.ITemperatureService
 import com.kylecorry.trail_sense.tools.weather.infrastructure.IWeatherPreferences
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -32,9 +35,11 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.Month
+import java.time.ZoneOffset
 
 internal class WeatherForecasterTest {
 
@@ -191,7 +196,7 @@ internal class WeatherForecasterTest {
 
         val weather = forecaster().forecast(observations, emptyList(), polarLocation)
 
-        val storm = weather.prediction.hourly.first { it.condition == WeatherCondition.Storm }
+        val storm = weather.prediction.conditions.first { it.condition == WeatherCondition.Storm }
         assertEquals(RelativeArrivalTime.Soon, storm.arrival)
     }
 
@@ -201,29 +206,20 @@ internal class WeatherForecasterTest {
 
         val weather = forecaster().forecast(observations, emptyList(), temperateLocation)
 
-        assertTrue(weather.prediction.hourlyArrival in listOf(RelativeArrivalTime.Soon, RelativeArrivalTime.Later))
+        assertTrue(weather.prediction.primaryForecast?.arrival in listOf(RelativeArrivalTime.Soon, RelativeArrivalTime.Later))
     }
 
     @Test
-    fun everyPressurePredictedConditionIsSoonOrLaterExceptThunderstorms() = runBlocking {
+    fun onlyPrecipitationAndTheSkyAreForecastIn12To24Hours() = runBlocking {
         val observations = fallingPressure(Duration.ofHours(12), 1010f, 995f, temperateLocation)
 
         val weather = forecaster().forecast(observations, emptyList(), temperateLocation)
 
-        val timed = weather.prediction.hourly.filter { it.condition != WeatherCondition.Thunderstorm }
-        assertTrue(timed.isNotEmpty())
-        assertTrue(timed.all { it.arrival in listOf(RelativeArrivalTime.Soon, RelativeArrivalTime.Later) }, timed.toString())
-        assertTrue(weather.prediction.hourly.filter { it.condition == WeatherCondition.Thunderstorm }.all { it.arrival == null })
-    }
-
-    @Test
-    fun theArrivalIsTheMainConditionsSoonOrLater() = runBlocking {
-        val observations = fallingPressure(Duration.ofHours(12), 1010f, 995f, temperateLocation)
-
-        val weather = forecaster().forecast(observations, emptyList(), temperateLocation)
-
-        val main = weather.prediction.hourly.first { it.condition == weather.prediction.primaryHourly }
-        assertEquals(main.arrival, weather.prediction.hourlyArrival)
+        val distant = weather.daily
+        assertTrue(distant.any { it.isSky }, distant.toString())
+        assertTrue(distant.all { it.isSky || it in DISTANT_EVENTS }, distant.toString())
+        val skyWindows = weather.prediction.conditions.filter { it.condition.isSky }.map { it.arrival }
+        assertEquals(listOf(RelativeArrivalTime.Soon, RelativeArrivalTime.Distant), skyWindows)
     }
 
 
@@ -308,12 +304,12 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun theOvercastSkyThatComesWithPrecipitationHasAProbability() = runBlocking {
+    fun theSkyHasAProbability() = runBlocking {
         val observations = fallingPressure(Duration.ofHours(12), 1010f, 995f, temperateLocation)
 
         val weather = forecaster().forecast(observations, emptyList(), temperateLocation)
 
-        assertTrue(WeatherCondition.Overcast in weather.probabilities, weather.prediction.hourly.toString())
+        assertTrue(weather.probabilities.keys.any { it.isSky }, weather.hourly.toString())
     }
 
     @Test
@@ -322,8 +318,9 @@ internal class WeatherForecasterTest {
 
         val weather = forecaster().forecast(observations, emptyList(), temperateLocation)
 
-        assertTrue(weather.prediction.daily.isNotEmpty())
-        assertTrue(weather.prediction.daily.all { it.probability != null }, weather.prediction.daily.toString())
+        val distant = weather.prediction.conditions.filter { it.arrival == RelativeArrivalTime.Distant }
+        assertTrue(distant.isNotEmpty())
+        assertTrue(distant.all { it.probability != null }, distant.toString())
     }
 
     @Test
@@ -333,7 +330,7 @@ internal class WeatherForecasterTest {
 
         val weather = forecaster().forecast(observations, listOf(cloud), temperateLocation)
 
-        assertTrue(WeatherCondition.Overcast in weather.probabilities, weather.prediction.hourly.toString())
+        assertTrue(weather.probabilities.keys.any { it in CLOUDY_SKIES }, weather.hourly.toString())
     }
 
     @Test
@@ -356,14 +353,14 @@ internal class WeatherForecasterTest {
 
         val weather = forecaster().forecast(observations, listOf(cloud), temperateLocation)
 
-        assertTrue(WeatherCondition.Overcast in weather.hourly)
+        assertTrue(weather.hourly.any { it in CLOUDY_SKIES }, weather.hourly.toString())
         assertFalse(WeatherCondition.Clear in weather.hourly)
     }
 
     @Test
     fun predictsSnowInAFreezingClimate() = runBlocking {
         val observations = fallingPressure(Duration.ofHours(12), 1010f, 995f, temperateLocation)
-        val forecaster = WeatherForecaster(temperatureService, prefs, climate = climate(80f, low = -15f, high = -5f))
+        val forecaster = WeatherForecaster(temperatureService, prefs, testWeatherNetworks, clock = clock, climate = climate(80f, low = -15f, high = -5f))
 
         val weather = forecaster.forecast(observations, emptyList(), temperateLocation)
 
@@ -387,7 +384,7 @@ internal class WeatherForecasterTest {
 
         val weather = forecaster().forecast(emptyList(), listOf(cloud), temperateLocation)
 
-        assertTrue(WeatherCondition.Overcast in weather.hourly, weather.hourly.toString())
+        assertTrue(weather.hourly.any { it in CLOUDY_SKIES }, weather.hourly.toString())
     }
 
     @Test
@@ -402,7 +399,7 @@ internal class WeatherForecasterTest {
     @Test
     fun withoutAClimateThereIsNoPressureForecast() = runBlocking {
         val observations = fallingPressure(Duration.ofHours(3), 1015f, 985f)
-        val forecaster = WeatherForecaster(temperatureService, prefs)
+        val forecaster = WeatherForecaster(temperatureService, prefs, testWeatherNetworks, clock = clock)
 
         val weather = forecaster.forecast(observations, emptyList(), polarLocation)
 
@@ -414,7 +411,7 @@ internal class WeatherForecasterTest {
     @Test
     fun withoutAClimateThereIsNoCloudForecast() = runBlocking {
         val cloud = Reading<CloudGenus?>(CloudGenus.Nimbostratus, now.minus(Duration.ofMinutes(30)))
-        val forecaster = WeatherForecaster(temperatureService, prefs)
+        val forecaster = WeatherForecaster(temperatureService, prefs, testWeatherNetworks, clock = clock)
 
         val weather = forecaster.forecast(emptyList(), listOf(cloud), temperateLocation)
 
@@ -442,18 +439,18 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun aThunderstormHasNoArrival() = runBlocking {
-        val forecaster = WeatherForecaster(temperatureService, prefs, climate = climate(150f, low = 22f, high = 32f))
+    fun aThunderstormHasAnArrival() = runBlocking {
+        val forecaster = WeatherForecaster(temperatureService, prefs, testWeatherNetworks, clock = clock, climate = climate(150f, low = 22f, high = 32f))
         val weather = listOf(subtropicalNorthLocation, subtropicalSouthLocation).firstNotNullOfOrNull { location ->
             (0..60).firstNotNullOfOrNull { step ->
                 val observations = fallingPressure(Duration.ofHours(12), 1015f, 1015f - step / 2f, location)
                 forecaster.forecast(observations, emptyList(), location)
-                    .takeIf { it.prediction.primaryHourly == WeatherCondition.Thunderstorm }
+                    .takeIf { it.prediction.primary == WeatherCondition.Thunderstorm }
             }
         }
 
         assertNotNull(weather, "Expected a fall to predict a thunderstorm")
-        assertNull(weather!!.prediction.hourlyArrival)
+        assertNotEquals(RelativeArrivalTime.Distant, weather!!.prediction.primaryForecast?.arrival)
     }
 
     @Test
@@ -466,16 +463,19 @@ internal class WeatherForecasterTest {
     }
 
     private val CurrentWeather.hourly: List<WeatherCondition>
-        get() = prediction.hourly.map { it.condition }
+        get() = hourlyForecasts.map { it.condition }
 
     private val CurrentWeather.daily: List<WeatherCondition>
-        get() = prediction.daily.map { it.condition }
+        get() = prediction.conditions.filter { it.arrival == RelativeArrivalTime.Distant }.map { it.condition }
+
+    private val CurrentWeather.hourlyForecasts: List<ForecastCondition>
+        get() = prediction.conditions.filter { it.arrival != RelativeArrivalTime.Distant }
 
     private val CurrentWeather.probabilities: Map<WeatherCondition, Float>
-        get() = prediction.hourly.mapNotNull { (condition, probability) -> probability?.let { condition to it } }.toMap()
+        get() = hourlyForecasts.mapNotNull { (condition, probability) -> probability?.let { condition to it } }.toMap()
 
     private fun forecaster(): WeatherForecaster {
-        return WeatherForecaster(temperatureService, prefs, climate = climate(80f))
+        return WeatherForecaster(temperatureService, prefs, testWeatherNetworks, clock = clock, climate = climate(80f))
     }
 
     // WHY: In a wet climate the most sensitive forecasts predict precipitation from every fall, leaving no room to compare
@@ -490,7 +490,7 @@ internal class WeatherForecasterTest {
         monthlyPrecipitationMm: Float = 80f,
         predicate: (CurrentWeather) -> Boolean
     ): Int {
-        val forecaster = WeatherForecaster(temperatureService, prefs, climate = climate(monthlyPrecipitationMm))
+        val forecaster = WeatherForecaster(temperatureService, prefs, testWeatherNetworks, clock = clock, climate = climate(monthlyPrecipitationMm))
         return (0..60).count { step ->
             val observations = fallingPressure(Duration.ofHours(12), 1015f, 1015f - step / 2f, temperateLocation)
             predicate(forecaster.forecast(observations, emptyList(), temperateLocation))
@@ -535,6 +535,8 @@ internal class WeatherForecasterTest {
     }
 
     companion object {
+        private val CLOUDY_SKIES = setOf(WeatherCondition.MostlyCloudy, WeatherCondition.Overcast)
+        private val DISTANT_EVENTS = setOf(WeatherCondition.Precipitation, WeatherCondition.Rain, WeatherCondition.Snow)
         private val polarLocation = Coordinate(90.0, 0.0)
         private val temperateLocation = Coordinate(42.0, -71.0)
         private val temperatePrevailingWind = Vector2(2f, 0.5f)
@@ -542,6 +544,7 @@ internal class WeatherForecasterTest {
         private val subtropicalNorthLocation = Coordinate(29.9, -90.1)
         private val subtropicalSouthLocation = Coordinate(-27.5, 153.0)
         private const val DRY_MONTHLY_PRECIPITATION_MM = 40f
-        private val now: Instant get() = Instant.now()
+        private val now = Instant.parse("2026-12-03T16:00:00Z")
+        private val clock = Clock.fixed(now, ZoneOffset.UTC)
     }
 }

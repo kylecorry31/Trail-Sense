@@ -2,7 +2,7 @@ package com.kylecorry.trail_sense.tools.weather.domain.forecasting.model
 
 import com.kylecorry.sol.science.meteorology.PressureCharacteristic
 import com.kylecorry.sol.science.meteorology.PressureTendency
-import com.kylecorry.sol.science.meteorology.WeatherCondition
+import com.kylecorry.trail_sense.tools.weather.domain.WeatherCondition
 import com.kylecorry.sol.science.meteorology.clouds.CloudGenus
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.Distance
@@ -24,6 +24,7 @@ import kotlin.math.sin
 internal class WeatherModel(
     private val climate: LocalClimate,
     private val location: Coordinate,
+    private val networks: WeatherNetworkSource,
     private val forecastSensitivity: ForecastSensitivity = ForecastSensitivity.Medium,
     private val stormSensitivity: ForecastSensitivity = ForecastSensitivity.Medium
 ) {
@@ -43,99 +44,53 @@ internal class WeatherModel(
         }
         val time = if (pressureFeatures != null) pressures.last().time else now
         val features = getClimateFeatures(time) + getSkyFeatures(sky) + (pressureFeatures ?: NO_PRESSURE_FEATURES)
-        val probabilities = network.predict(features)
+        val chances = loadNetworksAndPredict(FEATURES.map { features.getValue(it) }, sky.isLogged)
         return WeatherModelPrediction(
-            getConditions(probabilities),
-            getLaterConditions(probabilities),
-            isPredicted(probabilities.getValue(WeatherOutput.SnowNext12h), WeatherForecast.SnowNext12h),
-            isPredicted(probabilities.getValue(WeatherOutput.Snow12hTo24h), WeatherForecast.Snow12hTo24h),
-            isStormAlert(probabilities)
+            getConditions(chances),
+            RelativeArrivalTime.entries.filter { isPredicted(chances.getValue("snow_${it.window}")) }.toSet(),
+            isPredicted(chances.getValue("storm_alert"), stormSensitivity)
         )
     }
 
-    private fun getConditions(probabilities: Map<WeatherOutput, Float>): List<ForecastCondition> {
-        val sky = getSkyCondition(probabilities, WeatherOutput.ClearNext3h, WeatherOutput.OvercastNext3h)
-            ?.copy(arrival = RelativeArrivalTime.Soon)
-        val weather = RelativeArrivalTime.entries.flatMap { window ->
-            EVENTS.mapNotNull { getEventCondition(probabilities, it, window) }
+    private fun loadNetworksAndPredict(features: List<Float>, isSkyLogged: Boolean): Map<String, ModelChance> {
+        return NETWORKS.flatMap { name ->
+            val network = networks.open(name).use { WeatherNetwork.read(it) }
+            network.predict(features, location.latitude, isSkyLogged).toList()
+        }.toMap()
+    }
+
+    private fun getConditions(chances: Map<String, ModelChance>): List<ForecastCondition> {
+        val skies = SKY_ARRIVALS.map { getSkyCondition(chances, it) }
+        val events = RelativeArrivalTime.entries.flatMap { arrival ->
+            EVENTS.filter { arrival in it.arrivals }.mapNotNull { getCondition(chances, it, arrival) }
         }
-        val thunderstorm = getCondition(
-            probabilities,
-            WeatherCondition.Thunderstorm,
-            WeatherOutput.ThunderstormNext12h,
-            WeatherForecast.ThunderstormNext12h
-        )
-        return listOfNotNull(sky) + weather + listOfNotNull(thunderstorm)
-    }
-
-    private fun getLaterConditions(probabilities: Map<WeatherOutput, Float>): List<ForecastCondition> {
-        val sky = getSkyCondition(probabilities, WeatherOutput.Clear12hTo24h, WeatherOutput.Overcast12hTo24h)
-        val precipitation = getCondition(
-            probabilities,
-            WeatherCondition.Precipitation,
-            WeatherOutput.Precipitation12hTo24h,
-            WeatherForecast.Precipitation12hTo24h
-        )
-        return listOfNotNull(sky, precipitation)
-    }
-
-    /**
-     * @return the event when its chance of happening at any time in the window reaches its threshold
-     */
-    private fun getEventCondition(
-        probabilities: Map<WeatherOutput, Float>,
-        event: Event,
-        window: RelativeArrivalTime
-    ): ForecastCondition? {
-        val (outputs, forecast) = event.windows.getValue(window)
-        val chance = outputs.sumOf { probabilities.getValue(it).toDouble() }.toFloat()
-        if (!isPredicted(chance, forecast)) {
-            return null
-        }
-        return ForecastCondition(event.condition, chance, window, chance / forecast.thresholds.medium)
+        return skies + events
     }
 
     private fun getCondition(
-        probabilities: Map<WeatherOutput, Float>,
-        condition: WeatherCondition,
-        output: WeatherOutput,
-        forecast: WeatherForecast
+        chances: Map<String, ModelChance>,
+        event: ModelEvent,
+        arrival: RelativeArrivalTime
     ): ForecastCondition? {
-        val chance = probabilities.getValue(output)
-        if (!isPredicted(chance, forecast)) {
+        val chance = chances.getValue(event.output(arrival.window))
+        if (!isPredicted(chance)) {
             return null
         }
-        return ForecastCondition(condition, chance, relativeProbability = chance / forecast.thresholds.medium)
+        return ForecastCondition(event.condition, chance.chance, arrival)
     }
 
-    private fun getSkyCondition(
-        probabilities: Map<WeatherOutput, Float>,
-        clear: WeatherOutput,
-        overcast: WeatherOutput
-    ): ForecastCondition? {
-        val clearChance = probabilities.getValue(clear)
-        val overcastChance = probabilities.getValue(overcast)
-        val neitherChance = 1 - clearChance - overcastChance
-        return when {
-            clearChance > overcastChance && clearChance > neitherChance ->
-                ForecastCondition(WeatherCondition.Clear, clearChance)
-
-            overcastChance >= clearChance && overcastChance > neitherChance ->
-                ForecastCondition(WeatherCondition.Overcast, overcastChance)
-
-            else -> null
+    private fun getSkyCondition(chances: Map<String, ModelChance>, arrival: RelativeArrivalTime): ForecastCondition {
+        val atLeast = CLOUD_BINS.runningFold(1f) { previous, bin ->
+            min(previous, chances.getValue("cloud_${arrival.window}_bin$bin").chance)
         }
+        val exactly = atLeast.zipWithNext { cover, more -> cover - more } + atLeast.last()
+        val (condition, chance) = SKY_CONDITIONS.zip(exactly).maxBy { it.second }
+        return ForecastCondition(condition, chance, arrival)
     }
 
-    private fun isStormAlert(probabilities: Map<WeatherOutput, Float>): Boolean {
-        val chance = probabilities.getValue(WeatherOutput.StormNext3hOnly) +
-                probabilities.getValue(WeatherOutput.StormNext3hAnd3hTo12h) +
-                probabilities.getValue(WeatherOutput.Storm3hTo12hOnly)
-        return chance >= WeatherNetworkCoefficients.stormAlertThresholds.get(stormSensitivity)
-    }
-
-    private fun isPredicted(chance: Float, forecast: WeatherForecast): Boolean {
-        return chance >= forecast.thresholds.get(forecastSensitivity)
+    private fun isPredicted(chance: ModelChance, sensitivity: ForecastSensitivity = forecastSensitivity): Boolean {
+        val threshold = chance.thresholds?.get(sensitivity) ?: return false
+        return chance.chance >= threshold
     }
 
     private fun getPressureFeatures(pressures: List<Reading<Pressure>>): Map<String, Float>? {
@@ -189,46 +144,21 @@ internal class WeatherModel(
     }
 
     companion object {
-        private val network by lazy { WeatherNetwork() }
+        private val NETWORKS = listOf("precipitation", "wind", "cloud", "thunder", "storm")
+        private val CLOUD_BINS = 1..3
+        private val SKY_CONDITIONS = WeatherCondition.entries.filter { it.isSky }
+        private val SKY_ARRIVALS = listOf(RelativeArrivalTime.Soon, RelativeArrivalTime.Distant)
+        private val NEXT_12_HOURS = listOf(RelativeArrivalTime.Soon, RelativeArrivalTime.Later)
+        private val EVENTS = listOf(
+            ModelEvent(WeatherCondition.Precipitation, RelativeArrivalTime.entries) { "wet_$it" },
+            ModelEvent(WeatherCondition.Storm, NEXT_12_HOURS) { "storm_$it" },
+            ModelEvent(WeatherCondition.Wind, NEXT_12_HOURS) { "wind_${it}_bin1" },
+            ModelEvent(WeatherCondition.Thunderstorm, NEXT_12_HOURS) { "thunder_$it" }
+        )
         private const val TENDENCY_HOURS = 3
         private const val TENDENCY_CHANGE_HPA = 1.5f
         private const val TENDENCY_FAST_CHANGE_HPA = 3.5f
         private const val STANDARD_PRESSURE_HPA = 1013f
-        private val EVENTS = listOf(
-            Event(
-                WeatherCondition.Precipitation,
-                EventWindow(
-                    listOf(WeatherOutput.PrecipitationNext3hOnly, WeatherOutput.PrecipitationNext3hAnd3hTo12h),
-                    WeatherForecast.PrecipitationNext3h
-                ),
-                EventWindow(
-                    listOf(WeatherOutput.PrecipitationNext3hAnd3hTo12h, WeatherOutput.Precipitation3hTo12hOnly),
-                    WeatherForecast.Precipitation3hTo12h
-                )
-            ),
-            Event(
-                WeatherCondition.Storm,
-                EventWindow(
-                    listOf(WeatherOutput.StormNext3hOnly, WeatherOutput.StormNext3hAnd3hTo12h),
-                    WeatherForecast.StormNext3h
-                ),
-                EventWindow(
-                    listOf(WeatherOutput.StormNext3hAnd3hTo12h, WeatherOutput.Storm3hTo12hOnly),
-                    WeatherForecast.Storm3hTo12h
-                )
-            ),
-            Event(
-                WeatherCondition.Wind,
-                EventWindow(
-                    listOf(WeatherOutput.WindNext3hOnly, WeatherOutput.WindNext3hAnd3hTo12h),
-                    WeatherForecast.WindNext3h
-                ),
-                EventWindow(
-                    listOf(WeatherOutput.WindNext3hAnd3hTo12h, WeatherOutput.Wind3hTo12hOnly),
-                    WeatherForecast.Wind3hTo12h
-                )
-            )
-        )
         private val HISTORY_WINDOW = Duration.ofHours(48)
         private const val MINIMUM_HISTORY_HOURS = 2f
         private const val SOUTHERN_SEASON_OFFSET_DAYS = 182.5f
@@ -241,6 +171,41 @@ internal class WeatherModel(
             "pressure_history_hours" to 0f
         ) +
                 DIFFERENCE_HOURS.associate { "pressure_difference_${it}h" to 0f }
+
+        /**
+         * The network inputs in the order they were trained with
+         */
+        val FEATURES = listOf("pressure_from_standard") +
+                DIFFERENCE_HOURS.map { "pressure_difference_${it}h" } +
+                listOf(
+                    "has_pressure",
+                    "pressure_history_hours",
+                    "solar_hour_sine",
+                    "solar_hour_cosine",
+                    "season_sine",
+                    "season_cosine",
+                    "low_temperature",
+                    "high_temperature",
+                    "log_monthly_precipitation",
+                    "prevailing_wind_east",
+                    "prevailing_wind_north",
+                    "cloud_cover"
+                ) +
+                listOf("recent", "earlier").flatMap { window ->
+                    listOf(
+                        "clear",
+                        "cirrus",
+                        "cirrocumulus",
+                        "cirrostratus",
+                        "altocumulus",
+                        "altostratus",
+                        "nimbostratus",
+                        "stratocumulus",
+                        "stratus",
+                        "cumulus",
+                        "cumulonimbus"
+                    ).map { "${window}_$it" }
+                }
 
         /**
          * @param pressures sea level pressures with the atmospheric tide removed, oldest first
@@ -289,12 +254,20 @@ internal class WeatherModel(
         }
     }
 
-    private data class Event(val condition: WeatherCondition, val soon: EventWindow, val later: EventWindow) {
-        val windows = mapOf(RelativeArrivalTime.Soon to soon, RelativeArrivalTime.Later to later)
-    }
+    private val RelativeArrivalTime.window: String
+        get() = when (this) {
+            RelativeArrivalTime.Soon -> "0_3h"
+            RelativeArrivalTime.Later -> "3_12h"
+            RelativeArrivalTime.Distant -> "12_24h"
+        }
 
     /**
-     * @param outputs the outputs whose sum is the chance of the event at any time in the window
+     * @param arrivals the windows the network has an output for
+     * @param output the output name for a window, such as "0_3h"
      */
-    private data class EventWindow(val outputs: List<WeatherOutput>, val forecast: WeatherForecast)
+    private class ModelEvent(
+        val condition: WeatherCondition,
+        val arrivals: List<RelativeArrivalTime>,
+        val output: (String) -> String
+    )
 }

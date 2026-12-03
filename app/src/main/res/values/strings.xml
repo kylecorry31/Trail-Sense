@@ -1250,6 +1250,10 @@
     <string name="then_weather">then %s</string>
     <!--Clear weather, lack of clouds-->
     <string name="weather_clear">Clear</string>
+    <!--Weather with scattered clouds, about half of the sky covered-->
+    <string name="weather_partly_cloudy">Partly cloudy</string>
+    <!--Weather with broken clouds, most of the sky covered-->
+    <string name="weather_mostly_cloudy">Mostly cloudy</string>
     <!--Overcast weather, full of clouds-->
     <string name="weather_overcast">Overcast</string>
     <string name="weather_precipitation">Precipitation</string>

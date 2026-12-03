@@ -28,20 +28,20 @@ class WeatherToolWidgetView : SimpleToolWidgetView() {
             SUBTITLE_TEXTVIEW, if (current.observation?.temperature != null) {
                 context.getString(
                     R.string.dot_separated_pair,
-                    formatter.formatWeather(current.prediction.primaryHourly),
+                    formatter.formatWeather(current.prediction.primary),
                     formatter.formatTemperature(
                         current.observation.temperature.convertTo(prefs.temperatureUnits)
                     )
                 )
             } else {
-                formatter.formatWeather(current.prediction.primaryHourly)
+                formatter.formatWeather(current.prediction.primary)
             }
         )
         WidgetHelper.setIcon(
             context,
             views,
             ICON_IMAGEVIEW,
-            formatter.getWeatherImage(current.prediction.primaryHourly)
+            formatter.getWeatherImage(current.prediction.primary)
         )
         views.setOnClickPendingIntent(
             ROOT,

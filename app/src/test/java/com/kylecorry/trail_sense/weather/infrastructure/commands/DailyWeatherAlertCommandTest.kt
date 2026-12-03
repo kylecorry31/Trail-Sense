@@ -4,7 +4,6 @@ import com.kylecorry.andromeda.core.time.IZonedDateTimeProvider
 import com.kylecorry.sol.science.meteorology.PressureCharacteristic
 import com.kylecorry.sol.science.meteorology.PressureTendency
 import com.kylecorry.trail_sense.shared.alerts.IValueAlerter
-import com.kylecorry.trail_sense.tools.weather.domain.RelativeArrivalTime
 import com.kylecorry.trail_sense.tools.weather.domain.CurrentWeather
 import com.kylecorry.trail_sense.tools.weather.domain.WeatherPrediction
 import com.kylecorry.trail_sense.tools.weather.infrastructure.IWeatherPreferences
@@ -35,8 +34,6 @@ internal class DailyWeatherAlertCommandTest {
         weather = CurrentWeather(
             WeatherPrediction(
                 emptyList(),
-                emptyList(),
-                RelativeArrivalTime.Soon,
                 null,
                 emptyList()
             ),

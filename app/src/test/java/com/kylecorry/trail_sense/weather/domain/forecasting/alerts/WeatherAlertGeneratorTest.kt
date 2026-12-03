@@ -2,7 +2,7 @@ package com.kylecorry.trail_sense.tools.weather.domain.forecasting.alerts
 
 import com.kylecorry.sol.science.meteorology.PressureCharacteristic
 import com.kylecorry.sol.science.meteorology.PressureTendency
-import com.kylecorry.sol.science.meteorology.WeatherCondition
+import com.kylecorry.trail_sense.tools.weather.domain.WeatherCondition
 import com.kylecorry.sol.units.Temperature
 import com.kylecorry.trail_sense.tools.weather.domain.RelativeArrivalTime
 import com.kylecorry.trail_sense.tools.weather.domain.*
@@ -37,9 +37,7 @@ internal class WeatherAlertGeneratorTest {
     ): CurrentWeather {
         return CurrentWeather(
             WeatherPrediction(
-                conditions.map { ForecastCondition(it) },
-                emptyList(),
-                RelativeArrivalTime.Soon,
+                conditions.map { ForecastCondition(it, null, RelativeArrivalTime.Soon) },
                 TemperaturePrediction(
                     Temperature.zero,
                     Temperature.celsius(high),

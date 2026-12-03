@@ -1,7 +1,6 @@
 package com.kylecorry.trail_sense.tools.weather.domain
 
 import com.kylecorry.sol.science.meteorology.PressureTendency
-import com.kylecorry.sol.science.meteorology.WeatherCondition
 import com.kylecorry.sol.science.meteorology.clouds.CloudGenus
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.Pressure
@@ -21,11 +20,13 @@ data class CurrentWeather(
 
 enum class RelativeArrivalTime {
     Soon,
-    Later;
+    Later,
+    Distant;
 
     companion object {
         val SOON_WINDOW: Duration = Duration.ofHours(3)
         val LATER_WINDOW: Duration = Duration.ofHours(12)
+        val DISTANT_WINDOW: Duration = Duration.ofHours(24)
     }
 }
 
@@ -37,42 +38,25 @@ data class TemperaturePrediction(
 )
 
 /**
- * @param hourly the sky in the next 3 hours, thunderstorms in 12 hours, and each event once for each window it is
+ * @param conditions the sky in the next 3 hours and in 12 to 24 hours, and each event once for each window it is
  * forecast in
  */
 data class WeatherPrediction(
-    val hourly: List<ForecastCondition>,
-    val daily: List<ForecastCondition>,
-    val hourlyArrival: RelativeArrivalTime?,
+    val conditions: List<ForecastCondition>,
     val temperature: TemperaturePrediction?,
     val alerts: List<WeatherAlert>
 ) {
 
     private val primarySelector = PrimaryWeatherSelector()
 
-    val primaryHourlyForecast = primarySelector.getPrimary(hourly)
-    val primaryDailyForecast = primarySelector.getPrimary(daily)
-    val primaryHourly = primaryHourlyForecast?.condition
-    val primaryDaily = primaryDailyForecast?.condition
+    val primaryForecast = primarySelector.getPrimary(conditions)
+    val primary = primaryForecast?.condition
 
-    val secondaryHourlyForecast = primarySelector.getSecondary(hourly)
+    val secondaryForecast = primarySelector.getSecondaryEvent(conditions)
 
-    val otherHourlyEvents = primarySelector.getOtherEvents(hourly)
+    val secondaryCondition = primarySelector.getSecondaryOrSky(conditions)
 
-    val hourlySky = hourly.firstOrNull { it.condition in SKY_CONDITIONS && it != primaryHourlyForecast }
-
-    val secondaryHourlyCondition = secondaryHourlyForecast ?: hourlySky
-
-    private val hasDailyPrecipitationType = daily.any { it.condition in PRECIPITATION_TYPES }
-
-    val dailyConditions = daily
-        .filterNot { it.condition == WeatherCondition.Precipitation && hasDailyPrecipitationType }
-        .sortedByDescending { it.probability ?: 1f }
-
-    private companion object {
-        val SKY_CONDITIONS = setOf(WeatherCondition.Clear, WeatherCondition.Overcast)
-        val PRECIPITATION_TYPES = setOf(WeatherCondition.Rain, WeatherCondition.Snow)
-    }
+    val otherConditions = primarySelector.getOtherConditions(conditions)
 }
 
 data class WeatherObservation(

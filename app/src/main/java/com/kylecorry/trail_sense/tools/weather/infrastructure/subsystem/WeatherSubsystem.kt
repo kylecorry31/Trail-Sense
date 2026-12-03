@@ -40,6 +40,7 @@ import com.kylecorry.trail_sense.tools.weather.domain.forecasting.temperatures.C
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.temperatures.HistoricTemperatureService
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.temperatures.ITemperatureService
 import com.kylecorry.trail_sense.tools.weather.domain.sealevel.SeaLevelCalibrationFactory
+import com.kylecorry.trail_sense.tools.weather.infrastructure.AssetWeatherNetworkSource
 import com.kylecorry.trail_sense.tools.weather.infrastructure.commands.MonitorWeatherCommand
 import com.kylecorry.trail_sense.tools.weather.infrastructure.commands.SendWeatherAlertsCommand
 import com.kylecorry.trail_sense.tools.weather.infrastructure.persistence.WeatherRepo
@@ -309,6 +310,7 @@ class WeatherSubsystem private constructor(private val context: Context) : IWeat
         return WeatherForecaster(
             temperatureService,
             prefs.weather,
+            AssetWeatherNetworkSource(context),
             climate = climate
         )
     }

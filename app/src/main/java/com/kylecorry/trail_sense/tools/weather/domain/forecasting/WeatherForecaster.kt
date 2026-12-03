@@ -2,7 +2,7 @@ package com.kylecorry.trail_sense.tools.weather.domain.forecasting
 
 import com.kylecorry.sol.science.meteorology.Meteorology
 import com.kylecorry.sol.science.meteorology.PressureTendency
-import com.kylecorry.sol.science.meteorology.WeatherCondition
+import com.kylecorry.trail_sense.tools.weather.domain.WeatherCondition
 import com.kylecorry.sol.science.meteorology.clouds.CloudGenus
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.Pressure
@@ -17,6 +17,7 @@ import com.kylecorry.trail_sense.tools.weather.domain.forecasting.alerts.Weather
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.model.WeatherModel
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.model.LoggedSky
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.model.WeatherModelPrediction
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.model.WeatherNetworkSource
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.temperatures.ITemperatureService
 import com.kylecorry.trail_sense.tools.weather.domain.getLastCloud
 import com.kylecorry.trail_sense.tools.weather.domain.getTemperaturePrediction
@@ -29,6 +30,7 @@ import java.time.ZonedDateTime
 internal class WeatherForecaster(
     private val temperatureService: ITemperatureService,
     prefs: IWeatherPreferences,
+    private val networks: WeatherNetworkSource,
     private val clock: Clock = Clock.systemDefaultZone(),
     private val climate: LocalClimate? = null
 ) : IWeatherForecaster {
@@ -37,7 +39,6 @@ internal class WeatherForecaster(
     private val stormSensitivity = prefs.stormSensitivity
     private val updateFrequency = prefs.weatherUpdateFrequency
     private val alertGenerator = WeatherAlertGenerator()
-    private val primarySelector = PrimaryWeatherSelector()
 
     override suspend fun forecast(
         observations: List<WeatherObservation>,
@@ -46,13 +47,11 @@ internal class WeatherForecaster(
     ): CurrentWeather {
         val forecast = getForecast(observations, clouds, location)
         val last = observations.lastOrNull()
-        val lastCloud = clouds.getLastCloud(Duration.ofHours(4))
+        val lastCloud = clouds.getLastCloud(Duration.ofHours(4), Instant.now(clock))
 
         val weather = CurrentWeather(
             WeatherPrediction(
                 forecast.conditions,
-                forecast.laterConditions,
-                forecast.arrival,
                 temperatureService.getTemperaturePrediction(ZonedDateTime.now(clock)),
                 emptyList()
             ),
@@ -79,21 +78,11 @@ internal class WeatherForecaster(
 
         val prediction = getPrediction(pressures, clouds, location)
         val modelConditions = prediction?.conditions.orEmpty()
-        val modelLaterConditions = prediction?.laterConditions.orEmpty()
-
-        val precipitationType = prediction?.let {
-            getPrecipitationType(modelConditions, it.isPrecipitationSnow)
-        }.orEmpty()
-        val laterPrecipitationType = prediction?.let {
-            getPrecipitationType(modelLaterConditions, it.isLaterPrecipitationSnow)
-        }.orEmpty()
-        val conditions = modelConditions + precipitationType
+        val precipitationType = getPrecipitationType(modelConditions, prediction?.snowArrivals.orEmpty())
 
         return Forecast(
             WeatherModel.getTendency(pressures),
-            conditions,
-            modelLaterConditions + laterPrecipitationType,
-            primarySelector.getPrimary(conditions)?.arrival,
+            modelConditions + precipitationType,
             prediction?.isStormAlert == true
         )
     }
@@ -109,7 +98,7 @@ internal class WeatherForecaster(
         climate ?: return null
         val now = Instant.now(clock)
         val recentPressures = if (isRecent(pressures.lastOrNull())) pressures else emptyList()
-        return WeatherModel(climate, location, forecastSensitivity, stormSensitivity)
+        return WeatherModel(climate, location, networks, forecastSensitivity, stormSensitivity)
             .predict(recentPressures, LoggedSky.fromLoggedClouds(clouds, now), now)
     }
 
@@ -118,9 +107,13 @@ internal class WeatherForecaster(
         return Duration.between(reading.time, Instant.now(clock)) <= getMaxReadingAge(updateFrequency)
     }
 
-    private fun getPrecipitationType(conditions: List<ForecastCondition>, isSnow: Boolean): List<ForecastCondition> {
-        val type = if (isSnow) WeatherCondition.Snow else WeatherCondition.Rain
-        return conditions.filter { it.condition == WeatherCondition.Precipitation }.map { it.copy(condition = type) }
+    private fun getPrecipitationType(
+        conditions: List<ForecastCondition>,
+        snowArrivals: Set<RelativeArrivalTime>
+    ): List<ForecastCondition> {
+        return conditions.filter { it.condition == WeatherCondition.Precipitation }.map {
+            it.copy(condition = if (it.arrival in snowArrivals) WeatherCondition.Snow else WeatherCondition.Rain)
+        }
     }
 
     private fun removeTide(reading: Reading<Pressure>, location: Coordinate): Reading<Pressure> {
@@ -138,8 +131,6 @@ internal class WeatherForecaster(
     private data class Forecast(
         val pressureTendency: PressureTendency,
         val conditions: List<ForecastCondition>,
-        val laterConditions: List<ForecastCondition>,
-        val arrival: RelativeArrivalTime?,
         val isStormAlert: Boolean
     )
 

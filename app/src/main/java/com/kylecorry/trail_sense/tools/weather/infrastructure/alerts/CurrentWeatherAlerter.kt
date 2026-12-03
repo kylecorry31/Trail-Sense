@@ -32,13 +32,13 @@ class CurrentWeatherAlerter(
         val tendency = value.pressureTendency
         val lastPressure = value.observation?.pressureReading()?.value?.convertTo(pressureUnits)
         val lastTemperature = value.observation?.temperature?.convertTo(temperatureUnits)
-        val icon = formatter.getWeatherImage(forecast.primaryHourly)
-        val weather = formatter.formatWeather(forecast.primaryHourly)
+        val icon = formatter.getWeatherImage(forecast.primary)
+        val weather = formatter.formatWeather(forecast.primary)
         val arrival = formatter.formatLikelihoodAndArrival(
-            forecast.primaryHourlyForecast?.likelihood,
-            forecast.hourlyArrival
+            forecast.primaryForecast?.likelihood,
+            forecast.primaryForecast?.arrival
         ).lowercase()
-        val secondary = forecast.secondaryHourlyForecast?.let { formatter.formatForecastCondition(it).lowercase() }
+        val secondary = forecast.secondaryForecast?.let { formatter.formatForecastCondition(it).lowercase() }
 
         val descriptionStringBuilder = StringBuilder()
         descriptionStringBuilder.append(weather)

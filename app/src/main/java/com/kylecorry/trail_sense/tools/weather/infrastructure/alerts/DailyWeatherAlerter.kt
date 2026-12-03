@@ -9,7 +9,9 @@ import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.alerts.IValueAlerter
 import com.kylecorry.trail_sense.shared.alerts.NotificationSubsystem
 import com.kylecorry.trail_sense.shared.navigation.NavigationUtils
+import com.kylecorry.trail_sense.tools.weather.domain.RelativeArrivalTime
 import com.kylecorry.trail_sense.tools.weather.domain.WeatherPrediction
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.PrimaryWeatherSelector
 import com.kylecorry.trail_sense.tools.weather.infrastructure.IWeatherPreferences
 
 class DailyWeatherAlerter(
@@ -19,9 +21,10 @@ class DailyWeatherAlerter(
 ) : IValueAlerter<WeatherPrediction> {
     override fun alert(value: WeatherPrediction) {
         val forecast = if (prefs.dailyWeatherIsForTomorrow) {
-            value.primaryDailyForecast ?: value.primaryHourlyForecast
+            val distant = value.conditions.filter { it.arrival == RelativeArrivalTime.Distant }
+            PrimaryWeatherSelector().getPrimary(distant) ?: value.primaryForecast
         } else {
-            value.primaryHourlyForecast
+            value.primaryForecast
         }
         val icon = formatter.getWeatherImage(forecast?.condition)
         val name = formatter.formatWeather(forecast?.condition)

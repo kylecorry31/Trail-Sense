@@ -1,8 +1,9 @@
 package com.kylecorry.trail_sense.tools.weather.domain.forecasting
 
-import com.kylecorry.sol.science.meteorology.WeatherCondition
 import com.kylecorry.trail_sense.tools.weather.domain.ForecastCondition
 import com.kylecorry.trail_sense.tools.weather.domain.ForecastLikelihood
+import com.kylecorry.trail_sense.tools.weather.domain.RelativeArrivalTime
+import com.kylecorry.trail_sense.tools.weather.domain.WeatherCondition
 
 internal class PrimaryWeatherSelector {
 
@@ -11,86 +12,88 @@ internal class PrimaryWeatherSelector {
     }
 
     /**
-     * @return the most important event when it is severe, likely and more likely than the sky after weighting by
-     * importance, or a chance and more likely than the sky, otherwise the sky, or the most important event when there
-     * is no sky
+     * @return the first window's thunderstorm, precipitation or wind, in that order, otherwise the earliest sky, or
+     * the earliest event when there is no sky
      */
     fun getPrimary(conditions: List<ForecastCondition>): ForecastCondition? {
-        val events = rankEvents(conditions)
-        val sky = conditions.firstOrNull { it.condition in SKY_CONDITIONS }
-        return events.firstOrNull { sky == null || outweighs(it, sky) } ?: sky ?: events.firstOrNull()
+        val first = getFirstWindow(conditions) ?: return null
+        val events = getHeadlineEvents(conditions)
+        return events.firstOrNull { it.arrival == first } ?: getSky(conditions) ?: events.firstOrNull()
     }
 
     /**
-     * @return the most important event when the sky is the primary condition
+     * @return wind in the first window alongside precipitation, otherwise the most important event of a different
+     * type than the primary in the earliest later window
      */
-    fun getSecondary(conditions: List<ForecastCondition>): ForecastCondition? {
-        if (getPrimary(conditions)?.condition !in SKY_CONDITIONS) {
+    fun getSecondaryEvent(conditions: List<ForecastCondition>): ForecastCondition? {
+        val first = getFirstWindow(conditions) ?: return null
+        val primary = getPrimary(conditions)
+        val events = getHeadlineEvents(conditions).filter { it != primary }
+        if (primary?.condition in WET_CONDITIONS) {
+            events.firstOrNull { it.condition == WeatherCondition.Wind && it.arrival == first }?.let { return it }
+        }
+        return events.firstOrNull { it.arrival > first && it.condition != primary?.condition }
+    }
+
+    /**
+     * @return the secondary event, otherwise the earliest sky when weather is primary, unless precipitation is likely
+     */
+    fun getSecondaryOrSky(conditions: List<ForecastCondition>): ForecastCondition? {
+        getSecondaryEvent(conditions)?.let { return it }
+        val primary = getPrimary(conditions) ?: return null
+        if (primary.condition.isSky) {
             return null
         }
-        return rankEvents(conditions).firstOrNull()
+        val isLikelyWet = primary.condition in WET_CONDITIONS &&
+                (primary.likelihood ?: ForecastLikelihood.Expected) >= ForecastLikelihood.Likely
+        return if (isLikelyWet) null else getSky(conditions)
     }
 
     /**
-     * @return the events in each window they are forecast in, other than the primary, likeliest first, without the
-     * generic precipitation when its type is known
+     * @return the conditions other than the primary and the earliest sky, likeliest first, without the generic
+     * precipitation when its type is known
      */
-    fun getOtherEvents(conditions: List<ForecastCondition>): List<ForecastCondition> {
+    fun getOtherConditions(conditions: List<ForecastCondition>): List<ForecastCondition> {
         val primary = getPrimary(conditions)
-        return getEvents(conditions)
-            .filter { it != primary }
+        val sky = getSky(conditions)
+        return getNamedConditions(conditions)
+            .filter { it != primary && it != sky }
             .sortedByDescending { it.probability ?: 1f }
     }
 
-    /**
-     * @return each event once, in the first window it is forecast in, most important first
-     */
-    private fun rankEvents(conditions: List<ForecastCondition>): List<ForecastCondition> {
-        return getEvents(conditions)
-            .groupBy { it.condition }
-            .values
-            .map { windows -> windows.minBy { it.arrival?.ordinal ?: 0 } }
-            .sortedWith(
-                compareByDescending<ForecastCondition> { getScore(it) }
-                    .thenBy { EVENT_IMPORTANCE.keys.indexOf(it.condition) }
-            )
+    private fun getHeadlineEvents(conditions: List<ForecastCondition>): List<ForecastCondition> {
+        return getNamedConditions(conditions)
+            .filter { it.condition in HEADLINE_ORDER }
+            .sortedWith(compareBy({ it.arrival }, { HEADLINE_ORDER.indexOf(it.condition) }))
     }
 
-    private fun getEvents(conditions: List<ForecastCondition>): List<ForecastCondition> {
+    private fun getNamedConditions(conditions: List<ForecastCondition>): List<ForecastCondition> {
         val hasPrecipitationType = conditions.any { it.condition in PRECIPITATION_TYPES }
-        return conditions
-            .filter { it.condition in EVENT_IMPORTANCE }
-            .filterNot { hasPrecipitationType && it.condition == WeatherCondition.Precipitation }
+        return conditions.filterNot { hasPrecipitationType && it.condition == WeatherCondition.Precipitation }
     }
 
-    private fun outweighs(event: ForecastCondition, sky: ForecastCondition): Boolean {
-        if (event.condition in SEVERE_CONDITIONS) {
-            return true
-        }
-        val likelihood = event.likelihood ?: return true
-        val chance = event.probability ?: return true
-        val skyChance = sky.probability ?: 0f
-        val isLikelyAndImportant = likelihood >= ForecastLikelihood.Likely &&
-                chance * EVENT_IMPORTANCE.getValue(event.condition) >= skyChance
-        val isPossibleAndLikelier = likelihood >= ForecastLikelihood.Chance && chance >= skyChance
-        return isLikelyAndImportant || isPossibleAndLikelier
+    private fun getSky(conditions: List<ForecastCondition>): ForecastCondition? {
+        return conditions.filter { it.condition.isSky }.minByOrNull { it.arrival }
     }
 
-    private fun getScore(event: ForecastCondition): Float {
-        return (event.relativeProbability ?: 1f) * EVENT_IMPORTANCE.getValue(event.condition)
+    private fun getFirstWindow(conditions: List<ForecastCondition>): RelativeArrivalTime? {
+        return conditions.minOfOrNull { it.arrival }
     }
 
     companion object {
-        private val EVENT_IMPORTANCE = linkedMapOf(
-            WeatherCondition.Thunderstorm to 3f,
-            WeatherCondition.Storm to 3f,
-            WeatherCondition.Snow to 2f,
-            WeatherCondition.Rain to 2f,
-            WeatherCondition.Precipitation to 2f,
-            WeatherCondition.Wind to 1.5f
+        private val HEADLINE_ORDER = listOf(
+            WeatherCondition.Thunderstorm,
+            WeatherCondition.Snow,
+            WeatherCondition.Rain,
+            WeatherCondition.Precipitation,
+            WeatherCondition.Wind
         )
-        private val SKY_CONDITIONS = setOf(WeatherCondition.Overcast, WeatherCondition.Clear)
-        private val SEVERE_CONDITIONS = setOf(WeatherCondition.Thunderstorm, WeatherCondition.Storm)
         private val PRECIPITATION_TYPES = setOf(WeatherCondition.Rain, WeatherCondition.Snow)
+        private val WET_CONDITIONS = setOf(
+            WeatherCondition.Thunderstorm,
+            WeatherCondition.Snow,
+            WeatherCondition.Rain,
+            WeatherCondition.Precipitation
+        )
     }
 }
