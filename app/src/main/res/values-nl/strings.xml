@@ -1705,4 +1705,6 @@
     <string name="weather_readings_out_of_date">Geen drukmetingen in de laatste %s. De voorspelling zal de volgende meting bijwerken.</string>
     <string name="climate_wind_amount">Wind: %1$s vanaf %2$s</string>
     <string name="climate_cloud_cover_amount">Bewolking: %s</string>
+    <string name="weather_partly_cloudy">Gedeeltelijk bewolkt</string>
+    <string name="weather_mostly_cloudy">Overwegend bewolkt</string>
 </resources>
