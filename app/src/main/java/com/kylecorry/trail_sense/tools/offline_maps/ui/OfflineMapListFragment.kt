@@ -419,7 +419,7 @@ class OfflineMapListFragment : BoundFragment<FragmentOfflineMapListBinding>() {
     private fun createMap(command: ICreateMapCommand) {
         inBackground(BackgroundMinimumState.Created) {
             try {
-                binding.addBtn.isEnabled = false
+                setAddButtonEnabled(false)
 
                 val request = command.execute().map { it.copy(parentId = manager.root?.id) }
 
@@ -445,16 +445,26 @@ class OfflineMapListFragment : BoundFragment<FragmentOfflineMapListBinding>() {
                     toast(getString(R.string.map_auto_calibrated))
                 }
 
+                if (!isBound) {
+                    return@inBackground
+                }
+
                 manager.refresh(true)
                 val map = unwrappedResult.map
                 if (map is PhotoMap) {
                     openPhotoMap(map)
                 }
             } finally {
-                binding.addBtn.isEnabled = true
+                setAddButtonEnabled(true)
                 DeleteTempFilesCommand(requireContext()).execute()
             }
 
+        }
+    }
+
+    private fun setAddButtonEnabled(isEnabled: Boolean) {
+        if (isBound) {
+            binding.addBtn.isEnabled = isEnabled
         }
     }
 
