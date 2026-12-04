@@ -311,6 +311,7 @@ class RadarCompassView : BaseCompassView {
 
     override fun draw(bearing: IMappableBearing, stopAt: Coordinate?) {
         push()
+        noStroke()
         fill(bearing.color)
 
         opacity(if (stopAt != null) 25 else 100)
