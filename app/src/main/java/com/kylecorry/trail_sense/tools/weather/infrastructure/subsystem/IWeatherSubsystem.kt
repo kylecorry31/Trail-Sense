@@ -8,9 +8,9 @@ import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.Distance
 import com.kylecorry.sol.units.Reading
 import com.kylecorry.sol.units.Temperature
-import com.kylecorry.trail_sense.tools.weather.domain.CurrentWeather
 import com.kylecorry.trail_sense.tools.weather.domain.RawWeatherObservation
 import com.kylecorry.trail_sense.tools.weather.domain.WeatherObservation
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherForecast
 import java.time.LocalDate
 import java.time.Month
 import java.time.ZonedDateTime
@@ -18,7 +18,7 @@ import java.time.ZonedDateTime
 interface IWeatherSubsystem {
     val weatherChanged: ISubscription
 
-    suspend fun getWeather(): CurrentWeather
+    suspend fun getWeather(): WeatherForecast
     suspend fun getHistory(): List<WeatherObservation>
     suspend fun getTemperature(
         time: ZonedDateTime,

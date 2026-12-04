@@ -5,9 +5,9 @@ import com.kylecorry.sol.science.meteorology.PressureTendency
 import com.kylecorry.sol.units.Reading
 import com.kylecorry.trail_sense.shared.commands.generic.Command
 import com.kylecorry.trail_sense.main.persistence.IReadingRepo
-import com.kylecorry.trail_sense.tools.weather.domain.CurrentWeather
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.CurrentConditions
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherForecast
 import com.kylecorry.trail_sense.tools.weather.domain.RawWeatherObservation
-import com.kylecorry.trail_sense.tools.weather.domain.WeatherPrediction
 import com.kylecorry.trail_sense.tools.weather.infrastructure.subsystem.IWeatherSubsystem
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.BeforeEach
@@ -24,7 +24,7 @@ internal class MonitorWeatherCommandTest {
     private lateinit var repo: IReadingRepo<RawWeatherObservation>
     private lateinit var observer: IWeatherObserver
     private lateinit var subsystem: IWeatherSubsystem
-    private lateinit var alerter: Command<CurrentWeather>
+    private lateinit var alerter: Command<WeatherForecast>
 
     @BeforeEach
     fun setup() {
@@ -37,15 +37,12 @@ internal class MonitorWeatherCommandTest {
 
     @Test
     fun canRecordWeather() = runBlocking {
-        val weather = CurrentWeather(
-            WeatherPrediction(
-                emptyList(),
-                null,
-                emptyList()
-            ),
-            PressureTendency(PressureCharacteristic.Falling, -1f),
+        val weather = WeatherForecast(
+            Instant.EPOCH,
+            CurrentConditions(null, PressureTendency(PressureCharacteristic.Falling, -1f), null),
             null,
-            null
+            emptyList(),
+            emptyList()
         )
         val observation = Reading(RawWeatherObservation(0, 1000f, 0f, 0f), Instant.now())
 

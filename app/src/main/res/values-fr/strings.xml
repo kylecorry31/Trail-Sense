@@ -40,11 +40,7 @@
     <string name="today">Aujourd\'hui</string>
     <string name="tomorrow">Demain</string>
     <string name="yesterday">Hier</string>
-    <string name="pressure_48_hours">48 heures</string>
-    <string name="pressure_24_hours">24 heures</string>
-    <string name="pressure_12_hours">12 heures</string>
     <string name="pressure_4_hours">4 heures</string>
-    <string name="pref_pressure_history_title">Historique des pressions</string>
     <string name="declination_override_updated_toast">Déclinaison mise à jour</string>
     <string name="compass_declination_override">Entrée manuelle de la valeur de déclinaison</string>
     <string name="pref_email_title">Contacter le développeur</string>

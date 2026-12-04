@@ -1,4 +1,4 @@
-package com.kylecorry.trail_sense.tools.weather.domain.forecasting.model
+package com.kylecorry.trail_sense.tools.weather.infrastructure.forecasting
 
 import com.kylecorry.sol.math.algebra.Matrix
 import com.kylecorry.sol.math.classifiers.NeuralNetwork

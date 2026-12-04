@@ -4,7 +4,7 @@ import android.content.Context
 import com.kylecorry.trail_sense.main.persistence.IReadingRepo
 import com.kylecorry.trail_sense.shared.commands.CoroutineCommand
 import com.kylecorry.trail_sense.shared.commands.generic.Command
-import com.kylecorry.trail_sense.tools.weather.domain.CurrentWeather
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherForecast
 import com.kylecorry.trail_sense.tools.weather.domain.RawWeatherObservation
 import com.kylecorry.trail_sense.tools.weather.infrastructure.persistence.WeatherRepo
 import com.kylecorry.trail_sense.tools.weather.infrastructure.subsystem.IWeatherSubsystem
@@ -15,7 +15,7 @@ internal class MonitorWeatherCommand(
     private val repo: IReadingRepo<RawWeatherObservation>,
     private val observer: IWeatherObserver,
     private val subsystem: IWeatherSubsystem,
-    private val alerter: Command<CurrentWeather>
+    private val alerter: Command<WeatherForecast>
 ) : CoroutineCommand {
 
     override suspend fun execute() {

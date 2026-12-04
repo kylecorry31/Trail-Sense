@@ -1,4 +1,4 @@
-package com.kylecorry.trail_sense.tools.weather.domain
+package com.kylecorry.trail_sense.tools.weather.domain.forecasting
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -26,17 +26,12 @@ internal class ForecastLikelihoodTest {
 
     @Test
     fun anEventHasTheLikelihoodOfItsProbability() {
-        assertEquals(ForecastLikelihood.Chance, ForecastCondition(WeatherCondition.Rain, 0.4f, RelativeArrivalTime.Soon).likelihood)
+        assertEquals(ForecastLikelihood.Chance, ForecastCondition(WeatherCondition.Rain, 0.4f).likelihood)
     }
 
     @Test
     fun theSkyHasNoLikelihood() {
-        assertNull(ForecastCondition(WeatherCondition.Overcast, 0.4f, RelativeArrivalTime.Soon).likelihood)
-        assertNull(ForecastCondition(WeatherCondition.Clear, 0.9f, RelativeArrivalTime.Soon).likelihood)
-    }
-
-    @Test
-    fun aConditionWithoutAProbabilityHasNoLikelihood() {
-        assertNull(ForecastCondition(WeatherCondition.Storm, null, RelativeArrivalTime.Soon).likelihood)
+        assertNull(ForecastCondition(WeatherCondition.Overcast, 0.4f).likelihood)
+        assertNull(ForecastCondition(WeatherCondition.Clear, 0.9f).likelihood)
     }
 }

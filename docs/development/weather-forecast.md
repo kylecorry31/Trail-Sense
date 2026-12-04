@@ -29,7 +29,7 @@ Each chance is calibrated with a piecewise linear map fitted on stations held ou
 
 The app shows:
 
-- **Precipitation, wind (14 knots or more), thunderstorm and storm** in each window where the chance reaches the threshold for the forecast sensitivity. The medium threshold maximizes HSS; low and high forecast the event 2/3 and 1.5 times as often.
+- **Precipitation, wind (14 knots or more) and thunderstorm** in each window where the chance reaches the threshold for the forecast sensitivity. The medium threshold maximizes HSS; low and high forecast the event 2/3 and 1.5 times as often.
 - **Rain or snow** in place of precipitation, by whether the snow chance for that window reaches its threshold.
 - **The sky** (clear, partly cloudy, mostly cloudy or overcast) in the next 3 hours and in 12 to 24 hours, whichever is likeliest.
 - **The storm alert** when the storm chance in the next 3 hours reaches the threshold for the storm sensitivity, which maximizes the F0.5 score at medium.

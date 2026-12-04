@@ -198,10 +198,6 @@
     <string name="pref_show_calibrate_on_navigate_dialog_title">Calibrar antes de navegar</string>
     <string name="pref_max_beacon_distance_title">Distancia á baliza próxima</string>
     <string name="pref_storm_alert_sensitivity_title">Sensibilidade ás tormentas</string>
-    <string name="pref_pressure_history_title">Historial de presión</string>
-    <string name="pressure_48_hours">48 horas</string>
-    <string name="pressure_24_hours">24 horas</string>
-    <string name="pressure_12_hours">12 horas</string>
     <string name="pressure_4_hours">4 horas</string>
     <string name="pref_monitor_weather_summary">En segundo plano</string>
     <string name="pref_monitor_weather_title">Monitorizar o tempo</string>

@@ -77,11 +77,7 @@
     <string name="sun_civil">Civil</string>
     <string name="sun_nautical">Náutico</string>
     <string name="sun_astronomical">Astronômico</string>
-    <string name="pressure_48_hours">48 horas</string>
-    <string name="pressure_24_hours">24 horas</string>
-    <string name="pressure_12_hours">12 horas</string>
     <string name="pressure_4_hours">4 horas</string>
-    <string name="pref_pressure_history_title">Histórico de pressão</string>
     <string name="pref_monitor_weather_summary">Em segundo plano</string>
     <string name="pref_monitor_weather_title">Monitoramento do clima</string>
     <string name="pref_ruler_calibration_title">Escala de régua</string>

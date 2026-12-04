@@ -20,7 +20,6 @@ import com.kylecorry.sol.science.geography.formatting.OSGBCoordinateFormat
 import com.kylecorry.sol.science.geography.formatting.USNGCoordinateFormat
 import com.kylecorry.sol.science.geography.formatting.UTMCoordinateFormat
 import com.kylecorry.sol.science.meteorology.Precipitation
-import com.kylecorry.trail_sense.tools.weather.domain.WeatherCondition
 import com.kylecorry.sol.science.shared.Season
 import com.kylecorry.sol.time.Time.toEpochMillis
 import com.kylecorry.sol.time.Time.toZonedDateTime
@@ -42,9 +41,6 @@ import com.kylecorry.trail_sense.shared.domain.BuiltInCoordinateFormat
 import com.kylecorry.trail_sense.shared.domain.Probability
 import com.kylecorry.trail_sense.tools.paths.domain.hiking.HikingDifficulty
 import com.kylecorry.trail_sense.tools.offline_maps.domain.photo_maps.projections.MapProjectionType
-import com.kylecorry.trail_sense.tools.weather.domain.ForecastCondition
-import com.kylecorry.trail_sense.tools.weather.domain.ForecastLikelihood
-import com.kylecorry.trail_sense.tools.weather.domain.RelativeArrivalTime
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -60,79 +56,6 @@ class FormatService private constructor(private val context: Context) {
 
     private val prefs by lazy { UserPreferences(context) }
     private val strings by lazy { ResourceCache(context.resources) }
-
-    @DrawableRes
-    fun getWeatherImage(condition: WeatherCondition?): Int {
-        return when (condition) {
-            WeatherCondition.Clear -> R.drawable.sunny
-            WeatherCondition.PartlyCloudy -> R.drawable.partly_cloudy
-            WeatherCondition.MostlyCloudy -> R.drawable.mostly_cloudy
-            WeatherCondition.Overcast -> R.drawable.cloudy
-            WeatherCondition.Precipitation -> R.drawable.ic_precipitation
-            WeatherCondition.Storm -> R.drawable.storm
-            WeatherCondition.Wind -> R.drawable.wind
-            WeatherCondition.Rain -> R.drawable.light_rain
-            WeatherCondition.Snow -> R.drawable.ic_precipitation_snow
-            WeatherCondition.Thunderstorm -> R.drawable.storm
-            null -> R.drawable.steady
-        }
-    }
-
-    fun formatWeather(condition: WeatherCondition?): String {
-        return when (condition) {
-            WeatherCondition.Clear -> strings.getString(R.string.weather_clear)
-            WeatherCondition.PartlyCloudy -> strings.getString(R.string.weather_partly_cloudy)
-            WeatherCondition.MostlyCloudy -> strings.getString(R.string.weather_mostly_cloudy)
-            WeatherCondition.Overcast -> strings.getString(R.string.weather_overcast)
-            WeatherCondition.Precipitation -> strings.getString(R.string.weather_precipitation)
-            WeatherCondition.Storm -> strings.getString(R.string.weather_storm)
-            WeatherCondition.Wind -> strings.getString(R.string.weather_wind)
-            WeatherCondition.Rain -> strings.getString(R.string.precipitation_rain)
-            WeatherCondition.Snow -> strings.getString(R.string.precipitation_snow)
-            WeatherCondition.Thunderstorm -> strings.getString(R.string.weather_thunderstorm)
-            null -> strings.getString(R.string.weather_no_change)
-        }
-    }
-
-    fun formatLikelihood(likelihood: ForecastLikelihood?): String {
-        return when (likelihood) {
-            ForecastLikelihood.SlightChance -> strings.getString(R.string.weather_likelihood_slight_chance)
-            ForecastLikelihood.Chance -> strings.getString(R.string.weather_likelihood_possible)
-            ForecastLikelihood.Likely -> strings.getString(R.string.weather_likelihood_likely)
-            ForecastLikelihood.Expected, null -> ""
-        }
-    }
-
-    fun formatLikelihoodAndArrival(likelihood: ForecastLikelihood?, arrival: RelativeArrivalTime?): String {
-        val likelihoodText = formatLikelihood(likelihood)
-        val arrivalText = formatWeatherArrival(arrival)
-        return when {
-            likelihoodText.isEmpty() -> arrivalText
-            arrivalText.isEmpty() -> likelihoodText
-            else -> strings.getString(R.string.weather_likelihood_arrival, likelihoodText, arrivalText)
-        }
-    }
-
-    fun formatForecastCondition(forecast: ForecastCondition): String {
-        val likelihoodAndArrival = formatLikelihoodAndArrival(forecast.likelihood, forecast.arrival).lowercase()
-        return "${formatWeather(forecast.condition)} $likelihoodAndArrival".trim()
-    }
-
-    fun formatWeatherArrival(arrival: RelativeArrivalTime?): String {
-        val soonHours = RelativeArrivalTime.SOON_WINDOW.toHours().toInt()
-        val laterHours = RelativeArrivalTime.LATER_WINDOW.toHours().toInt()
-        return when (arrival) {
-            RelativeArrivalTime.Soon -> strings.getString(R.string.weather_within_hours, soonHours)
-            RelativeArrivalTime.Later -> strings.getString(R.string.weather_in_hour_range, soonHours, laterHours)
-            RelativeArrivalTime.Distant -> strings.getString(
-                R.string.weather_in_hour_range,
-                laterHours,
-                RelativeArrivalTime.DISTANT_WINDOW.toHours().toInt()
-            )
-
-            null -> ""
-        }
-    }
 
     fun formatProbability(probability: Probability): String {
         return when (probability) {

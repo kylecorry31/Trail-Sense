@@ -333,10 +333,6 @@
     <string name="pref_navigation_show_azimuth_indicator_title">Visa azimutindikator</string>
     <string name="pref_navigation_show_azimuth_indicator_summary">Markera aktuell bäring på kompassen</string>
     <string name="pref_storm_alert_sensitivity_title">Känslighet för stormvarning</string>
-    <string name="pref_pressure_history_title">Tryckhistorik</string>
-    <string name="pressure_48_hours">48 timmar</string>
-    <string name="pressure_24_hours">24 timmar</string>
-    <string name="pressure_12_hours">12 timmar</string>
     <string name="pressure_4_hours">4 timmar</string>
     <string name="pref_monitor_weather_summary">I bakgrunden</string>
     <string name="pref_monitor_weather_title">Övervaka vädret</string>

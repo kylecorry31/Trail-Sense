@@ -40,11 +40,7 @@
     <string name="today">Dziś</string>
     <string name="tomorrow">Jutro</string>
     <string name="yesterday">Wczoraj</string>
-    <string name="pressure_48_hours">48 godzin</string>
-    <string name="pressure_24_hours">24 godziny</string>
-    <string name="pressure_12_hours">12 godzin</string>
     <string name="pressure_4_hours">4 godziny</string>
-    <string name="pref_pressure_history_title">Historia ciśnienia</string>
     <string name="waning_crescent">Ubywający sierp</string>
     <string name="new_moon">Nów</string>
     <string name="advanced">Zaawansowane</string>

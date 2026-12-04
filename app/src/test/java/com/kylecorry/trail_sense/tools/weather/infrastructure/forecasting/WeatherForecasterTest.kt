@@ -1,10 +1,9 @@
-package com.kylecorry.trail_sense.tools.weather.domain.forecasting
+package com.kylecorry.trail_sense.tools.weather.infrastructure.forecasting
 
 import com.kylecorry.sol.math.Range
 import com.kylecorry.sol.math.Vector2
 import com.kylecorry.sol.science.meteorology.Meteorology
 import com.kylecorry.sol.science.meteorology.PressureCharacteristic
-import com.kylecorry.trail_sense.tools.weather.domain.WeatherCondition
 import com.kylecorry.sol.science.meteorology.clouds.CloudGenus
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.Distance
@@ -12,19 +11,18 @@ import com.kylecorry.sol.units.DistanceUnits
 import com.kylecorry.sol.units.Pressure
 import com.kylecorry.sol.units.Reading
 import com.kylecorry.sol.units.Temperature
-import com.kylecorry.trail_sense.tools.weather.domain.CurrentWeather
-import com.kylecorry.trail_sense.tools.weather.domain.ForecastCondition
 import com.kylecorry.trail_sense.tools.weather.domain.ForecastSensitivity
-import com.kylecorry.trail_sense.tools.weather.domain.RelativeArrivalTime
-import com.kylecorry.trail_sense.tools.weather.domain.WeatherAlert
 import com.kylecorry.trail_sense.tools.weather.domain.WeatherObservation
-import com.kylecorry.trail_sense.tools.weather.domain.forecasting.model.testWeatherNetworks
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.ForecastCondition
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.LocalClimate
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherAlertType
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherCondition
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherForecast
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.temperatures.ITemperatureService
 import com.kylecorry.trail_sense.tools.weather.infrastructure.IWeatherPreferences
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -32,8 +30,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.mock
-import org.mockito.kotlin.never
-import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import java.time.Clock
 import java.time.Duration
@@ -54,7 +50,7 @@ internal class WeatherForecasterTest {
         whenever(prefs.stormSensitivity).thenReturn(ForecastSensitivity.Medium)
         whenever(prefs.weatherUpdateFrequency).thenReturn(Duration.ofMinutes(30))
 
-        setTemperatures(10f, 20f, 15f)
+        setTemperatures(10f, 20f)
     }
 
     @Test
@@ -63,14 +59,14 @@ internal class WeatherForecasterTest {
 
         val weather = forecaster().forecast(observations, emptyList(), polarLocation)
 
-        assertEquals(observations.last(), weather.observation)
+        assertEquals(observations.last(), weather.current.observation)
     }
 
     @Test
     fun hasNoObservationWhenThereAreNoReadings() = runBlocking {
         val weather = forecaster().forecast(emptyList(), emptyList(), polarLocation)
 
-        assertNull(weather.observation)
+        assertNull(weather.current.observation)
     }
 
     @Test
@@ -79,7 +75,7 @@ internal class WeatherForecasterTest {
 
         val weather = forecaster().forecast(emptyList(), listOf(cloud), polarLocation)
 
-        assertEquals(cloud, weather.clouds)
+        assertEquals(cloud, weather.current.cloud)
     }
 
     @Test
@@ -88,7 +84,7 @@ internal class WeatherForecasterTest {
 
         val weather = forecaster().forecast(emptyList(), listOf(cloud), polarLocation)
 
-        assertNull(weather.clouds)
+        assertNull(weather.current.cloud)
     }
 
     @Test
@@ -97,9 +93,9 @@ internal class WeatherForecasterTest {
 
         val weather = forecaster().forecast(observations, emptyList(), polarLocation)
 
-        assertEquals(PressureCharacteristic.Falling, weather.pressureTendency.characteristic)
+        assertEquals(PressureCharacteristic.Falling, weather.current.pressureTendency.characteristic)
         // 3 hPa lost over 3 hours
-        assertEquals(-3f, weather.pressureTendency.amount, 0.5f)
+        assertEquals(-3f, weather.current.pressureTendency.amount, 0.5f)
     }
 
     @Test
@@ -111,7 +107,7 @@ internal class WeatherForecasterTest {
 
         val tideChange = Meteorology.getPressureTide(observations.last().time, equator).hpa().value -
             Meteorology.getPressureTide(observations.first().time, equator).hpa().value
-        assertEquals(-tideChange, weather.pressureTendency.amount, 0.01f)
+        assertEquals(-tideChange, weather.current.pressureTendency.amount, 0.01f)
     }
 
     @Test
@@ -121,8 +117,8 @@ internal class WeatherForecasterTest {
 
         val weather = forecaster().forecast(observations, emptyList(), polarLocation)
 
-        assertEquals(PressureCharacteristic.Steady, weather.pressureTendency.characteristic)
-        assertEquals(0f, weather.pressureTendency.amount, 0.001f)
+        assertEquals(PressureCharacteristic.Steady, weather.current.pressureTendency.characteristic)
+        assertEquals(0f, weather.current.pressureTendency.amount, 0.001f)
     }
 
     @Test
@@ -131,50 +127,48 @@ internal class WeatherForecasterTest {
 
         val weather = forecaster().forecast(observations, emptyList(), polarLocation)
 
-        assertEquals(PressureCharacteristic.Falling, weather.pressureTendency.characteristic)
+        assertEquals(PressureCharacteristic.Falling, weather.current.pressureTendency.characteristic)
     }
 
     @Test
-    fun includesTheTemperaturePredictionFromTheTemperatureService() = runBlocking {
-        setTemperatures(low = 4f, high = 24f, current = 18f)
+    fun includesTheTemperatureRangeFromTheTemperatureService() = runBlocking {
+        setTemperatures(low = 4f, high = 24f)
 
         val weather = forecaster().forecast(emptyList(), emptyList(), polarLocation)
 
-        val temperature = weather.prediction.temperature
+        val temperature = weather.dailyTemperatureRange
         assertNotNull(temperature)
-        assertEquals(4f, temperature!!.low.celsius().value, 0.001f)
-        assertEquals(24f, temperature.high.celsius().value, 0.001f)
-        assertEquals(18f, temperature.current.celsius().value, 0.001f)
-        assertEquals(14f, temperature.average.celsius().value, 0.001f)
+        assertEquals(4f, temperature!!.start.celsius().value, 0.001f)
+        assertEquals(24f, temperature.end.celsius().value, 0.001f)
     }
 
     @Test
     fun alertsWhenTheDayWillBeCold() = runBlocking {
-        setTemperatures(low = 0f, high = 10f, current = 5f)
+        setTemperatures(low = 0f, high = 10f)
 
         val weather = forecaster().forecast(emptyList(), emptyList(), polarLocation)
 
-        assertTrue(weather.prediction.alerts.contains(WeatherAlert.Cold))
-        assertFalse(weather.prediction.alerts.contains(WeatherAlert.Hot))
+        assertTrue(WeatherAlertType.Cold in weather.alertTypes)
+        assertFalse(WeatherAlertType.Hot in weather.alertTypes)
     }
 
     @Test
     fun alertsWhenTheDayWillBeHot() = runBlocking {
-        setTemperatures(low = 25f, high = 35f, current = 30f)
+        setTemperatures(low = 25f, high = 35f)
 
         val weather = forecaster().forecast(emptyList(), emptyList(), polarLocation)
 
-        assertTrue(weather.prediction.alerts.contains(WeatherAlert.Hot))
-        assertFalse(weather.prediction.alerts.contains(WeatherAlert.Cold))
+        assertTrue(WeatherAlertType.Hot in weather.alertTypes)
+        assertFalse(WeatherAlertType.Cold in weather.alertTypes)
     }
 
     @Test
     fun doesNotAlertForComfortableTemperatures() = runBlocking {
-        setTemperatures(low = 10f, high = 20f, current = 15f)
+        setTemperatures(low = 10f, high = 20f)
 
         val weather = forecaster().forecast(emptyList(), emptyList(), polarLocation)
 
-        assertEquals(emptyList<WeatherAlert>(), weather.prediction.alerts)
+        assertEquals(emptyList<WeatherAlertType>(), weather.alertTypes)
     }
 
     @Test
@@ -183,30 +177,21 @@ internal class WeatherForecasterTest {
 
         val weather = forecaster().forecast(observations, emptyList(), polarLocation)
 
-        assertTrue(
-            weather.hourly.contains(WeatherCondition.Storm),
-            "Expected a storm, got ${weather.hourly}"
-        )
-        assertTrue(weather.prediction.alerts.contains(WeatherAlert.Storm))
+        assertTrue(WeatherAlertType.Storm in weather.alertTypes, weather.alerts.toString())
     }
 
     @Test
-    fun aStormIsExpectedWithinThreeHoursOfARapidFall() = runBlocking {
-        val observations = fallingPressure(Duration.ofHours(3), 1015f, 985f)
-
-        val weather = forecaster().forecast(observations, emptyList(), polarLocation)
-
-        val storm = weather.prediction.conditions.first { it.condition == WeatherCondition.Storm }
-        assertEquals(RelativeArrivalTime.Soon, storm.arrival)
-    }
-
-    @Test
-    fun pressurePredictedWeatherArrivesSoonOrLater() = runBlocking {
+    fun theForecastIsIssuedAtTheLastReadingInThreePeriods() = runBlocking {
         val observations = fallingPressure(Duration.ofHours(12), 1010f, 995f, temperateLocation)
 
         val weather = forecaster().forecast(observations, emptyList(), temperateLocation)
 
-        assertTrue(weather.prediction.primaryForecast?.arrival in listOf(RelativeArrivalTime.Soon, RelativeArrivalTime.Later))
+        assertEquals(observations.last().time, weather.issuedAt)
+        val hours = weather.periods.map {
+            Duration.between(weather.issuedAt, it.validFrom).toHours() to
+                    Duration.between(weather.issuedAt, it.validTo).toHours()
+        }
+        assertEquals(listOf(0L to 3L, 3L to 12L, 12L to 24L), hours)
     }
 
     @Test
@@ -218,8 +203,8 @@ internal class WeatherForecasterTest {
         val distant = weather.daily
         assertTrue(distant.any { it.isSky }, distant.toString())
         assertTrue(distant.all { it.isSky || it in DISTANT_EVENTS }, distant.toString())
-        val skyWindows = weather.prediction.conditions.filter { it.condition.isSky }.map { it.arrival }
-        assertEquals(listOf(RelativeArrivalTime.Soon, RelativeArrivalTime.Distant), skyWindows)
+        val skyPeriods = weather.periods.map { period -> period.conditions.count { it.condition.isSky } }
+        assertEquals(listOf(1, 0, 1), skyPeriods)
     }
 
 
@@ -238,7 +223,6 @@ internal class WeatherForecasterTest {
 
         val weather = forecaster().forecast(observations, emptyList(), temperateLocation)
 
-        assertTrue(WeatherCondition.Precipitation in weather.hourly)
         assertTrue(WeatherCondition.Rain in weather.hourly)
     }
 
@@ -248,24 +232,14 @@ internal class WeatherForecasterTest {
 
         val weather = forecaster().forecast(observations, emptyList(), temperateLocation)
 
-        assertFalse(WeatherCondition.Precipitation in weather.hourly)
+        assertFalse(WeatherCondition.Rain in weather.hourly)
     }
 
     @Test
     fun aMoreSensitiveForecastPredictsPrecipitationFromSmallerFalls() = runBlocking {
         val falls = ForecastSensitivity.entries.map { sensitivity ->
             whenever(prefs.forecastSensitivity).thenReturn(sensitivity)
-            countFallsPredicting(WeatherCondition.Precipitation, DRY_MONTHLY_PRECIPITATION_MM)
-        }
-
-        assertTrue(falls[0] < falls[1] && falls[1] < falls[2], falls.toString())
-    }
-
-    @Test
-    fun aMoreSensitiveForecastPredictsStormsFromSmallerFalls() = runBlocking {
-        val falls = ForecastSensitivity.entries.map { sensitivity ->
-            whenever(prefs.forecastSensitivity).thenReturn(sensitivity)
-            countFallsPredicting(WeatherCondition.Storm)
+            countFallsPredicting(WeatherCondition.Rain, DRY_MONTHLY_PRECIPITATION_MM)
         }
 
         assertTrue(falls[0] < falls[1] && falls[1] < falls[2], falls.toString())
@@ -275,7 +249,7 @@ internal class WeatherForecasterTest {
     fun aMoreSensitiveStormSettingAlertsFromSmallerFalls() = runBlocking {
         val falls = ForecastSensitivity.entries.map { sensitivity ->
             whenever(prefs.stormSensitivity).thenReturn(sensitivity)
-            countFalls { WeatherAlert.Storm in it.prediction.alerts }
+            countFalls { WeatherAlertType.Storm in it.alertTypes }
         }
 
         assertTrue(falls[0] < falls[1] && falls[1] < falls[2], falls.toString())
@@ -283,24 +257,24 @@ internal class WeatherForecasterTest {
 
     @Test
     fun theStormSettingDoesNotChangeTheForecast() = runBlocking {
+        val observations = fallingPressure(Duration.ofHours(12), 1015f, 995f, temperateLocation)
         val forecasts = ForecastSensitivity.entries.map { sensitivity ->
             whenever(prefs.stormSensitivity).thenReturn(sensitivity)
-            countFalls { WeatherCondition.Storm in it.hourly }
+            forecaster().forecast(observations, emptyList(), temperateLocation).periods
         }
 
         assertEquals(1, forecasts.distinct().size, forecasts.toString())
     }
 
     @Test
-    fun theForecastGivesTheProbabilityOfItsOwnConditionsAndThePrecipitationType() = runBlocking {
+    fun theForecastGivesTheProbabilityOfItsConditions() = runBlocking {
         val observations = fallingPressure(Duration.ofHours(12), 1010f, 995f, temperateLocation)
 
         val weather = forecaster().forecast(observations, emptyList(), temperateLocation)
 
         val probabilities = weather.probabilities
-        assertTrue(WeatherCondition.Precipitation in probabilities)
+        assertTrue(WeatherCondition.Rain in probabilities)
         assertTrue(probabilities.values.all { it in 0f..1f })
-        assertEquals(probabilities.getValue(WeatherCondition.Precipitation), probabilities.getValue(WeatherCondition.Rain))
     }
 
     @Test
@@ -318,9 +292,9 @@ internal class WeatherForecasterTest {
 
         val weather = forecaster().forecast(observations, emptyList(), temperateLocation)
 
-        val distant = weather.prediction.conditions.filter { it.arrival == RelativeArrivalTime.Distant }
+        val distant = weather.periods.last().conditions
         assertTrue(distant.isNotEmpty())
-        assertTrue(distant.all { it.probability != null }, distant.toString())
+        assertTrue(distant.all { it.probability in 0f..1f }, distant.toString())
     }
 
     @Test
@@ -374,7 +348,7 @@ internal class WeatherForecasterTest {
 
         val weather = forecaster().forecast(emptyList(), listOf(cloud), temperateLocation)
 
-        assertTrue(WeatherCondition.Precipitation in weather.hourly, weather.hourly.toString())
+        assertTrue(WeatherCondition.Rain in weather.hourly, weather.hourly.toString())
         assertTrue(WeatherCondition.Overcast in weather.hourly, weather.hourly.toString())
     }
 
@@ -405,7 +379,7 @@ internal class WeatherForecasterTest {
 
         assertEquals(emptyList<WeatherCondition>(), weather.hourly)
         assertEquals(emptyList<WeatherCondition>(), weather.daily)
-        assertFalse(weather.prediction.alerts.contains(WeatherAlert.Storm))
+        assertFalse(WeatherAlertType.Storm in weather.alertTypes)
     }
 
     @Test
@@ -435,22 +409,22 @@ internal class WeatherForecasterTest {
 
         val weather = forecaster().forecast(observations, emptyList(), temperateLocation)
 
-        assertTrue(WeatherCondition.Precipitation in weather.hourly, weather.hourly.toString())
+        assertTrue(WeatherCondition.Rain in weather.hourly, weather.hourly.toString())
     }
 
     @Test
-    fun aThunderstormHasAnArrival() = runBlocking {
+    fun thunderIsOnlyForecastInTheNext12Hours() = runBlocking {
         val forecaster = WeatherForecaster(temperatureService, prefs, testWeatherNetworks, clock = clock, climate = climate(150f, low = 22f, high = 32f))
         val weather = listOf(subtropicalNorthLocation, subtropicalSouthLocation).firstNotNullOfOrNull { location ->
             (0..60).firstNotNullOfOrNull { step ->
                 val observations = fallingPressure(Duration.ofHours(12), 1015f, 1015f - step / 2f, location)
                 forecaster.forecast(observations, emptyList(), location)
-                    .takeIf { it.prediction.primary == WeatherCondition.Thunderstorm }
+                    .takeIf { WeatherCondition.Thunder in it.hourly }
             }
         }
 
-        assertNotNull(weather, "Expected a fall to predict a thunderstorm")
-        assertNotEquals(RelativeArrivalTime.Distant, weather!!.prediction.primaryForecast?.arrival)
+        assertNotNull(weather, "Expected a fall to predict thunder")
+        assertFalse(WeatherCondition.Thunder in weather!!.daily)
     }
 
     @Test
@@ -462,17 +436,20 @@ internal class WeatherForecasterTest {
         assertEquals(emptyList<WeatherCondition>(), weather.hourly)
     }
 
-    private val CurrentWeather.hourly: List<WeatherCondition>
+    private val WeatherForecast.hourly: List<WeatherCondition>
         get() = hourlyForecasts.map { it.condition }
 
-    private val CurrentWeather.daily: List<WeatherCondition>
-        get() = prediction.conditions.filter { it.arrival == RelativeArrivalTime.Distant }.map { it.condition }
+    private val WeatherForecast.daily: List<WeatherCondition>
+        get() = periods.drop(2).flatMap { period -> period.conditions.map { it.condition } }
 
-    private val CurrentWeather.hourlyForecasts: List<ForecastCondition>
-        get() = prediction.conditions.filter { it.arrival != RelativeArrivalTime.Distant }
+    private val WeatherForecast.hourlyForecasts: List<ForecastCondition>
+        get() = periods.take(2).flatMap { it.conditions }
 
-    private val CurrentWeather.probabilities: Map<WeatherCondition, Float>
-        get() = hourlyForecasts.mapNotNull { (condition, probability) -> probability?.let { condition to it } }.toMap()
+    private val WeatherForecast.probabilities: Map<WeatherCondition, Float>
+        get() = hourlyForecasts.associate { it.condition to it.probability }
+
+    private val WeatherForecast.alertTypes: List<WeatherAlertType>
+        get() = alerts.map { it.type }
 
     private fun forecaster(): WeatherForecaster {
         return WeatherForecaster(temperatureService, prefs, testWeatherNetworks, clock = clock, climate = climate(80f))
@@ -488,7 +465,7 @@ internal class WeatherForecasterTest {
 
     private suspend fun countFalls(
         monthlyPrecipitationMm: Float = 80f,
-        predicate: (CurrentWeather) -> Boolean
+        predicate: (WeatherForecast) -> Boolean
     ): Int {
         val forecaster = WeatherForecaster(temperatureService, prefs, testWeatherNetworks, clock = clock, climate = climate(monthlyPrecipitationMm))
         return (0..60).count { step ->
@@ -506,11 +483,10 @@ internal class WeatherForecasterTest {
         )
     }
 
-    private suspend fun setTemperatures(low: Float, high: Float, current: Float) {
+    private suspend fun setTemperatures(low: Float, high: Float) {
         val range = Range(Temperature.celsius(low), Temperature.celsius(high))
         whenever(temperatureService.getTemperatureRange(any())).thenReturn(range)
         whenever(temperatureService.getTemperatureRange(any(), any())).thenReturn(range)
-        whenever(temperatureService.getTemperature(any())).thenReturn(Temperature.celsius(current))
     }
 
     private fun fallingPressure(
@@ -536,7 +512,7 @@ internal class WeatherForecasterTest {
 
     companion object {
         private val CLOUDY_SKIES = setOf(WeatherCondition.MostlyCloudy, WeatherCondition.Overcast)
-        private val DISTANT_EVENTS = setOf(WeatherCondition.Precipitation, WeatherCondition.Rain, WeatherCondition.Snow)
+        private val DISTANT_EVENTS = setOf(WeatherCondition.Rain, WeatherCondition.Snow)
         private val polarLocation = Coordinate(90.0, 0.0)
         private val temperateLocation = Coordinate(42.0, -71.0)
         private val temperatePrevailingWind = Vector2(2f, 0.5f)

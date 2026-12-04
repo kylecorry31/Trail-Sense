@@ -40,11 +40,7 @@
     <string name="today">امروز</string>
     <string name="tomorrow">فردا</string>
     <string name="yesterday">دیروز</string>
-    <string name="pressure_48_hours">48 ساعته</string>
-    <string name="pressure_24_hours">24 ساعته</string>
-    <string name="pressure_12_hours">12 ساعته</string>
     <string name="pressure_4_hours">4 ساعته</string>
-    <string name="pref_pressure_history_title">تاریخچه فشار</string>
     <string name="pref_monitor_weather_summary">در پس زمینه</string>
     <string name="pref_monitor_weather_title">نظارت بر هوا</string>
     <string name="pref_ruler_calibration_title">مقیاس خطکش</string>

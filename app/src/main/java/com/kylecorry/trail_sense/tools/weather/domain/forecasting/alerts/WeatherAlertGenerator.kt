@@ -1,35 +1,54 @@
 package com.kylecorry.trail_sense.tools.weather.domain.forecasting.alerts
 
-import com.kylecorry.trail_sense.tools.weather.domain.CurrentWeather
-import com.kylecorry.trail_sense.tools.weather.domain.WeatherAlert
-import com.kylecorry.trail_sense.tools.weather.infrastructure.subsystem.WeatherSubsystem
+import com.kylecorry.sol.math.Range
+import com.kylecorry.sol.units.Temperature
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherAlert
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherAlertType
+import java.time.Duration
+import java.time.ZonedDateTime
 
-internal class WeatherAlertGenerator : IWeatherAlertGenerator {
-    override fun getAlerts(weather: CurrentWeather, isStormAlert: Boolean): List<WeatherAlert> {
+internal class WeatherAlertGenerator {
+
+    /**
+     * @param temperatureRange today's typical low and high, or null when unknown
+     * @param stormProbability the chance of a storm, or null when no storm is predicted
+     */
+    fun getAlerts(
+        now: ZonedDateTime,
+        temperatureRange: Range<Temperature>?,
+        stormProbability: Float?
+    ): List<WeatherAlert> {
         val alerts = mutableListOf<WeatherAlert>()
 
-        if (isStormAlert) {
-            alerts.add(WeatherAlert.Storm)
+        if (stormProbability != null) {
+            alerts.add(
+                WeatherAlert(
+                    WeatherAlertType.Storm,
+                    now.toInstant(),
+                    now.plus(STORM_DURATION).toInstant(),
+                    stormProbability
+                )
+            )
         }
 
-        alerts.addAll(getTemperatureAlerts(weather))
+        temperatureRange ?: return alerts
+        val dayStart = now.toLocalDate().atStartOfDay(now.zone)
+        val dayEnd = dayStart.plusDays(1)
+
+        if (temperatureRange.start.celsius().value <= COLD) {
+            alerts.add(WeatherAlert(WeatherAlertType.Cold, dayStart.toInstant(), dayEnd.toInstant()))
+        }
+
+        if (temperatureRange.end.celsius().value >= HOT) {
+            alerts.add(WeatherAlert(WeatherAlertType.Hot, dayStart.toInstant(), dayEnd.toInstant()))
+        }
 
         return alerts
     }
 
-    private fun getTemperatureAlerts(weather: CurrentWeather): List<WeatherAlert> {
-        weather.prediction.temperature ?: return emptyList()
-
-        val alerts = mutableListOf<WeatherAlert>()
-
-        if (weather.prediction.temperature.low.celsius().value <= WeatherSubsystem.COLD) {
-            alerts.add(WeatherAlert.Cold)
-        }
-
-        if (weather.prediction.temperature.high.celsius().value >= WeatherSubsystem.HOT) {
-            alerts.add(WeatherAlert.Hot)
-        }
-
-        return alerts
+    companion object {
+        const val COLD = 5f
+        const val HOT = 32.5f
+        private val STORM_DURATION = Duration.ofHours(3)
     }
 }

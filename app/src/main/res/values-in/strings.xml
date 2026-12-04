@@ -255,8 +255,6 @@
     <string name="advanced">Lanjutan</string>
     <string name="tap_sun_moon_hint">Ketuk matahari atau bulan untuk rincian posisi</string>
     <string name="forecasts_category">Prakiraan</string>
-    <string name="pref_pressure_history_title">Riwayat tekanan</string>
-    <string name="pressure_12_hours">12 jam</string>
     <string name="pref_show_pressure_in_notification_title">Tunjukkan tekanan dalam notifikasi</string>
     <string name="pref_sun_time_mode_title">Waktu matahari terbit/terbenam</string>
     <string name="pref_show_sun_moon_compass_title">Tunjukkan matahari/bulan di kompas</string>
@@ -275,7 +273,6 @@
     <string name="pref_category_about">Tentang</string>
     <string name="error_occurred">Terjadi kesalahan</string>
     <string name="pref_storm_alert_sensitivity_title">Sensitivitas badai</string>
-    <string name="pressure_48_hours">48 jam</string>
     <string name="pressure_4_hours">4 jam</string>
     <string name="pref_github_title">GitHub</string>
     <string name="pref_weather_update_frequency_title">Frekuensi pembaruan cuaca</string>
@@ -287,7 +284,6 @@
     <string name="pref_display_multi_beacons_summary">Tampilkan suar terdekat di kompas</string>
     <string name="pref_show_calibrate_on_navigate_dialog_title">Kalibrasi sebelum menavigasi</string>
     <string name="pref_monitor_weather_title">Pantauan cuaca</string>
-    <string name="pressure_24_hours">24 jam</string>
     <string name="height">Tinggi</string>
     <string name="todays_forecast">Perkiraan hari ini</string>
     <string name="tomorrows_forecast">Perkiraan besok</string>

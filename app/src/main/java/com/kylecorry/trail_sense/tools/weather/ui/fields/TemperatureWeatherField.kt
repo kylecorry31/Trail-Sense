@@ -1,15 +1,15 @@
 package com.kylecorry.trail_sense.tools.weather.ui.fields
 
 import android.content.Context
+import com.kylecorry.sol.math.Range
 import com.kylecorry.sol.units.Temperature
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.UserPreferences
-import com.kylecorry.trail_sense.tools.weather.domain.TemperaturePrediction
 
 class TemperatureWeatherField(
     private val temperature: Temperature?,
-    private val typical: TemperaturePrediction?,
+    private val typical: Range<Temperature>?,
     private val onClick: () -> Unit,
     private val onTypicalClick: () -> Unit
 ) : WeatherField {
@@ -20,8 +20,8 @@ class TemperatureWeatherField(
         val typicalRange = typical?.let {
             context.getString(
                 R.string.typical_temperature_range,
-                formatter.formatTemperature(it.low.convertTo(units)),
-                formatter.formatTemperature(it.high.convertTo(units))
+                formatter.formatTemperature(it.start.convertTo(units)),
+                formatter.formatTemperature(it.end.convertTo(units))
             )
         }
         return WeatherStat(

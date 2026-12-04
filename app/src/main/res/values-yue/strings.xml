@@ -46,8 +46,6 @@
     <string name="maps">地圖</string>
     <string name="pressure_reading_time_ago">%1$s - %2$s之前</string>
     <string name="temp_f_short">°F</string>
-    <string name="pref_pressure_history_title">氣壓紀錄</string>
-    <string name="pressure_24_hours">24 個鐘</string>
     <string name="gps_signal_lost">GPS 訊號中斷</string>
     <string name="disclaimer_message_title">免責聲明</string>
     <string name="app_disclaimer_message_title">免責聲明 / 服務條款</string>
@@ -59,8 +57,6 @@
     <string name="name">名堂</string>
     <string name="beacon_invalid_name">個名無效</string>
     <string name="beacon_comment">備註 (選填)</string>
-    <string name="pressure_48_hours">48 個鐘</string>
-    <string name="pressure_12_hours">12 個鐘</string>
     <string name="pressure_4_hours">4 個鐘</string>
     <string name="pref_open_source_licenses_title">授權協議</string>
     <string name="pref_category_about">關於</string>

@@ -1,4 +1,4 @@
-package com.kylecorry.trail_sense.tools.weather.domain.forecasting.model
+package com.kylecorry.trail_sense.tools.weather.infrastructure.forecasting
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test

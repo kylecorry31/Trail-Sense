@@ -147,10 +147,6 @@
     <string name="pref_show_calibrate_on_navigate_dialog_title">வழிநடத்தும் முன் அளவீடு செய்யுங்கள்</string>
     <string name="pref_max_beacon_distance_title">அருகிலுள்ள பெக்கான் ஆரம்</string>
     <string name="pref_storm_alert_sensitivity_title">புயல் உணர்திறன்</string>
-    <string name="pref_pressure_history_title">அழுத்தம் வரலாறு</string>
-    <string name="pressure_48_hours">48 மணி நேரம்</string>
-    <string name="pressure_24_hours">24 மணி நேரம்</string>
-    <string name="pressure_12_hours">12 மணி நேரம்</string>
     <string name="pref_forecast_sensitivity_title">முன்னறிவிப்பு உணர்திறன்</string>
     <string name="pref_show_pressure_in_notification_title">அறிவிப்பில் அழுத்தத்தைக் காட்டுங்கள்</string>
     <string name="pref_sun_time_mode_title">சூரிய தோன்றுகை / சூரிய மறைவு நேரம்</string>

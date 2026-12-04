@@ -12,20 +12,22 @@ import androidx.core.view.isVisible
 import com.kylecorry.andromeda.alerts.Alerts
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
-import com.kylecorry.trail_sense.tools.weather.domain.WeatherCondition
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
-import com.kylecorry.trail_sense.tools.weather.domain.ForecastCondition
-import com.kylecorry.trail_sense.tools.weather.domain.RelativeArrivalTime
-import com.kylecorry.trail_sense.tools.weather.domain.WeatherAlert
-import com.kylecorry.trail_sense.tools.weather.domain.WeatherPrediction
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.ForecastCondition
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.ForecastPeriod
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherAlert
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherAlertType
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherCondition
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherForecast
 import java.time.Duration
 import java.time.Instant
 
 class ForecastCardView(context: Context, attrs: AttributeSet?) : MaterialCardView(context, attrs) {
 
     private val formatter by lazy { FormatService.getInstance(context) }
+    private val weatherFormatter by lazy { WeatherFormatService(context) }
     private val inflater = LayoutInflater.from(context)
     private val preferences by lazy { PreferencesSubsystem.getInstance(context).preferences }
 
@@ -38,17 +40,19 @@ class ForecastCardView(context: Context, attrs: AttributeSet?) : MaterialCardVie
     private val secondaryIcon: ImageView
     private val secondaryCondition: TextView
     private val secondaryProbability: TextView
-    private val secondaryArrival: TextView
     private val alerts: LinearLayout
     private val soon: View
+    private val soonTitle: TextView
     private val soonList: LinearLayout
     private val later: View
+    private val laterTitle: TextView
     private val laterList: LinearLayout
     private val expandToggle: View
     private val expandLabel: TextView
     private val expandIcon: ImageView
     private val expanded: View
     private val daily: View
+    private val dailyTitle: TextView
     private val dailyList: LinearLayout
     private val footer: TextView
 
@@ -63,7 +67,6 @@ class ForecastCardView(context: Context, attrs: AttributeSet?) : MaterialCardVie
         secondaryIcon = findViewById(R.id.forecast_secondary_icon)
         secondaryCondition = findViewById(R.id.forecast_secondary_condition)
         secondaryProbability = findViewById(R.id.forecast_secondary_probability)
-        secondaryArrival = findViewById(R.id.forecast_secondary_arrival)
         alerts = findViewById(R.id.forecast_alerts)
         soon = findViewById(R.id.forecast_soon)
         soonList = findViewById(R.id.forecast_soon_list)
@@ -76,15 +79,9 @@ class ForecastCardView(context: Context, attrs: AttributeSet?) : MaterialCardVie
         daily = findViewById(R.id.forecast_daily)
         dailyList = findViewById(R.id.forecast_daily_list)
         footer = findViewById(R.id.forecast_footer)
-        val soonHours = RelativeArrivalTime.SOON_WINDOW.toHours().toInt()
-        val laterHours = RelativeArrivalTime.LATER_WINDOW.toHours().toInt()
-        val distantHours = RelativeArrivalTime.DISTANT_WINDOW.toHours().toInt()
-        findViewById<TextView>(R.id.forecast_soon_title).text =
-            formatter.formatWeatherArrival(RelativeArrivalTime.Soon).replaceFirstChar { it.uppercase() }
-        findViewById<TextView>(R.id.forecast_later_title).text =
-            context.getString(R.string.weather_hour_range, soonHours, laterHours)
-        findViewById<TextView>(R.id.forecast_daily_title).text =
-            context.getString(R.string.weather_hour_range, laterHours, distantHours)
+        soonTitle = findViewById(R.id.forecast_soon_title)
+        laterTitle = findViewById(R.id.forecast_later_title)
+        dailyTitle = findViewById(R.id.forecast_daily_title)
         expandToggle.setOnClickListener { updateExpansion(!isExpanded) }
         updateExpansion(isExpanded)
     }
@@ -104,29 +101,31 @@ class ForecastCardView(context: Context, attrs: AttributeSet?) : MaterialCardVie
      * @param history the span of pressure readings the forecast used, or null when it only used logged clouds
      * @param lastReading the time of the last pressure reading, or null when there are none
      */
-    fun show(prediction: WeatherPrediction, history: Duration?, lastReading: Instant?, maxReadingAge: Duration) {
-        val sideCondition = prediction.secondaryCondition
-        showHeadline(prediction, history, lastReading, maxReadingAge)
-        showSecondary(sideCondition, prediction.primaryForecast?.arrival)
-        showAlerts(prediction.alerts)
-        val others = prediction.otherConditions.filter { it != sideCondition }.groupBy { it.arrival }
-        showConditions(soon, soonList, others[RelativeArrivalTime.Soon].orEmpty())
-        showConditions(later, laterList, others[RelativeArrivalTime.Later].orEmpty())
-        showConditions(daily, dailyList, others[RelativeArrivalTime.Distant].orEmpty())
+    fun show(forecast: WeatherForecast, history: Duration?, lastReading: Instant?, maxReadingAge: Duration) {
+        val first = forecast.periods.getOrNull(0)
+        showHeadline(forecast, first, history, lastReading, maxReadingAge)
+        showSecondary(first?.secondaryCondition)
+        showAlerts(forecast.alerts)
+        val shown = listOfNotNull(first?.primaryCondition, first?.secondaryCondition)
+        val soonConditions = first?.conditions.orEmpty().filter { it !in shown && !it.condition.isSky }
+        showPeriod(soon, soonTitle, soonList, forecast, first, soonConditions)
+        showPeriod(later, laterTitle, laterList, forecast, forecast.periods.getOrNull(1))
+        showPeriod(daily, dailyTitle, dailyList, forecast, forecast.periods.getOrNull(2))
         expandToggle.isVisible = later.isVisible || daily.isVisible
         showFooter(history, lastReading)
     }
 
     private fun showHeadline(
-        prediction: WeatherPrediction,
+        forecast: WeatherForecast,
+        period: ForecastPeriod?,
         history: Duration?,
         lastReading: Instant?,
         maxReadingAge: Duration
     ) {
-        val primary = prediction.primaryForecast
+        val primary = period?.primaryCondition
         val isStale = lastReading != null && Duration.between(lastReading, Instant.now()) > maxReadingAge
-        icon.setImageResource(formatter.getWeatherImage(prediction.primary))
-        condition.text = formatter.formatWeather(prediction.primary)
+        icon.setImageResource(weatherFormatter.getWeatherImage(primary?.condition))
+        condition.text = weatherFormatter.formatWeather(primary?.condition)
         arrival.text = when {
             primary == null && (history ?: Duration.ZERO) < MINIMUM_HISTORY -> context.getString(
                 R.string.weather_not_enough_history,
@@ -138,24 +137,23 @@ class ForecastCardView(context: Context, attrs: AttributeSet?) : MaterialCardVie
                 formatter.formatDuration(maxReadingAge, short = true)
             )
 
-            else -> formatter.formatWeatherArrival(primary?.arrival).replaceFirstChar { it.uppercase() }
+            primary == null -> ""
+
+            else -> weatherFormatter.formatWeatherArrival(forecast.issuedAt, period).replaceFirstChar { it.uppercase() }
         }
         arrival.isVisible = arrival.text.isNotEmpty()
 
-        probability.text = primary?.probability?.let { formatter.formatPercentage(it * 100) }
-        probability.isVisible = primary?.probability != null
+        probability.text = primary?.let { formatter.formatPercentage(it.probability * 100) }
+        probability.isVisible = primary != null
     }
 
-    private fun showSecondary(forecast: ForecastCondition?, headlineArrival: RelativeArrivalTime?) {
+    private fun showSecondary(forecast: ForecastCondition?) {
         secondary.isVisible = forecast != null
         secondaryDivider.isVisible = forecast != null
         forecast ?: return
-        secondaryIcon.setImageResource(formatter.getWeatherImage(forecast.condition))
-        secondaryCondition.text = formatter.formatWeather(forecast.condition)
-        secondaryProbability.text = forecast.probability?.let { formatter.formatPercentage(it * 100) }
-        secondaryProbability.isVisible = forecast.probability != null
-        secondaryArrival.text = formatter.formatWeatherArrival(forecast.arrival).replaceFirstChar { it.uppercase() }
-        secondaryArrival.isVisible = forecast.arrival != headlineArrival
+        secondaryIcon.setImageResource(weatherFormatter.getWeatherImage(forecast.condition))
+        secondaryCondition.text = weatherFormatter.formatWeather(forecast.condition)
+        secondaryProbability.text = formatter.formatPercentage(forecast.probability * 100)
     }
 
     private fun showAlerts(weatherAlerts: List<WeatherAlert>) {
@@ -163,7 +161,7 @@ class ForecastCardView(context: Context, attrs: AttributeSet?) : MaterialCardVie
         alerts.removeAllViews()
         weatherAlerts.forEach {
             val row = inflater.inflate(R.layout.view_weather_alert_row, alerts, false)
-            val isSevere = it == WeatherAlert.Storm
+            val isSevere = it.type == WeatherAlertType.Storm
             val background = if (isSevere) {
                 MaterialColors.getColor(row, com.google.android.material.R.attr.colorErrorContainer)
             } else {
@@ -179,24 +177,41 @@ class ForecastCardView(context: Context, attrs: AttributeSet?) : MaterialCardVie
             row.findViewById<ImageView>(R.id.alert_details).imageTintList = ColorStateList.valueOf(foreground)
             val title = row.findViewById<TextView>(R.id.alert_title)
             title.setTextColor(foreground)
-            title.text = formatAlert(it)
+            title.text = weatherFormatter.formatAlert(it.type)
             row.setOnClickListener { _ ->
-                Alerts.dialog(context, formatAlert(it), formatAlertDescription(it), cancelText = null)
+                Alerts.dialog(
+                    context,
+                    weatherFormatter.formatAlert(it.type),
+                    weatherFormatter.formatAlertDescription(it.type),
+                    cancelText = null
+                )
             }
             alerts.addView(row)
         }
     }
 
-    private fun showConditions(section: View, list: LinearLayout, conditions: List<ForecastCondition>) {
-        section.isVisible = conditions.isNotEmpty()
+    private fun showPeriod(
+        section: View,
+        title: TextView,
+        list: LinearLayout,
+        forecast: WeatherForecast,
+        period: ForecastPeriod?,
+        conditions: List<ForecastCondition> = period?.conditions.orEmpty()
+    ) {
+        section.isVisible = period != null && conditions.isNotEmpty()
         list.removeAllViews()
-        conditions.forEach {
+        period ?: return
+        title.text = if (period == forecast.periods.firstOrNull()) {
+            weatherFormatter.formatWeatherArrival(forecast.issuedAt, period).replaceFirstChar { it.uppercase() }
+        } else {
+            weatherFormatter.formatWeatherPeriod(forecast.issuedAt, period)
+        }
+        conditions.sortedByDescending { it.probability }.forEach {
             val row = inflater.inflate(R.layout.view_weather_condition_row, list, false)
-            row.findViewById<ImageView>(R.id.condition_icon).setImageResource(formatter.getWeatherImage(it.condition))
-            row.findViewById<TextView>(R.id.condition_name).text = formatter.formatWeather(it.condition)
+            row.findViewById<ImageView>(R.id.condition_icon).setImageResource(weatherFormatter.getWeatherImage(it.condition))
+            row.findViewById<TextView>(R.id.condition_name).text = weatherFormatter.formatWeather(it.condition)
             val chance = row.findViewById<TextView>(R.id.condition_probability)
-            chance.text = it.probability?.let { value -> formatter.formatPercentage(value * 100) }
-            chance.isVisible = it.probability != null
+            chance.text = formatter.formatPercentage(it.probability * 100)
             if (it.condition in SEVERE_CONDITIONS) {
                 chance.setTextColor(MaterialColors.getColor(row, androidx.appcompat.R.attr.colorError))
             }
@@ -218,25 +233,9 @@ class ForecastCardView(context: Context, attrs: AttributeSet?) : MaterialCardVie
         footer.isVisible = parts.isNotEmpty()
     }
 
-    private fun formatAlert(alert: WeatherAlert): String {
-        return when (alert) {
-            WeatherAlert.Storm -> context.getString(R.string.weather_storm)
-            WeatherAlert.Hot -> context.getString(R.string.hot)
-            WeatherAlert.Cold -> context.getString(R.string.cold)
-        }
-    }
-
-    private fun formatAlertDescription(alert: WeatherAlert): String {
-        return when (alert) {
-            WeatherAlert.Storm -> context.getString(R.string.weather_alert_storm_description)
-            WeatherAlert.Hot -> context.getString(R.string.weather_alert_hot_description)
-            WeatherAlert.Cold -> context.getString(R.string.weather_alert_cold_description)
-        }
-    }
-
     private companion object {
         val MINIMUM_HISTORY: Duration = Duration.ofHours(2)
         const val PREF_EXPANDED = "pref_weather_forecast_card_expanded"
-        val SEVERE_CONDITIONS = setOf(WeatherCondition.Storm, WeatherCondition.Thunderstorm)
+        val SEVERE_CONDITIONS = setOf(WeatherCondition.Thunder)
     }
 }

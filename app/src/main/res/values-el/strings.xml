@@ -254,7 +254,6 @@
 \n
 \n- Αφού επιλέξετε το στοιχείο συνέχεια, θα σας ζητηθεί να εκχωρήσετε την άδεια τοποθεσίας. Η άρνηση αυτής της άδειας θα αποτρέψει την πρόσβαση του Trail Sense στην τοποθεσία σας, οπότε και συνιστάται η μη αυτόματη καταχώριση τοποθεσίας.</string>
     <string name="tool_cliff_height_disclaimer">Χρησιμοποιήστε αυτό το εργαλείο μόνο όταν είναι ασφαλές και βεβαιωθείτε ότι έχετε ελέγξει τι βρίσκεται κάτω από τον γκρεμό για να αποφύγετε τραυματισμούς. Ανατρέξτε στον οδηγό χρήσης για οδηγίες.</string>
-    <string name="pressure_48_hours">48 ώρες</string>
     <string name="us_cups">Κούπες ΗΠΑ</string>
     <string name="imperial_ounces_volume">Αγγλικές Ουγγιές</string>
     <string name="could_not_triangulate">Δεν ήταν δυνατός ο καθορισμός στίγματος διοπτεύσεων</string>
@@ -330,11 +329,9 @@
     <string name="category_fire">Φωτιά</string>
     <string name="clinometer_measure_distance_title">Ύψος στόχου</string>
     <string name="inventory_empty_text">Κανένα αντικείμενο</string>
-    <string name="pressure_24_hours">24 ώρες</string>
     <string name="how">Πώς</string>
     <string name="metal_detector_disclaimer">Ανιχνεύει μόνο μαγνητικά μέταλλα (πχ. σίδηρο)</string>
     <string name="coordinates_tab">Συντεταγμένες</string>
-    <string name="pref_pressure_history_title">Ιστορικό βαρομετρικής πίεσης</string>
     <string name="cirrostratus">Θυσανοστρώματα</string>
     <string name="delete_pack">Διαγραφή πακέτου;</string>
     <string name="rename">Μετονομασία</string>
@@ -593,7 +590,6 @@
         <item quantity="other">%d τοπόσημα εξήχθησαν</item>
     </plurals>
     <string name="high">Υψηλή</string>
-    <string name="pressure_12_hours">12 ώρες</string>
     <string name="map_distance">Χάρτης: %s</string>
     <string name="map_projection_mercator">Μερκατορική</string>
     <string name="cloud_fair_forecast_hours" tools:ignore="PluralsCandidate">Ίσως υποδεικνύει αίθριο καιρό για τις επόμενες %d ώρες.</string>

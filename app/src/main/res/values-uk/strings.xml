@@ -220,10 +220,6 @@
     <string name="pref_monitor_weather_title">Відстеження погоди</string>
     <string name="pref_monitor_weather_summary">У тлі</string>
     <string name="pressure_4_hours">4 години</string>
-    <string name="pressure_12_hours">12 годин</string>
-    <string name="pressure_24_hours">24 години</string>
-    <string name="pressure_48_hours">48 годин</string>
-    <string name="pref_pressure_history_title">Історія тиску</string>
     <string name="pref_storm_alert_sensitivity_title">Чутливість до шторму</string>
     <string name="pref_max_beacon_distance_title">Щонайбільший радіус для найближчих</string>
     <string name="pref_show_calibrate_on_navigate_dialog_title">Калібрування перед навігацією</string>

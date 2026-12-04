@@ -10,19 +10,15 @@ import com.kylecorry.andromeda.core.coroutines.BackgroundMinimumState
 import com.kylecorry.andromeda.fragments.AndromedaPreferenceFragment
 import com.kylecorry.andromeda.fragments.inBackground
 import com.kylecorry.andromeda.pickers.Pickers
-import com.kylecorry.luna.concurrency.onDefault
 import com.kylecorry.luna.concurrency.onMain
-import com.kylecorry.sol.math.statistics.Statistics
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.UserPreferences
-import com.kylecorry.trail_sense.shared.debugging.isDebug
 import com.kylecorry.trail_sense.shared.io.IOFactory
 import com.kylecorry.trail_sense.shared.permissions.RequestRemoveBatteryRestrictionCommand
 import com.kylecorry.trail_sense.shared.permissions.requestNotifications
 import com.kylecorry.trail_sense.shared.preferences.setupNotificationSetting
 import com.kylecorry.trail_sense.shared.requireMainActivity
-import com.kylecorry.trail_sense.shared.safeRoundToInt
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import com.kylecorry.trail_sense.tools.tools.infrastructure.observe
 import com.kylecorry.trail_sense.tools.weather.WeatherToolRegistration
@@ -32,7 +28,6 @@ import com.kylecorry.trail_sense.tools.weather.infrastructure.commands.ChangeWea
 import com.kylecorry.trail_sense.tools.weather.infrastructure.persistence.WeatherRepo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.time.Duration
 import java.time.Instant
 import java.time.LocalTime
 
@@ -170,38 +165,6 @@ class WeatherSettingsFragment : AndromedaPreferenceFragment() {
             CurrentWeatherAlerter.WEATHER_CHANNEL_ID,
             getString(R.string.weather_monitor)
         )
-
-        if (isDebug()) {
-            val timingPref = preference(R.string.pref_debug_weather_timing)
-            timingPref?.isVisible = true
-
-            inBackground {
-                onDefault {
-                    val readings = WeatherRepo.getInstance(requireContext()).getAll()
-                        .zipWithNext { a, b -> Duration.between(a.time, b.time).seconds / 60f }
-
-                    if (readings.isEmpty()) {
-                        return@onDefault
-                    }
-
-                    val mean = Statistics.mean(readings).safeRoundToInt()
-                    val stdev = Statistics.stdev(readings, mean = mean.toFloat()).safeRoundToInt()
-                    val max = readings.maxOrNull()?.safeRoundToInt() ?: 0
-                    val median = Statistics.median(readings).safeRoundToInt()
-                    val quantile75 = Statistics.quantile(readings, 0.75f).safeRoundToInt()
-                    val quantile90 = Statistics.quantile(readings, 0.9f).safeRoundToInt()
-                    onMain {
-                        timingPref?.summary = "Mean: $mean\n" +
-                                "Stdev: $stdev\n" +
-                                "Max: $max\n" +
-                                "Median: $median\n" +
-                                "75th: $quantile75\n" +
-                                "90th: $quantile90"
-                    }
-                }
-            }
-
-        }
 
         prefMuteStormAlarmAtNight?.summary = getString(
             R.string.alarm_time_range,

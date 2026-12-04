@@ -1,4 +1,4 @@
-package com.kylecorry.trail_sense.tools.weather.domain
+package com.kylecorry.trail_sense.tools.weather.domain.forecasting
 
 enum class ForecastLikelihood {
     SlightChance,

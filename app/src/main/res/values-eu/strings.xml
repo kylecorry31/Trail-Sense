@@ -204,10 +204,6 @@
     <string name="degree">%s°</string>
     <string name="map_scale_ratio">Proportzioa</string>
     <string name="pressure_4_hours">4 ordu</string>
-    <string name="pressure_12_hours">12 ordu</string>
-    <string name="pressure_24_hours">24 ordu</string>
-    <string name="pressure_48_hours">48 ordu</string>
-    <string name="pref_pressure_history_title">Presio historia</string>
     <string name="pref_storm_alert_sensitivity_title">Ekaitz sentsibilitatea</string>
     <string name="pref_num_visible_beacons_title">Hurbileko balizak</string>
     <string name="pref_elevation_override_title">Altueraren ordezkapena</string>

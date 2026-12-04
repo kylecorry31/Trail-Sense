@@ -4,8 +4,8 @@ import com.kylecorry.andromeda.core.time.IZonedDateTimeProvider
 import com.kylecorry.sol.science.meteorology.PressureCharacteristic
 import com.kylecorry.sol.science.meteorology.PressureTendency
 import com.kylecorry.trail_sense.shared.alerts.IValueAlerter
-import com.kylecorry.trail_sense.tools.weather.domain.CurrentWeather
-import com.kylecorry.trail_sense.tools.weather.domain.WeatherPrediction
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.CurrentConditions
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherForecast
 import com.kylecorry.trail_sense.tools.weather.infrastructure.IWeatherPreferences
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -25,21 +25,18 @@ internal class DailyWeatherAlertCommandTest {
 
     private lateinit var command: DailyWeatherAlertCommand
     private lateinit var prefs: IWeatherPreferences
-    private lateinit var alerter: IValueAlerter<WeatherPrediction>
+    private lateinit var alerter: IValueAlerter<WeatherForecast>
     private lateinit var timeProvider: IZonedDateTimeProvider
-    private lateinit var weather: CurrentWeather
+    private lateinit var weather: WeatherForecast
 
     @BeforeEach
     fun setup() {
-        weather = CurrentWeather(
-            WeatherPrediction(
-                emptyList(),
-                null,
-                emptyList()
-            ),
-            PressureTendency(PressureCharacteristic.Steady, 0f),
+        weather = WeatherForecast(
+            Instant.EPOCH,
+            CurrentConditions(null, PressureTendency(PressureCharacteristic.Steady, 0f), null),
             null,
-            null
+            emptyList(),
+            emptyList()
         )
 
         prefs = mock()
@@ -118,7 +115,7 @@ internal class DailyWeatherAlertCommandTest {
         command.execute(weather)
 
         verify(prefs).dailyWeatherLastSent = LocalDate.of(2022, 1, 1)
-        verify(alerter, times(1)).alert(weather.prediction)
+        verify(alerter, times(1)).alert(weather)
     }
 
 }

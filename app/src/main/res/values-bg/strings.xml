@@ -40,9 +40,5 @@
     <string name="today">днес</string>
     <string name="tomorrow">утре</string>
     <string name="yesterday">Вчера</string>
-    <string name="pressure_48_hours">48 часа</string>
-    <string name="pressure_24_hours">24 часа</string>
-    <string name="pressure_12_hours">12 часа</string>
     <string name="pressure_4_hours">4 часа</string>
-    <string name="pref_pressure_history_title">История на налягането</string>
 </resources>

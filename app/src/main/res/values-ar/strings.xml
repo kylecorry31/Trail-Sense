@@ -40,11 +40,7 @@
     <string name="today">اليوم</string>
     <string name="tomorrow">غدًا</string>
     <string name="yesterday">أمس</string>
-    <string name="pressure_48_hours">48 ساعة</string>
-    <string name="pressure_24_hours">24 ساعة</string>
-    <string name="pressure_12_hours">12 ساعة</string>
     <string name="pressure_4_hours">4 ساعات</string>
-    <string name="pref_pressure_history_title">سجل الضغط</string>
     <string name="pref_monitor_weather_title">مراقبة الطقس</string>
     <string name="app_disclaimer_message_title">إخلاء المسؤولية / شروط الخدمة</string>
     <string name="direction_west">غرب</string>

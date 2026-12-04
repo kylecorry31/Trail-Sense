@@ -255,7 +255,6 @@
     <string name="precise_nautical_miles_format">%s teng. mérf.</string>
     <string name="disclaimer_message_title">Felelősségi Nyilatkozat</string>
     <string name="app_disclaimer_message_title">Felelősségi Nyilatkozat / felhasználási feltételek</string>
-    <string name="pressure_48_hours">48 óra</string>
     <string name="true_north">Valós észak</string>
     <string name="compass_auto_declination">Elhajlás automatikus állítása</string>
     <string name="pref_num_visible_beacons_title">Közeli jelzőpontok</string>
@@ -396,7 +395,6 @@
     <string name="pref_adjust_for_temperature_summary">Hőmérséklet használata tengerszinti nyomás-átalakításokban</string>
     <string name="pref_display_multi_beacons_title">Közeli jelzőpontok mutatása</string>
     <string name="pref_display_multi_beacons_summary">Legközelebbi jelzőpontok mutatása az iránytűn</string>
-    <string name="pressure_12_hours">12 óra</string>
     <string name="pressure_4_hours">4 óra</string>
     <string name="pref_sun_time_mode_title">Napkelte / Napnyugta időpontjai</string>
     <string name="error_occurred_message">A Trail Sense hibába futott. Kérlek, írj e-mailt a fejlesztőnek a hiba javításához.</string>
@@ -585,7 +583,6 @@
     <string name="pref_monitor_weather_summary">A háttérben</string>
     <string name="pref_monitor_weather_title">Időjárás monitorozása</string>
     <string name="always">Mindig</string>
-    <string name="pressure_24_hours">24 óra</string>
     <string name="pref_open_source_licenses_title">Licenszek</string>
     <string name="pref_center_sun_and_moon_title">Nap/Hold középen tartása</string>
     <string name="pref_email_title">E-mailezés a fejlesztővel</string>
@@ -755,7 +752,6 @@
     <string name="never">Soha</string>
     <string name="pref_adjust_for_temperature_title">Faktor hőmérsékletben</string>
     <string name="pref_show_sun_moon_compass_title">Nap/Hold mutatása az iránytűn</string>
-    <string name="pref_pressure_history_title">Nyomás előzmények</string>
     <string name="calibrate_compass_dialog_content">Forgasd a készüléket 8-as alakban vagy minden irányba néhányszor, nyomd meg a(z) %s-t ha végeztél.</string>
     <string name="sun_actual">Valós</string>
     <string name="two">2</string>

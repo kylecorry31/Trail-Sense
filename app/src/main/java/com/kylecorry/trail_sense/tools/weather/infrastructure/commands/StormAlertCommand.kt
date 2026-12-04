@@ -8,8 +8,8 @@ import com.kylecorry.trail_sense.shared.commands.generic.Command
 import com.kylecorry.trail_sense.shared.preferences.Flag
 import com.kylecorry.trail_sense.shared.preferences.PreferencesFlag
 import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
-import com.kylecorry.trail_sense.tools.weather.domain.CurrentWeather
-import com.kylecorry.trail_sense.tools.weather.domain.WeatherAlert
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherForecast
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherAlertType
 import com.kylecorry.trail_sense.tools.weather.infrastructure.IWeatherPreferences
 import com.kylecorry.trail_sense.tools.weather.infrastructure.alerts.StormAlerter
 
@@ -17,12 +17,12 @@ class StormAlertCommand(
     private val justShownFlag: Flag,
     private val prefs: IWeatherPreferences,
     private val alerter: IDismissibleAlerter
-) : Command<CurrentWeather> {
+) : Command<WeatherForecast> {
 
-    override fun execute(value: CurrentWeather) {
+    override fun execute(value: WeatherForecast) {
         val sentAlert = justShownFlag.get()
 
-        if (value.prediction.alerts.contains(WeatherAlert.Storm)) {
+        if (value.alerts.any { it.type == WeatherAlertType.Storm }) {
             val shouldSend = prefs.sendStormAlerts && prefs.shouldMonitorWeather
             if (shouldSend && !sentAlert) {
                 alerter.alert()

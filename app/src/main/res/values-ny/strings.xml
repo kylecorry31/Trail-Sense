@@ -40,9 +40,5 @@
     <string name="today">Lero</string>
     <string name="tomorrow">Mawa</string>
     <string name="yesterday">Dzulo</string>
-    <string name="pressure_48_hours">Maola 48</string>
-    <string name="pressure_24_hours">Maola 24</string>
-    <string name="pressure_12_hours">Maola 12</string>
     <string name="pressure_4_hours">Maola 4</string>
-    <string name="pref_pressure_history_title">Mbiri yakanema</string>
 </resources>

@@ -2,10 +2,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="pref_monitor_weather_summary">在背景</string>
     <string name="pressure_4_hours">4 小時</string>
-    <string name="pressure_12_hours">12 小時</string>
-    <string name="pressure_24_hours">24 小時</string>
-    <string name="pressure_48_hours">48 小時</string>
-    <string name="pref_pressure_history_title">氣壓歷史記錄</string>
     <string name="pref_max_beacon_distance_title">鄰近信標距離</string>
     <string name="pref_display_multi_beacons_summary">在指南針上顯示最接近的信標</string>
     <string name="pref_num_visible_beacons_title">鄰近信標</string>

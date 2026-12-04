@@ -40,11 +40,7 @@
     <string name="today">Vandaag</string>
     <string name="tomorrow">Morgen</string>
     <string name="yesterday">Gisteren</string>
-    <string name="pressure_48_hours">48 uur</string>
-    <string name="pressure_24_hours">24 uur</string>
-    <string name="pressure_12_hours">12 uur</string>
     <string name="pressure_4_hours">4 uur</string>
-    <string name="pref_pressure_history_title">Drukgeschiedenis</string>
     <string name="pref_elevation_override_sea_level_dialog_title">Voer druk op zeeniveau in</string>
     <string name="pref_elevation_override_sea_level_dialog_msg">Geef de huidige luchtdruk op zeeniveau in hPa in</string>
     <string name="elevation_override_updated_toast">Nieuwe hoogte ingesteld</string>

@@ -3,8 +3,8 @@ package com.kylecorry.trail_sense.tools.weather.infrastructure.commands
 import com.kylecorry.sol.science.meteorology.PressureCharacteristic
 import com.kylecorry.sol.science.meteorology.PressureTendency
 import com.kylecorry.trail_sense.shared.alerts.IValueAlerter
-import com.kylecorry.trail_sense.tools.weather.domain.CurrentWeather
-import com.kylecorry.trail_sense.tools.weather.domain.WeatherPrediction
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.CurrentConditions
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherForecast
 import com.kylecorry.trail_sense.tools.weather.infrastructure.IWeatherPreferences
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -20,17 +20,14 @@ internal class CurrentWeatherAlertCommandTest {
 
     private lateinit var command: CurrentWeatherAlertCommand
     private lateinit var prefs: IWeatherPreferences
-    private lateinit var alerter: IValueAlerter<CurrentWeather>
-    private val weather = CurrentWeather(
-        WeatherPrediction(
-            emptyList(),
+    private lateinit var alerter: IValueAlerter<WeatherForecast>
+    private val weather = WeatherForecast(
+            Instant.EPOCH,
+            CurrentConditions(null, PressureTendency(PressureCharacteristic.Steady, 0f), null),
             null,
+            emptyList(),
             emptyList()
-        ),
-        PressureTendency(PressureCharacteristic.Steady, 0f),
-        null,
-        null
-    )
+        )
 
     @BeforeEach
     fun setup(){

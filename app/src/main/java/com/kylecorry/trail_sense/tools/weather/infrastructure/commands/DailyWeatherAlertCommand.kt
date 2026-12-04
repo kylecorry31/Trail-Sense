@@ -8,18 +8,17 @@ import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.alerts.IValueAlerter
 import com.kylecorry.trail_sense.shared.commands.generic.Command
 import com.kylecorry.trail_sense.tools.weather.domain.CanSendDailyForecast
-import com.kylecorry.trail_sense.tools.weather.domain.CurrentWeather
-import com.kylecorry.trail_sense.tools.weather.domain.WeatherPrediction
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherForecast
 import com.kylecorry.trail_sense.tools.weather.infrastructure.IWeatherPreferences
 import com.kylecorry.trail_sense.tools.weather.infrastructure.alerts.DailyWeatherAlerter
 
 class DailyWeatherAlertCommand(
     private val prefs: IWeatherPreferences,
-    private val alerter: IValueAlerter<WeatherPrediction>,
+    private val alerter: IValueAlerter<WeatherForecast>,
     private val timeProvider: IZonedDateTimeProvider
-) : Command<CurrentWeather> {
+) : Command<WeatherForecast> {
 
-    override fun execute(value: CurrentWeather) {
+    override fun execute(value: WeatherForecast) {
         if (!prefs.shouldShowDailyWeatherNotification || !prefs.shouldMonitorWeather) {
             return
         }
@@ -36,7 +35,7 @@ class DailyWeatherAlertCommand(
         }
 
         prefs.dailyWeatherLastSent = time.toLocalDate()
-        alerter.alert(value.prediction)
+        alerter.alert(value)
     }
 
     companion object {

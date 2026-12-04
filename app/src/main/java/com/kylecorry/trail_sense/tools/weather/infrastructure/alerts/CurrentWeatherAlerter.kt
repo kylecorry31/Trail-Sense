@@ -14,10 +14,11 @@ import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.Units
 import com.kylecorry.trail_sense.shared.alerts.IValueAlerter
 import com.kylecorry.trail_sense.shared.navigation.NavigationUtils
-import com.kylecorry.trail_sense.tools.weather.domain.CurrentWeather
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherForecast
 import com.kylecorry.trail_sense.tools.weather.infrastructure.IWeatherPreferences
 import com.kylecorry.trail_sense.tools.weather.infrastructure.WeatherMonitorService
 import com.kylecorry.trail_sense.tools.weather.infrastructure.receivers.WeatherStopMonitoringReceiver
+import com.kylecorry.trail_sense.tools.weather.ui.WeatherFormatService
 
 class CurrentWeatherAlerter(
     private val context: Context,
@@ -25,20 +26,24 @@ class CurrentWeatherAlerter(
     private val pressureUnits: PressureUnits,
     private val temperatureUnits: TemperatureUnits,
     private val prefs: IWeatherPreferences
-) : IValueAlerter<CurrentWeather> {
+) : IValueAlerter<WeatherForecast> {
 
-    override fun alert(value: CurrentWeather) {
-        val forecast = value.prediction
-        val tendency = value.pressureTendency
-        val lastPressure = value.observation?.pressureReading()?.value?.convertTo(pressureUnits)
-        val lastTemperature = value.observation?.temperature?.convertTo(temperatureUnits)
-        val icon = formatter.getWeatherImage(forecast.primary)
-        val weather = formatter.formatWeather(forecast.primary)
-        val arrival = formatter.formatLikelihoodAndArrival(
-            forecast.primaryForecast?.likelihood,
-            forecast.primaryForecast?.arrival
-        ).lowercase()
-        val secondary = forecast.secondaryForecast?.let { formatter.formatForecastCondition(it).lowercase() }
+    private val weatherFormatter = WeatherFormatService(context)
+
+    override fun alert(value: WeatherForecast) {
+        val period = value.periods.firstOrNull()
+        val primary = period?.primaryCondition
+        val tendency = value.current.pressureTendency
+        val lastPressure = value.current.observation?.pressureReading()?.value?.convertTo(pressureUnits)
+        val lastTemperature = value.current.observation?.temperature?.convertTo(temperatureUnits)
+        val icon = weatherFormatter.getWeatherImage(primary?.condition)
+        val weather = weatherFormatter.formatWeather(primary?.condition)
+        val arrival = period?.let {
+            weatherFormatter.formatLikelihoodAndArrival(primary?.likelihood, value.issuedAt, it).lowercase()
+        }.orEmpty()
+        val secondary = period?.secondaryCondition
+            ?.takeUnless { it.condition.isSky }
+            ?.let { weatherFormatter.formatForecastCondition(it, value.issuedAt, period).lowercase() }
 
         val descriptionStringBuilder = StringBuilder()
         descriptionStringBuilder.append(weather)

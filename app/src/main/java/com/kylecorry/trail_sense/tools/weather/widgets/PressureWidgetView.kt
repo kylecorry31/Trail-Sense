@@ -24,11 +24,11 @@ class PressureWidgetView : SimpleToolWidgetView() {
         val weather = WeatherSubsystem.getInstance(context)
         val formatter = FormatService.getInstance(context)
         val prefs = UserPreferences(context)
-        val current = weather.getWeather()
+        val forecast = weather.getWeather()
 
         views.setTextViewText(TITLE_TEXTVIEW, context.getString(R.string.pressure))
 
-        val pressure = current.observation?.pressure
+        val pressure = forecast.current.observation?.pressure
         if (pressure != null) {
             val convertedPressure = pressure.convertTo(prefs.pressureUnits)
             views.setTextViewText(
@@ -42,7 +42,7 @@ class PressureWidgetView : SimpleToolWidgetView() {
             views.setTextViewText(SUBTITLE_TEXTVIEW, "")
         }
 
-        val tendency = current.pressureTendency
+        val tendency = forecast.current.pressureTendency
         val iconRes = when {
             tendency.amount > 0 -> R.drawable.ic_arrow_up
             tendency.amount < 0 -> R.drawable.ic_arrow_down

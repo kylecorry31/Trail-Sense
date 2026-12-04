@@ -40,11 +40,7 @@
     <string name="today">Hoje</string>
     <string name="tomorrow">Amanhã</string>
     <string name="yesterday">Ontem</string>
-    <string name="pressure_48_hours">48 horas</string>
-    <string name="pressure_24_hours">24 horas</string>
-    <string name="pressure_12_hours">12 horas</string>
     <string name="pressure_4_hours">4 horas</string>
-    <string name="pref_pressure_history_title">Histórico de pressão</string>
     <string name="tools">Ferramentas</string>
     <string name="copied_to_clipboard_toast">Copiado para a área de transferência</string>
     <string name="compass_declination">Declinação magnética</string>

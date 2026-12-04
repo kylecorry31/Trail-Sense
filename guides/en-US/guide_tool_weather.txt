@@ -98,7 +98,7 @@ The pressure card shows a pressure history chart. The chart shows the following:
 - **Rising pressure**: The weather is likely clearing.
 - **Steady pressure**: No significant changes are expected.
 
-To change how much of the history the chart shows, tap **6h**, **12h**, **24h** or **48h**. Your choice is saved as **Settings > Weather > Pressure history**, which also sets the pressure chart widget.
+To change how much of the history the chart shows, tap **6h**, **12h**, **24h** or **48h**. Your choice also sets the pressure chart widget.
 
 The current pressure and its tendency (the change over time) are shown above the chart. If **Settings > Weather > Sea level pressure** is enabled, the card is labeled **Sea level pressure**.
 

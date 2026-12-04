@@ -23,16 +23,15 @@ import com.kylecorry.trail_sense.shared.Units
 import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.alerts.ResettableLoadingIndicator
 import com.kylecorry.trail_sense.shared.alerts.ViewLoadingIndicator
-import com.kylecorry.trail_sense.shared.debugging.isDebug
 import com.kylecorry.trail_sense.shared.permissions.RequestRemoveBatteryRestrictionCommand
 import com.kylecorry.trail_sense.shared.permissions.requestNotifications
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import com.kylecorry.trail_sense.tools.tools.infrastructure.getFeatureState
 import com.kylecorry.trail_sense.tools.tools.infrastructure.observe
 import com.kylecorry.trail_sense.tools.weather.WeatherToolRegistration
-import com.kylecorry.trail_sense.tools.weather.domain.CurrentWeather
 import com.kylecorry.trail_sense.tools.weather.domain.WeatherObservation
-import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherForecaster
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.ForecastPressures
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherForecast
 import com.kylecorry.trail_sense.tools.weather.infrastructure.WeatherLogger
 import com.kylecorry.trail_sense.tools.weather.infrastructure.commands.ChangeWeatherFrequencyCommand
 import com.kylecorry.trail_sense.tools.weather.infrastructure.subsystem.WeatherSubsystem
@@ -61,10 +60,9 @@ class WeatherFragment : BoundFragment<ActivityWeatherBinding>() {
     private val formatService by lazy { FormatService.getInstance(requireContext()) }
 
     private var history by state<List<WeatherObservation>>(emptyList())
-    private var rawHistory by state<List<Reading<Pressure>>>(emptyList())
 
     private val weatherSubsystem by lazy { WeatherSubsystem.getInstance(requireContext()) }
-    private var weather by state<CurrentWeather?>(null)
+    private var weather by state<WeatherForecast?>(null)
     private var pressureRange by state(Duration.ofHours(48))
     private val loadingIndicator by lazy {
         ResettableLoadingIndicator(
@@ -184,22 +182,22 @@ class WeatherFragment : BoundFragment<ActivityWeatherBinding>() {
         if (!isBound) return
         val weather = weather ?: return
         binding.forecastCard.show(
-            weather.prediction,
+            weather,
             getHistoryDuration(),
-            weather.observation?.time,
-            WeatherForecaster.getMaxReadingAge(prefs.weather.weatherUpdateFrequency)
+            weather.current.observation?.time,
+            ForecastPressures.getMaxReadingAge(prefs.weather.weatherUpdateFrequency)
         )
         binding.pressureCard.show(
-            weather.observation?.pressure,
-            weather.pressureTendency,
+            weather.current.observation?.pressure,
+            weather.current.pressureTendency,
             units,
             useSeaLevelPressure
         )
-        val observation = weather.observation
+        val observation = weather.current.observation
         binding.temperatureCard.show(
             TemperatureWeatherField(
                 observation?.temperature,
-                weather.prediction.temperature,
+                weather.dailyTemperatureRange,
                 { showTemperatureChart() },
                 { showTemperatureForecast() }
             ).getStat(requireContext())
@@ -208,7 +206,7 @@ class WeatherFragment : BoundFragment<ActivityWeatherBinding>() {
             HumidityWeatherField(observation?.humidity, observation?.temperature) { showHumidityChart() }
                 .getStat(requireContext())
         )
-        binding.cloudsCard.show(CloudWeatherField(weather.clouds).getStat(requireContext()))
+        binding.cloudsCard.show(CloudWeatherField(weather.current.cloud).getStat(requireContext()))
     }
 
     private fun getHistoryDuration(): Duration? {
@@ -224,8 +222,6 @@ class WeatherFragment : BoundFragment<ActivityWeatherBinding>() {
                     Duration.between(it.time, Instant.now()) <= MODEL_HISTORY
                 }
 
-                loadRawWeatherReadings()
-
                 weather = weatherSubsystem.getWeather()
             }
         }
@@ -234,11 +230,8 @@ class WeatherFragment : BoundFragment<ActivityWeatherBinding>() {
     override fun onUpdate() {
         super.onUpdate()
 
-        effect("chart", history, rawHistory, pressureRange, lifecycleHookTrigger.onResume()) {
-            displayPressureChart(
-                history.filter { isInPressureRange(it.time) },
-                rawHistory.filter { isInPressureRange(it.time) }
-            )
+        effect("chart", history, pressureRange, lifecycleHookTrigger.onResume()) {
+            displayPressureChart(history.filter { isInPressureRange(it.time) })
         }
 
         effect("cards", weather, history, lifecycleHookTrigger.onResume()) {
@@ -246,38 +239,15 @@ class WeatherFragment : BoundFragment<ActivityWeatherBinding>() {
         }
     }
 
-    private suspend fun loadRawWeatherReadings() {
-        if (isDebug()) {
-            if (prefs.weather.useSeaLevelPressure) {
-                val raw = weatherSubsystem.getRawHistory(true).filter {
-                    Duration.between(
-                        it.time,
-                        Instant.now()
-                    ) <= MODEL_HISTORY
-                }
-                val useTemperature = prefs.weather.seaLevelFactorInTemp
-                rawHistory = raw.map {
-                    Reading(it.value.seaLevel(useTemperature), it.time)
-                }
-            }
-        }
-    }
-
     private fun isInPressureRange(time: Instant): Boolean {
         return Duration.between(time, Instant.now()) <= pressureRange
     }
 
-    private fun displayPressureChart(
-        readings: List<WeatherObservation>,
-        rawReadings: List<Reading<Pressure>>
-    ) {
+    private fun displayPressureChart(readings: List<WeatherObservation>) {
         val displayReadings =
             readings.map { it.pressureReading() }.map { it.copy(value = it.value.convertTo(units)) }
         if (displayReadings.isNotEmpty()) {
-            chart.plot(
-                displayReadings,
-                rawReadings.map { it.copy(value = it.value.convertTo(units)) }.ifEmpty { null }
-            )
+            chart.plot(displayReadings)
         }
     }
 

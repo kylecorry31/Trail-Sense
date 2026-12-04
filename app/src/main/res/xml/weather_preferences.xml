@@ -24,28 +24,12 @@
     </PreferenceCategory>
 
     <PreferenceCategory
-        android:title="@string/general"
-        app:iconSpaceReserved="false"
-        app:singleLineTitle="false">
-
-        <ListPreference
-            app:defaultValue="48"
-            app:entries="@array/pressure_history_entries"
-            app:entryValues="@array/pressure_history_values"
-            app:iconSpaceReserved="false"
-            app:key="@string/pref_pressure_history"
-            app:singleLineTitle="false"
-            app:title="@string/pref_pressure_history_title"
-            app:useSimpleSummaryProvider="true" />
-    </PreferenceCategory>
-
-    <PreferenceCategory
         app:iconSpaceReserved="false"
         app:singleLineTitle="false"
         app:title="@string/forecasts_category">
 
         <SwitchPreferenceCompat
-            app:defaultValue="true"
+            app:defaultValue="false"
             app:iconSpaceReserved="false"
             app:key="@string/pref_monitor_weather"
             app:singleLineTitle="false"
@@ -164,13 +148,6 @@
             app:key="@string/pref_export_weather_csv"
             app:singleLineTitle="false"
             app:title="@string/pref_export_weather_csv_title" />
-
-        <Preference
-            app:iconSpaceReserved="false"
-            app:isPreferenceVisible="false"
-            app:key="@string/pref_debug_weather_timing"
-            app:singleLineTitle="false"
-            app:title="Timing (Debug)" />
 
     </PreferenceCategory>
 

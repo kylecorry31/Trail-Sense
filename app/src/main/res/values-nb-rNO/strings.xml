@@ -11,10 +11,6 @@
     <string name="pref_monitor_weather_title">Overvåk været</string>
     <string name="pref_monitor_weather_summary">I bakgrunnen</string>
     <string name="pressure_4_hours">4 timer</string>
-    <string name="pressure_12_hours">12 timer</string>
-    <string name="pressure_24_hours">24 timer</string>
-    <string name="pressure_48_hours">48 timer</string>
-    <string name="pref_pressure_history_title">Lufttrykkhistorikk</string>
     <string name="pref_adjust_for_temperature_title">Ta hensyn til temperatur</string>
     <string name="never">Aldri</string>
     <string name="altimeter_mode_gps_barometer">GPS + barometer</string>

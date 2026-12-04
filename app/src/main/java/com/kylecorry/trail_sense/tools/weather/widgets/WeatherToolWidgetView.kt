@@ -11,6 +11,7 @@ import com.kylecorry.trail_sense.tools.tools.ui.widgets.SimpleToolWidgetView
 import com.kylecorry.trail_sense.tools.tools.widgets.WidgetHelper
 import com.kylecorry.trail_sense.tools.tools.widgets.WidgetPreferences
 import com.kylecorry.trail_sense.tools.weather.infrastructure.subsystem.WeatherSubsystem
+import com.kylecorry.trail_sense.tools.weather.ui.WeatherFormatService
 
 class WeatherToolWidgetView : SimpleToolWidgetView() {
     override suspend fun getPopulatedView(
@@ -20,28 +21,31 @@ class WeatherToolWidgetView : SimpleToolWidgetView() {
         val views = getView(context, prefs)
         val weather = WeatherSubsystem.getInstance(context)
         val formatter = FormatService.getInstance(context)
+        val weatherFormatter = WeatherFormatService(context)
         val prefs = UserPreferences(context)
-        val current = weather.getWeather()
+        val forecast = weather.getWeather()
+        val observation = forecast.current.observation
+        val primary = forecast.periods.firstOrNull()?.primaryCondition?.condition
 
         views.setTextViewText(TITLE_TEXTVIEW, context.getString(R.string.weather))
         views.setTextViewText(
-            SUBTITLE_TEXTVIEW, if (current.observation?.temperature != null) {
+            SUBTITLE_TEXTVIEW, if (observation != null) {
                 context.getString(
                     R.string.dot_separated_pair,
-                    formatter.formatWeather(current.prediction.primary),
+                    weatherFormatter.formatWeather(primary),
                     formatter.formatTemperature(
-                        current.observation.temperature.convertTo(prefs.temperatureUnits)
+                        observation.temperature.convertTo(prefs.temperatureUnits)
                     )
                 )
             } else {
-                formatter.formatWeather(current.prediction.primary)
+                weatherFormatter.formatWeather(primary)
             }
         )
         WidgetHelper.setIcon(
             context,
             views,
             ICON_IMAGEVIEW,
-            formatter.getWeatherImage(current.prediction.primary)
+            weatherFormatter.getWeatherImage(primary)
         )
         views.setOnClickPendingIntent(
             ROOT,

@@ -9,30 +9,31 @@ import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.alerts.IValueAlerter
 import com.kylecorry.trail_sense.shared.alerts.NotificationSubsystem
 import com.kylecorry.trail_sense.shared.navigation.NavigationUtils
-import com.kylecorry.trail_sense.tools.weather.domain.RelativeArrivalTime
-import com.kylecorry.trail_sense.tools.weather.domain.WeatherPrediction
-import com.kylecorry.trail_sense.tools.weather.domain.forecasting.PrimaryWeatherSelector
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherForecast
 import com.kylecorry.trail_sense.tools.weather.infrastructure.IWeatherPreferences
+import com.kylecorry.trail_sense.tools.weather.ui.WeatherFormatService
 
 class DailyWeatherAlerter(
     private val context: Context,
     private val formatter: FormatService,
     private val prefs: IWeatherPreferences
-) : IValueAlerter<WeatherPrediction> {
-    override fun alert(value: WeatherPrediction) {
+) : IValueAlerter<WeatherForecast> {
+
+    private val weatherFormatter = WeatherFormatService(context)
+    override fun alert(value: WeatherForecast) {
+        val today = value.periods.firstOrNull()?.primaryCondition
         val forecast = if (prefs.dailyWeatherIsForTomorrow) {
-            val distant = value.conditions.filter { it.arrival == RelativeArrivalTime.Distant }
-            PrimaryWeatherSelector().getPrimary(distant) ?: value.primaryForecast
+            value.periods.lastOrNull()?.primaryCondition ?: today
         } else {
-            value.primaryForecast
+            today
         }
-        val icon = formatter.getWeatherImage(forecast?.condition)
-        val name = formatter.formatWeather(forecast?.condition)
-        val likelihood = formatter.formatLikelihoodAndArrival(forecast?.likelihood, null).lowercase()
+        val icon = weatherFormatter.getWeatherImage(forecast?.condition)
+        val name = weatherFormatter.formatWeather(forecast?.condition)
+        val likelihood = weatherFormatter.formatLikelihood(forecast?.likelihood).lowercase()
         val condition = if (likelihood.isEmpty()) name else "$name $likelihood"
 
-        val low = value.temperature?.low
-        val high = value.temperature?.high
+        val low = value.dailyTemperatureRange?.start
+        val high = value.dailyTemperatureRange?.end
 
         val temperatureStr = if (high != null && low != null) {
             val units = UserPreferences(context).temperatureUnits

@@ -30,17 +30,16 @@ import com.kylecorry.trail_sense.tools.climate.infrastructure.precipitation.Hist
 import com.kylecorry.trail_sense.tools.clouds.infrastructure.persistence.CloudRepo
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import com.kylecorry.trail_sense.tools.weather.WeatherToolRegistration
-import com.kylecorry.trail_sense.tools.weather.domain.CurrentWeather
 import com.kylecorry.trail_sense.tools.weather.domain.RawWeatherObservation
 import com.kylecorry.trail_sense.tools.weather.domain.WeatherObservation
-import com.kylecorry.trail_sense.tools.weather.domain.forecasting.IWeatherForecaster
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.LocalClimate
-import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherForecaster
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherForecast
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.temperatures.CalibratedTemperatureService
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.temperatures.HistoricTemperatureService
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.temperatures.ITemperatureService
 import com.kylecorry.trail_sense.tools.weather.domain.sealevel.SeaLevelCalibrationFactory
-import com.kylecorry.trail_sense.tools.weather.infrastructure.AssetWeatherNetworkSource
+import com.kylecorry.trail_sense.tools.weather.infrastructure.forecasting.AssetWeatherNetworkSource
+import com.kylecorry.trail_sense.tools.weather.infrastructure.forecasting.WeatherForecaster
 import com.kylecorry.trail_sense.tools.weather.infrastructure.commands.MonitorWeatherCommand
 import com.kylecorry.trail_sense.tools.weather.infrastructure.commands.SendWeatherAlertsCommand
 import com.kylecorry.trail_sense.tools.weather.infrastructure.persistence.WeatherRepo
@@ -64,7 +63,7 @@ class WeatherSubsystem private constructor(private val context: Context) : IWeat
     private val sharedPrefs by lazy { PreferencesSubsystem.getInstance(context).preferences }
     private val location by lazy { LocationSubsystem.getInstance(context) }
 
-    private var cachedValue = MemoryCachedValue<CurrentWeather>()
+    private var cachedValue = MemoryCachedValue<WeatherForecast>()
     private var validLock = Any()
     private var isValid = false
     private var updateWeatherMutex = Mutex()
@@ -79,9 +78,12 @@ class WeatherSubsystem private constructor(private val context: Context) : IWeat
         R.string.pref_forecast_sensitivity,
         R.string.pref_storm_alert_sensitivity,
         R.string.pref_altimeter_calibration_mode,
-        R.string.pref_pressure_history,
         R.string.pref_temperature_smoothing,
-        R.string.pref_barometer_offset,
+        R.string.pref_barometer_offset
+    ).map { context.getString(it) }
+
+    private val displayPrefKeys = listOf(
+        R.string.pref_pressure_history,
         R.string.pref_pressure_units
     ).map { context.getString(it) }
 
@@ -89,6 +91,8 @@ class WeatherSubsystem private constructor(private val context: Context) : IWeat
         sharedPrefs.onChange.subscribe { key ->
             if (key in invalidationPrefKeys) {
                 invalidate()
+            } else if (key in displayPrefKeys) {
+                _weatherChanged.publish()
             }
             true
         }
@@ -107,7 +111,7 @@ class WeatherSubsystem private constructor(private val context: Context) : IWeat
         }
     }
 
-    override suspend fun getWeather(): CurrentWeather = onIO {
+    override suspend fun getWeather(): WeatherForecast = onIO {
         if (!isValid) {
             refresh()
         }
@@ -301,7 +305,7 @@ class WeatherSubsystem private constructor(private val context: Context) : IWeat
     private suspend fun getWeatherForecaster(
         location: Coordinate?,
         elevation: Distance?
-    ): IWeatherForecaster {
+    ): WeatherForecaster {
         val resolved = resolveLocation(location, elevation)
         val lookupLocation = resolved.first
         val lookupElevation = resolved.second
@@ -355,7 +359,7 @@ class WeatherSubsystem private constructor(private val context: Context) : IWeat
         cloudRepo.getAll().sortedBy { it.time }.map { Reading(it.value.genus, it.time) }
     }
 
-    private suspend fun populateCache(): CurrentWeather {
+    private suspend fun populateCache(): WeatherForecast {
         val history = getHistory()
         // WHY: The forecast model was trained on sea level pressure, even when the user views station pressure
         val seaLevelHistory = if (prefs.weather.useSeaLevelPressure) history else getHistory(forceSeaLevel = true)
@@ -363,7 +367,8 @@ class WeatherSubsystem private constructor(private val context: Context) : IWeat
         val last = history.lastOrNull()
         val (location, elevation) = getLocationAndElevation(last?.id)
         val forecaster = getWeatherForecaster(location, elevation)
-        return forecaster.forecast(seaLevelHistory, allClouds, location).copy(observation = last)
+        val forecast = forecaster.forecast(seaLevelHistory, allClouds, location)
+        return forecast.copy(current = forecast.current.copy(observation = last))
     }
 
     private suspend fun getLocationAndElevation(lastReadingId: Long? = null): Pair<Coordinate, Distance> {
@@ -422,10 +427,6 @@ class WeatherSubsystem private constructor(private val context: Context) : IWeat
             }
             return instance!!
         }
-
-        const val COLD = 5f
-        const val HOT = 32.5f
-
     }
 
 }

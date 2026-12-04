@@ -81,20 +81,6 @@
         <item>astronomical</item>
     </string-array>
 
-    <string-array name="pressure_history_entries">
-        <item>@string/pressure_6_hours</item>
-        <item>@string/pressure_12_hours</item>
-        <item>@string/pressure_24_hours</item>
-        <item>@string/pressure_48_hours</item>
-    </string-array>
-
-    <string-array name="pressure_history_values">
-        <item>6</item>
-        <item>12</item>
-        <item>24</item>
-        <item>48</item>
-    </string-array>
-
     <string-array name="sun_moon_compass_entries">
         <item>@string/always</item>
         <item>@string/sun_moon_compass_when_up</item>

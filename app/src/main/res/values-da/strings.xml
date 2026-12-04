@@ -237,7 +237,6 @@
     <string name="pref_display_multi_beacons_summary">Vis nærmeste beacons på kompasset</string>
     <string name="pref_show_calibrate_on_navigate_dialog_title">Kalibrer før navigation</string>
     <string name="pref_show_linear_compass_title">Vis lineært kompas</string>
-    <string name="pref_pressure_history_title">Trykhistorie</string>
     <string name="pref_forecast_sensitivity_title">Prognosefølsomhed</string>
     <string name="sun_astronomical">Astronomisk</string>
     <string name="pref_category_about">Om</string>
@@ -550,8 +549,6 @@
     <string name="pref_display_multi_beacons_title">Vis beacons i nærheden</string>
     <string name="pref_max_beacon_distance_title">Radius til nærliggende beacons</string>
     <string name="pref_storm_alert_sensitivity_title">Stormfølsomhed</string>
-    <string name="pressure_24_hours">24 timer</string>
-    <string name="pressure_12_hours">12 timer</string>
     <string name="pref_monitor_weather_summary">I baggrunden</string>
     <string name="pref_monitor_weather_title">Overvåg vejret</string>
     <string name="pref_show_temperature_in_notification_title">Vis temperatur i notifikation</string>
@@ -833,7 +830,6 @@
     <string name="altimeter_mode_gps_barometer">GPS + Barometer</string>
     <string name="pref_use_sea_level_pressure_title">Tryk på havniveau</string>
     <string name="pref_num_visible_beacons_title">Beacons i nærheden</string>
-    <string name="pressure_48_hours">48 timer</string>
     <string name="pressure_4_hours">4 timer</string>
     <string name="pref_sunset_alert_time_title">Alarmtid for solnedgang</string>
     <string name="pref_app_version_title">Version</string>

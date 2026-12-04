@@ -102,16 +102,6 @@
                 android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                 android:textColor="?android:textColorSecondary"
                 tools:text="68%" />
-
-            <TextView
-                android:id="@+id/forecast_secondary_arrival"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center_horizontal"
-                android:maxWidth="112dp"
-                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-                android:textColor="?android:textColorSecondary"
-                tools:text="Slight chance within 3 hours" />
         </LinearLayout>
     </LinearLayout>
 

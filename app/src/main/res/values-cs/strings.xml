@@ -186,7 +186,6 @@
     <string name="pref_display_multi_beacons_summary">Ukazovat nejbližší maják na kompasu</string>
     <string name="pref_max_beacon_distance_title">Vzdálenost blízkých majáků</string>
     <string name="pref_storm_alert_sensitivity_title">Citlivost na bouře</string>
-    <string name="pressure_48_hours">48 hodin</string>
     <string name="pref_monitor_weather_title">Monitorovat počasí</string>
     <string name="pref_weather_update_frequency_title">Interval aktualizace počasí</string>
     <string name="pref_sun_time_mode_title">Časy východů / západů</string>
@@ -236,10 +235,7 @@
     <string name="pref_monitor_weather_summary">Na pozadí</string>
     <string name="pref_show_pressure_in_notification_title">Ukazovat v oznámení tlak</string>
     <string name="pref_adjust_for_temperature_title">Faktor v teplotě</string>
-    <string name="pressure_12_hours">12 hodin</string>
     <string name="pref_forecast_sensitivity_title">Citlivost předpovědi</string>
-    <string name="pref_pressure_history_title">Historie tlaku</string>
-    <string name="pressure_24_hours">24 hodin</string>
     <string name="pressure_4_hours">4 hodiny</string>
     <string name="sun_civil">Civilní</string>
     <string name="pref_open_source_licenses_title">Licence</string>

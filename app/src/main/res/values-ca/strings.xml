@@ -44,10 +44,6 @@
     <string name="pref_monitor_weather_title">Monitoratge del temps</string>
     <string name="pref_monitor_weather_summary">Activitat de fons</string>
     <string name="pressure_4_hours">4 hores</string>
-    <string name="pressure_12_hours">12 hores</string>
-    <string name="pressure_24_hours">24 hores</string>
-    <string name="pressure_48_hours">48 hores</string>
-    <string name="pref_pressure_history_title">Historial de pressions</string>
     <string name="pref_storm_alert_sensitivity_title">Sensibilitat a les tempestes</string>
     <string name="pref_max_beacon_distance_title">Radi a les fites properes</string>
     <string name="pref_show_calibrate_on_navigate_dialog_title">Calibrar abans de navegar</string>

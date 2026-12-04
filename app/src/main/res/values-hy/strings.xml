@@ -40,9 +40,5 @@
     <string name="today">Այսօր</string>
     <string name="tomorrow">Վաղը</string>
     <string name="yesterday">Երեկ</string>
-    <string name="pressure_48_hours">48 ժամ</string>
-    <string name="pressure_24_hours">24 ժամ</string>
-    <string name="pressure_12_hours">12 ժամ</string>
     <string name="pressure_4_hours">4 ժամ</string>
-    <string name="pref_pressure_history_title">Pressնշման պատմություն</string>
 </resources>
