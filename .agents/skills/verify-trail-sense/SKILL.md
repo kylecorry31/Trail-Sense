@@ -26,6 +26,7 @@ $T <group> <cmd> --help   # flags for one command
 | App state | `pref`, `db` |
 | Fake the world (emulator only) | `env geo`, `env sensor set\|get\|status`, `env display`, `env doze`; `env torch` reads the torch on any device |
 | Drive and capture | `ui tap\|type\|scroll\|find\|snap\|record...`, `logs`, `notifications` |
+| Measure performance | `perf frames [--reset]`, `perf cpu NAME [--seconds N] [--thread main]` |
 | Escape hatch | `adb --` |
 
 **Global flags** (before or after the command):
@@ -240,6 +241,19 @@ Proof standards:
 - **Check for crashes:** `$T logs --crash` must be empty at the end. A crash invalidates the run.
 - **Dry runs change nothing:** install keeps `lastUpdateTime`, and `db exec` leaves rows unchanged. A dry run still reads the device (dumpsys, run-as cat), and for `db exec` it pulls the database to a temp dir.
 - **Report what can't be verified:** when the emulator can't meet a precondition (missing sensor, camera, cell radio), report the journey as not verified with the reason. Don't swap in a weaker path.
+
+## Performance
+
+Measure on a warmed-up app (drive the screen for ~30 s after an install, since the debug build starts JIT-cold), and compare runs of the same scenario on the same emulator. Swiftshader makes absolute frame times meaningless, so compare frame counts and CPU samples between builds.
+
+```bash
+$T perf frames --reset              # start a gfxinfo window; use the app; then:
+$T perf frames                      # frames rendered, janky frames, percentiles
+$T perf cpu nav --seconds 20        # simpleperf from the newest NDK -> captures/verify/$TSCTL_RUN/perf/nav.{data,txt}
+$T perf cpu nav --thread main --children --percent-limit 1   # inclusive time on the UI thread
+```
+
+The `.data` file works with the NDK's `simpleperf report` and `simpleperf_report_lib.py` for deeper call-graph queries. The rotating compass scenario needs a changing heading: loop `$T env sensor set magnetic-field X Y Z` with a rotating X/Y.
 
 ## Cleanup
 

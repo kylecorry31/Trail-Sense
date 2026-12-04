@@ -1309,6 +1309,68 @@ def cmd_notifications(ctx):
     return Out({"notifications": mine}, "\n".join(mine) or f"no notifications from {ctx.package}")
 
 
+def simpleperf_dir():
+    sdk = Path(os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT") or Path.home() / "Android" / "Sdk")
+    found = sorted((sdk / "ndk").glob("*/simpleperf"), key=lambda p: [int(x) for x in re.findall(r"\d+", p.parent.name)])
+    if not found:
+        raise Failed(f"No NDK with simpleperf under {sdk / 'ndk'}. Install one with the SDK manager.")
+    return found[-1]
+
+
+def device_abi(target):
+    abi = text(target.shell("getprop", "ro.product.cpu.abi")).strip()
+    return {"x86_64": "x86_64", "x86": "x86", "arm64-v8a": "arm64", "armeabi-v7a": "arm"}.get(abi, abi)
+
+
+def cmd_perf_frames(ctx):
+    """Frame timing from `dumpsys gfxinfo`; --reset starts a new measurement window."""
+    if ctx.args.reset:
+        ctx.target.shell("dumpsys", "gfxinfo", ctx.package, "reset")
+        return Out({"reset": True}, f"frame stats reset for {ctx.package}")
+    out = text(ctx.target.shell("dumpsys", "gfxinfo", ctx.package))
+    keys = ("Total frames rendered", "Janky frames", "50th percentile", "90th percentile", "95th percentile",
+            "99th percentile", "Number Missed Vsync", "Number Slow UI thread", "Number Slow bitmap uploads",
+            "Number Slow issue draw commands", "Number Frame deadline missed")
+    data = {}
+    for line in out.splitlines():
+        line = line.strip()
+        for k in keys:
+            if line.startswith(k + ":") and k not in data:
+                data[k] = line.split(":", 1)[1].strip()
+    return Out(data, "\n".join(f"{k}: {v}" for k, v in data.items()) or out.rstrip())
+
+
+def cmd_perf_cpu(ctx):
+    """Samples the running app's CPU with simpleperf (call graphs, JIT symbols) and reports the hottest symbols."""
+    a = ctx.args
+    pid = text(ctx.target.shell("pidof", ctx.package, check=False)).strip()
+    if not pid:
+        raise Failed(f"{ctx.package} is not running. Open the screen to profile first.")
+    sp = simpleperf_dir()
+    device_bin = sp / "bin" / "android" / device_abi(ctx.target) / "simpleperf"
+    host_bin = sp / "bin" / "linux" / "x86_64" / "simpleperf"
+    remote_bin, remote_data = "/data/local/tmp/simpleperf", "/data/local/tmp/tsctl-perf.data"
+    run(ctx.target.adb("push", str(device_bin), remote_bin))
+    ctx.target.shell("chmod", "755", remote_bin)
+    log(f"sampling {ctx.package} for {a.seconds} s ...")
+    run(ctx.target.adb("shell", remote_bin, "record", "--app", ctx.package, "-g", "-f", str(a.frequency),
+                       "--duration", str(a.seconds), "-o", remote_data), timeout=a.seconds + 120)
+    out_dir = run_dir() / "perf"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    local = out_dir / f"{a.name}.data"
+    run(ctx.target.adb("pull", remote_data, str(local)))
+    ctx.target.shell("rm", "-f", remote_data, check=False)
+    report_cmd = [str(host_bin), "report", "-i", str(local), "--sort", "comm,symbol", "--percent-limit", str(a.percent_limit)]
+    if a.children:
+        report_cmd.insert(4, "--children")
+    if a.thread:
+        report_cmd += ["--comms", a.thread]
+    report = text(run(report_cmd))
+    report_path = out_dir / f"{a.name}.txt"
+    report_path.write_text(report)
+    return Out({"data": str(local), "report": str(report_path)}, report.rstrip() + f"\n\nwrote {local} and {report_path}")
+
+
 def cmd_adb(ctx):
     rest = ctx.args.rest[1:] if ctx.args.rest[:1] == ["--"] else ctx.args.rest
     if not rest:
@@ -1568,6 +1630,20 @@ def build_parser():
               "examples: tsctl env display size 720x1280 ; tsctl env display font-scale 1.3 ; tsctl env display dark on ; tsctl env display reset")
     dp.add_argument("setting", choices=[*DISPLAY_SETTINGS, "status", "reset"])
     dp.add_argument("value", nargs="?")
+
+    perf = group("perf", "measure rendering and CPU use of the running app",
+                 "examples: tsctl perf frames --reset ; ...use the app... ; tsctl perf frames\n"
+                 "          tsctl perf cpu nav-before --seconds 10 --thread main")
+    pf = leaf(perf, "frames", cmd_perf_frames, ACT, "frame timing summary from dumpsys gfxinfo (--reset starts a new window)")
+    pf.add_argument("--reset", action="store_true")
+    pc = leaf(perf, "cpu", cmd_perf_cpu, ACT,
+              "simpleperf CPU samples to captures/verify/$TSCTL_RUN/perf/NAME.{data,txt} with a hottest-symbols report")
+    pc.add_argument("name", nargs="?", default="cpu")
+    pc.add_argument("--seconds", type=positive_int, default=10)
+    pc.add_argument("--frequency", type=positive_int, default=1000, help="samples per second")
+    pc.add_argument("--thread", help="only these thread names (comma-separated), e.g. main,RenderThread")
+    pc.add_argument("--children", action="store_true", help="inclusive time (callees counted in callers)")
+    pc.add_argument("--percent-limit", type=float, default=0.5)
 
     leaf(top, "notifications", cmd_notifications, ACT, "active notifications posted by the app")
 

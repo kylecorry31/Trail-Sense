@@ -9,7 +9,6 @@ import com.kylecorry.andromeda.core.ui.useService
 import com.kylecorry.andromeda.fragments.useBackgroundEffect
 import com.kylecorry.andromeda.fragments.useBackgroundMemo
 import com.kylecorry.andromeda.fragments.useFlow
-import com.kylecorry.andromeda.fragments.useTopic
 import com.kylecorry.andromeda.sense.clinometer.Clinometer
 import com.kylecorry.andromeda.sense.compass.ICompass
 import com.kylecorry.andromeda.sense.location.IGPS
@@ -23,6 +22,7 @@ import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.declination.DeclinationUtils
 import com.kylecorry.trail_sense.shared.extensions.TrailSenseReactiveFragment
+import com.kylecorry.trail_sense.shared.extensions.useDistinctTopic
 import com.kylecorry.trail_sense.shared.extensions.usePauseEffect
 import com.kylecorry.trail_sense.shared.extensions.useTimer
 import com.kylecorry.trail_sense.shared.extensions.useTrigger
@@ -238,7 +238,7 @@ fun ReactiveComponent.useCompassCalibrationPrompt(shouldCheck: Boolean, compass:
     val context = useAndroidContext()
     val prefs = useService<UserPreferences>()
     val hasChecked = useRef(false)
-    val quality = useTopic(compass, compass.quality) { it.quality }
+    val quality = useDistinctTopic(compass, compass.quality) { it.quality }
 
     useEffect(shouldCheck, quality) {
         if (!shouldCheck || hasChecked.current || quality == Quality.Unknown) {
@@ -255,5 +255,5 @@ fun ReactiveComponent.useCompassStyle(orientationSensor: IOrientationSensor, has
     val prefs = useService<UserPreferences>()
     val chooser = useMemo(prefs, hasCompass) { CompassStyleChooser(prefs.navigation, hasCompass) }
     val clinometer = useMemo(orientationSensor) { Clinometer(orientationSensor, isAugmentedReality = true) }
-    return useTopic(clinometer, chooser.getStyle(clinometer.incline)) { chooser.getStyle(it.incline) }
+    return useDistinctTopic(clinometer, chooser.getStyle(clinometer.incline)) { chooser.getStyle(it.incline) }
 }

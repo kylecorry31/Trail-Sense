@@ -212,11 +212,15 @@ object Tools {
         }
 
         val widget = getWidget(context, widgetId) ?: return
+        triggerWidgetUpdate(context, widget)
+    }
+
+    fun triggerWidgetUpdate(context: Context, widget: ToolWidget) {
         Widgets.requestUpdate(context, widget.widgetClass)
         broadcast(
             SettingsToolRegistration.BROADCAST_UPDATE_IN_APP_WIDGET,
             Bundle().apply {
-                putString("widgetId", widgetId)
+                putString("widgetId", widget.id)
             }
         )
     }

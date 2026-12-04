@@ -15,6 +15,7 @@ import androidx.lifecycle.LiveData
 import androidx.navigation.NavController
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.kylecorry.andromeda.core.coroutines.BackgroundMinimumState
 import com.kylecorry.andromeda.core.sensors.IAltimeter
 import com.kylecorry.andromeda.core.sensors.ISpeedometer
 import com.kylecorry.andromeda.core.ui.ReactiveComponent
@@ -24,6 +25,7 @@ import com.kylecorry.andromeda.fragments.LifecycleHookTrigger
 import com.kylecorry.andromeda.fragments.ReactiveAndromedaFragment
 import com.kylecorry.andromeda.fragments.onBackPressed
 import com.kylecorry.andromeda.fragments.useBackgroundEffect
+import com.kylecorry.andromeda.fragments.useFlow
 import com.kylecorry.andromeda.fragments.useTopic
 import com.kylecorry.luna.topics.ITopic
 import com.kylecorry.andromeda.preferences.IPreferences
@@ -31,7 +33,9 @@ import com.kylecorry.andromeda.sense.location.IGPS
 import com.kylecorry.andromeda.sense.orientation.IOrientationSensor
 import com.kylecorry.andromeda.signal.ICellSignalSensor
 import com.kylecorry.luna.time.CoroutineTimer
+import com.kylecorry.sol.math.MathExtensions.roundNearest
 import com.kylecorry.luna.time.TimerActionBehavior
+import com.kylecorry.sol.units.Bearing
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.Distance
 import com.kylecorry.sol.units.DistanceUnits
@@ -58,6 +62,9 @@ import com.kylecorry.trail_sense.shared.views.SearchView
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import java.time.Duration
 import java.util.UUID
 import kotlin.coroutines.CoroutineContext
@@ -113,6 +120,8 @@ fun ReactiveAndromedaFragment.useGPSLocation(
     }
 }
 
+private const val BEARING_PRECISION_DEGREES = 0.1f
+
 private class TimestampedValue<V>(val value: V, val elapsedNanos: Long)
 
 // WHY: useTopic keeps its last value while paused, so the topic is reread on resume to avoid showing stale data
@@ -129,6 +138,20 @@ fun <T : ITopic, V> ReactiveAndromedaFragment.useTopicRefreshedOnResume(
         setResumed(TimestampedValue(mapper(topic), SystemClock.elapsedRealtimeNanos()))
     }
     return if (resumed.elapsedNanos > live.elapsedNanos) resumed.value else live.value
+}
+
+fun <T : ITopic, V> ReactiveComponent.useDistinctTopic(
+    topic: T,
+    default: V,
+    mapper: (T) -> V
+): V {
+    val flow = useMemo(topic) {
+        topic.flow
+            .map { mapper(topic) }
+            .onStart { emit(mapper(topic)) }
+            .distinctUntilChanged()
+    }
+    return useFlow(flow, flow, state = BackgroundMinimumState.Resumed) ?: default
 }
 
 /**
@@ -173,7 +196,8 @@ fun ReactiveAndromedaFragment.useNavigationSensors(
     compassRef.current = compass
     val getBearing = {
         val current = compassRef.current
-        if (forceTrueNorth) current.getTrueNorthBearing() else current.bearing
+        val bearing = if (forceTrueNorth) current.getTrueNorthBearing() else current.bearing
+        Bearing.from(bearing.value.roundNearest(BEARING_PRECISION_DEGREES))
     }
 
     val defaultCompassReading = useMemo(compass) { getBearing() }
@@ -200,7 +224,7 @@ fun ReactiveAndromedaFragment.useNavigationSensors(
         }
     }
 
-    val bearing = useTopic(compass, defaultCompassReading) { getBearing() }
+    val bearing = useDistinctTopic(compass, defaultCompassReading) { getBearing() }
 
     val values = useMemo(
         location,

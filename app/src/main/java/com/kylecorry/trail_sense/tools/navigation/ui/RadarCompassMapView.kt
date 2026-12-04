@@ -19,6 +19,7 @@ class RadarCompassMapView(context: Context, attrs: AttributeSet?) :
 
     val map: MapView
     private val compass: RadarCompassView
+    private var projectionCenter: Coordinate? = null
 
     init {
         inflate(context, R.layout.view_radar_compass_map, this)
@@ -33,7 +34,10 @@ class RadarCompassMapView(context: Context, attrs: AttributeSet?) :
             compass.compassCenter = value
             map.mapCenter = value
             map.userLocation = value
-            map.projection = AzimuthalEquidistantProjection(value)
+            if (value != projectionCenter) {
+                projectionCenter = value
+                map.projection = AzimuthalEquidistantProjection(value)
+            }
         }
 
     override var useTrueNorth: Boolean

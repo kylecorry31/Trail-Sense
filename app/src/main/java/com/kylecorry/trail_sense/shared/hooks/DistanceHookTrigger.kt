@@ -11,13 +11,18 @@ internal class DistanceHookTrigger {
 
     fun getValue(location: Coordinate, threshold: Distance, highAccuracy: Boolean = true): Boolean {
         synchronized(lock) {
-            if (lastLocation == null) {
+            val last = lastLocation
+            if (last == null) {
                 lastLocation = location
                 lastReturnValue = !lastReturnValue
                 return lastReturnValue
             }
 
-            val distance = location.distanceTo(lastLocation!!, highAccuracy)
+            if (location == last && threshold.value > 0) {
+                return lastReturnValue
+            }
+
+            val distance = location.distanceTo(last, highAccuracy)
             if (distance >= threshold.meters().value) {
                 lastLocation = location
                 lastReturnValue = !lastReturnValue

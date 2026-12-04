@@ -43,6 +43,9 @@ class RadarCompassView : BaseCompassView {
     @ColorInt
     private var textColor: Int = Color.WHITE
 
+    @ColorInt
+    private var azimuthIndicatorColor: Int = Color.WHITE
+
     private val formatService by lazy { FormatService.getInstance(context) }
 
     private var mapView: MapView? = null
@@ -88,11 +91,7 @@ class RadarCompassView : BaseCompassView {
 
     private fun drawAzimuth() {
         fill(Color.WHITE)
-        tint(
-            if (drawDialBezel) Color.WHITE.withAlpha(220) else Resources.androidTextColorPrimary(
-                context
-            )
-        )
+        tint(azimuthIndicatorColor)
         imageMode(ImageMode.Corner)
         image(
             getBitmap(R.drawable.ic_arrow_target, iconSize),
@@ -223,6 +222,11 @@ class RadarCompassView : BaseCompassView {
         primaryColor = Resources.getCardinalDirectionColor(context)
         secondaryColor = Resources.color(context, R.color.colorSecondary)
         textColor = Resources.androidTextColorSecondary(context)
+        azimuthIndicatorColor = if (drawDialBezel) {
+            Color.WHITE.withAlpha(220)
+        } else {
+            Resources.androidTextColorPrimary(context)
+        }
         distanceText = null
         north = context.getString(R.string.direction_north)
         south = context.getString(R.string.direction_south)

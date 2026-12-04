@@ -9,18 +9,14 @@ object WidgetBroadcastManager {
         val allWidgets = Tools.getTools(context, false)
             .flatMap { it.widgets }
 
-        val broadcasts = allWidgets
-            .flatMap { it.updateBroadcasts }
-            .distinct()
+        val widgetsByBroadcast = allWidgets
+            .flatMap { widget -> widget.updateBroadcasts.map { it to widget } }
+            .groupBy({ it.first }, { it.second })
 
-        broadcasts.forEach { broadcastId ->
+        widgetsByBroadcast.forEach { (broadcastId, widgets) ->
             Tools.subscribe(broadcastId) { _ ->
-                val widgets = Tools.getTools(context).flatMap { it.widgets }
-
-                val widgetsToUpdate = widgets.filter { it.updateBroadcasts.contains(broadcastId) }
-
-                widgetsToUpdate.forEach {
-                    Tools.triggerWidgetUpdate(context, it.id)
+                widgets.forEach {
+                    Tools.triggerWidgetUpdate(context, it)
                 }
             }
         }
