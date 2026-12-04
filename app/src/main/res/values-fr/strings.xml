@@ -1718,4 +1718,6 @@
     <string name="weather_readings_out_of_date">Aucune mesure de pression n\'a été enregistrée au cours des %s derniers. Les prévisions seront mises à jour après la prochaine mesure.</string>
     <string name="climate_wind_amount">Vent : %1$s de %2$s</string>
     <string name="climate_cloud_cover_amount">Couverture nuageuse : %s</string>
+    <string name="weather_partly_cloudy">Partiellement nuageux</string>
+    <string name="weather_mostly_cloudy">Principalement nuageux</string>
 </resources>
