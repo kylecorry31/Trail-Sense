@@ -185,6 +185,23 @@ class HikingServiceTest {
     }
 
     @Test
+    fun slopesNextToAMissingElevationAreFlat() {
+        val slopes = HikingService.getSlopes(path(100f, null, 100f))
+
+        assertEquals(listOf(0f, 0f), slopes.map { it.third })
+    }
+
+    @Test
+    fun slopeBetweenPointsAtTheSameLocationIsFlat() {
+        val path = listOf(
+            PathPoint(0, 1, coordinate(0.0), 100f),
+            PathPoint(1, 1, coordinate(0.0), 110f)
+        )
+
+        assertEquals(0f, HikingService.getSlopes(path).single().third)
+    }
+
+    @Test
     fun aSinglePointHasNoSlopes() {
         assertTrue(HikingService.getSlopes(path(0f)).isEmpty())
     }

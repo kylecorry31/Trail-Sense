@@ -51,6 +51,8 @@ import com.kylecorry.trail_sense.tools.navigation.domain.Destination
 import com.kylecorry.trail_sense.tools.navigation.domain.NavigationService
 import com.kylecorry.trail_sense.tools.navigation.domain.guidance.Guidance
 import com.kylecorry.trail_sense.tools.navigation.infrastructure.Navigator
+import com.kylecorry.trail_sense.tools.paths.domain.hiking.HikingService
+import com.kylecorry.trail_sense.tools.paths.ui.PathElevationChart
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -219,6 +221,7 @@ class NavigationSheetView(context: Context, attrs: AttributeSet? = null) :
         cancelButton.isVisible = isNavigating
 
         textContainer.setAction(null)
+        tertiaryStat.setAction(null)
         subtitleView.isVisible = false
         progressView.isVisible = false
 
@@ -239,6 +242,7 @@ class NavigationSheetView(context: Context, attrs: AttributeSet? = null) :
         titleView.contentDescription = null
         titleView.setStartIcon(null, TITLE_ICON_SIZE_RATIO)
         textContainer.setAction(null)
+        tertiaryStat.setAction(null)
         subtitleView.isVisible = false
         progressView.isVisible = false
         cancelButton.isVisible = false
@@ -352,6 +356,20 @@ class NavigationSheetView(context: Context, attrs: AttributeSet? = null) :
             description = "${context.getString(R.string.ascent)} $gainText, " +
                     "${context.getString(R.string.descent)} $lossText"
         )
+        tertiaryStat.setAction { showElevationProfile(destination, guidance) }
+    }
+
+    private fun showElevationProfile(destination: Destination.Path, guidance: Guidance) {
+        val slopes = HikingService.getSlopes(destination.points)
+        val points = destination.points.mapIndexed { index, point ->
+            point.copy(slope = (slopes.getOrNull(index) ?: slopes.lastOrNull())?.third ?: 0f)
+        }
+        val color = destination.path.style.color
+        CustomUiUtils.showChart(findFragment(), context.getString(R.string.elevation)) {
+            val chart = PathElevationChart(it)
+            chart.plot(points, color)
+            guidance.traveledDistance?.let { distance -> chart.highlight(distance) }
+        }
     }
 
     private fun getFacingBearing(destination: Destination, values: NavigationSensorValues): Float {

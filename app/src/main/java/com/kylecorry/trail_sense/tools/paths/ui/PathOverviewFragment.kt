@@ -429,8 +429,8 @@ class PathOverviewFragment : BoundFragment<FragmentPathOverviewBinding>() {
             slopes.forEach {
                 it.first.slope = it.third
             }
-            val first = slopes.lastOrNull()
-            first?.first?.slope = first.third
+            val last = slopes.lastOrNull()
+            last?.second?.slope = last.third
         }
         onMain {
             updateElevationPlot()

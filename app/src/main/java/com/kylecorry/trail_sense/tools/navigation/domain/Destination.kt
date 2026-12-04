@@ -23,7 +23,7 @@ sealed class Destination : GuidanceProvider {
 
     class Path(
         val path: com.kylecorry.trail_sense.tools.paths.domain.Path,
-        points: List<PathPoint>
+        val points: List<PathPoint>
     ) : Destination() {
         val route = PathRoute(points)
         override fun getGuidance(input: GuidanceInput): Guidance {

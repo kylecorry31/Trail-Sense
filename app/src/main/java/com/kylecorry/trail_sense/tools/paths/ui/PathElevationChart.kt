@@ -10,6 +10,7 @@ import com.kylecorry.andromeda.views.chart.data.ChartLayer
 import com.kylecorry.andromeda.views.chart.data.LineChartLayer
 import com.kylecorry.andromeda.views.chart.data.ScatterChartLayer
 import com.kylecorry.sol.math.Vector2
+import com.kylecorry.sol.math.interpolation.Interpolation
 import com.kylecorry.sol.units.Distance
 import com.kylecorry.sol.units.DistanceUnits
 import com.kylecorry.trail_sense.R
@@ -148,6 +149,23 @@ class PathElevationChart(private val chart: Chart) {
             highlight.data = listOf(_elevations[pointIndex])
         }
 
+        chart.invalidate()
+    }
+
+    fun highlight(distanceAlongPath: Distance) {
+        val x = distanceAlongPath.meters().value
+        val after = _elevations.indexOfFirst { it.x >= x }
+        val position = when (after) {
+            -1 -> _elevations.lastOrNull()
+            0 -> _elevations.first()
+            else -> {
+                val start = _elevations[after - 1]
+                val end = _elevations[after]
+                val percent = (x - start.x) / (end.x - start.x)
+                Vector2(x, Interpolation.lerp(percent, start.y, end.y))
+            }
+        } ?: return
+        highlight.data = listOf(position)
         chart.invalidate()
     }
 

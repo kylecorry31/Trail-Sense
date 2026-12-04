@@ -106,9 +106,14 @@ object HikingService {
     }
 
     private fun getSlope(a: PathPoint, b: PathPoint): Float {
+        val startElevation = a.elevation ?: return 0f
+        val endElevation = b.elevation ?: return 0f
+        if (a.coordinate.distanceTo(b.coordinate) == 0f) {
+            return 0f
+        }
         return Geology.getSlopeGrade(
-            a.coordinate, Distance.meters(a.elevation ?: 0f),
-            b.coordinate, Distance.meters(b.elevation ?: 0f)
+            a.coordinate, Distance.meters(startElevation),
+            b.coordinate, Distance.meters(endElevation)
         )
     }
 
