@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<android.widget.LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="match_parent"
+    android:layout_weight="1"
+    android:orientation="vertical"
+    android:paddingHorizontal="2dp">
+
+    <android.widget.TextView
+        android:id="@+id/widget_forecast_period_time"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:paddingHorizontal="2dp"
+        android:paddingBottom="4dp"
+        android:gravity="center_horizontal"
+        android:letterSpacing="0"
+        android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+        android:textColor="?android:attr/textColorSecondary" />
+
+    <android.widget.LinearLayout
+        android:id="@+id/widget_forecast_period_entries"
+        android:layout_width="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+
+</android.widget.LinearLayout>

@@ -28,9 +28,11 @@ import com.kylecorry.trail_sense.tools.weather.infrastructure.alerts.StormAlerte
 import com.kylecorry.trail_sense.tools.weather.infrastructure.subsystem.WeatherSubsystem
 import com.kylecorry.trail_sense.tools.weather.quickactions.QuickActionWeatherMonitor
 import com.kylecorry.trail_sense.tools.weather.services.WeatherMonitorToolService
+import com.kylecorry.trail_sense.tools.weather.widgets.AppWidgetForecastTimeline
 import com.kylecorry.trail_sense.tools.weather.widgets.AppWidgetPressure
 import com.kylecorry.trail_sense.tools.weather.widgets.AppWidgetPressureChart
 import com.kylecorry.trail_sense.tools.weather.widgets.AppWidgetWeather
+import com.kylecorry.trail_sense.tools.weather.widgets.ForecastTimelineToolWidgetView
 import com.kylecorry.trail_sense.tools.weather.widgets.PressureChartToolWidgetView
 import com.kylecorry.trail_sense.tools.weather.widgets.PressureWidgetView
 import com.kylecorry.trail_sense.tools.weather.widgets.WeatherToolWidgetView
@@ -62,6 +64,14 @@ object WeatherToolRegistration : ToolRegistration {
                     ToolSummarySize.Half,
                     WeatherToolWidgetView(),
                     AppWidgetWeather::class.java,
+                    updateBroadcasts = listOf(BROADCAST_WEATHER_PREDICTION_CHANGED)
+                ),
+                ToolWidget(
+                    WIDGET_FORECAST_TIMELINE,
+                    context.getString(R.string.weather_forecast),
+                    ToolSummarySize.Full,
+                    ForecastTimelineToolWidgetView(),
+                    AppWidgetForecastTimeline::class.java,
                     updateBroadcasts = listOf(BROADCAST_WEATHER_PREDICTION_CHANGED)
                 ),
                 ToolWidget(
@@ -220,6 +230,7 @@ object WeatherToolRegistration : ToolRegistration {
     const val SERVICE_WEATHER_MONITOR = "weather-service-weather-monitor"
 
     const val WIDGET_WEATHER = "weather-widget-weather"
+    const val WIDGET_FORECAST_TIMELINE = "weather-widget-forecast-timeline"
     const val WIDGET_PRESSURE_TENDENCY = "weather-widget-pressure-tendency"
     const val WIDGET_PRESSURE_CHART = "weather-widget-pressure-chart"
 

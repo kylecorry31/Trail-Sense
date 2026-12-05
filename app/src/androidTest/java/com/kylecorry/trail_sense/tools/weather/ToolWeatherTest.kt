@@ -167,7 +167,7 @@ class ToolWeatherTest : ToolTestBase(Tools.WEATHER) {
                     it.startsWith(string(R.string.precipitation_rain)) ||
                     it.startsWith(string(R.string.precipitation_snow))
         }
-        hasText(R.id.forecast_arrival, string(R.string.weather_within_hours, 3), ignoreCase = true)
+        hasText(R.id.forecast_arrival) { it.startsWith(string(R.string.now)) }
         hasText(R.id.forecast_alerts, string(R.string.weather_storm))
         click(R.id.alert_title)
         hasText(string(R.string.weather_alert_storm_description))

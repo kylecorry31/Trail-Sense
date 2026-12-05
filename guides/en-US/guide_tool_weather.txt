@@ -7,9 +7,9 @@ The weather prediction is shown in the forecast card at the top of the screen. I
 
 The forecast card shows the following:
 
-- **Primary condition**: The weather that matters most, with its chance and when it's expected: **within 3 hours** or **in 3–12 hours**.
+- **Primary condition**: The weather that matters most, with its chance and when it's expected.
 - **Secondary condition**: The next most important weather, shown to the right of the primary condition with its chance. When the primary condition isn't the sky, the secondary condition is the sky. Its timing is shown only if it differs from the primary condition's.
-- **Other conditions**: The rest of the predicted weather, listed under **Within 3 hours**, **3 to 12 hours** and **12 to 24 hours**, most likely first. Weather expected in more than one of these times is listed under each, and thunderstorms are listed under **3 to 12 hours**.
+- **Forecast timeline**: All of the predicted weather. Each column is labeled with its times, rounded to the hour. You can scroll the timeline horizontally if it doesn't fit on the screen.
 - **Readings**: At the bottom of the card, how many hours of pressure history the prediction used and when the last reading was recorded. The prediction needs at least 2 hours of readings.
 
 Notifications show how likely the weather is instead of its chance, such as "Likely within 3 hours":
@@ -133,5 +133,6 @@ To use the Weather monitor quick action, add it to a tab, as described in the To
 You can place the following widgets on your device's home screen or view them in the app:
 
 - **Weather**: Shows the current weather and temperature prediction.
+- **Forecast**: Shows the forecast timeline.
 - **Pressure**: Shows the current pressure and tendency arrow.
 - **Pressure chart**: Shows the pressure chart.

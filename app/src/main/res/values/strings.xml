@@ -1266,12 +1266,11 @@
     <!--%1$s is how likely the weather is, ex. Likely. %2$s is when it arrives, ex. within 3 hours.-->
     <string name="weather_likelihood_arrival">%1$s %2$s</string>
     <string name="weather_in_hour_range">in %1$d to %2$d hours</string>
-    <string name="weather_hour_range">%1$d to %2$d hours</string>
+    <string name="weather_time_range">%1$s – %2$s</string>
+    <string name="weather_forecast">Forecast</string>
     <string name="weather_monitor_off_banner">Weather monitor is off. The forecast won\'t update in the background.</string>
     <string name="turn_on">Turn on</string>
     <string name="weather_based_on_readings">Based on %s of readings</string>
-    <string name="show_more">Show more</string>
-    <string name="show_less">Show less</string>
     <string name="weather_updated_time_ago">Updated %s ago</string>
     <string name="weather_not_enough_history">Recording pressure. The forecast needs %s of readings.</string>
     <!--%s is a duration, ex. 3h.-->

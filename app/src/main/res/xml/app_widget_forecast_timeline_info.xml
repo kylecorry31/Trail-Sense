@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.kylecorry.trail_sense.tools.tools.widgets.ToolWidgetConfigureActivity"
+    android:initialKeyguardLayout="@layout/widget_layout_forecast_timeline"
+    android:initialLayout="@layout/widget_layout_forecast_timeline"
+    android:minWidth="180dp"
+    android:minHeight="40dp"
+    android:previewLayout="@layout/widget_preview_forecast_timeline"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="4"
+    android:targetCellHeight="3"
+    android:updatePeriodMillis="14400000"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional" />

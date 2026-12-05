@@ -2,7 +2,10 @@ package com.kylecorry.trail_sense.tools.weather.ui
 
 import android.content.Context
 import androidx.annotation.DrawableRes
+import com.kylecorry.sol.time.Time.toZonedDateTime
 import com.kylecorry.trail_sense.R
+import com.kylecorry.trail_sense.shared.FormatService
+import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.ForecastCondition
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.ForecastLikelihood
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.ForecastPeriod
@@ -10,8 +13,12 @@ import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherAlertTy
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherCondition
 import java.time.Duration
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 
 class WeatherFormatService(private val context: Context) {
+
+    private val formatter by lazy { FormatService.getInstance(context) }
+    private val prefs by lazy { UserPreferences(context) }
 
     @DrawableRes
     fun getWeatherImage(condition: WeatherCondition?): Int {
@@ -80,10 +87,18 @@ class WeatherFormatService(private val context: Context) {
         }
     }
 
-    fun formatWeatherPeriod(issuedAt: Instant, period: ForecastPeriod): String {
-        val start = Duration.between(issuedAt, period.validFrom).toHours().toInt()
-        val end = Duration.between(issuedAt, period.validTo).toHours().toInt()
-        return context.getString(R.string.weather_hour_range, start, end)
+    fun formatPeriodTime(issuedAt: Instant, period: ForecastPeriod): String {
+        val start = if (period.validFrom <= issuedAt) {
+            context.getString(R.string.now)
+        } else {
+            formatNearestHour(period.validFrom)
+        }
+        return context.getString(R.string.weather_time_range, start, formatNearestHour(period.validTo))
+    }
+
+    private fun formatNearestHour(time: Instant): String {
+        val hour = time.toZonedDateTime().plusMinutes(30).truncatedTo(ChronoUnit.HOURS)
+        return formatter.formatTime(hour, includeSeconds = false, includeMinutes = prefs.use24HourTime)
     }
 
     fun formatAlert(type: WeatherAlertType): String {

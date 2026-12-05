@@ -641,6 +641,9 @@ def cmd_test_unit(ctx):
     return Out({"exit_code": code, "reports": str(REPO / "app/build/reports/tests/testDebugUnitTest")}, code=code)
 
 
+ANDROID_CLI_UI_HELPER = "com.android.cli.interact.instrumentation"
+
+
 def cmd_test_android(ctx):
     serial = ctx.target.serial
     # clearPackageData wipes the debug app before each test and AGP uninstalls it afterwards.
@@ -649,6 +652,9 @@ def cmd_test_android(ctx):
         log(backup_line(backup))
     if gradle(ctx, ["assembleDebug", "assembleDebugAndroidTest"], serial=serial) != 0:
         return Out({"exit_code": 1}, code=1)
+    # WHY: The android CLI's UI helper that `tsctl ui` starts keeps the device's UiAutomation connection, so
+    # instrumented tests then fail with "UiAutomation not connected" until it is stopped.
+    ctx.mutate(ctx.target.adb("shell", "am", "force-stop", ANDROID_CLI_UI_HELPER), check=False)
     tasks = ["connectedDebugAndroidTest"]
     if ctx.args.filter:
         tasks += [f"-Pandroid.testInstrumentationRunnerArguments.class={ctx.args.filter}", "-PmanualTests"]
