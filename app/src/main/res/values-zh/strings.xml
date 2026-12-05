@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="navigation">导航</string>
     <string name="weather">天气</string>
     <string name="settings">设置</string>
@@ -1660,4 +1660,36 @@
     <string name="use_app_theme_for_widgets">小组件使用应用主题</string>
     <string name="use_app_theme_for_widgets_summary">小组件遵照应用的动态颜色设置而不是始终使用系统颜色</string>
     <string name="pref_release_notes_title">发行日志</string>
+    <string name="medium">中</string>
+    <string name="weather_within_hours" tools:ignore="PluralsCandidate">%d 小时内</string>
+    <string name="weather_in_hour_range">%1$d 到 %2$d 小时内</string>
+    <string name="weather_likelihood_slight_chance">不太可能</string>
+    <string name="weather_likelihood_possible">可能</string>
+    <string name="weather_likelihood_likely">较有可能</string>
+    <string name="weather_likelihood_arrival">%1$s %2$s</string>
+    <string name="pressure_6_hours">6 小时</string>
+    <string name="weather_hour_range">%1$d 到 %2$d 小时</string>
+    <string name="weather_monitor_off_banner">天气监测程序关闭。不会在后台更新预报。</string>
+    <string name="turn_on">打开</string>
+    <string name="weather_based_on_readings">基于读书的 %s</string>
+    <string name="weather_updated_time_ago">%s 前更新</string>
+    <string name="weather_not_enough_history">正在记录气压。预报需要读数的 %s。</string>
+    <string name="typical_temperature_range">通常 %1$s 到 %2$s</string>
+    <string name="dew_point_value">露点 %s</string>
+    <string name="seen_time_ago">%s 前见到</string>
+    <string name="pressure_system_value">气压系统：%s</string>
+    <string name="pressure_falling_fast">快速下降</string>
+    <string name="pressure_falling">下降</string>
+    <string name="pressure_steady">平稳</string>
+    <string name="pressure_rising">上升</string>
+    <string name="pressure_rising_fast">快速上升</string>
+    <string name="climate_wind_amount">风：来自 %2$s 的 %1$s</string>
+    <string name="climate_cloud_cover_amount">云层覆盖：%s</string>
+    <string name="show_more">显示更多</string>
+    <string name="show_less">显示较少</string>
+    <string name="weather_readings_out_of_date">过去 %s 没有气压读数。预测将在下个读数后更新。</string>
+    <string name="weather_partly_cloudy">局部多云</string>
+    <string name="weather_mostly_cloudy">大部多云</string>
+    <string name="weather_time_range">%1$s – %2$s</string>
+    <string name="weather_forecast">预测</string>
 </resources>

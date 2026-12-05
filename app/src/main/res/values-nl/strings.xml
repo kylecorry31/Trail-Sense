@@ -492,7 +492,7 @@
     <string name="find_next_occurrence">Volgende gebeurtenis zoeken</string>
     <string name="daylight">Daglicht</string>
     <string name="pref_auto_low_power_title">Automatische energiebesparing</string>
-    <string name="pref_auto_low_power_summary">Wanneer je batterij bijna leeg is</string>
+    <string name="pref_auto_low_power_summary">Wanneer de batterij bijna leeg is</string>
     <string name="pref_flashlight_toggle_with_volume_title">Aanzetten met volumeknoppen</string>
     <string name="pref_flashlight_toggle_with_volume_summary">Terwijl Trail Sense open is</string>
     <string name="pref_tiles_enabled_summary">Kan voorkomen dat batterijbesparende apps Trail Sense volledig stoppen</string>
@@ -521,7 +521,7 @@
     <string name="convert">Omrekenen</string>
     <string name="pref_barometer_info_summary">De druk kan verschillen van die van nabijgelegen stations</string>
     <string name="battery_history">Batterijgeschiedenis - afgelopen %s</string>
-    <string name="weather_monitor">Weermonitor</string>
+    <string name="weather_monitor">Weermeting</string>
     <string name="whistle_signal_come_here">Kom hier</string>
     <string name="whistle_signal_acknowledged">Erkend</string>
     <string name="whistle_signal_where_are_you">Waar bent u\?</string>
@@ -1558,7 +1558,7 @@
     <string name="map_external">Extern</string>
     <string name="map_file_missing">Bestand ontbreekt</string>
     <string name="copy_to_trail_sense">Kopiëren naar Trail Sense</string>
-    <string name="pref_copy_trail_maps_summary">Bij importeren. Wanneer uitgeschakeld, wordt het originele bestand gebruikt en moet op je apparaat bewaard blijven.</string>
+    <string name="pref_copy_trail_maps_summary">Bij importeren. Indien uitgeschakeld, wordt het originele bestand gebruikt en moet op je apparaat bewaard blijven.</string>
     <string name="widget_icon_compatibility_mode_summary">Lost op sommige apparaten ontbrekende widgetpictogrammen op</string>
     <string name="widget_icon_compatibility_mode">Compatibiliteitsmodus voor widgetpictogrammen</string>
     <string name="history">Geschiedenis</string>
@@ -1679,4 +1679,34 @@
     <string name="use_app_theme_for_widgets">Appthema voor widgets gebruiken</string>
     <string name="use_app_theme_for_widgets_summary">Widgets volgen de dynamische kleuren van de app, in plaats van de systeemkleuren</string>
     <string name="pref_release_notes_title">Publicatieopmerkingen</string>
+    <string name="medium">Gemiddeld</string>
+    <string name="weather_within_hours" tools:ignore="PluralsCandidate">Binnen %d uur</string>
+    <string name="weather_in_hour_range">over %1$d tot %2$d uur</string>
+    <string name="weather_likelihood_slight_chance">Kleine kans</string>
+    <string name="weather_likelihood_possible">Mogelijk</string>
+    <string name="weather_likelihood_likely">Waarschijnlijk</string>
+    <string name="weather_likelihood_arrival">%1$s%2$s</string>
+    <string name="pressure_6_hours">6 uur</string>
+    <string name="weather_hour_range">%1$d tot %2$d uur</string>
+    <string name="turn_on">Inschakelen</string>
+    <string name="weather_updated_time_ago">%s geleden bijgewerkt</string>
+    <string name="weather_monitor_off_banner">Meermeting staat uit. De voorspelling wordt niet bijgewerkt op de achtergrond.</string>
+    <string name="weather_based_on_readings">Gebaseerd op %s van metingen</string>
+    <string name="weather_not_enough_history">Druk opnemen. De voorspelling heeft %s van metingen nodig.</string>
+    <string name="typical_temperature_range">Normaal %1$s tot %2$s</string>
+    <string name="dew_point_value">Dauwpunt %s</string>
+    <string name="seen_time_ago">%s geleden gezien</string>
+    <string name="pressure_system_value">Druksysteem: %s</string>
+    <string name="pressure_falling_fast">Snel dalend</string>
+    <string name="pressure_falling">Dalend</string>
+    <string name="pressure_steady">Stabiel</string>
+    <string name="pressure_rising">Stijgend</string>
+    <string name="pressure_rising_fast">Snel stijgend</string>
+    <string name="show_more">Meer tonen</string>
+    <string name="show_less">Minder tonen</string>
+    <string name="weather_readings_out_of_date">Geen drukmetingen in de laatste %s. De voorspelling zal de volgende meting bijwerken.</string>
+    <string name="climate_wind_amount">Wind: %1$s vanaf %2$s</string>
+    <string name="climate_cloud_cover_amount">Bewolking: %s</string>
+    <string name="weather_partly_cloudy">Gedeeltelijk bewolkt</string>
+    <string name="weather_mostly_cloudy">Overwegend bewolkt</string>
 </resources>
