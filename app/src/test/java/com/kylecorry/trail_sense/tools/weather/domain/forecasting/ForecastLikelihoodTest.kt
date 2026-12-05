@@ -31,7 +31,7 @@ internal class ForecastLikelihoodTest {
 
     @Test
     fun theSkyHasNoLikelihood() {
-        assertNull(ForecastCondition(WeatherCondition.Overcast, 0.4f).likelihood)
+        assertNull(ForecastCondition(WeatherCondition.Cloudy, 0.4f).likelihood)
         assertNull(ForecastCondition(WeatherCondition.Clear, 0.9f).likelihood)
     }
 }

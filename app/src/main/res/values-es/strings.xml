@@ -411,7 +411,6 @@
     <string name="set">Establecer</string>
     <string name="location_disabled">La localización está deshabilitada</string>
     <string name="gps_cache">Caché del GPS</string>
-    <string name="tomorrows_forecast">Pronóstico para mañana</string>
     <string name="pref_daily_weather_notification_title">Notificación meteo diaria</string>
     <string name="always_on">Siempre encendido</string>
     <string name="service_update_frequency">Actualizado cada %s</string>
@@ -847,7 +846,6 @@
     <string name="low_pressure_system_description">Se asocia con mal tiempo, cielos nublados y temperaturas más cálidas.</string>
     <string name="then_weather">entonces %s</string>
     <string name="weather_clear">Despejado</string>
-    <string name="weather_overcast">Cubierto</string>
     <string name="sensor">Sensor</string>
     <string name="temperature_high_low">Alta / Baja</string>
     <string name="altimeter_cache">Memoria caché del altímetro</string>

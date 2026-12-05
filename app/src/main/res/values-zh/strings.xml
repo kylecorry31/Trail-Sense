@@ -432,7 +432,6 @@
     <string name="low_tide">落潮</string>
     <string name="high_tide">涨潮</string>
     <string name="pref_daily_weather_time_title">每日天气时间</string>
-    <string name="tomorrows_forecast">明日预报</string>
     <string name="screen_flashlight">屏幕</string>
     <string name="turn_off">关闭</string>
     <string name="speedometer">速度计</string>
@@ -875,7 +874,6 @@
     <string name="low_pressure">低</string>
     <string name="then_weather">随后 %s</string>
     <string name="weather_clear">晴天</string>
-    <string name="weather_overcast">多云</string>
     <string name="weather_precipitation">降水</string>
     <string name="weather_wind">风</string>
     <string name="later">稍后</string>

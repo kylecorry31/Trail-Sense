@@ -426,7 +426,6 @@
     <string name="yes">نعم</string>
     <string name="charging_wireless">الشحن (%s)</string>
     <string name="units_inhg_short">بوصة</string>
-    <string name="tomorrows_forecast">توقعات الغد</string>
     <string name="undo">التراجع</string>
     <string name="tool_metal_detector_title">كاشف المعادن</string>
     <string name="maps">الخرائط</string>
@@ -469,26 +468,26 @@
     <plurals name="page_group_summary">
         <item quantity="zero">صفحة واحدة</item>
         <item quantity="one">%d صفحات</item>
-        <item quantity="two" />
-        <item quantity="few" />
-        <item quantity="many" />
-        <item quantity="other" />
+        <item quantity="two"></item>
+        <item quantity="few"></item>
+        <item quantity="many"></item>
+        <item quantity="other"></item>
     </plurals>
     <plurals name="beacon_group_summary">
         <item quantity="zero">منارة واحدة</item>
         <item quantity="one">%d منارات</item>
-        <item quantity="two" />
-        <item quantity="few" />
-        <item quantity="many" />
-        <item quantity="other" />
+        <item quantity="two"></item>
+        <item quantity="few"></item>
+        <item quantity="many"></item>
+        <item quantity="other"></item>
     </plurals>
     <plurals name="path_group_summary">
         <item quantity="zero">مسار واحد</item>
         <item quantity="one">%d مسارات</item>
-        <item quantity="two" />
-        <item quantity="few" />
-        <item quantity="many" />
-        <item quantity="other" />
+        <item quantity="two"></item>
+        <item quantity="few"></item>
+        <item quantity="many"></item>
+        <item quantity="other"></item>
     </plurals>
     <string name="one">1</string>
     <string name="could_not_triangulate">تعذر تحديد الموقع بالتثليث</string>
@@ -518,10 +517,10 @@
     <plurals name="beacons_exported">
         <item quantity="zero">تم تصدير منارة واحدة</item>
         <item quantity="one">تم تصدير %d منارات</item>
-        <item quantity="two" />
-        <item quantity="few" />
-        <item quantity="many" />
-        <item quantity="other" />
+        <item quantity="two"></item>
+        <item quantity="few"></item>
+        <item quantity="many"></item>
+        <item quantity="other"></item>
     </plurals>
     <string name="tool_bubble_level_title">ميزان الفقاعة</string>
     <string name="tool_bubble_level_summary">تحديد ما إذا كانت الأسطح مستوية</string>
@@ -537,10 +536,10 @@
     <plurals name="beacons_imported">
         <item quantity="zero">تم استيراد منارة واحدة</item>
         <item quantity="one">تم استيراد %d منارات</item>
-        <item quantity="two" />
-        <item quantity="few" />
-        <item quantity="many" />
-        <item quantity="other" />
+        <item quantity="two"></item>
+        <item quantity="few"></item>
+        <item quantity="many"></item>
+        <item quantity="other"></item>
     </plurals>
     <string name="gps_location_accuracy">دقة موقع GPS</string>
     <string name="charging_slow">الشحن البطيء (%s)</string>
@@ -589,10 +588,10 @@
     <plurals name="water_boil_timer_content">
         <item quantity="zero">ثانية واحدة حتى تصبح صالحة للشرب</item>
         <item quantity="one">%d ثوانٍ حتى تصبح صالحة للشرب</item>
-        <item quantity="two" />
-        <item quantity="few" />
-        <item quantity="many" />
-        <item quantity="other" />
+        <item quantity="two"></item>
+        <item quantity="few"></item>
+        <item quantity="many"></item>
+        <item quantity="other"></item>
     </plurals>
     <string name="speed">السرعة</string>
     <string name="clear_cache">مسح ذاكرة التخزين المؤقت</string>

@@ -22,7 +22,7 @@ class DailyWeatherAlerter(
     private val weatherFormatter = WeatherFormatService(context)
     override fun alert(value: WeatherForecast) {
         val today = value.periods.firstOrNull()?.primaryCondition
-        val forecast = if (prefs.dailyWeatherIsForTomorrow) {
+        val forecast = if (prefs.dailyWeatherIsForTonight) {
             value.periods.lastOrNull()?.primaryCondition ?: today
         } else {
             today
@@ -59,7 +59,7 @@ class DailyWeatherAlerter(
         val notification = Notify.status(
             context,
             DAILY_CHANNEL_ID,
-            context.getString(if (prefs.dailyWeatherIsForTomorrow) R.string.tomorrows_forecast else R.string.todays_forecast),
+            context.getString(if (prefs.dailyWeatherIsForTonight) R.string.tonights_forecast else R.string.todays_forecast),
             description,
             icon,
             showBigIcon = prefs.showColoredNotificationIcon,

@@ -60,9 +60,9 @@ internal class WeatherModel(
     }
 
     private fun getPeriod(chances: Map<String, ModelChance>, window: ModelWindow, time: Instant): ForecastPeriod {
-        val sky = if (window.hasSky) getSkyCondition(chances, window) else null
-        val events = EVENTS.filter { window in it.windows }.mapNotNull { getCondition(chances, it, window) }
-        return ForecastPeriod(time.plus(window.start), time.plus(window.end), listOfNotNull(sky) + events)
+        val sky = getSkyCondition(chances, window)
+        val events = EVENTS.mapNotNull { getCondition(chances, it, window) }
+        return ForecastPeriod(time.plus(window.start), time.plus(window.end), listOf(sky) + events)
     }
 
     private fun getCondition(
@@ -149,23 +149,19 @@ internal class WeatherModel(
         private val CLOUD_BINS = 1..3
         private val SKY_CONDITIONS = listOf(
             WeatherCondition.Clear,
+            WeatherCondition.MostlyClear,
             WeatherCondition.PartlyCloudy,
-            WeatherCondition.MostlyCloudy,
-            WeatherCondition.Overcast
+            WeatherCondition.Cloudy
         )
-        private val SOON = ModelWindow("0_3h", Duration.ZERO, Duration.ofHours(3), hasSky = true)
-        private val LATER = ModelWindow("3_12h", Duration.ofHours(3), Duration.ofHours(12), hasSky = false)
-        private val DISTANT = ModelWindow("12_24h", Duration.ofHours(12), Duration.ofHours(24), hasSky = true)
-        private val WINDOWS = listOf(SOON, LATER, DISTANT)
-        private val NEXT_12_HOURS = listOf(SOON, LATER)
+        private val WINDOWS = listOf(
+            ModelWindow("0_3h", Duration.ZERO, Duration.ofHours(3)),
+            ModelWindow("3_6h", Duration.ofHours(3), Duration.ofHours(6)),
+            ModelWindow("6_14h", Duration.ofHours(6), Duration.ofHours(14))
+        )
         private val EVENTS = listOf(
-            ModelEvent(
-                WeatherCondition.Rain,
-                WINDOWS,
-                ModelAlternative(WeatherCondition.Snow) { "snow_$it" }
-            ) { "wet_$it" },
-            ModelEvent(WeatherCondition.Wind, NEXT_12_HOURS) { "wind_${it}_bin1" },
-            ModelEvent(WeatherCondition.Thunder, NEXT_12_HOURS) { "thunder_$it" }
+            ModelEvent(WeatherCondition.Rain, ModelAlternative(WeatherCondition.Snow) { "snow_$it" }) { "wet_$it" },
+            ModelEvent(WeatherCondition.Wind) { "wind_$it" },
+            ModelEvent(WeatherCondition.Thunder) { "thunder_$it" }
         )
         private const val STANDARD_PRESSURE_HPA = 1013f
         private val HISTORY_WINDOW = Duration.ofHours(48)
@@ -221,14 +217,10 @@ internal class WeatherModel(
      * @param name the window's output suffix, such as "0_3h"
      * @param start the offset from the time the forecast is made
      */
-    private data class ModelWindow(val name: String, val start: Duration, val end: Duration, val hasSky: Boolean)
+    private data class ModelWindow(val name: String, val start: Duration, val end: Duration)
 
-    /**
-     * @param windows the windows the network has an output for
-     */
     private class ModelEvent(
         val condition: WeatherCondition,
-        val windows: List<ModelWindow>,
         val alternative: ModelAlternative? = null,
         val output: (String) -> String
     )

@@ -170,7 +170,6 @@
     <string name="service_update_frequency">Updates iedere %s</string>
     <string name="always_on">Altijd aan</string>
     <string name="pref_daily_weather_notification_title">Dagelijkse weermelding</string>
-    <string name="tomorrows_forecast">De voorspelling voor morgen</string>
     <string name="todays_forecast">De voorspelling van vandaag</string>
     <string name="guide_light_meter_description">De reikafstand van een zaklamp bepalen</string>
     <string name="gps_cache">GPS-cache</string>
@@ -883,7 +882,6 @@
     <string name="sensor">Sensor</string>
     <string name="high_pressure_system_description">Geassocieerd met mooi weer, heldere hemel en koelere temperaturen.</string>
     <string name="low_pressure_system_description">Geassocieerd met slecht weer, bewolking en warmere temperaturen.</string>
-    <string name="weather_overcast">Bewolkt</string>
     <string name="weather_precipitation">Neerslag</string>
     <string name="later">Later</string>
     <string name="now">Nu</string>

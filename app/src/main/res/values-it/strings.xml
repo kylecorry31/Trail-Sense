@@ -228,7 +228,6 @@
     <string name="moderate">Moderato</string>
     <string name="high">Elevato</string>
     <string name="pref_daily_weather_notification_title">Notifica meteo giornaliera</string>
-    <string name="tomorrows_forecast">Previsioni per domani</string>
     <string name="todays_forecast">Previsioni per oggi</string>
     <string name="tool_solar_panel_title">Allineamento pannelli solari</string>
     <string name="unit_nautical_miles">Miglia nautiche</string>
@@ -856,7 +855,6 @@
     <string name="clinometer_measure_distance_title">Altitudine dell\'oggetto</string>
     <string name="measure">Misura</string>
     <string name="pref_clinometer_lock_with_volume_buttons_title">Blocca con i pulsanti del volume</string>
-    <string name="weather_overcast">Nuvoloso</string>
     <string name="weather_precipitation">Precipitazione</string>
     <string name="weather_wind">Vento</string>
     <string name="later">Più tardi</string>

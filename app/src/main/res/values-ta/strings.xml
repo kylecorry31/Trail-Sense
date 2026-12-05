@@ -704,7 +704,6 @@
     <string name="set">கணம்</string>
     <string name="location_disabled">இடம் முடக்கப்பட்டுள்ளது</string>
     <string name="gps_cache">கேச் சி.பி.எச்</string>
-    <string name="tomorrows_forecast">நாளைய முன்னறிவிப்பு</string>
     <string name="pref_daily_weather_notification_title">நாள்தோறும் வானிலை அறிவிப்பு</string>
     <string name="always_on">எப்போதும் இயக்கவும்</string>
     <string name="service_update_frequency">ஒவ்வொரு %s ஐப் புதுப்பிக்கிறது</string>
@@ -1008,7 +1007,6 @@
     <string name="clouds_clear">தெளிவான</string>
     <string name="manual">கையேடு</string>
     <string name="cloud_stratus_forecast" tools:ignore="PluralsCandidate">அடுத்த %d மணிநேரங்களுக்கு இது பனிமூட்டமாக இருந்தால் நியாயமான வானிலை குறிக்கலாம், இல்லையெனில் அது விரைவில் மழைப்பொழிவைக் குறிக்கலாம்.</string>
-    <string name="weather_overcast">மேகமூட்டமான</string>
     <string name="weather_precipitation">மழைப்பொழிவு</string>
     <string name="now">இப்போது</string>
     <string name="sensor_summary">திசைகாட்டி, சி.பி.எச், ஆல்டிமீட்டர், காற்றழுத்தமானி, முதலியன.</string>

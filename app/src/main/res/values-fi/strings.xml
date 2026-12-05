@@ -270,7 +270,6 @@
     <string name="move">Liikuta</string>
     <string name="water_boil_timer_title">Vesi kiehuu</string>
     <string name="noon">Keskipäivä</string>
-    <string name="weather_overcast">Pilvistä</string>
     <plurals name="number_days">
         <item quantity="one">%d päivä</item>
         <item quantity="other">%d päivää</item>
@@ -391,7 +390,6 @@
     <string name="lightning_dangerously_close">Salama vaarallisen lähellä</string>
     <string name="clock_waiting_for_gps">Päivitetään aikaa GPS:stä…</string>
     <string name="backtrack_disabled_low_power_toast">Reitintallennus ei ole käytössä virransäästötilassa</string>
-    <string name="tomorrows_forecast">Huomisen sääennuste</string>
     <string name="pedometer">Askelmittari</string>
     <string name="pip_button">Päivitä järjestelmän aika</string>
     <string name="category_natural">Luonto</string>

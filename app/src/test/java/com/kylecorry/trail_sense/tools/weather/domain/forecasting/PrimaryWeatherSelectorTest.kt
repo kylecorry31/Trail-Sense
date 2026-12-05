@@ -25,12 +25,12 @@ internal class PrimaryWeatherSelectorTest {
     @Test
     fun aPeriodShowsItsPrimaryAndSecondary() {
         val rain = condition(WeatherCondition.Rain, 0.4f)
-        val overcast = condition(WeatherCondition.Overcast, 0.45f)
+        val cloudy = condition(WeatherCondition.Cloudy, 0.45f)
 
-        val period = ForecastPeriod(Instant.EPOCH, Instant.EPOCH, listOf(overcast, rain))
+        val period = ForecastPeriod(Instant.EPOCH, Instant.EPOCH, listOf(cloudy, rain))
 
         assertEquals(rain, period.primaryCondition)
-        assertEquals(overcast, period.secondaryCondition)
+        assertEquals(cloudy, period.secondaryCondition)
     }
 
     companion object {
@@ -40,24 +40,24 @@ internal class PrimaryWeatherSelectorTest {
 
         @JvmStatic
         fun provideConditions(): Stream<Arguments> {
-            val overcast = condition(WeatherCondition.Overcast, 0.45f)
+            val cloudy = condition(WeatherCondition.Cloudy, 0.45f)
             val clear = condition(WeatherCondition.Clear, 0.7f)
             return Stream.of(
                 Arguments.of(emptyList<ForecastCondition>(), null, null),
-                Arguments.of(listOf(overcast), WeatherCondition.Overcast, null),
+                Arguments.of(listOf(cloudy), WeatherCondition.Cloudy, null),
                 Arguments.of(
-                    listOf(overcast, condition(WeatherCondition.Rain, 0.4f)),
+                    listOf(cloudy, condition(WeatherCondition.Rain, 0.4f)),
                     WeatherCondition.Rain,
-                    WeatherCondition.Overcast
+                    WeatherCondition.Cloudy
                 ),
                 Arguments.of(
-                    listOf(overcast, condition(WeatherCondition.Rain, 0.6f)),
+                    listOf(cloudy, condition(WeatherCondition.Rain, 0.6f)),
                     WeatherCondition.Rain,
                     null
                 ),
                 Arguments.of(
                     listOf(
-                        overcast,
+                        cloudy,
                         condition(WeatherCondition.Rain, 0.59f),
                         condition(WeatherCondition.Wind, 0.7f)
                     ),
@@ -66,7 +66,7 @@ internal class PrimaryWeatherSelectorTest {
                 ),
                 Arguments.of(
                     listOf(
-                        overcast,
+                        cloudy,
                         condition(WeatherCondition.Wind, 0.9f),
                         condition(WeatherCondition.Rain, 0.35f)
                     ),
@@ -75,16 +75,16 @@ internal class PrimaryWeatherSelectorTest {
                 ),
                 Arguments.of(
                     listOf(
-                        overcast,
+                        cloudy,
                         condition(WeatherCondition.Rain, 0.5f),
                         condition(WeatherCondition.Thunder, 0.15f)
                     ),
                     WeatherCondition.Thunder,
-                    WeatherCondition.Overcast
+                    WeatherCondition.Cloudy
                 ),
                 Arguments.of(
                     listOf(
-                        overcast,
+                        cloudy,
                         condition(WeatherCondition.Rain, 0.9f),
                         condition(WeatherCondition.Thunder, 0.8f)
                     ),
@@ -98,7 +98,7 @@ internal class PrimaryWeatherSelectorTest {
                 ),
                 Arguments.of(
                     listOf(
-                        overcast,
+                        cloudy,
                         condition(WeatherCondition.Snow, 0.4f),
                         condition(WeatherCondition.Wind, 0.3f)
                     ),

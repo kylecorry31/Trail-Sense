@@ -194,7 +194,6 @@
     <string name="service_update_frequency">Ažurira se svakog %s</string>
     <string name="always_on">Uvijek uključeno</string>
     <string name="pref_daily_weather_notification_title">Svakodnevno obavještavanje o vremenu</string>
-    <string name="tomorrows_forecast">Sutrašnja prognoza</string>
     <string name="todays_forecast">Današnja prognoza</string>
     <string name="guide_light_meter_description">Kako odrediti udaljenost snopa svjetiljki</string>
     <string name="gps_cache">GPS Predmemorija</string>
@@ -748,7 +747,6 @@
     <string name="temperature_high_low">Visoka / Niska</string>
     <string name="cloud_stratus_forecast">Može ukazivati na lijepo vrijeme u narednih %d sati ako je magla, suprotno može ukazivati na uskoro padavine.</string>
     <string name="then_weather">zatim %s</string>
-    <string name="weather_overcast">Oblačno</string>
     <string name="smoothing">Glađenje</string>
     <string name="samples">Uzorci</string>
     <string name="weather_precipitation">Padavine</string>

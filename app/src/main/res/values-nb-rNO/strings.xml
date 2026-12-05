@@ -374,7 +374,6 @@
     <string name="right_quick_action">Høyre hurtighandling</string>
     <string name="left_quick_action">Venstre hurtighandling</string>
     <string name="none">Ingen</string>
-    <string name="tomorrows_forecast">Morgendagens værvarsel</string>
     <string name="low">Lav</string>
     <string name="moderate">Moderat</string>
     <string name="high">Høy</string>
@@ -820,7 +819,6 @@
     <string name="now">Nå</string>
     <string name="cloud_stratus_forecast">Kan indikere pent vær de neste %d timene hvis det er tåkete, ellers kan det indikere nedbør snart.</string>
     <string name="weather_clear">Klart</string>
-    <string name="weather_overcast">Overskyet</string>
     <string name="weather_precipitation">Nedbør</string>
     <string name="weather_wind">Vind</string>
     <string name="map_auto_calibrated">Kart auto-kalibrert, kontroller nøyaktigheten</string>

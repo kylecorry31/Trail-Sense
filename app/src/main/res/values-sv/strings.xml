@@ -537,7 +537,6 @@
     <string name="gps_cache">GPS-cache</string>
     <string name="guide_light_meter_description">Så fastställer du ficklampors räckvidd</string>
     <string name="todays_forecast">Dagens prognos</string>
-    <string name="tomorrows_forecast">Morgondagens prognos</string>
     <string name="pref_daily_weather_notification_title">Daglig väderavisering</string>
     <string name="always_on">Alltid på</string>
     <string name="service_update_frequency">Uppdateras var %s</string>
@@ -937,7 +936,6 @@
     <string name="cloud_stratus_forecast" tools:ignore="PluralsCandidate">Kan tyda på vackert väder under de närmaste %d timmarna om det är dimmigt. Annars kan det tyda på nederbörd snart.</string>
     <string name="then_weather">sedan %s</string>
     <string name="weather_clear">Klart</string>
-    <string name="weather_overcast">Mulet</string>
     <string name="weather_precipitation">Nederbörd</string>
     <string name="weather_wind">Vind</string>
     <string name="wind_speed">Vindhastighet</string>

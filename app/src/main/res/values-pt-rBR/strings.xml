@@ -431,7 +431,6 @@
     <string name="high_tide">Alta</string>
     <string name="tides">Marés</string>
     <string name="experimental">Experimental</string>
-    <string name="tomorrows_forecast">Previsão para amanhã</string>
     <string name="pref_cell_signal_refresh_cache_summary">Força o carregamento dos últimos níveis do sinal da rede móvel</string>
     <string name="pref_show_last_signal_beacon_summary">Cria um ponto de orientação para a localização do último sinal da rede móvel</string>
     <string name="pref_show_last_signal_beacon_title">Último sinal do ponto de orientação</string>
@@ -859,7 +858,6 @@
     <string name="pressure_system">Sistema de pressão</string>
     <string name="manual">Manual</string>
     <string name="weather_clear">Limpo</string>
-    <string name="weather_overcast">Nublado</string>
     <string name="later">Mais tarde</string>
     <string name="now">Agora</string>
     <string name="historic">Histórico</string>

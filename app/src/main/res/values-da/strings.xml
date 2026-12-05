@@ -400,7 +400,6 @@
     <string name="frequency">Frekvens</string>
     <string name="permission_alarms_and_reminders">Alarmer og påmindelser</string>
     <string name="tide_semidiurnal">Halvdaglig</string>
-    <string name="weather_overcast">Overskyet</string>
     <string name="then_weather">så %s</string>
     <string name="weather_clear">Klart</string>
     <string name="take_photo">Tag foto</string>
@@ -660,7 +659,6 @@
     <string name="location_disabled">Placering er deaktiveret</string>
     <string name="guide_light_meter_description">Hvordan stråleafstanden for lommelygter bestemmes</string>
     <string name="todays_forecast">Dagens vejrudsigt</string>
-    <string name="tomorrows_forecast">Morgendagens vejrudsigt</string>
     <string name="pref_daily_weather_notification_title">Daglig vejrmelding</string>
     <string name="service_update_frequency">Opdaterer hver %s</string>
     <string name="battery_usage">%s batteriforbrug</string>

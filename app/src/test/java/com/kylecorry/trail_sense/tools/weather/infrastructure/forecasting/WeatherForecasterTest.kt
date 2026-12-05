@@ -191,30 +191,37 @@ internal class WeatherForecasterTest {
             Duration.between(weather.issuedAt, it.validFrom).toHours() to
                     Duration.between(weather.issuedAt, it.validTo).toHours()
         }
-        assertEquals(listOf(0L to 3L, 3L to 12L, 12L to 24L), hours)
+        assertEquals(listOf(0L to 3L, 3L to 6L, 6L to 14L), hours)
     }
 
     @Test
-    fun onlyPrecipitationAndTheSkyAreForecastIn12To24Hours() = runBlocking {
+    fun everyPeriodHasOneSky() = runBlocking {
         val observations = fallingPressure(Duration.ofHours(12), 1010f, 995f, temperateLocation)
 
         val weather = forecaster().forecast(observations, emptyList(), temperateLocation)
 
-        val distant = weather.daily
-        assertTrue(distant.any { it.isSky }, distant.toString())
-        assertTrue(distant.all { it.isSky || it in DISTANT_EVENTS }, distant.toString())
         val skyPeriods = weather.periods.map { period -> period.conditions.count { it.condition.isSky } }
-        assertEquals(listOf(1, 0, 1), skyPeriods)
+        assertEquals(listOf(1, 1, 1), skyPeriods)
     }
 
 
     @Test
-    fun steadyHighPressureIsClear() = runBlocking {
-        val observations = fallingPressure(Duration.ofHours(12), 1025f, 1025f, temperateLocation)
+    fun steadyHighPressureIsLessCloudyThanSteadyLowPressure() = runBlocking {
+        val high = steadySky(1025f)
+        val low = steadySky(1000f)
 
+        val highCover = SKIES_BY_COVER.indexOf(high.condition)
+        val lowCover = SKIES_BY_COVER.indexOf(low.condition)
+        val isLessCloudy = highCover < lowCover ||
+                (high.condition == WeatherCondition.Cloudy && low.condition == WeatherCondition.Cloudy &&
+                        high.probability < low.probability)
+        assertTrue(isLessCloudy, "$high vs $low")
+    }
+
+    private suspend fun steadySky(pressure: Float): ForecastCondition {
+        val observations = fallingPressure(Duration.ofHours(12), pressure, pressure, temperateLocation)
         val weather = forecaster().forecast(observations, emptyList(), temperateLocation)
-
-        assertEquals(listOf(WeatherCondition.Clear), weather.hourly)
+        return weather.periods.first().conditions.first { it.condition.isSky }
     }
 
     @Test
@@ -349,7 +356,7 @@ internal class WeatherForecasterTest {
         val weather = forecaster().forecast(emptyList(), listOf(cloud), temperateLocation)
 
         assertTrue(WeatherCondition.Rain in weather.hourly, weather.hourly.toString())
-        assertTrue(WeatherCondition.Overcast in weather.hourly, weather.hourly.toString())
+        assertTrue(WeatherCondition.Cloudy in weather.hourly, weather.hourly.toString())
     }
 
     @Test
@@ -410,21 +417,6 @@ internal class WeatherForecasterTest {
         val weather = forecaster().forecast(observations, emptyList(), temperateLocation)
 
         assertTrue(WeatherCondition.Rain in weather.hourly, weather.hourly.toString())
-    }
-
-    @Test
-    fun thunderIsOnlyForecastInTheNext12Hours() = runBlocking {
-        val forecaster = WeatherForecaster(temperatureService, prefs, testWeatherNetworks, clock = clock, climate = climate(150f, low = 22f, high = 32f))
-        val weather = listOf(subtropicalNorthLocation, subtropicalSouthLocation).firstNotNullOfOrNull { location ->
-            (0..60).firstNotNullOfOrNull { step ->
-                val observations = fallingPressure(Duration.ofHours(12), 1015f, 1015f - step / 2f, location)
-                forecaster.forecast(observations, emptyList(), location)
-                    .takeIf { WeatherCondition.Thunder in it.hourly }
-            }
-        }
-
-        assertNotNull(weather, "Expected a fall to predict thunder")
-        assertFalse(WeatherCondition.Thunder in weather!!.daily)
     }
 
     @Test
@@ -511,14 +503,17 @@ internal class WeatherForecasterTest {
     }
 
     companion object {
-        private val CLOUDY_SKIES = setOf(WeatherCondition.MostlyCloudy, WeatherCondition.Overcast)
-        private val DISTANT_EVENTS = setOf(WeatherCondition.Rain, WeatherCondition.Snow)
+        private val CLOUDY_SKIES = setOf(WeatherCondition.PartlyCloudy, WeatherCondition.Cloudy)
+        private val SKIES_BY_COVER = listOf(
+            WeatherCondition.Clear,
+            WeatherCondition.MostlyClear,
+            WeatherCondition.PartlyCloudy,
+            WeatherCondition.Cloudy
+        )
         private val polarLocation = Coordinate(90.0, 0.0)
         private val temperateLocation = Coordinate(42.0, -71.0)
         private val temperatePrevailingWind = Vector2(2f, 0.5f)
         private const val TEMPERATE_CLOUD_COVER = 0.6f
-        private val subtropicalNorthLocation = Coordinate(29.9, -90.1)
-        private val subtropicalSouthLocation = Coordinate(-27.5, 153.0)
         private const val DRY_MONTHLY_PRECIPITATION_MM = 40f
         private val now = Instant.parse("2026-12-03T16:00:00Z")
         private val clock = Clock.fixed(now, ZoneOffset.UTC)

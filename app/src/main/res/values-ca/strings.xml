@@ -408,7 +408,6 @@
     <string name="satellites">satèl·lits</string>
     <string name="todays_forecast">La previsió d’avui</string>
     <string name="location_disabled">La ubicació està desactivada</string>
-    <string name="tomorrows_forecast">La previsió de demà</string>
     <string name="compass_unavailable">La brúixola no està disponible</string>
     <string name="qr_code_scanner">Escàner de codis QR</string>
     <string name="share_ellipsis">Comparteix…</string>

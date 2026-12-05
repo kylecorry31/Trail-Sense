@@ -443,7 +443,6 @@
     <string name="none">Ничего</string>
     <string name="no_gps_signal">Нет GPS сигнала</string>
     <string name="always_on">Всегда включено</string>
-    <string name="tomorrows_forecast">Прогноз на завтра</string>
     <string name="speedometer">Спидометр</string>
     <string name="screen_flashlight">Экран</string>
     <string name="turn_off">Выключить</string>
@@ -927,7 +926,6 @@
     <string name="cloud_stratus_forecast">Может указывать на хорошую погоду на ближайшие %d часов, если туманно, в противном случае может указывать на скорое выпадение осадков.</string>
     <string name="weather_clear">Ясно</string>
     <string name="weather_wind">Ветер</string>
-    <string name="weather_overcast">Пасмурно</string>
     <string name="weather_precipitation">Осадки</string>
     <string name="later">Позже</string>
     <string name="now">Сейчас</string>

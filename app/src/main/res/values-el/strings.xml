@@ -357,7 +357,6 @@
     <string name="no_gps_signal">Κανένα σήμα GPS</string>
     <string name="clock_waiting_for_gps">Ενημέρωση ώρας μέσω GPS…</string>
     <string name="backtrack_disabled_low_power_toast">Η ιχνηθεσία είναι απενεργοποιημένη στη λειτουργία εξοικονόμησης ενέργειας</string>
-    <string name="tomorrows_forecast">Αυριανή πρόγνωση καιρού</string>
     <string name="pedometer">Βηματομετρητής</string>
     <string name="pip_button">Ενημέρωση Ώρας Συστήματος</string>
     <string name="sun_civil">Αστική</string>
@@ -992,7 +991,6 @@
     <string name="scanning_image">Σάρωση εικόνας</string>
     <string name="pref_tiles_battery_log">Αρχείο καταγραφής μπαταρίας</string>
     <string name="pref_dialog_battery_log_summary">Το αρχείο καταγραφής της μπαταρίας είναι απενεργοποιημένο. Το ιστορικό και ο χρόνος μέχρι να αδειάσει ενδέχεται να μην είναι διαθέσιμοι. Μπορείτε να το ενεργοποιήσετε ξανά στις ρυθμίσεις</string>
-    <string name="weather_overcast">Νεφοκάλυψη</string>
     <string name="last_updated">Τελευταία ενημέρωση</string>
     <string name="current_temperature">Τρέχουσα θερμοκρασία</string>
     <string name="weather_alert_hot_description">Προετοιμαστείτε για υψηλές θερμοκρασίες. Λάβετε ιδιαίτερες προφυλάξεις για την θερμική εξάντληση και τη θερμοπληξία.</string>

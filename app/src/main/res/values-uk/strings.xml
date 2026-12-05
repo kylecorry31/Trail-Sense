@@ -48,7 +48,6 @@
     <string name="service_update_frequency">Оновлюється кожні %s</string>
     <string name="always_on">Завжди увімкнено</string>
     <string name="pref_daily_weather_notification_title">Щоденне сповіщення про погоду</string>
-    <string name="tomorrows_forecast">Завтрашній прогноз</string>
     <string name="todays_forecast">Сьогоднішній прогноз</string>
     <string name="guide_light_meter_description">Визначає відстань променя ліхтарика</string>
     <string name="gps_cache">GPS-кеш</string>
@@ -914,7 +913,6 @@
     <string name="cloud_stratus_forecast">Може вказувати на ясну погоду на найближчі %d години, якщо в цей час там туман, в іншому випадку це може свідчити про швидке випадання опадів.</string>
     <string name="then_weather">потім %s</string>
     <string name="weather_clear">Ясно</string>
-    <string name="weather_overcast">Похмуро</string>
     <string name="now">Зараз</string>
     <string name="weather_precipitation">Опади</string>
     <string name="later">Пізніше</string>

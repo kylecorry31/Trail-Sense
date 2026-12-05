@@ -529,7 +529,6 @@
     <string name="location_mocked">שימוש במיקום מזויף</string>
     <string name="distance_from_flashlight">מרחק מהטלפון לפנס</string>
     <string name="pref_backtrack_save_cell_title">הקלטת אות סלולרי</string>
-    <string name="tomorrows_forecast">התחזית למחר</string>
     <string name="left_quick_action">פעולה מהירה שמאלה</string>
     <string name="right_quick_action">פעולה מהירה ימינה</string>
     <string name="pref_daily_weather_time_title">זמן מזג אוויר יומי</string>
@@ -825,7 +824,6 @@
     <string name="loading">טוען</string>
     <string name="weather_precipitation">משקעים</string>
     <string name="weather_wind">רוח</string>
-    <string name="weather_overcast">מעונן</string>
     <string name="later">מאוחר יותר</string>
     <string name="tide_diurnal">יומי</string>
     <string name="weather_alert_storm_description">היכונו לרוחות חזקות ולמשקעים כבדים.</string>

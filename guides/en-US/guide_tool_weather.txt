@@ -21,11 +21,13 @@ Notifications show how likely the weather is instead of its chance, such as "Lik
 
 The predicted conditions mean the following:
 
-- **Clear**: Mostly clear skies or a few clouds.
-- **Overcast**: Mostly cloudy skies.
-- **Precipitation**: Any rain, snow, drizzle, sleet or hail. Rain or snow may be predicted based on the historic temperatures and the other inputs.
-- **Wind**: Gusts of about 45 km/h (30 mph) or more, or steady wind of about 35 km/h (25 mph) or more.
-- **Storm**: Thunder, gusts of about 65 km/h (40 mph) or more, or heavy rain of about 6 mm (0.25 in) or more in an hour.
+- **Clear**: No clouds.
+- **Mostly clear**: Clouds cover 1 or 2 eighths of the sky.
+- **Partly cloudy**: Clouds cover 3 or 4 eighths of the sky.
+- **Cloudy**: Clouds cover more than half of the sky.
+- **Precipitation**: At least 0.25 mm (0.01 in) of rain, snow, drizzle, sleet or hail. Rain or snow may be predicted based on the historic temperatures and the other inputs.
+- **Wind**: Steady wind of about 32 km/h (20 mph) or more, or gusts of about 65 km/h (40 mph) or more.
+- **Storm**: Thunder, steady wind of about 50 km/h (31 mph) or more, gusts of about 74 km/h (46 mph) or more, heavy rain or snow of about 7.6 mm (0.3 in) or more in an hour, or freezing rain or drizzle.
 - **Thunderstorm**: Thunder.
 
 To change how sensitive the prediction is, set **Settings > Weather > Forecast sensitivity**. Higher sensitivity predicts precipitation, wind, storms and thunderstorms more often, so it misses less weather but produces more false predictions. Lower sensitivity predicts them less often. Sensitivity doesn't change the predicted sky or the storm alerts.
@@ -75,7 +77,7 @@ To get a daily weather notification, do the following:
 2. Enable **Settings > Weather > Daily weather notification**.
 3. Optional: Set the time of the notification in **Settings > Weather > Daily weather time**.
 
-A notification sent before 4:00 PM shows today's forecast, the prediction for the next 12 hours. A notification sent at 4:00 PM or later shows tomorrow's forecast, the prediction for 12 to 24 hours later.
+A notification sent before 4:00 PM shows today's forecast, the prediction for the next 3 hours. A notification sent at 4:00 PM or later shows tonight's forecast, the prediction for 6 to 14 hours later.
 
 ## Get storm alerts
 If the weather monitor is on, Trail Sense can notify you of storms. To turn on storm alerts, do the following:

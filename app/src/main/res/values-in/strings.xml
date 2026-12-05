@@ -286,7 +286,6 @@
     <string name="pref_monitor_weather_title">Pantauan cuaca</string>
     <string name="height">Tinggi</string>
     <string name="todays_forecast">Perkiraan hari ini</string>
-    <string name="tomorrows_forecast">Perkiraan besok</string>
     <string name="high">Tinggi</string>
     <string name="moderate">Sedang</string>
     <string name="low">Rendah</string>
@@ -939,7 +938,6 @@
     <string name="cloud_stratus_forecast" tools:ignore="PluralsCandidate">Dapat menandakan cuaca cerah selama %d jam ke depan jika berkabut, jika tidak mungkin menandakan akan segera hujan.</string>
     <string name="then_weather">lalu %s</string>
     <string name="weather_clear">Cerah</string>
-    <string name="weather_overcast">Mendung</string>
     <string name="weather_precipitation">Hujan</string>
     <string name="weather_wind">Angin</string>
     <string name="later">Nanti</string>

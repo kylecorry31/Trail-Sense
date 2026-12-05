@@ -24,9 +24,9 @@ class WeatherFormatService(private val context: Context) {
     fun getWeatherImage(condition: WeatherCondition?): Int {
         return when (condition) {
             WeatherCondition.Clear -> R.drawable.sunny
-            WeatherCondition.PartlyCloudy -> R.drawable.partly_cloudy
-            WeatherCondition.MostlyCloudy -> R.drawable.mostly_cloudy
-            WeatherCondition.Overcast -> R.drawable.cloudy
+            WeatherCondition.MostlyClear -> R.drawable.partly_cloudy
+            WeatherCondition.PartlyCloudy -> R.drawable.mostly_cloudy
+            WeatherCondition.Cloudy -> R.drawable.cloudy
             WeatherCondition.Wind -> R.drawable.wind
             WeatherCondition.Rain -> R.drawable.light_rain
             WeatherCondition.Snow -> R.drawable.ic_precipitation_snow
@@ -38,9 +38,9 @@ class WeatherFormatService(private val context: Context) {
     fun formatWeather(condition: WeatherCondition?): String {
         return when (condition) {
             WeatherCondition.Clear -> context.getString(R.string.weather_clear)
+            WeatherCondition.MostlyClear -> context.getString(R.string.weather_mostly_clear)
             WeatherCondition.PartlyCloudy -> context.getString(R.string.weather_partly_cloudy)
-            WeatherCondition.MostlyCloudy -> context.getString(R.string.weather_mostly_cloudy)
-            WeatherCondition.Overcast -> context.getString(R.string.weather_overcast)
+            WeatherCondition.Cloudy -> context.getString(R.string.weather_cloudy)
             WeatherCondition.Wind -> context.getString(R.string.weather_wind)
             WeatherCondition.Rain -> context.getString(R.string.precipitation_rain)
             WeatherCondition.Snow -> context.getString(R.string.precipitation_snow)

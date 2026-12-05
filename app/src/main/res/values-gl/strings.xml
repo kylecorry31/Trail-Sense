@@ -442,7 +442,6 @@
     <string name="gps_cache">Caché do GPS</string>
     <string name="guide_light_meter_description">Como determinar a distancia do sinal das lanternas</string>
     <string name="todays_forecast">Previsión para hoxe</string>
-    <string name="tomorrows_forecast">Previsión para mañá</string>
     <string name="pref_daily_weather_notification_title">Notificación meteorolóxica diaria</string>
     <string name="always_on">Sempre activado</string>
     <string name="service_update_frequency">Actualizacións cada %s</string>
@@ -860,7 +859,6 @@
     <string name="cloud_stratus_forecast" tools:ignore="PluralsCandidate">Pode indicar bo tempo para as próximas %d horas se hai néboa; se non, pode indicar precipitacións en breve.</string>
     <string name="then_weather">entón %s</string>
     <string name="weather_clear">Despexado</string>
-    <string name="weather_overcast">Anubrado</string>
     <string name="weather_precipitation">Precipitacións</string>
     <string name="weather_wind">Vento</string>
     <string name="later">Máis tarde</string>

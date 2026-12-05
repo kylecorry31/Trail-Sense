@@ -15,23 +15,23 @@ Every network takes the same 51 inputs, in the order of `WeatherModel.FEATURES`.
 
 ## Outputs
 
-Each network gives the chance of its conditions in the next 3 hours, in 3 to 12 hours, and in 12 to 24 hours:
+Each network gives the chance of its conditions in the next 3 hours, in 3 to 6 hours, and in 6 to 14 hours, as the NWS defines them. A window counts when at least half of its hours have a report.
 
-| Network       | Outputs                                                                         | Windows        |
-|---------------|---------------------------------------------------------------------------------|----------------|
-| Precipitation | Precipitation, and whether most of it is snow or ice                            | 0-3, 3-12, 12-24 h |
-| Wind          | Wind or gusts of at least 14, 20 and 25 knots                                   | 0-3, 3-12 h    |
-| Cloud         | At least scattered, broken and overcast clouds                                  | 0-3, 3-12, 12-24 h |
-| Thunder       | Thunderstorm                                                                    | 0-3, 3-12 h    |
-| Storm         | Storm (thunder, a 35 knot gust, or 6 mm of precipitation in a report)           | 0-3, 3-12 h    |
+| Network       | Outputs                                                                                                     | Windows          |
+|---------------|-------------------------------------------------------------------------------------------------------------|------------------|
+| Precipitation | At least 0.25 mm of precipitation (any precipitation code where no depth is reported), and whether most of it is snow or ice | 0-3, 3-6, 6-14 h |
+| Wind          | A sustained wind of 20 mph or a 35 knot gust                                                                | 0-3, 3-6, 6-14 h |
+| Cloud         | Mean sky cover of at least 1, 3 and 5 eighths                                                               | 0-3, 3-6, 6-14 h |
+| Thunder       | Thunderstorm                                                                                                | 0-3, 3-6, 6-14 h |
+| Storm         | Thunder, Wind Advisory wind (sustained 31 mph or a 46 mph gust), heavy precipitation (a + code or 7.6 mm in an hour), or freezing precipitation | 0-3 h |
 
-Each chance is calibrated with a piecewise linear map fitted on stations held out of training, so a 30% chance happens about 30% of the time. Wind and cloud have a map for each latitude band (below 23.5, 23.5 to 35, 35 to 55, and 55 degrees or more). Every output has a separate map for when clouds are logged.
+Each chance is calibrated with a piecewise linear map fitted on stations held out of training, so a 30% chance happens about 30% of the time. A map has 16 knots: 11 for equal shares of the chances, and 5 that split the top share down to 2,000 chances each, so rare high chances (such as a storm) aren't flattened to the rate of the top share. Wind and cloud have a map for each latitude band (below 23.5, 23.5 to 35, 35 to 55, and 55 degrees or more). Every output has a separate map for when clouds are logged.
 
 The app shows:
 
-- **Precipitation, wind (14 knots or more) and thunderstorm** in each window where the chance reaches the threshold for the forecast sensitivity. The medium threshold maximizes HSS; low and high forecast the event 2/3 and 1.5 times as often.
+- **Precipitation, wind and thunderstorm** in each window where the chance reaches the threshold for the forecast sensitivity. The medium threshold maximizes HSS; low and high forecast the event 2/3 and 1.5 times as often.
 - **Rain or snow** in place of precipitation, by whether the snow chance for that window reaches its threshold.
-- **The sky** (clear, partly cloudy, mostly cloudy or overcast) in the next 3 hours and in 12 to 24 hours, whichever is likeliest.
+- **The sky** (clear, mostly clear, partly cloudy or cloudy) in each window, whichever is likeliest.
 - **The storm alert** when the storm chance in the next 3 hours reaches the threshold for the storm sensitivity, which maximizes the F0.5 score at medium.
 
 ## Architecture
@@ -39,8 +39,8 @@ The app shows:
 Each network has:
 
 - 51 inputs, standardized.
-- Two hidden layers of ReLU units. The units that L2 regularization shrank to nothing are removed, leaving 28 and 14 (precipitation), 24 and 10 (wind), 32 and 20 (cloud), 17 and 5 (thunder), and 19 and 7 (storm).
-- A sigmoid for each output, or a softmax over outputs that can't happen together (the wind and cloud levels in a window) with an implicit case where none of them happen.
+- Two hidden layers of ReLU units. The units that L2 regularization shrank to nothing are removed, leaving 26 and 13 (precipitation), 29 and 14 (wind), 32 and 19 (cloud), 16 and 5 (thunder), and 18 and 6 (storm).
+- A sigmoid for each output, or a softmax over outputs that can't happen together (the cloud levels in a window) with an implicit case where none of them happen.
 
 They are trained with Adam on the cross entropy of each output, with L2 regularization of 3e-4, for 120 epochs with a cosine learning rate decay. Training includes copies of each sample with a shorter, thinned and noisy pressure history, as a phone records it, and copies with no pressure history.
 
@@ -59,25 +59,26 @@ The networks are app assets, one file per network in `app/src/main/assets/weathe
 
 Heidke skill score (HSS) at the medium threshold at stations held out of training (5 folds by station). 1 is perfect and 0 is no better than chance. Pooled scores reward telling wet or cold places from dry or warm ones, so the station mean (the mean of each station's score) shows the skill at one place. The station mean only counts stations with at least 100 samples, 10 of them with the condition. Logged clouds are stood in for by the cloud types or clear sky each station reports. Snow is only scored when there is precipitation, and the sky levels are scored at the threshold that maximizes HSS.
 
-| Condition                     | No clouds, station mean | No clouds, pooled | Clouds, station mean | Clouds, pooled |
-|-------------------------------|-------------------------|-------------------|----------------------|----------------|
-| Precipitation, next 3 h       | 0.18                    | 0.34              | 0.33                 | 0.45           |
-| Precipitation, 3 to 12 h      | 0.18                    | 0.35              | 0.25                 | 0.38           |
-| Precipitation, 12 to 24 h     | 0.17                    | 0.35              | 0.20                 | 0.36           |
-| Snow, next 3 h                | 0.57                    | 0.82              | 0.64                 | 0.86           |
-| Snow, 3 to 12 h               | 0.57                    | 0.81              | 0.63                 | 0.85           |
-| Snow, 12 to 24 h              | 0.55                    | 0.81              | 0.59                 | 0.84           |
-| Wind 14 kt, next 3 h          | 0.20                    | 0.36              | 0.21                 | 0.34           |
-| Wind 14 kt, 3 to 12 h         | 0.20                    | 0.36              | 0.20                 | 0.34           |
-| Thunderstorm, next 3 h        | 0.12                    | 0.18              | 0.30                 | 0.31           |
-| Thunderstorm, 3 to 12 h       | 0.12                    | 0.22              | 0.15                 | 0.24           |
-| Storm, next 3 h               | 0.14                    | 0.17              | 0.27                 | 0.29           |
-| Storm, 3 to 12 h              | 0.14                    | 0.20              | 0.16                 | 0.22           |
-| Scattered or more, next 3 h   | 0.17                    | 0.36              | 0.43                 | 0.61           |
-| Broken or more, next 3 h      | 0.16                    | 0.35              | 0.34                 | 0.50           |
-| Overcast, next 3 h            | 0.07                    | 0.33              | 0.21                 | 0.40           |
-| Scattered or more, 12 to 24 h | 0.15                    | 0.35              | 0.22                 | 0.44           |
-| Broken or more, 12 to 24 h    | 0.13                    | 0.35              | 0.19                 | 0.37           |
-| Overcast, 12 to 24 h          | 0.06                    | 0.34              | 0.12                 | 0.32           |
+| Condition                        | No clouds, station mean | No clouds, pooled | Clouds, station mean | Clouds, pooled |
+|----------------------------------|-------------------------|-------------------|----------------------|----------------|
+| Precipitation, next 3 h          | 0.18                    | 0.32              | 0.33                 | 0.45           |
+| Precipitation, 3 to 6 h          | 0.14                    | 0.31              | 0.21                 | 0.36           |
+| Precipitation, 6 to 14 h         | 0.18                    | 0.32              | 0.21                 | 0.35           |
+| Snow, next 3 h                   | 0.59                    | 0.83              | 0.65                 | 0.87           |
+| Snow, 3 to 6 h                   | 0.59                    | 0.83              | 0.67                 | 0.87           |
+| Snow, 6 to 14 h                  | 0.57                    | 0.82              | 0.66                 | 0.86           |
+| Wind, next 3 h                   | 0.13                    | 0.29              | 0.13                 | 0.26           |
+| Wind, 3 to 6 h                   | 0.12                    | 0.28              | 0.12                 | 0.25           |
+| Wind, 6 to 14 h                  | 0.12                    | 0.30              | 0.12                 | 0.27           |
+| Thunderstorm, next 3 h           | 0.11                    | 0.17              | 0.30                 | 0.31           |
+| Thunderstorm, 3 to 6 h           | 0.08                    | 0.13              | 0.13                 | 0.17           |
+| Thunderstorm, 6 to 14 h          | 0.10                    | 0.20              | 0.12                 | 0.21           |
+| Storm, next 3 h                  | 0.13                    | 0.17              | 0.25                 | 0.28           |
+| Mostly clear or more, next 3 h   | 0.12                    | 0.41              | 0.46                 | 0.73           |
+| Partly cloudy or more, next 3 h  | 0.17                    | 0.36              | 0.43                 | 0.60           |
+| Cloudy, next 3 h                 | 0.16                    | 0.35              | 0.36                 | 0.52           |
+| Mostly clear or more, 6 to 14 h  | 0.10                    | 0.41              | 0.22                 | 0.55           |
+| Partly cloudy or more, 6 to 14 h | 0.17                    | 0.37              | 0.24                 | 0.46           |
+| Cloudy, 6 to 14 h                | 0.15                    | 0.35              | 0.22                 | 0.40           |
 
-The calibrated chances are within 0.004 of the observed rate on average at held out stations. At stations on continents held out of training (folds by longitude), they are within 0.005 for precipitation, thunderstorm and storm, 0.017 for wind, and 0.04 for overcast without logged clouds.
+The calibrated chances are within 0.007 of the observed rate at held out stations. At stations on continents held out of training (folds by longitude), they are within 0.005 for precipitation, thunderstorm and storm, 0.006 for wind, and 0.024 for the sky levels without logged clouds.

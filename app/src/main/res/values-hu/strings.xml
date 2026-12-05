@@ -661,7 +661,6 @@
     <string name="gps_cache">GPS gyorsítótár</string>
     <string name="guide_light_meter_description">Hogyan határozzuk meg zseblámpák hatósugarát</string>
     <string name="todays_forecast">Mai előrejelzés</string>
-    <string name="tomorrows_forecast">Holnapi előrejelzés</string>
     <string name="service_update_frequency">Frissít %s-nként</string>
     <string name="screen_flashlight">Kijelző</string>
     <string name="pedometer">Lépésszámláló</string>
@@ -857,7 +856,6 @@
     <string name="high_pressure">Magas</string>
     <string name="pressure_system">Nyomásrendszer</string>
     <string name="weather_clear">Tiszta</string>
-    <string name="weather_overcast">Felhős</string>
     <string name="weather_wind">Szél</string>
     <string name="later">Később</string>
     <string name="pref_show_map_previews_title">Térkép előnézetek mutatása</string>

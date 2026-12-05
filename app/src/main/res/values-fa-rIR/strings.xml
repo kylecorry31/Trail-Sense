@@ -84,7 +84,6 @@
     <string name="lux_format">%s lx</string>
     <string name="beacon_export_error">نمی‌توان چراغ‌ها را صادر کرد</string>
     <string name="beam_distance">فاصله پرتو %s</string>
-    <string name="tomorrows_forecast">پیش بینی فردا</string>
     <string name="none">هیچ یک</string>
     <string name="meteor_shower">بارش شهابی</string>
     <string name="meteors_per_hour" tools:ignore="PluralsCandidate">حداکثر %d شهاب سنگ در ساعت</string>

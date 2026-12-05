@@ -113,7 +113,7 @@ class WeatherPreferences(private val context: Context) : IWeatherPreferences {
             cache.putString("daily_weather_last_sent_date", value.toString())
         }
 
-    override val dailyWeatherIsForTomorrow: Boolean
+    override val dailyWeatherIsForTonight: Boolean
         get() = dailyForecastTime >= LocalTime.of(16, 0)
 
     override var dailyForecastTime: LocalTime

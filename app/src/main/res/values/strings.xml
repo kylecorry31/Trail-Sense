@@ -675,7 +675,7 @@
     <string name="gps_cache">GPS cache</string>
     <string name="guide_light_meter_description">How to determine the beam distance of flashlights</string>
     <string name="todays_forecast">Today\'s forecast</string>
-    <string name="tomorrows_forecast">Tomorrow\'s forecast</string>
+    <string name="tonights_forecast">Tonight\'s forecast</string>
     <string name="pref_daily_weather_notification" translatable="false">pref_daily_weather_notification</string>
     <string name="pref_daily_weather_notification_title">Daily weather notification</string>
     <string name="always_on">Always on</string>
@@ -1245,12 +1245,12 @@
     <string name="then_weather">then %s</string>
     <!--Clear weather, lack of clouds-->
     <string name="weather_clear">Clear</string>
-    <!--Weather with scattered clouds, about half of the sky covered-->
+    <!--Weather with a few clouds, 1 or 2 eighths of the sky covered-->
+    <string name="weather_mostly_clear">Mostly clear</string>
+    <!--Weather with scattered clouds, 3 or 4 eighths of the sky covered-->
     <string name="weather_partly_cloudy">Partly cloudy</string>
-    <!--Weather with broken clouds, most of the sky covered-->
-    <string name="weather_mostly_cloudy">Mostly cloudy</string>
-    <!--Overcast weather, full of clouds-->
-    <string name="weather_overcast">Overcast</string>
+    <!--Weather with more than half of the sky covered by clouds, 5 to 8 eighths-->
+    <string name="weather_cloudy">Cloudy</string>
     <string name="weather_precipitation">Precipitation</string>
     <string name="weather_wind">Wind</string>
     <string name="wind_speed">Wind speed</string>

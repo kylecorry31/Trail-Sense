@@ -21,7 +21,7 @@ interface IWeatherPreferences {
     val forecastSensitivity: ForecastSensitivity
     val stormSensitivity: ForecastSensitivity
     var dailyWeatherLastSent: LocalDate
-    val dailyWeatherIsForTomorrow: Boolean
+    val dailyWeatherIsForTonight: Boolean
     var dailyForecastTime: LocalTime
     val leftButton: Int
     val rightButton: Int

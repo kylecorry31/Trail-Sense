@@ -59,7 +59,7 @@ internal class DailyWeatherAlertCommandTest {
         whenever(prefs.dailyForecastTime).thenReturn(LocalTime.of(6, 0))
         whenever(prefs.shouldMonitorWeather).thenReturn(true)
         whenever(prefs.shouldShowDailyWeatherNotification).thenReturn(true)
-        whenever(prefs.dailyWeatherIsForTomorrow).thenReturn(false)
+        whenever(prefs.dailyWeatherIsForTonight).thenReturn(false)
         whenever(prefs.dailyWeatherLastSent).thenReturn(LocalDate.MIN)
 
         command = DailyWeatherAlertCommand(prefs, alerter, timeProvider)

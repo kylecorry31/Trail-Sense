@@ -43,7 +43,7 @@ class ToolWeatherTest : ToolTestBase(Tools.WEATHER) {
 
         hasText(R.id.forecast_condition) {
             it == string(R.string.weather_no_change) ||
-                    it == string(R.string.weather_overcast) ||
+                    it == string(R.string.weather_cloudy) ||
                     it == string(R.string.weather_clear)
         }
 

@@ -208,7 +208,6 @@
     <plurals name="tides_entered_count">
         <item quantity="other">%d 個潮汐</item>
     </plurals>
-    <string name="weather_overcast">密雲</string>
     <string name="pressure_system">氣壓系統</string>
     <string name="convert">換算</string>
     <string name="distance">距離</string>
@@ -343,7 +342,6 @@
     <string name="location_disabled">位置已停用</string>
     <string name="gps_cache">GPS 快取</string>
     <string name="todays_forecast">是日預測</string>
-    <string name="tomorrows_forecast">明日預測</string>
     <string name="pref_daily_weather_notification_title">每日氣象通知</string>
     <string name="service_update_frequency">每 %s更新</string>
     <string name="battery_usage">耗電量%s</string>

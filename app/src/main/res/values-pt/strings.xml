@@ -132,7 +132,7 @@
     <string name="start">Começar</string>
     <plurals name="water_boil_timer_content">
         <item quantity="one">%d segundo até se tornar potável</item>
-        <item quantity="many" />
+        <item quantity="many"></item>
         <item quantity="other">%d segundos até se tornar potável</item>
     </plurals>
     <string name="water_boil_timer_done_content">A água agora é potável</string>
@@ -288,7 +288,7 @@
     <string name="share_action_send">Enviar</string>
     <plurals name="beacon_group_summary">
         <item quantity="one">%d alfinete</item>
-        <item quantity="many" />
+        <item quantity="many"></item>
         <item quantity="other">%d alfinetes</item>
     </plurals>
     <string name="sos">SOS</string>
@@ -600,7 +600,6 @@
     <string name="high_tide">Alta</string>
     <string name="tides">Marés</string>
     <string name="experimental">Experimental</string>
-    <string name="tomorrows_forecast">Previsão para amanhã</string>
     <plurals name="beacons_exported">
         <item quantity="one">%d alfinete exportado</item>
         <item quantity="other">%d alfinetes exportados</item>
@@ -751,7 +750,7 @@
     <string name="delete_path_group_message">%s e todos os seus percursos serão eliminados.</string>
     <plurals name="path_group_summary">
         <item quantity="one">%d percurso</item>
-        <item quantity="many" />
+        <item quantity="many"></item>
         <item quantity="other">%d percursos</item>
     </plurals>
     <string name="path">Percurso</string>
@@ -893,7 +892,6 @@
     <string name="later">Mais tarde</string>
     <string name="now">Agora</string>
     <string name="smoothing">Suavização</string>
-    <string name="weather_overcast">Nublado</string>
     <string name="pref_show_map_previews_title">Mostrar pré-visualizações no mapa</string>
     <string name="sensor_summary">Bússola, GPS, altímetro, barómetro, etc.</string>
     <string name="sensor">Sensor</string>

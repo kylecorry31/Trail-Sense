@@ -439,7 +439,6 @@
     <string name="low_tide">Ebbe</string>
     <string name="high_tide">Flut</string>
     <string name="tides">Gezeiten</string>
-    <string name="tomorrows_forecast">Vorhersage für morgen</string>
     <string name="guide_light_meter_description">Reichweite einer Taschenlampe herausfinden</string>
     <string name="set">Festlegen</string>
     <string name="tool_light_meter_title">Lichtmeter</string>
@@ -897,7 +896,6 @@
     <string name="high_pressure_system_description">Verbunden mit schönem Wetter, klarem Himmel und kühleren Temperaturen.</string>
     <string name="nimbostratus_forecast">Kann Niederschlag die nächsten %d Stunden haben.</string>
     <string name="cumulonimbus_forecast">Kann auf ein Gewitter in wenigen Minuten hindeuten.</string>
-    <string name="weather_overcast">Bewölkt</string>
     <string name="cloud_stratus_forecast">Kann schönes Wetter für die nächsten %d Stunden andeuten, wenn es neblig ist. Ansonsten kann es bald Niederschlag bedeuten.</string>
     <string name="then_weather">dann %s</string>
     <string name="pref_show_map_previews_title">Kartenvorschau anzeigen</string>

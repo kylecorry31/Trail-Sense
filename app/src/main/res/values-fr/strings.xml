@@ -326,7 +326,6 @@
     <string name="convert">Convertir</string>
     <string name="move">Déplacer</string>
     <string name="preview">Prévisualiser</string>
-    <string name="tomorrows_forecast">Prévisions pour demain</string>
     <string name="todays_forecast">Prévisions pour aujourd\'hui</string>
     <string name="set">Définir</string>
     <string name="help">Aide</string>
@@ -847,7 +846,6 @@
     <string name="low_pressure">Bas</string>
     <string name="then_weather">Soit %s</string>
     <string name="weather_clear">Clair</string>
-    <string name="weather_overcast">Couvert</string>
     <string name="weather_precipitation">Précipitations</string>
     <string name="now">Maintenant</string>
     <plurals name="paths_imported">

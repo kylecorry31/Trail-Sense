@@ -5,8 +5,8 @@ enum class WeatherCondition(val isSky: Boolean = false) {
     Snow,
     Thunder,
     Wind,
-    Overcast(true),
-    MostlyCloudy(true),
+    Cloudy(true),
     PartlyCloudy(true),
+    MostlyClear(true),
     Clear(true)
 }

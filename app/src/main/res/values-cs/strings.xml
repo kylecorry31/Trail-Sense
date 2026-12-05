@@ -448,7 +448,6 @@
     <string name="beacon_export_error">Nepodařilo se exportovat majáky</string>
     <string name="distance_from_flashlight">Vzdálenost telefonu od svítilny</string>
     <string name="beam_distance">%s vzdálenost paprsku</string>
-    <string name="tomorrows_forecast">Předpověď na zítřek</string>
     <string name="lux_format">%s lx</string>
     <string name="candela_format">%s cd</string>
     <string name="tool_light_meter_title">Měřič světla</string>
@@ -911,7 +910,6 @@
     <string name="coordinate_format_osgb">OSGB</string>
     <string name="weather_precipitation">Srážky</string>
     <string name="weather_wind">Vítr</string>
-    <string name="weather_overcast">Zataženo</string>
     <string name="later">Později</string>
     <string name="photo_maps">Fotografické mapy</string>
     <string name="now">Nyní</string>

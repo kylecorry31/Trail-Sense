@@ -476,7 +476,6 @@
     <string name="cloud_stratus_forecast" tools:ignore="PluralsCandidate">Kan gje klår himmel i dei neste %d timane om det er skodde, elles kan det tyde på at det snart vert nedbør.</string>
     <string name="then_weather">so %s</string>
     <string name="weather_clear">Klår himmel</string>
-    <string name="weather_overcast">Skya</string>
     <string name="weather_precipitation">Nedbør</string>
     <string name="weather_wind">Vind</string>
     <string name="wind_speed">Vindsnøggleik</string>
