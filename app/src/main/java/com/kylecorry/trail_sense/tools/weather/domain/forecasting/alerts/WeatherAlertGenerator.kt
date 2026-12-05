@@ -5,6 +5,7 @@ import com.kylecorry.sol.units.Temperature
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherAlert
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherAlertType
 import java.time.Duration
+import java.time.Instant
 import java.time.ZonedDateTime
 
 internal class WeatherAlertGenerator {
@@ -12,9 +13,11 @@ internal class WeatherAlertGenerator {
     /**
      * @param temperatureRange today's typical low and high, or null when unknown
      * @param stormProbability the chance of a storm, or null when no storm is predicted
+     * @param issuedAt when the forecast the storm comes from starts
      */
     fun getAlerts(
         now: ZonedDateTime,
+        issuedAt: Instant,
         temperatureRange: Range<Temperature>?,
         stormProbability: Float?
     ): List<WeatherAlert> {
@@ -24,8 +27,8 @@ internal class WeatherAlertGenerator {
             alerts.add(
                 WeatherAlert(
                     WeatherAlertType.Storm,
-                    now.toInstant(),
-                    now.plus(STORM_DURATION).toInstant(),
+                    issuedAt,
+                    issuedAt.plus(STORM_DURATION),
                     stormProbability
                 )
             )

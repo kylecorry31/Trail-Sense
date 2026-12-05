@@ -21,13 +21,37 @@
         android:importantForAccessibility="no"
         android:src="@drawable/ic_alert" />
 
-    <TextView
-        android:id="@+id/alert_title"
+    <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingVertical="8dp">
+
+        <TextView
+            android:id="@+id/alert_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
+            tools:text="Storm" />
+
+        <TextView
+            android:id="@+id/alert_subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            android:visibility="gone"
+            tools:text="Now – 11 AM"
+            tools:visibility="visible" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/alert_probability"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
         android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
-        tools:text="Storm" />
+        tools:text="24%" />
 
     <ImageView
         android:id="@+id/alert_details"

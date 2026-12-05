@@ -26,16 +26,18 @@ internal class WeatherAlertGeneratorTest {
         alerts: List<WeatherAlertType>
     ) {
         val range = Range(Temperature.celsius(low), Temperature.celsius(high))
-        val actual = WeatherAlertGenerator().getAlerts(now, range, stormProbability)
+        val actual = WeatherAlertGenerator().getAlerts(now, now.toInstant(), range, stormProbability)
         assertEquals(alerts, actual.map { it.type })
     }
 
     @Test
-    fun aStormAlertLastsThreeHoursWithItsProbability() {
-        val alerts = WeatherAlertGenerator().getAlerts(now, null, 0.6f)
+    fun aStormAlertLastsThreeHoursFromTheForecastWithItsProbability() {
+        val issuedAt = now.minusMinutes(20).toInstant()
+
+        val alerts = WeatherAlertGenerator().getAlerts(now, issuedAt, null, 0.6f)
 
         assertEquals(
-            listOf(WeatherAlert(WeatherAlertType.Storm, now.toInstant(), now.plusHours(3).toInstant(), 0.6f)),
+            listOf(WeatherAlert(WeatherAlertType.Storm, issuedAt, issuedAt.plusSeconds(3 * 60 * 60), 0.6f)),
             alerts
         )
     }
@@ -44,7 +46,7 @@ internal class WeatherAlertGeneratorTest {
     fun aTemperatureAlertLastsTheDay() {
         val range = Range(Temperature.celsius(COLD), Temperature.celsius(10f))
 
-        val alerts = WeatherAlertGenerator().getAlerts(now, range, null)
+        val alerts = WeatherAlertGenerator().getAlerts(now, now.toInstant(), range, null)
 
         val dayStart = now.toLocalDate().atStartOfDay(now.zone)
         assertEquals(
@@ -55,7 +57,7 @@ internal class WeatherAlertGeneratorTest {
 
     @Test
     fun noTemperatureAlertsWithoutATemperatureRange() {
-        assertEquals(emptyList<WeatherAlert>(), WeatherAlertGenerator().getAlerts(now, null, null))
+        assertEquals(emptyList<WeatherAlert>(), WeatherAlertGenerator().getAlerts(now, now.toInstant(), null, null))
     }
 
     companion object {

@@ -65,7 +65,7 @@ class ForecastCardView(context: Context, attrs: AttributeSet?) : MaterialCardVie
         val first = forecast.periods.getOrNull(0)
         showHeadline(forecast, first, history, lastReading, maxReadingAge)
         showSecondary(first?.secondaryCondition)
-        showAlerts(forecast.alerts)
+        showAlerts(forecast.issuedAt, forecast.alerts)
         timeline.isVisible = forecast.periods.isNotEmpty()
         timeline.show(forecast)
         showFooter(history, lastReading)
@@ -112,7 +112,7 @@ class ForecastCardView(context: Context, attrs: AttributeSet?) : MaterialCardVie
         secondaryProbability.text = formatter.formatPercentage(forecast.probability * 100)
     }
 
-    private fun showAlerts(weatherAlerts: List<WeatherAlert>) {
+    private fun showAlerts(issuedAt: Instant, weatherAlerts: List<WeatherAlert>) {
         alerts.isVisible = weatherAlerts.isNotEmpty()
         alerts.removeAllViews()
         weatherAlerts.forEach {
@@ -134,6 +134,14 @@ class ForecastCardView(context: Context, attrs: AttributeSet?) : MaterialCardVie
             val title = row.findViewById<TextView>(R.id.alert_title)
             title.setTextColor(foreground)
             title.text = weatherFormatter.formatAlert(it.type)
+            val subtitle = row.findViewById<TextView>(R.id.alert_subtitle)
+            subtitle.setTextColor(foreground)
+            subtitle.isVisible = isSevere
+            subtitle.text = weatherFormatter.formatTimeRange(issuedAt, it.validFrom, it.validTo)
+            val probability = row.findViewById<TextView>(R.id.alert_probability)
+            probability.setTextColor(foreground)
+            probability.isVisible = it.probability != null
+            probability.text = it.probability?.let { chance -> formatter.formatPercentage(chance * 100) }
             row.setOnClickListener { _ ->
                 Alerts.dialog(
                     context,

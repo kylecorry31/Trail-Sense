@@ -55,12 +55,13 @@ internal class WeatherForecaster(
         )
         val prediction = getPrediction(pressures, clouds, location, now.toInstant())
         val temperatureRange = getTemperatureRange(now.toLocalDate())
+        val issuedAt = prediction?.issuedAt ?: now.toInstant()
         return WeatherForecast(
-            prediction?.issuedAt ?: now.toInstant(),
+            issuedAt,
             current,
             temperatureRange,
             prediction?.periods.orEmpty(),
-            alertGenerator.getAlerts(now, temperatureRange, prediction?.stormAlertProbability)
+            alertGenerator.getAlerts(now, issuedAt, temperatureRange, prediction?.stormAlertProbability)
         )
     }
 

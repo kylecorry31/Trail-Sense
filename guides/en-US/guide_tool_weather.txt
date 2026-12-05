@@ -89,7 +89,7 @@ If the weather monitor is on, Trail Sense can notify you of storms. To turn on s
 The Weather tool also shows more information about the current and predicted weather.
 
 ### Alerts
-The forecast card shows alerts below the prediction when it detects a storm or when historic temperatures suggest hot or cold conditions. To see what an alert means, tap it.
+The forecast card shows alerts below the prediction when it detects a storm or when historic temperatures suggest hot or cold conditions. A storm alert also shows the chance of the storm and when it may arrive. To see what an alert means, tap it.
 
 ### Pressure
 The pressure card shows a pressure history chart. The chart shows the following:

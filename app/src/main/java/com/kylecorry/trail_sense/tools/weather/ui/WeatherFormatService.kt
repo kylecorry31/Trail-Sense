@@ -88,12 +88,12 @@ class WeatherFormatService(private val context: Context) {
     }
 
     fun formatPeriodTime(issuedAt: Instant, period: ForecastPeriod): String {
-        val start = if (period.validFrom <= issuedAt) {
-            context.getString(R.string.now)
-        } else {
-            formatNearestHour(period.validFrom)
-        }
-        return context.getString(R.string.weather_time_range, start, formatNearestHour(period.validTo))
+        return formatTimeRange(issuedAt, period.validFrom, period.validTo)
+    }
+
+    fun formatTimeRange(issuedAt: Instant, from: Instant, to: Instant): String {
+        val start = if (from <= issuedAt) context.getString(R.string.now) else formatNearestHour(from)
+        return context.getString(R.string.weather_time_range, start, formatNearestHour(to))
     }
 
     private fun formatNearestHour(time: Instant): String {
