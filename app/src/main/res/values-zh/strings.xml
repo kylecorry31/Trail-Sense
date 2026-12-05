@@ -1690,4 +1690,6 @@
     <string name="weather_readings_out_of_date">过去 %s 没有气压读数。预测将在下个读数后更新。</string>
     <string name="weather_partly_cloudy">局部多云</string>
     <string name="weather_mostly_cloudy">大部多云</string>
+    <string name="weather_time_range">%1$s – %2$s</string>
+    <string name="weather_forecast">预测</string>
 </resources>
