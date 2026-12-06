@@ -91,10 +91,10 @@ class TideModelNoaaTest {
     private companion object {
         const val NO_PREDICTION_MINUTES = 360f
         const val MAX_MISSING = 0
-        const val MAX_MEDIAN_MINUTES = 20f
-        const val MAX_QUANTILE_90_MINUTES = 200f
-        const val MIN_WITHIN_30_MINUTES = 0.65f
-        const val MIN_WITHIN_60_MINUTES = 0.75f
-        const val MAX_BIAS_MINUTES = 15f
+        const val MAX_MEDIAN_MINUTES = 15f
+        const val MAX_QUANTILE_90_MINUTES = 106f
+        const val MIN_WITHIN_30_MINUTES = 0.73f
+        const val MIN_WITHIN_60_MINUTES = 0.84f
+        const val MAX_BIAS_MINUTES = 9f
     }
 }

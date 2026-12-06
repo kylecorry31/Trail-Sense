@@ -432,6 +432,18 @@ Hersbach, H., Bell, B., Berrisford, P., Biavati, G., Horányi, A., Muñoz Sabate
             """Hart-Davis Michael, Piccioni Gaia, Dettmering Denise, Schwatke Christian, Passaro Marcello, Seitz Florian (2021). EOT20 - A global Empirical Ocean Tide model from multi-mission satellite altimetry. SEANOE. https://doi.org/10.17882/79489"""
         },
         Library(
+            "TICON-4",
+            "https://doi.org/10.17882/109129"
+        ) {
+            """Michael Hart-Davis, Denise Dettmering, Florian Seitz (2025). TICON-4: TIdal CONstants based on GESLA-4 sea-level records. SEANOE. https://doi.org/10.17882/109129. Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The tide model is adjusted using the M2 and K1 tidal constants of its tide gauges in Canada, Japan, and the Netherlands."""
+        },
+        Library(
+            "NOAA CO-OPS harmonic constituents",
+            "https://tidesandcurrents.noaa.gov"
+        ) {
+            """Harmonic constituents of tide stations from NOAA's Center for Operational Oceanographic Products and Services (https://tidesandcurrents.noaa.gov), accessed on 2026-12-06."""
+        },
+        Library(
             "SIMBAD",
             "https://doi.org/10.1051/aas:2000332"
         ) {

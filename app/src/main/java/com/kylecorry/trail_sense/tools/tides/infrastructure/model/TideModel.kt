@@ -13,7 +13,6 @@ import com.kylecorry.andromeda.files.AssetFileSystem
 import com.kylecorry.luna.cache.MemoryLRUCache
 import com.kylecorry.sol.math.MathExtensions.roundPlaces
 import com.kylecorry.sol.math.arithmetic.Arithmetic.wrap
-import com.kylecorry.sol.math.interpolation.Interpolation
 import com.kylecorry.sol.science.oceanography.TidalHarmonic
 import com.kylecorry.sol.science.oceanography.TideConstituent
 import com.kylecorry.sol.units.Coordinate
@@ -22,19 +21,17 @@ import com.kylecorry.trail_sense.shared.data.AssetInputStreamable
 import com.kylecorry.trail_sense.shared.data.EncodedDataImageReader
 import com.kylecorry.trail_sense.shared.data.GeographicImageSource
 import com.kylecorry.trail_sense.shared.data.SingleImageReader
-import kotlin.math.roundToInt
 
 object TideModel {
 
-    private val cache = MemoryLRUCache<PixelCoordinate, TideModelResult>(size = 5)
+    private val cache = MemoryLRUCache<PixelCoordinate, List<TidalHarmonic>>(size = 5)
     private val locationToPixelCache = MemoryLRUCache<Coordinate, PixelCoordinate?>(size = 20)
 
     private val size = Size(1440, 720)
     private val condensedSize = Size(128, 172)
-    private const val MIN_AMPLITUDE = 0f
-    private val minPhase = -180.0
-    private const val MAX_PHASE = 180.0
     private const val SEARCH_SIZE = 8
+    private const val CONSTITUENTS_PER_IMAGE = 3
+    private const val CENTIMETERS_PER_METER = 100f
 
     private val source = GeographicImageSource(
         EncodedDataImageReader(
@@ -49,25 +46,50 @@ object TideModel {
 
     private val imageReader = ImagePixelReader(condensedSize, interpolate = false)
 
-    private val amplitudes = mapOf(
-        TideConstituent.TWO_N2 to 35.562755148866074,
-        TideConstituent.J1 to 19.412978757674825,
-        TideConstituent.K1 to 293.3113265854845,
-        TideConstituent.K2 to 136.46533334158224,
-        TideConstituent.M2 to 474.8659738027007,
-        TideConstituent.M4 to 136.47406850713315,
-        TideConstituent.MF to 26.57222851875556,
-        TideConstituent.MM to 38.845984640449046,
-        TideConstituent.N2 to 107.99308333748937,
-        TideConstituent.O1 to 163.9411506321465,
-        TideConstituent.P1 to 282.97924579874797,
-        TideConstituent.Q1 to 31.17831745303195,
-        TideConstituent.S1 to 368.84208613374,
-        TideConstituent.S2 to 321.04079565433807,
-        TideConstituent.SA to 360.6890664468158,
-        TideConstituent.SSA to 8.62799275024558,
-        TideConstituent.T2 to 487.1148963104638,
+    /**
+     * @param maximum the amplitude (cm) of the top level, or for a constituent with a reference, the ratio of its
+     * amplitude to the reference's
+     * @param reference the constituent whose amplitude and phase this constituent's are relative to
+     */
+    private class StoredConstituent(
+        val constituent: TideConstituent,
+        val maximum: Double,
+        val levels: Int = 255,
+        val reference: TideConstituent? = null
+    ) {
+        fun amplitude(level: Int): Double {
+            val fraction = level.toDouble() / levels
+            return fraction * fraction * maximum
+        }
+
+        fun phase(level: Int): Double {
+            return level.toDouble() / levels * 360 - 180
+        }
+    }
+
+    private class Phasor(val amplitude: Double, val phase: Double)
+
+    private val storedConstituents = listOf(
+        StoredConstituent(TideConstituent.TWO_N2, 4.0, reference = TideConstituent.N2),
+        StoredConstituent(TideConstituent.J1, 4.0, reference = TideConstituent.K1),
+        StoredConstituent(TideConstituent.K1, 293.3113265854845),
+        StoredConstituent(TideConstituent.K2, 4.0, reference = TideConstituent.S2),
+        StoredConstituent(TideConstituent.M2, 474.86597380270075),
+        StoredConstituent(TideConstituent.M4, 136.47406850713318),
+        StoredConstituent(TideConstituent.MF, 26.57222851875556, levels = 63),
+        StoredConstituent(TideConstituent.MM, 38.84598464044905, levels = 63),
+        StoredConstituent(TideConstituent.N2, 4.0, reference = TideConstituent.M2),
+        StoredConstituent(TideConstituent.O1, 163.94115063214653),
+        StoredConstituent(TideConstituent.P1, 4.0, reference = TideConstituent.K1),
+        StoredConstituent(TideConstituent.Q1, 4.0, reference = TideConstituent.O1),
+        StoredConstituent(TideConstituent.S1, 368.84208613373994, levels = 63),
+        StoredConstituent(TideConstituent.S2, 321.04079565433807),
+        StoredConstituent(TideConstituent.SA, 360.6890664468158, levels = 63),
+        StoredConstituent(TideConstituent.SSA, 8.62799275024558, levels = 63),
+        StoredConstituent(TideConstituent.T2, 4.0, reference = TideConstituent.S2),
     )
+
+    private val storedByConstituent = storedConstituents.associateBy { it.constituent }
 
     private data class LargeAmplitude(
         val constituent: TideConstituent,
@@ -77,11 +99,6 @@ object TideModel {
     )
 
     private val largeAmplitudes = listOf(
-        LargeAmplitude(TideConstituent.P1, 60, 29, 1101.0),
-        LargeAmplitude(TideConstituent.P1, 61, 29, 891.0),
-        LargeAmplitude(TideConstituent.P1, 64, 29, 774.0),
-        LargeAmplitude(TideConstituent.P1, 65, 29, 688.0),
-        LargeAmplitude(TideConstituent.P1, 66, 29, 909.0),
         LargeAmplitude(TideConstituent.S1, 60, 29, 1598.0),
         LargeAmplitude(TideConstituent.S1, 61, 29, 1828.0),
         LargeAmplitude(TideConstituent.S1, 62, 29, 867.0),
@@ -116,15 +133,6 @@ object TideModel {
         LargeAmplitude(TideConstituent.SA, 64, 29, 996.0),
         LargeAmplitude(TideConstituent.SA, 65, 29, 843.0),
         LargeAmplitude(TideConstituent.SA, 66, 29, 1106.0),
-        LargeAmplitude(TideConstituent.T2, 60, 29, 2687.0),
-        LargeAmplitude(TideConstituent.T2, 61, 29, 2115.0),
-        LargeAmplitude(TideConstituent.T2, 62, 29, 652.0),
-        LargeAmplitude(TideConstituent.T2, 64, 29, 1959.0),
-        LargeAmplitude(TideConstituent.T2, 65, 29, 1662.0),
-        LargeAmplitude(TideConstituent.T2, 66, 29, 2186.0),
-        LargeAmplitude(TideConstituent.T2, 67, 29, 710.0),
-        LargeAmplitude(TideConstituent.T2, 54, 95, 628.0),
-        LargeAmplitude(TideConstituent.T2, 55, 95, 503.0),
     )
 
     suspend fun getHarmonics(
@@ -148,88 +156,54 @@ object TideModel {
             )
         } ?: return@onIO null
 
-        val cached = cache.get(pixel)
-        if (cached != null) {
-            return@onIO cached
-        }
-
-        val tideLocation = source.getLocation(pixel)
-        val harmonics = load(context, pixel)
-        val result = TideModelResult(tideLocation, harmonics)
-        cache.put(pixel, result)
-        result
+        val harmonics = cache.getOrPut(pixel) { load(context, pixel) }
+        TideModelResult(source.getLocation(pixel), TideGaugeCorrections.correct(harmonics, location))
     }
 
     private suspend fun load(
         context: Context,
         pixel: PixelCoordinate
     ): List<TidalHarmonic> = onIO {
-
         val indices = source.read(pixel)
         val x = indices[0].toInt() - 1
         val y = indices[1].toInt() - 1
 
-        val constituents = listOf(
-            TideConstituent.TWO_N2,
-            TideConstituent.J1,
-            TideConstituent.K1,
-            TideConstituent.K2,
-            TideConstituent.M2,
-            TideConstituent.M4,
-            TideConstituent.MF,
-            TideConstituent.MM,
-            TideConstituent.N2,
-            TideConstituent.O1,
-            TideConstituent.P1,
-            TideConstituent.Q1,
-            TideConstituent.S1,
-            TideConstituent.S2,
-            TideConstituent.SA,
-            TideConstituent.SSA,
-            TideConstituent.T2
-        )
-
-        val loaded = mutableListOf<TidalHarmonic>()
-        var i = 1
-        val constituentsPerImage = 3
+        val stored = mutableMapOf<TideConstituent, Phasor>()
         val fileSystem = AssetFileSystem(context)
-        for (groupedConstituents in constituents.chunked(constituentsPerImage)) {
-            val amplitudeFile = "tides/tide-amplitudes-${i}-${i + constituentsPerImage - 1}.webp"
-            val phaseFile = "tides/tide-phases-${i}-${i + constituentsPerImage - 1}.webp"
-            i += constituentsPerImage
-            val amplitudePixel = fileSystem.stream(amplitudeFile)
-                .use { imageReader.getPixel(it, x.toFloat(), y.toFloat(), false) } ?: continue
-            val phasePixel = fileSystem.stream(phaseFile)
-                .use { imageReader.getPixel(it, x.toFloat(), y.toFloat(), false) } ?: continue
+        storedConstituents.chunked(CONSTITUENTS_PER_IMAGE).forEachIndexed { group, constituents ->
+            val first = group * CONSTITUENTS_PER_IMAGE + 1
+            val last = first + CONSTITUENTS_PER_IMAGE - 1
+            val amplitudePixel = fileSystem.stream("tides/tide-amplitudes-$first-$last.webp")
+                .use { imageReader.getPixel(it, x.toFloat(), y.toFloat(), false) } ?: return@forEachIndexed
+            val phasePixel = fileSystem.stream("tides/tide-phases-$first-$last.webp")
+                .use { imageReader.getPixel(it, x.toFloat(), y.toFloat(), false) } ?: return@forEachIndexed
 
-            for (j in groupedConstituents.indices) {
-                val harmonic = groupedConstituents[j]
-
-                val largeAmplitude =
-                    largeAmplitudes.firstOrNull {
-                        it.constituent == harmonic &&
-                                it.x == x &&
-                                it.y == y
-                    }?.amplitude?.toFloat()
-
-                val amplitude = (largeAmplitude ?: Interpolation.lerp(
-                    (getColorIndex(amplitudePixel, j).toDouble() / 255),
-                    MIN_AMPLITUDE.toDouble(),
-                    amplitudes[harmonic]!!
-                ).toFloat()) / 100f
-                val phase = wrap(
-                    Interpolation.lerp(
-                        (getColorIndex(phasePixel, j).toDouble() / 255),
-                        minPhase,
-                        MAX_PHASE
-                    ), 0.0, 360.0
-                ).toFloat()
-
-                loaded.add(TidalHarmonic(harmonic, amplitude, phase))
+            constituents.forEachIndexed { j, constituent ->
+                val largeAmplitude = largeAmplitudes.firstOrNull {
+                    it.constituent == constituent.constituent && it.x == x && it.y == y
+                }?.amplitude
+                stored[constituent.constituent] = Phasor(
+                    largeAmplitude ?: constituent.amplitude(getColorIndex(amplitudePixel, j)),
+                    constituent.phase(getColorIndex(phasePixel, j))
+                )
             }
         }
 
-        loaded
+        storedConstituents.mapNotNull { constituent ->
+            val phasor = resolve(constituent.constituent, stored) ?: return@mapNotNull null
+            TidalHarmonic(
+                constituent.constituent,
+                (phasor.amplitude / CENTIMETERS_PER_METER).toFloat(),
+                wrap(phasor.phase, 0.0, 360.0).toFloat()
+            )
+        }
+    }
+
+    private fun resolve(constituent: TideConstituent, stored: Map<TideConstituent, Phasor>): Phasor? {
+        val phasor = stored[constituent] ?: return null
+        val reference = storedByConstituent[constituent]?.reference ?: return phasor
+        val referencePhasor = resolve(reference, stored) ?: return null
+        return Phasor(phasor.amplitude * referencePhasor.amplitude, phasor.phase + referencePhasor.phase)
     }
 
     private fun getColorIndex(color: Int, index: Int): Int {
