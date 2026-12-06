@@ -113,7 +113,7 @@ The panel shows the following information when you navigate with a path:
 - **Progress bar**: How far along the path you are.
 - **Remaining**: The distance to the end of the path.
 - **Arrive**: The estimated time to reach the end of the path. The estimated time of arrival is shown below it.
-- **Elevation gain and loss**: The remaining elevation gain, with the remaining elevation loss below it.
+- **Elevation gain and loss**: The remaining elevation gain, with the remaining elevation loss below it. Tap it to see a chart of the route's elevation over distance, in the direction you are following, with your current position marked. The route starts where you started following the path.
 
 ### Bearing
 The panel shows the following information when you navigate with a bearing:

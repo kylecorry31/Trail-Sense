@@ -3,26 +3,31 @@ Use the Weather tool to roughly predict the weather without an Internet connecti
 **Warning:** The weather prediction is a best guess from the available sensor data, and it might not be accurate. If Trail Sense predicts clear weather but you see what look like storm clouds rolling in, trust your instincts. Storms can roll in with gradual changes in pressure. Seek shelter if you sense a storm approaching, regardless of what Trail Sense predicts.
 
 ## Read the weather prediction
-The weather prediction is shown at the top of the screen. It doesn't use the Internet. It uses the pressure history, historic temperatures and precipitation (the 30-year averages), and the clouds you logged in the Clouds tool in the past 4 hours. If there's no recent pressure history, the prediction uses only the logged clouds.
+The weather prediction is shown in the forecast card at the top of the screen. It doesn't use the Internet. It's based on the pressure history, the historic climate where you are, and any clouds you logged in the Clouds tool in the past 4 hours. If there's no recent pressure history, the prediction uses only the logged clouds.
 
-Below the prediction is how likely the weather is and when it will arrive, such as "Likely within 3 hours":
+The forecast card shows the following:
+
+- **Primary condition**: The weather that matters most, with its chance and when it's expected.
+- **Secondary condition**: The next most important weather, shown to the right of the primary condition with its chance. When the primary condition isn't the sky, the secondary condition is the sky. Its timing is shown only if it differs from the primary condition's.
+- **Forecast timeline**: All of the predicted weather. Each column is labeled with its times, rounded to the hour. You can scroll the timeline horizontally if it doesn't fit on the screen.
+- **Readings**: At the bottom of the card, how many hours of pressure history the prediction used and when the last reading was recorded. The prediction needs at least 2 hours of readings.
+
+Notifications show how likely the weather is instead of its chance, such as "Likely within 3 hours":
 
 - **Slight chance**: Under 25%.
 - **Possible**: 25–55%.
 - **Likely**: 55–80%.
 - No wording: 80% or more.
 
-The weather is expected **within 3 hours** or **in 3–12 hours**.
-
-To see all of the predicted conditions, tap the prediction. Each condition shows when it's expected and how likely it is.
-
 The predicted conditions mean the following:
 
-- **Clear**: Mostly clear skies or a few clouds.
-- **Overcast**: Mostly cloudy skies.
-- **Precipitation**: Any rain, snow, drizzle, sleet or hail. Rain or snow may be predicted based on the historic temperatures and the other inputs.
-- **Wind**: Gusts of about 45 km/h (30 mph) or more, or steady wind of about 35 km/h (25 mph) or more.
-- **Storm**: Thunder, gusts of about 65 km/h (40 mph) or more, or heavy rain of about 6 mm (0.25 in) or more in an hour.
+- **Clear**: No clouds.
+- **Mostly clear**: Clouds cover 1 or 2 eighths of the sky.
+- **Partly cloudy**: Clouds cover 3 or 4 eighths of the sky.
+- **Cloudy**: Clouds cover more than half of the sky.
+- **Precipitation**: At least 0.25 mm (0.01 in) of rain, snow, drizzle, sleet or hail. Rain or snow may be predicted based on the historic temperatures and the other inputs.
+- **Wind**: Steady wind of about 32 km/h (20 mph) or more, or gusts of about 65 km/h (40 mph) or more.
+- **Storm**: Thunder, steady wind of about 50 km/h (31 mph) or more, gusts of about 74 km/h (46 mph) or more, heavy rain or snow of about 7.6 mm (0.3 in) or more in an hour, or freezing rain or drizzle.
 - **Thunderstorm**: Thunder.
 
 To change how sensitive the prediction is, set **Settings > Weather > Forecast sensitivity**. Higher sensitivity predicts precipitation, wind, storms and thunderstorms more often, so it misses less weather but produces more false predictions. Lower sensitivity predicts them less often. Sensitivity doesn't change the predicted sky or the storm alerts.
@@ -37,6 +42,7 @@ The weather monitor runs in the background to record the pressure history.
 To start the weather monitor, do one of the following:
 
 - Tap the start icon in the bottom-right corner.
+- Tap **Turn on** in the banner at the top of the screen. The banner shows while the weather monitor is off.
 - Enable **Settings > Weather > Monitor weather**.
 
 The first time you start it, Trail Sense might ask you to remove battery restrictions so the monitor can keep running in the background. You can't start the weather monitor while power saving mode is on.
@@ -71,7 +77,7 @@ To get a daily weather notification, do the following:
 2. Enable **Settings > Weather > Daily weather notification**.
 3. Optional: Set the time of the notification in **Settings > Weather > Daily weather time**.
 
-A notification sent before 4:00 PM shows today's forecast, the prediction for the next 12 hours. A notification sent at 4:00 PM or later shows tomorrow's forecast, the prediction for 12 to 24 hours later.
+A notification sent before 4:00 PM shows today's forecast, the prediction for the next 3 hours. A notification sent at 4:00 PM or later shows tonight's forecast, the prediction for 6 to 14 hours later.
 
 ## Get storm alerts
 If the weather monitor is on, Trail Sense can notify you of storms. To turn on storm alerts, do the following:
@@ -85,35 +91,32 @@ If the weather monitor is on, Trail Sense can notify you of storms. To turn on s
 The Weather tool also shows more information about the current and predicted weather.
 
 ### Alerts
-The Weather tool shows alerts when it detects a storm or when historic temperatures suggest hot or cold conditions.
+The forecast card shows alerts below the prediction when it detects a storm or when historic temperatures suggest hot or cold conditions. A storm alert also shows the chance of the storm and when it may arrive. To see what an alert means, tap it.
 
 ### Pressure
-A pressure history chart is shown at the top of the screen. The chart shows the following:
+The pressure card shows a pressure history chart. The chart shows the following:
 
 - **Falling pressure**: A storm might be approaching.
 - **Rising pressure**: The weather is likely clearing.
 - **Steady pressure**: No significant changes are expected.
 
-The current pressure and its tendency (the change over time) are listed below the chart.
+To change how much of the history the chart shows, tap **6h**, **12h**, **24h** or **48h**. Your choice also sets the pressure chart widget.
 
-The current pressure system is also shown. Low pressure often means poor weather, and high pressure means fair conditions. To see a description of the pressure system, tap it.
+The current pressure and its tendency (the change over time) are shown above the chart. If **Settings > Weather > Sea level pressure** is enabled, the card is labeled **Sea level pressure**.
 
-To change the history duration, set **Settings > Weather > Pressure history**.
+The current pressure system is shown below the chart. Low pressure often means poor weather, and high pressure means fair conditions. To see a description of the pressure system, tap it.
 
 ### Temperature
-The weather list shows the current temperature, from historic data or the onboard thermometer. It also shows the daily high and low temperatures from historic data. You can do the following:
+The temperature card shows the current temperature, from historic data or the onboard thermometer. It also shows the typical daily low and high temperatures from historic data. You can do the following:
 
-- To see a temperature history chart, tap the current temperature.
-- To see a 24-hour temperature prediction chart based on historic temperatures, tap the high and low temperatures.
+- To see a temperature history chart, tap the temperature card.
+- To see a 24-hour temperature prediction chart based on historic temperatures, tap the typical temperatures.
 
 ### Humidity
-If your device has a humidity sensor, the current humidity is shown. To see a humidity history chart, tap it.
+If your device has a humidity sensor, the humidity card shows the current humidity and dew point. To see a humidity history chart, tap the humidity card.
 
 ### Clouds
-The last logged cloud type appears in the weather list. To see a description of the cloud type, tap it.
-
-### Last updated
-The time of the last weather update appears in the weather list.
+The clouds card shows the last logged cloud type and how long ago you logged it. To see a description of the cloud type, tap the clouds card.
 
 ## Export weather data
 To export the recorded weather data to a CSV file, use **Settings > Weather > Export weather readings**.
@@ -132,5 +135,6 @@ To use the Weather monitor quick action, add it to a tab, as described in the To
 You can place the following widgets on your device's home screen or view them in the app:
 
 - **Weather**: Shows the current weather and temperature prediction.
+- **Forecast**: Shows the forecast timeline.
 - **Pressure**: Shows the current pressure and tendency arrow.
 - **Pressure chart**: Shows the pressure chart.
