@@ -46,7 +46,7 @@ class TidesFragment : BoundFragment<FragmentToolTideBinding>() {
     private var current: CurrentTideData? by state(null)
     private var daily: DailyTideData? by state(null)
     private var displayDate by state(LocalDate.now())
-    private val mapper by lazy { TideListItemMapper(requireContext()) }
+    private val mapper by lazy { TideListItemMapper(requireContext()) { table?.usesHarmonics == true } }
     private val currentTideCommand by lazy { CurrentTideCommand(tideService) }
     private val dailyTideCommand by lazy { DailyTideCommand(tideService) }
     private val loadTideCommand by lazy { LoadTideTableCommand(requireContext()) }
@@ -81,6 +81,11 @@ class TidesFragment : BoundFragment<FragmentToolTideBinding>() {
     }
 
     private fun updateTideList(tides: List<Tide>) {
+        if (table?.usesHarmonics == true) {
+            binding.tideList.setItems(tides, mapper)
+            return
+        }
+
         val updatedTides = tides.map {
             val matchingTide = table?.tides?.firstOrNull { t ->
                 Duration.between(t.time, it.time).abs() < Duration.ofMinutes(2)

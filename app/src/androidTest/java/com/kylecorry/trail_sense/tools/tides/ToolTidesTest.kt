@@ -37,6 +37,8 @@ class ToolTidesTest : ToolTestBase(Tools.TIDES, boston) {
         clickOk()
 
         hasText(string(R.string.navigation_nearby_category), waitForTime = GPS_WAIT_FOR_TIMEOUT)
+        hasText(R.id.tide_title, Regex(".* \\(-?\\d+\\.\\d{2} ft\\)"))
+        hasText(ListItem.description, Regex("-?\\d+\\.\\d{2} ft • ${string(R.string.estimated)}"))
         clickRightToolbarButton(R.id.tide_title)
 
         hasText(R.id.tide_list_title, string(R.string.tides))

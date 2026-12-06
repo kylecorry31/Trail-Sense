@@ -41,13 +41,15 @@ To view a different tide, do the following:
 ### View the nearby tide
 The nearby tide shows the tide near your location from an offline tide model. For most locations, the tide is accurate to within an hour, but use official tide tables whenever possible. The model might be inaccurate in some areas, especially areas with complicated geography.
 
+The nearby tide shows estimated tide heights above mean lower low water, the same reference level that NOAA tide tables use. For most locations, the height is accurate to within 1 foot (30 cm).
+
 If you aren't close to a tide you entered, the nearby tide is shown by default. You can't edit or delete the nearby tide table.
 
 ## Read the tide chart
 The tide chart shows the tides for the selected day. The X-axis is time, and the Y-axis is tide height. A dot marks the current time. The screen has the following parts:
 
 - **Top of the screen**: The current tide level and, if available, the tide height. A down arrow means the tide is falling, and an up arrow means the tide is rising.
-- **Bottom of the screen**: A tide table for the selected day. It shows the tide height if you entered it. Otherwise, the height is estimated from the tides you entered. Estimated tides might not be entirely accurate.
+- **Bottom of the screen**: A tide table for the selected day. It shows the tide height if you entered it. Otherwise, the height is estimated from the tides you entered, or from the tide model for the nearby tide and tides that use the tide model. Estimated tides might not be entirely accurate.
 
 Today is selected by default. To select another day, do one of the following:
 

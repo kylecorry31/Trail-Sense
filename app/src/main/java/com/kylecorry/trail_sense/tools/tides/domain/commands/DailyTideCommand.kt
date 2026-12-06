@@ -5,7 +5,6 @@ import com.kylecorry.sol.math.Range
 import com.kylecorry.trail_sense.shared.extensions.range
 import com.kylecorry.trail_sense.tools.tides.domain.TideService
 import com.kylecorry.trail_sense.tools.tides.domain.TideTable
-import com.kylecorry.trail_sense.tools.tides.domain.waterlevel.TideEstimator
 import com.kylecorry.trail_sense.tools.tides.ui.DailyTideData
 import java.time.LocalDate
 import kotlin.math.max
@@ -20,7 +19,7 @@ class DailyTideCommand(private val tideService: TideService) {
 
         val actualRange = levels.map { it.value }.range()
 
-        val finalRange = if (table.estimator == TideEstimator.Harmonic && table.tides.isEmpty()) {
+        val finalRange = if (table.usesHarmonics) {
             actualRange ?: range
         } else {
             Range(

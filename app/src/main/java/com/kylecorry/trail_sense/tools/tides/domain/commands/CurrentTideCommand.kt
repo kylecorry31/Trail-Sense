@@ -18,7 +18,7 @@ class CurrentTideCommand(
         val isRising = tideService.isRising(table, now)
         val type = tideService.getCurrentTide(table, now)
         val withinTable = tideService.isWithinTideTable(table, now)
-        CurrentTideData(if (withinTable) level else null, type, isRising)
+        CurrentTideData(if (withinTable || table.usesHarmonics) level else null, type, isRising)
     }
 
 }

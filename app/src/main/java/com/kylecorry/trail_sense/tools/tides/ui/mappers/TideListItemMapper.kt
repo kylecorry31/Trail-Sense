@@ -11,7 +11,10 @@ import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.UserPreferences
 
-class TideListItemMapper(private val context: Context) : ListItemMapper<Tide> {
+class TideListItemMapper(
+    private val context: Context,
+    private val areHeightsEstimated: () -> Boolean
+) : ListItemMapper<Tide> {
 
     private val formatter = FormatService.getInstance(context)
     private val units = UserPreferences(context).baseDistanceUnits
@@ -23,16 +26,10 @@ class TideListItemMapper(private val context: Context) : ListItemMapper<Tide> {
                 if (value.isHigh) R.drawable.ic_tide_high else R.drawable.ic_tide_low
             ),
             title = if (value.isHigh) context.getString(R.string.high_tide) else context.getString(R.string.low_tide),
-            subtitle = if (value.height == null) {
-                context.getString(R.string.estimated)
-            } else {
-                formatter.formatDistance(
-                    Distance.meters(value.height!!).convertTo(units), 2, true
-                )
-            },
+            subtitle = getSubtitle(value.height),
             trailingText = formatter.formatTime(value.time.toLocalTime(), includeSeconds = false)
         ) {
-            if (value.height == null) {
+            if (value.height == null || areHeightsEstimated()) {
                 Alerts.dialog(
                     context,
                     context.getString(R.string.disclaimer_estimated_tide_title),
@@ -40,6 +37,20 @@ class TideListItemMapper(private val context: Context) : ListItemMapper<Tide> {
                     cancelText = null
                 )
             }
+        }
+    }
+
+    private fun getSubtitle(height: Float?): String {
+        val estimated = context.getString(R.string.estimated)
+        if (height == null) {
+            return estimated
+        }
+
+        val formattedHeight = formatter.formatDistance(Distance.meters(height).convertTo(units), 2, true)
+        return if (areHeightsEstimated()) {
+            context.getString(R.string.dot_separated_pair, formattedHeight, estimated)
+        } else {
+            formattedHeight
         }
     }
 }

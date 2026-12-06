@@ -7,7 +7,7 @@ import com.kylecorry.sol.math.MathExtensions.toRadians
 import com.kylecorry.sol.math.optimization.GoldenSearchExtremaFinder
 import com.kylecorry.sol.science.oceanography.Oceanography
 import com.kylecorry.sol.science.oceanography.Tide
-import com.kylecorry.sol.science.oceanography.waterlevel.HarmonicWaterLevelCalculator
+import com.kylecorry.sol.science.oceanography.waterlevel.AboveMeanLowerLowWaterCalculator
 import com.kylecorry.sol.science.oceanography.waterlevel.IWaterLevelCalculator
 import com.kylecorry.sol.science.oceanography.waterlevel.LunitidalWaterLevelCalculator
 import com.kylecorry.sol.science.oceanography.waterlevel.RuleOfTwelfthsWaterLevelCalculator
@@ -41,7 +41,7 @@ class TideTableWaterLevelCalculator(private val context: Context, private val ta
     }
 
     suspend fun calculateSuspend(time: ZonedDateTime): Float {
-        if (tides.isEmpty() && (table.estimator == TideEstimator.Harmonic || table.estimator == TideEstimator.TideModel)) {
+        if (table.usesHarmonics) {
             return getHarmonicCalculator()?.calculate(time) ?: 0f
         }
 
@@ -231,7 +231,7 @@ class TideTableWaterLevelCalculator(private val context: Context, private val ta
                 return@getOrPut null
             }
 
-            HarmonicWaterLevelCalculator(harmonics)
+            AboveMeanLowerLowWaterCalculator(harmonics)
         }
     }
 
