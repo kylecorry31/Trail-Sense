@@ -5,15 +5,15 @@ script_dir = os.path.dirname(os.path.abspath(__file__))
 assets_path = os.path.join(script_dir, "../app/src/main/assets")
 application_dir = os.path.join(script_dir, "../app/src/main")
 
-excluded_dirs = ['temperatures', 'tides', 'precipitation', 'dem', 'land.webp', 'cell_towers']
+excluded_assets = ['temperatures', 'tides', 'precipitation', 'dem', 'land.webp', 'cell_towers', 'cloud', 'wind', 'weather']
 
 # Get all file names from the assets path
 files = []
 for root, _, filenames in os.walk(assets_path):
-    if any(excluded_dir in root for excluded_dir in excluded_dirs):
-        continue
     for filename in filenames:
-        files.append(str(os.path.join(root, filename)).replace(str(assets_path) + '/', ''))
+        file = os.path.relpath(os.path.join(root, filename), assets_path)
+        if file.split(os.sep)[0] not in excluded_assets:
+            files.append(file)
 
 # Filter out any files that have a reference somewhere in the project
 def is_referenced(file):
