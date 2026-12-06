@@ -1268,13 +1268,16 @@
     <string name="weather_in_hour_range">in %1$d to %2$d hours</string>
     <string name="weather_time_range">%1$s – %2$s</string>
     <string name="weather_forecast">Forecast</string>
+    <!--The weather monitor is the background process that records barometer readings to forecast the weather. It is not a physical device.-->
     <string name="weather_monitor_off_banner">Weather monitor is off. The forecast won\'t update in the background.</string>
     <string name="turn_on">Turn on</string>
+    <!--%s is a duration of recorded pressure readings, ex. 6h. Reads as, Based on 6h of readings.-->
     <string name="weather_based_on_readings">Based on %s of readings</string>
     <string name="weather_updated_time_ago">Updated %s ago</string>
     <string name="weather_not_enough_history">Recording pressure. The forecast needs %s of readings.</string>
     <!--%s is a duration, ex. 3h.-->
     <string name="weather_readings_out_of_date">No pressure readings in the last %s. The forecast will update after the next reading.</string>
+    <!--The usual temperature range for this place and time of year, based on historic data. Not an example value. %1$s is the low and %2$s is the high, ex. Typical 40°F to 60°F.-->
     <string name="typical_temperature_range">Typical %1$s to %2$s</string>
     <string name="dew_point_value">Dew point %s</string>
     <string name="seen_time_ago">Seen %s ago</string>

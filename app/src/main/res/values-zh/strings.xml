@@ -1669,7 +1669,6 @@
     <string name="weather_hour_range">%1$d 到 %2$d 小时</string>
     <string name="weather_monitor_off_banner">天气监测程序关闭。不会在后台更新预报。</string>
     <string name="turn_on">打开</string>
-    <string name="weather_based_on_readings">基于读书的 %s</string>
     <string name="weather_updated_time_ago">%s 前更新</string>
     <string name="weather_not_enough_history">正在记录气压。预报需要读数的 %s。</string>
     <string name="typical_temperature_range">通常 %1$s 到 %2$s</string>

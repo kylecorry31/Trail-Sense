@@ -1704,7 +1704,6 @@
     <string name="weather_based_on_readings">Sur la base de %s relevés</string>
     <string name="weather_updated_time_ago">Mis à jour il y a %s</string>
     <string name="weather_not_enough_history">Enregistrement de la pression. Les prévisions nécessitent %s mesures.</string>
-    <string name="typical_temperature_range">Exemple : %1$s à %2$s</string>
     <string name="dew_point_value">Point de rosée %s</string>
     <string name="seen_time_ago">Vu il y a %s</string>
     <string name="pressure_system_value">Système de pression : %s</string>
