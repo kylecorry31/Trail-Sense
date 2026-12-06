@@ -1709,4 +1709,7 @@
     <string name="weather_mostly_cloudy">Overwegend bewolkt</string>
     <string name="weather_time_range">%1$s – %2$s</string>
     <string name="weather_forecast">Verwachting</string>
+    <string name="tonights_forecast">Verwachting voor vanavond</string>
+    <string name="weather_mostly_clear">Grotendeels helder</string>
+    <string name="weather_cloudy">Bewolkt</string>
 </resources>
