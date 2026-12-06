@@ -1690,4 +1690,7 @@
     <string name="weather_mostly_cloudy">大部多云</string>
     <string name="weather_time_range">%1$s – %2$s</string>
     <string name="weather_forecast">预测</string>
+    <string name="tonights_forecast">今夜预测</string>
+    <string name="weather_cloudy">多云</string>
+    <string name="weather_mostly_clear">大部晴朗</string>
 </resources>
