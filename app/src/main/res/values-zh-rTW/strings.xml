@@ -1672,4 +1672,16 @@
     <string name="pressure_steady">平穩</string>
     <string name="pressure_rising">上升</string>
     <string name="pressure_rising_fast">快速上升</string>
+    <string name="pref_release_notes_title">版本說明</string>
+    <string name="tonights_forecast">今晚天氣預測</string>
+    <string name="weather_mostly_clear">大致晴朗</string>
+    <string name="weather_partly_cloudy">局部多雲</string>
+    <string name="weather_cloudy">多雲</string>
+    <string name="weather_likelihood_arrival">%1$s %2$s</string>
+    <string name="weather_monitor_off_banner">天氣監測器已關閉。天氣預測不會在背景更新。</string>
+    <string name="weather_based_on_readings">基於 %s 的讀數</string>
+    <string name="weather_not_enough_history">記錄氣壓中。預測需要 %s 的讀數。</string>
+    <string name="weather_readings_out_of_date">過去 %s內沒有氣壓讀數。預測將在下次讀數後更新。</string>
+    <string name="seen_time_ago">%s前見到</string>
+    <string name="climate_cloud_cover_amount">雲層覆蓋：%s</string>
 </resources>
