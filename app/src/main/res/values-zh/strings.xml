@@ -1689,4 +1689,5 @@
     <string name="tonights_forecast">今夜预测</string>
     <string name="weather_cloudy">多云</string>
     <string name="weather_mostly_clear">大部晴朗</string>
+    <string name="weather_based_on_readings">基于 %s 的读数</string>
 </resources>
