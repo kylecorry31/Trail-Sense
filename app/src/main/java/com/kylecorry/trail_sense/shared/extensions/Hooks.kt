@@ -23,10 +23,12 @@ import com.kylecorry.andromeda.core.ui.useCallback
 import com.kylecorry.andromeda.core.ui.useService
 import com.kylecorry.andromeda.fragments.LifecycleHookTrigger
 import com.kylecorry.andromeda.fragments.ReactiveAndromedaFragment
+import com.kylecorry.andromeda.fragments.observe
 import com.kylecorry.andromeda.fragments.onBackPressed
 import com.kylecorry.andromeda.fragments.useBackgroundEffect
 import com.kylecorry.andromeda.fragments.useFlow
 import com.kylecorry.andromeda.fragments.useTopic
+import com.kylecorry.luna.subscriptions.ISubscription
 import com.kylecorry.luna.topics.ITopic
 import com.kylecorry.andromeda.preferences.IPreferences
 import com.kylecorry.andromeda.sense.location.IGPS
@@ -672,6 +674,20 @@ fun ReactiveComponent.useTrigger(): Pair<String, () -> Unit> {
         setKey(UUID.randomUUID().toString())
     }
     return useMemo(key, trigger) { key to trigger }
+}
+
+fun <T> T.useSubscription(
+    subscription: ISubscription,
+    callback: suspend () -> Unit
+) where T : Fragment, T : ReactiveComponent {
+    val callbackRef = useRef(callback)
+    callbackRef.current = callback
+
+    useEffect(subscription) {
+        observe(subscription) {
+            callbackRef.current()
+        }
+    }
 }
 
 fun ReactiveComponent.useToolEventListener(eventId: String, callback: suspend (data: Bundle?) -> Unit) {
