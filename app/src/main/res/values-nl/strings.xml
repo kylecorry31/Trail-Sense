@@ -1706,4 +1706,7 @@
     <string name="tonights_forecast">Verwachting voor vanavond</string>
     <string name="weather_mostly_clear">Grotendeels helder</string>
     <string name="weather_cloudy">Bewolkt</string>
+    <string name="weather_likelihood_arrival">%1$s%2$s</string>
+    <string name="weather_monitor_off_banner">Weervoorspelling staat uit. De verwachting wordt niet bijgewerkt op de achtergrond.</string>
+    <string name="weather_readings_out_of_date">Geen drukmetingen in de laatste %s. De verwachting wordt bijgewerkt na de volgende meting.</string>
 </resources>
