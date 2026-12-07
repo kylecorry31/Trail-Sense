@@ -1,21 +1,23 @@
 package com.kylecorry.trail_sense.tools.tides.ui
 
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.widget.TextView
 import androidx.navigation.fragment.findNavController
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.kylecorry.andromeda.alerts.Alerts
-import com.kylecorry.luna.concurrency.onIO
-import com.kylecorry.andromeda.fragments.BoundFragment
+import com.kylecorry.andromeda.core.ui.useCallback
+import com.kylecorry.andromeda.core.ui.useService
 import com.kylecorry.andromeda.fragments.inBackground
+import com.kylecorry.andromeda.fragments.useBackgroundEffect
+import com.kylecorry.andromeda.views.list.AndromedaListView
 import com.kylecorry.luna.concurrency.ParallelCoroutineRunner
+import com.kylecorry.luna.concurrency.onIO
 import com.kylecorry.sol.science.oceanography.TideType
 import com.kylecorry.trail_sense.R
-import com.kylecorry.trail_sense.databinding.FragmentTideListBinding
-import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.UserPreferences
+import com.kylecorry.trail_sense.shared.extensions.TrailSenseReactiveFragment
+import com.kylecorry.trail_sense.shared.extensions.useTrigger
 import com.kylecorry.trail_sense.shared.sensors.SensorSubsystem
 import com.kylecorry.trail_sense.tools.tides.domain.TideService
 import com.kylecorry.trail_sense.tools.tides.domain.TideTable
@@ -25,49 +27,91 @@ import com.kylecorry.trail_sense.tools.tides.infrastructure.persistence.TideTabl
 import com.kylecorry.trail_sense.tools.tides.ui.mappers.TideTableAction
 import com.kylecorry.trail_sense.tools.tides.ui.mappers.TideTableListItemMapper
 
-class TideListFragment : BoundFragment<FragmentTideListBinding>() {
-
-    private val formatService by lazy { FormatService.getInstance(requireContext()) }
-    private val tideRepo by lazy { TideTableRepo.getInstance(requireContext()) }
-    private val prefs by lazy { UserPreferences(requireContext()) }
-    private val sensors by lazy { getAppService<SensorSubsystem>() }
-    private val mapper by lazy {
-        TideTableListItemMapper(
-            requireContext(),
-            this::onTideTableAction
-        )
-    }
-    private val tideTypeCommand by lazy { CurrentTideTypeCommand(TideService(requireContext())) }
+class TideListFragment : TrailSenseReactiveFragment(R.layout.fragment_tide_list) {
 
     private val tideLock = Any()
     private val tideTypeRunner = ParallelCoroutineRunner(4)
-    private var tides by state(emptyList<Pair<TideTable, TideType?>>())
 
-    override fun generateBinding(
-        layoutInflater: LayoutInflater,
-        container: ViewGroup?
-    ): FragmentTideListBinding {
-        return FragmentTideListBinding.inflate(layoutInflater, container, false)
-    }
+    override fun update() {
+        val tideList = useView<AndromedaListView>(R.id.tide_list)
+        val emptyText = useView<TextView>(R.id.tides_empty_text)
+        val addButton = useView<FloatingActionButton>(R.id.add_btn)
+        val context = useAndroidContext()
 
+        val formatService = useService<FormatService>()
+        val tideRepo = useMemo(context) { TideTableRepo.getInstance(context) }
+        val prefs = useService<UserPreferences>()
+        val sensors = useService<SensorSubsystem>()
+        val tideTypeCommand = useMemo(context) { CurrentTideTypeCommand(TideService(context)) }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
+        val (tides, setTides) = useState(emptyList<Pair<TideTable, TideType?>>())
+        val (refreshKey, triggerRefresh) = useTrigger()
+        val refreshTideTables = useCallback<Unit>(triggerRefresh) {
+            triggerRefresh()
+        }
+        val mapper = useMemo(context, formatService, prefs, tideRepo, refreshTideTables) {
+            TideTableListItemMapper(context) { tide, action ->
+                onTideTableAction(
+                    tide,
+                    action,
+                    tideRepo,
+                    formatService,
+                    prefs,
+                    refreshTideTables
+                )
+            }
+        }
 
-        binding.tideList.emptyView = binding.tidesEmptyText
+        useBackgroundEffect(tideRepo, sensors, tideTypeCommand, refreshKey, setTides) {
+            val location = sensors.lastKnownLocation
+            var tides = tideRepo.getTideTables().sortedWith(compareBy({ it.isEditable }, { tide ->
+                tide.location?.distanceTo(location) ?: Float.POSITIVE_INFINITY
+            })).map { it to (null as TideType?) }
+            setTides(tides)
 
-        refreshTides()
+            tideTypeRunner.run(tides.mapIndexed { index, tide ->
+                {
+                    val type = tideTypeCommand.execute(tide.first)
+                    synchronized(tideLock) {
+                        tides = tides.toMutableList().also {
+                            it[index] = tide.first to type
+                        }
+                        setTides(tides)
+                    }
+                }
+            })
+        }
 
-        binding.addBtn.setOnClickListener {
-            createTide()
+        useEffect(tideList, emptyText) {
+            tideList.emptyView = emptyText
+        }
+
+        useEffect(addButton) {
+            addButton.setOnClickListener {
+                createTide()
+            }
+        }
+
+        useEffect(
+            tideList,
+            tides,
+            mapper,
+            lifecycleHookTrigger.onResume()
+        ) {
+            tideList.setItems(tides, mapper)
         }
     }
 
-    private fun deleteTide(tide: TideTable) {
+    private fun deleteTide(
+        tide: TideTable,
+        tideRepo: TideTableRepo,
+        formatService: FormatService,
+        refreshTideTables: () -> Unit
+    ) {
         Alerts.dialog(
             requireContext(),
             getString(R.string.delete_tide_prompt),
-            getTideTitle(tide)
+            getTideTitle(tide, formatService)
         ) { cancelled ->
             if (!cancelled) {
                 inBackground {
@@ -75,25 +119,32 @@ class TideListFragment : BoundFragment<FragmentTideListBinding>() {
                         tideRepo.deleteTideTable(tide)
                     }
 
-                    refreshTides()
+                    refreshTideTables()
                 }
             }
         }
     }
 
-    private fun onTideTableAction(tide: TideTable, action: TideTableAction) {
+    private fun onTideTableAction(
+        tide: TideTable,
+        action: TideTableAction,
+        tideRepo: TideTableRepo,
+        formatService: FormatService,
+        prefs: UserPreferences,
+        refreshTideTables: () -> Unit
+    ) {
         when (action) {
-            TideTableAction.Select -> selectTide(tide)
+            TideTableAction.Select -> selectTide(tide, prefs)
             TideTableAction.Edit -> editTide(tide)
-            TideTableAction.Delete -> deleteTide(tide)
-            TideTableAction.ToggleVisibility -> toggleVisibility(tide)
+            TideTableAction.Delete -> deleteTide(tide, tideRepo, formatService, refreshTideTables)
+            TideTableAction.ToggleVisibility -> toggleVisibility(tide, refreshTideTables)
         }
     }
 
-    private fun toggleVisibility(tide: TideTable) {
+    private fun toggleVisibility(tide: TideTable, refreshTideTables: () -> Unit) {
         inBackground {
             ToggleTideTableVisibilityCommand(requireContext()).execute(tide)
-            refreshTides()
+            refreshTideTables()
         }
     }
 
@@ -110,43 +161,15 @@ class TideListFragment : BoundFragment<FragmentTideListBinding>() {
         findNavController().navigate(R.id.action_tideList_to_createTide)
     }
 
-    private fun selectTide(tide: TideTable) {
+    private fun selectTide(tide: TideTable, prefs: UserPreferences) {
         prefs.tides.lastTide = tide.id
         findNavController().navigateUp()
     }
 
-    private fun getTideTitle(tide: TideTable): String {
+    private fun getTideTitle(tide: TideTable, formatService: FormatService): String {
         return tide.name
             ?: if (tide.location != null) formatService.formatLocation(tide.location) else getString(
                 android.R.string.untitled
             )
     }
-
-    private fun refreshTides() {
-        inBackground {
-            val location = sensors.lastKnownLocation
-            tides = tideRepo.getTideTables().sortedWith(compareBy({ it.isEditable }, { tide ->
-                tide.location?.distanceTo(location) ?: Float.POSITIVE_INFINITY
-            })).map { it to (null as TideType?) }
-
-            tideTypeRunner.run(tides.mapIndexed { index, tide ->
-                {
-                    val type = tideTypeCommand.execute(tide.first)
-                    synchronized(tideLock) {
-                        val t = tides.toMutableList()
-                        t[index] = tide.first to type
-                        tides = t
-                    }
-                }
-            })
-        }
-    }
-
-    override fun onUpdate() {
-        super.onUpdate()
-        effect("tides", tides, lifecycleHookTrigger.onResume()) {
-            binding.tideList.setItems(tides, mapper)
-        }
-    }
-
 }
