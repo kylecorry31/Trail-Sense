@@ -16,6 +16,13 @@ Migrate an existing fragment to `TrailSenseReactiveFragment` without combining t
 
 Keep each step surgical: preserve behavior, avoid unrelated cleanup, and do not stage or revert changes that are not part of the task.
 
+## Calibrate step size
+
+- Make each checkpoint a meaningful, reviewable slice of the migration. Do not combine independent axes such as lifecycle conversion, view-binding replacement, state migration, and asynchronous-flow redesign into one large change.
+- Avoid steps that only extract or inline a tiny helper, rename a local, or move one isolated line when a closely related change would make the checkpoint coherent. Group directly dependent work, but keep unrelated changes for later checkpoints.
+- Treat feedback about step size as a calibration instruction: if the user says a step is too large, pause and reduce the scope (rewinding only the work from that step if requested); if it is too small, combine adjacent planned work in the next checkpoint. Do not defend the previous sizing.
+- When a user questions an implementation choice, explain the concrete behavior or constraint first. Make only the requested correction or the smallest direct improvement, then pause again rather than continuing the migration.
+
 ## Suggested migration sequence
 
 Use only the steps relevant to the target fragment, and adapt their order when dependencies require it.
@@ -52,6 +59,10 @@ Use only the steps relevant to the target fragment, and adapt their order when d
 - Give independent data loads independent memos and explicit refresh/lifecycle dependencies. Use cancellation when reruns should supersede ongoing work.
 - Split a broad card or view updater into one effect/helper per independently rendered section when that reduces unnecessary work. Give each effect only the dependencies its helper reads.
 - Keep shared derived values (for example charts or formatters) memoized only when their inputs and lifetime make that useful.
+- Do not carry forward a legacy loading state machine, request IDs, or stale-view guards by default. First identify the distinct user-visible states and whether overlapping requests or stale results are actually possible; add only the state and guards needed to preserve that behavior.
+- For a one-shot action initiated by a user callback (especially after consent), prefer `useBackgroundCallback`. Use `useBackgroundMemo` for derived data, not as a substitute for an explicit side-effect callback. Keep loading/result state only where the UI needs to distinguish those states (for example, when `null` is a valid completed result).
+- Move view mutations into effects keyed to the current view and relevant state where practical, rather than capturing a root view in an async callback and comparing it later. Retain an identity guard only when the callback can outlive its view and that guard cannot be replaced safely; explain the lifecycle constraint.
+- Check whether a dialog API is synchronous or suspending before calling it from an effect. Prefer the callback-based `Alerts.dialog` from a synchronous reactive effect when it meets the behavior; use `CoroutineAlerts.dialog` only from a coroutine that genuinely needs its result, with a lifecycle scope appropriate to the UI lifetime.
 
 ### 6. Cleanup and final validation
 
@@ -65,5 +76,6 @@ Use only the steps relevant to the target fragment, and adapt their order when d
 
 - Treat each approval boundary as a review checkpoint, not a prompt to continue autonomously.
 - Prefer existing hooks and nearby reactive-fragment patterns; inspect library source when hook semantics or accepted types are unclear.
+- Keep mutable UI state in `useState`; do not replace it with a plain fragment field plus manual trigger/invalidation when a state setter can be passed to the existing callback or command.
 - Keep behavior-preserving conversion separate from optional simplification. Make a cleanup only when it directly improves the migrated code and does not widen the scope.
 - If an implementation choice changes UX, lifecycle timing, persistence, or cancellation behavior, ask the user before choosing.
