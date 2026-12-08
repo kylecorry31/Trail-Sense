@@ -1188,7 +1188,6 @@
     <string name="auto_backup_instructions">Резервное копирование будет создаваться раз в день до %1$s. Будут сохранены только последние %2$d.</string>
     <string name="backup_failed">Ошибка при резверном копировании</string>
     <string name="show_stars">Показывать звёзды и планеты</string>
-    <string name="harmonic">Гармонический</string>
     <string name="overview">Обзор</string>
     <string name="shelter">Жилье и одежда</string>
     <string name="africa">Африка</string>

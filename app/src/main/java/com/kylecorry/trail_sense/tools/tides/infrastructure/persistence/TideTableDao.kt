@@ -39,13 +39,4 @@ interface TideTableDao {
 
     @Query("DELETE FROM tide_table_rows WHERE table_id = :tableId")
     suspend fun deleteRowsForTable(tableId: Long)
-
-    @Query("SELECT * FROM tide_constituents WHERE table_id = :tableId")
-    suspend fun getTideConstituents(tableId: Long): List<TideConstituentEntry>
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(constituent: TideConstituentEntry): Long
-
-    @Delete
-    suspend fun delete(constituent: TideConstituentEntry)
 }

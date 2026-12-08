@@ -1121,7 +1121,6 @@
     <string name="estimate_method">估算方法</string>
     <string name="tide_clock">潮汐時鐘</string>
     <string name="lunitidal_interval">月潮間隔</string>
-    <string name="harmonic">諧波</string>
     <string name="sunrise_alert_notification_text">太陽將於 %s 升起</string>
     <string name="sunrise_alert_scheduled">預定在日出前 %s 發出警報</string>
     <string name="reduce_photo_resolution">降低照片解析度</string>

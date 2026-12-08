@@ -1032,7 +1032,6 @@
     <string name="lunitidal_interval_auto">Mondflutintervall (auto)</string>
     <string name="lunitidal_interval_local">Mondflutintervall (lokal)</string>
     <string name="lunitidal_interval_utc">Mondflutintervall (UTC/Greenwich)</string>
-    <string name="harmonic">Harmonisch</string>
     <string name="field_required">%s (benötigt)</string>
     <string name="sun_moon_chart">Sonne &amp; Mond Horoskop</string>
     <string name="unable_to_create_an_automatic_backup">Eine automatische Sicherung konnte nicht erstellt werden.</string>

@@ -1079,7 +1079,6 @@
     <string name="use_gyroscope_after_calibration_description">Az iránytű helyett (kiküszöböli a mágneses elcsúszást)</string>
     <string name="projection_estimated_intrinsics">Becsült belső értékek</string>
     <string name="ar_calibration_instructions_hint">A Kiterjesztett Valóság eszköz kalibrálásához nyomj a képernyő bal felső részén lévő ikonra, és kövesd a megjelenő utasításokat.</string>
-    <string name="harmonic">Harmonikus</string>
     <string name="survival_guide">Túlélési Útmutató</string>
     <string name="water">Víz</string>
     <string name="shelter">Menedék és ruházat</string>

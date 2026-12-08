@@ -1081,7 +1081,6 @@
     <string name="lunitidal_interval_auto">Intervalo Lúa–preamar (automático)</string>
     <string name="lunitidal_interval_local">Intervalo Lúa–preamar (local)</string>
     <string name="lunitidal_interval_utc">Intervalo Lúa–preamar (UTC/Greenwich)</string>
-    <string name="harmonic">Harmónico</string>
     <string name="survival_guide">Guía de supervivencia</string>
     <string name="water">Auga</string>
     <string name="shelter">Refuxio</string>

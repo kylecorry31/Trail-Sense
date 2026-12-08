@@ -1650,7 +1650,6 @@
     <string name="lunitidal_interval_auto">Lunitidal interval (auto)</string>
     <string name="lunitidal_interval_local">Lunitidal interval (local)</string>
     <string name="lunitidal_interval_utc">Lunitidal interval (UTC/Greenwich)</string>
-    <string name="harmonic">Harmonic</string>
     <string name="survival_guide">Survival Guide</string>
     <string name="water">Water</string>
     <string name="shelter">Shelter</string>

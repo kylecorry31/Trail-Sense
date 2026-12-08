@@ -3,7 +3,6 @@ package com.kylecorry.trail_sense.tools.tides.infrastructure.persistence
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import com.kylecorry.sol.science.oceanography.TidalHarmonic
 import com.kylecorry.sol.science.oceanography.Tide
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.shared.data.Identifiable
@@ -25,7 +24,7 @@ data class TideTableEntity(
     @ColumnInfo(name = "lunitidalIntervalIsUtc") val lunitidalIntervalIsUtc: Boolean = true
 ) : Identifiable {
 
-    fun toTable(tides: List<Tide>, harmonics: List<TidalHarmonic> = emptyList()): TideTable {
+    fun toTable(tides: List<Tide>): TideTable {
         val coordinate = if (latitude != null && longitude != null) {
             Coordinate(latitude, longitude)
         } else {
@@ -39,7 +38,6 @@ data class TideTableEntity(
             isSemidiurnal,
             isVisible,
             TideEstimator.entries.withId(estimateType) ?: TideEstimator.Clock,
-            harmonics,
             lunitidalInterval,
             lunitidalIntervalIsUtc
         )

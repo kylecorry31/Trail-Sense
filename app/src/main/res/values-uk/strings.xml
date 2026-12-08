@@ -1142,7 +1142,6 @@
     <string name="theme_system_black">Системна (чорна)</string>
     <string name="pref_start_camera_in_3d_view_title">Використовувати камеру для 3D-перегляду</string>
     <string name="lunitidal_interval_auto">Місячні інтервали (авто)</string>
-    <string name="harmonic">Гармонійний</string>
     <string name="overview">Огляд</string>
     <string name="estimate_method">Спосіб оцінки</string>
     <string name="tide_clock">Годинник приливів</string>

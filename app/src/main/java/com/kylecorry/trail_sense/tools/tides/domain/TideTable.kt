@@ -1,6 +1,5 @@
 package com.kylecorry.trail_sense.tools.tides.domain
 
-import com.kylecorry.sol.science.oceanography.TidalHarmonic
 import com.kylecorry.sol.science.oceanography.Tide
 import com.kylecorry.sol.science.oceanography.TideConstituent
 import com.kylecorry.sol.units.Coordinate
@@ -16,7 +15,6 @@ data class TideTable(
     val isSemidiurnal: Boolean = true,
     val isVisible: Boolean = true,
     val estimator: TideEstimator = TideEstimator.Clock,
-    val harmonics: List<TidalHarmonic> = listOf(),
     val lunitidalInterval: Duration? = null,
     val lunitidalIntervalIsUtc: Boolean = false,
     val isEditable: Boolean = true
@@ -35,6 +33,6 @@ data class TideTable(
         get() = estimator == TideEstimator.TideModel && location == null
 
     val usesHarmonics: Boolean
-        get() = tides.isEmpty() && (estimator == TideEstimator.Harmonic || estimator == TideEstimator.TideModel)
+        get() = tides.isEmpty() && estimator == TideEstimator.TideModel
 
 }

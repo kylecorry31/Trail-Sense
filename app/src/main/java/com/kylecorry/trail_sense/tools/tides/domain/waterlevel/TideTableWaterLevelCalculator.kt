@@ -212,20 +212,16 @@ class TideTableWaterLevelCalculator(private val context: Context, private val ta
 
     private suspend fun getHarmonicCalculator(): IWaterLevelCalculator? {
         return harmonic.getOrPut {
-            if (table.estimator != TideEstimator.Harmonic && table.estimator != TideEstimator.TideModel) {
+            if (table.estimator != TideEstimator.TideModel) {
                 return@getOrPut null
             }
 
-            val harmonics = if (table.estimator == TideEstimator.Harmonic) {
-                table.harmonics
-            } else {
-                val result = TideModel.getHarmonics(
-                    context,
-                    table.location ?: locationSubsystem.location
-                )
-                location = result?.location
-                result?.harmonics ?: emptyList()
-            }
+            val result = TideModel.getHarmonics(
+                context,
+                table.location ?: locationSubsystem.location
+            )
+            location = result?.location
+            val harmonics = result?.harmonics ?: emptyList()
 
             if (harmonics.isEmpty()) {
                 return@getOrPut null

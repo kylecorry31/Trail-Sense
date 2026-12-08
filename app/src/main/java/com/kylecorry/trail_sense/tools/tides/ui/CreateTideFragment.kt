@@ -24,7 +24,6 @@ import com.kylecorry.trail_sense.shared.CustomUiUtils
 import com.kylecorry.trail_sense.shared.DistanceUtils
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.UserPreferences
-import com.kylecorry.trail_sense.shared.debugging.isDebug
 import com.kylecorry.trail_sense.shared.extensions.promptIfUnsavedChanges
 import com.kylecorry.trail_sense.tools.guide.infrastructure.UserGuideUtils
 import com.kylecorry.trail_sense.tools.tides.domain.TideTable
@@ -63,8 +62,7 @@ class CreateTideFragment : BoundFragment<FragmentCreateTideBinding>() {
             EstimateType.LunitidalIntervalAuto to getString(R.string.lunitidal_interval_auto),
             EstimateType.LunitidalIntervalManualLocal to getString(R.string.lunitidal_interval_local),
             EstimateType.LunitidalIntervalManualUTC to getString(R.string.lunitidal_interval_utc),
-            EstimateType.TideModel to getString(R.string.tide_model_auto),
-            EstimateType.Harmonic to getString(R.string.harmonic)
+            EstimateType.TideModel to getString(R.string.tide_model_auto)
         )
     }
 
@@ -74,19 +72,17 @@ class CreateTideFragment : BoundFragment<FragmentCreateTideBinding>() {
             EstimateType.LunitidalIntervalAuto to getString(R.string.tide_estimation_description_lunitidal_interval_auto),
             EstimateType.LunitidalIntervalManualLocal to getString(R.string.tide_estimation_description_lunitidal_interval_local),
             EstimateType.LunitidalIntervalManualUTC to getString(R.string.tide_estimation_description_lunitidal_interval_utc),
-            EstimateType.TideModel to getString(R.string.tide_estimation_description_tide_model),
-            EstimateType.Harmonic to "!! NEED TO MANUALLY INSERT INTO DB !!"
+            EstimateType.TideModel to getString(R.string.tide_estimation_description_tide_model)
         )
     }
 
     private val estimateTypes by lazy {
-        listOfNotNull(
+        listOf(
             EstimateType.Clock,
             EstimateType.LunitidalIntervalAuto,
             EstimateType.LunitidalIntervalManualLocal,
             EstimateType.LunitidalIntervalManualUTC,
-            EstimateType.TideModel,
-            if (isDebug()) EstimateType.Harmonic else null
+            EstimateType.TideModel
         )
     }
 
@@ -325,7 +321,6 @@ class CreateTideFragment : BoundFragment<FragmentCreateTideBinding>() {
                 }
             }
 
-            tide.estimator == TideEstimator.Harmonic -> EstimateType.Harmonic
             tide.estimator == TideEstimator.TideModel -> EstimateType.TideModel
             else -> EstimateType.Clock
         }
@@ -345,7 +340,6 @@ class CreateTideFragment : BoundFragment<FragmentCreateTideBinding>() {
             EstimateType.LunitidalIntervalAuto -> TideEstimator.LunitidalInterval
             EstimateType.LunitidalIntervalManualLocal -> TideEstimator.LunitidalInterval
             EstimateType.LunitidalIntervalManualUTC -> TideEstimator.LunitidalInterval
-            EstimateType.Harmonic -> TideEstimator.Harmonic
             EstimateType.TideModel -> TideEstimator.TideModel
         }
     }
@@ -432,7 +426,6 @@ class CreateTideFragment : BoundFragment<FragmentCreateTideBinding>() {
         LunitidalIntervalAuto,
         LunitidalIntervalManualLocal,
         LunitidalIntervalManualUTC,
-        Harmonic,
         TideModel
     }
 

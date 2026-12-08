@@ -1132,7 +1132,6 @@
     <string name="lunitidal_interval">Intervallo lunare</string>
     <string name="lunitidal_interval_auto">Intervallo lunare (auto)</string>
     <string name="lunitidal_interval_local">Intervallo lunare (locale)</string>
-    <string name="harmonic">Armonico</string>
     <string name="water">Acqua</string>
     <string name="pref_enable_analog_title">Orologio analogico</string>
     <string name="millimeters_format">%s mm</string>

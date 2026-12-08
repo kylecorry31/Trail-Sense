@@ -1211,7 +1211,6 @@
     <string name="lunitidal_interval_auto">מרווח לוניטידלי (אוטומטי)</string>
     <string name="lunitidal_interval_local">מרווח לוניטידלי (מקומי)</string>
     <string name="lunitidal_interval_utc">מרווח לוניטידלי (UTC/גריניץ\')</string>
-    <string name="harmonic">הרמוני</string>
     <string name="survival_guide">מדריך הישרדות</string>
     <string name="unit_caliber">קליבר</string>
     <string name="tide">גאות ושפל</string>

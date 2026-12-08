@@ -20,8 +20,7 @@ class TideTableRepo private constructor(
 
         for (entity in tableEntities) {
             val rows = dao.getTideTableRows(entity.id).map { it.toTide() }.sortedBy { it.time }
-            val harmonics = dao.getTideConstituents(entity.id).map { it.toHarmonic() }
-            tables.add(entity.toTable(rows, harmonics))
+            tables.add(entity.toTable(rows))
         }
 
         listOf(
@@ -37,8 +36,7 @@ class TideTableRepo private constructor(
 
     override suspend fun getTideTable(id: Long): TideTable? {
         val rows = dao.getTideTableRows(id).map { it.toTide() }.sortedBy { it.time }
-        val harmonics = dao.getTideConstituents(id).map { it.toHarmonic() }
-        return dao.getTideTable(id)?.toTable(rows, harmonics)
+        return dao.getTideTable(id)?.toTable(rows)
     }
 
     override suspend fun addTideTable(table: TideTable): Long {

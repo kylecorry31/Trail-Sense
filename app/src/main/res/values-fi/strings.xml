@@ -870,7 +870,6 @@
     <string name="moved_to">Liikutettiin kohteeseen %s</string>
     <string name="auto">Automaattinen</string>
     <string name="tool_triangulate_title">Kolmiomittaa sijainti</string>
-    <string name="harmonic">Harmoninen</string>
     <string name="pin">Kiinnitä</string>
     <string name="service_restart_channel_description">Ilmoitus palveluiden uudelleenkäynnistämistä varten</string>
     <string name="reset_calibration_question">Nollaa kalibrointi?</string>
