@@ -62,7 +62,14 @@ class TideListFragment : TrailSenseReactiveFragment(R.layout.fragment_tide_list)
             }
         }
 
-        useBackgroundEffect(tideRepo, sensors, tideTypeCommand, refreshKey, setTides) {
+        useBackgroundEffect(
+            tideRepo,
+            sensors,
+            tideTypeCommand,
+            refreshKey,
+            setTides,
+            lifecycleHookTrigger.onResume()
+        ) {
             val location = sensors.lastKnownLocation
             var tides = tideRepo.getTideTables().sortedWith(compareBy({ it.isEditable }, { tide ->
                 tide.location?.distanceTo(location) ?: Float.POSITIVE_INFINITY
