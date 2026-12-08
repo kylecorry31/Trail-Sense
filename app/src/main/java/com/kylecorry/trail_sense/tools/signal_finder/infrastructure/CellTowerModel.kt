@@ -5,16 +5,9 @@ import com.kylecorry.sol.science.geology.CoordinateBounds
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.Distance
 import com.kylecorry.trail_sense.shared.ApproximateCoordinate
-import com.kylecorry.trail_sense.shared.andromeda_temp.geopoint.GeoPointFile
-import com.kylecorry.trail_sense.shared.data.AssetByteRangeReader
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import java.io.IOException
+import com.kylecorry.trail_sense.shared.data.AssetGeoPointFile
 
 object CellTowerModel {
-
-    private const val PATH = "cell_towers/cell_towers.tsgeo"
-    private const val TYPE = "cell_towers"
 
     // WHY: Towers are snapped to a grid of this size, so they can't be more accurate than this resolution
     private const val ACCURACY_RESOLUTION = 0.01
@@ -22,9 +15,7 @@ object CellTowerModel {
     // WHY: Accounts for errors in the dataset
     private const val ACCURACY_SCALE = 2f
 
-    private val mutex = Mutex()
-    private var towers: GeoPointFile? = null
-    private var isUnusable = false
+    private val towers = AssetGeoPointFile("cell_towers/cell_towers.tsgeo", "cell_towers")
 
     fun getAccuracy(towerLocation: Coordinate): Distance {
         return Distance.meters(
@@ -41,7 +32,7 @@ object CellTowerModel {
         bounds: CoordinateBounds,
         count: Int? = null
     ): List<ApproximateCoordinate> = onIO {
-        val file = getFile() ?: return@onIO emptyList()
+        val file = towers.get() ?: return@onIO emptyList()
 
         var closest = emptyList<ApproximateCoordinate>()
         val east = if (bounds.east < 0 && bounds.west > 0) bounds.east + 360 else bounds.east
@@ -66,26 +57,6 @@ object CellTowerModel {
         return towers
             .sortedBy { it.coordinate.distanceTo(bounds.center) }
             .take(count ?: Int.MAX_VALUE)
-    }
-
-    @Suppress("SwallowedException")
-    private suspend fun getFile(): GeoPointFile? = mutex.withLock {
-        towers?.let { return@withLock it }
-        if (isUnusable) {
-            return@withLock null
-        }
-        val file = try {
-            GeoPointFile.open(AssetByteRangeReader(PATH))
-        } catch (e: IOException) {
-            return@withLock null
-        }
-        if (file?.getStringProperty("type") != TYPE) {
-            file?.close()
-            isUnusable = true
-            return@withLock null
-        }
-        towers = file
-        file
     }
 
 }

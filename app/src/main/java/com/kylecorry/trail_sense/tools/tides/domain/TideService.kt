@@ -26,6 +26,7 @@ import java.time.ZonedDateTime
 class TideService(private val context: Context) {
 
     private val maxSearchIterations = 10
+    private val filterPadding = Duration.ofHours(12)
 
     private val locationSubsystem by lazy { LocationSubsystem.getInstance(context) }
 
@@ -42,7 +43,19 @@ class TideService(private val context: Context) {
         val end = date.plusDays(1).atStartOfDay().toZonedDateTime(zone)
         val waterLevelCalculator = getTableCalculator(table)
         val extremaFinder = GoldenSearchExtremaFinder(30.0, 1.0)
-        val tides = Oceanography.getTides(waterLevelCalculator, start, end, extremaFinder)
+        val tides = if (table.usesHarmonics) {
+            // WHY: A pair of tides to remove can straddle midnight
+            SmallDoubleTideFilter.filter(
+                Oceanography.getTides(
+                    waterLevelCalculator,
+                    start.minus(filterPadding),
+                    end.plus(filterPadding),
+                    extremaFinder
+                )
+            )
+        } else {
+            Oceanography.getTides(waterLevelCalculator, start, end, extremaFinder)
+        }
         return tides.filter { it.time.toLocalDate() == date }
     }
 

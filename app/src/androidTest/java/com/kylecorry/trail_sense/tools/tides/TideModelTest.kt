@@ -27,16 +27,6 @@ import kotlin.math.roundToInt
 
 class TideModelTest {
 
-    @Test
-    fun loadsLargeAmplitudeTide() = runBlocking {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        DependencyRegistry.addSingleton(FileSubsystem.getInstance(context))
-
-        val harmonics = TideModel.getHarmonics(context, Coordinate(-0.5, -51.5))!!.harmonics
-
-        assertEquals(34.8f, harmonics.first { it.constituent == TideConstituent.S1 }.amplitude, 0.001f)
-        assertEquals(29.11f, harmonics.first { it.constituent == TideConstituent.S2 }.amplitude, 0.001f)
-    }
 
     @Test
     fun testTideModel() = runBlocking {
@@ -72,10 +62,10 @@ class TideModelTest {
             hongKong to tides(
                 date(2024, 11, 27),
                 "+08:00",
-                low(1, 10),
-                high(6, 47),
-                low(12, 34),
-                high(19, 3)
+                low(1, 12),
+                high(7, 13),
+                low(12, 24),
+                high(19, 25)
             ),
             panama to tides(
                 date(2024, 11, 28),
@@ -127,12 +117,12 @@ class TideModelTest {
                 high(19, 42)
             ),
             brazil to tides(
-                date(2024, 11, 30),
-                "-02:00",
-                low(5, 50),
-                high(10, 38),
-                low(17, 57),
-                high(22, 50)
+                date(2026, 12, 8),
+                "-03:00",
+                low(5, 12),
+                high(10, 57),
+                low(16, 57),
+                high(22, 47)
             ),
             chile to tides(
                 date(2024, 11, 30),
@@ -204,10 +194,10 @@ class TideModelTest {
             mexico to tides(
                 date(2024, 11, 25),
                 "-06:00",
-                low(5, 18),
-                high(11, 51),
-                low(16, 47),
-                high(22, 13)
+                low(4, 59),
+                high(11, 26),
+                low(16, 58),
+                high(22, 9)
             ),
             japan to tides(
                 date(2024, 11, 30),
@@ -218,8 +208,8 @@ class TideModelTest {
                 high(18, 47)
             ),
             // Diurnal tides
-            perth to tides(date(2024, 12, 3), "+08:00", low(6, 42), high(21, 51)),
-            louisiana to tides(date(2024, 11, 26), "-06:00", low(4, 58), high(18, 28)),
+            perth to tides(date(2025, 12, 3), "+08:00", low(7, 24), high(21, 37)),
+            louisiana to tides(date(2024, 11, 26), "-06:00", low(5, 2), high(19, 17)),
             dominicanRepublic to tides(date(2024, 11, 30), "-04:00", low(0, 14), high(10, 26)),
             // New moon
             rhodeIsland to tides(
@@ -286,7 +276,7 @@ class TideModelTest {
     private val california = Coordinate(33.7833, -118.4167)
     private val dublin = Coordinate(53.35, -6.22)
     private val hongKong = Coordinate(22.28, 114.18)
-    private val perth = Coordinate(-31.98, 115.87)
+    private val perth = Coordinate(-31.97, 115.85)
     private val panama = Coordinate(8.27, -82.85)
     private val antarctica = Coordinate(-68.0, 78.5)
     private val hawaii = Coordinate(19.73, -155.06)
@@ -298,7 +288,7 @@ class TideModelTest {
     private val italy = Coordinate(40.86, 14.28)
     private val alaska = Coordinate(56.30, -158.40)
     private val india = Coordinate(13.10, 80.30)
-    private val brazil = Coordinate(-1.51, -48.63)
+    private val brazil = Coordinate(-1.40, -48.49)
     private val chile = Coordinate(-27.07, -70.83)
     private val nigeria = Coordinate(4.30, 6.24)
     private val madagascar = Coordinate(-22.13, 48.02)

@@ -435,7 +435,7 @@ Hersbach, H., Bell, B., Berrisford, P., Biavati, G., Horányi, A., Muñoz Sabate
             "TICON-4",
             "https://doi.org/10.17882/109129"
         ) {
-            """Michael Hart-Davis, Denise Dettmering, Florian Seitz (2025). TICON-4: TIdal CONstants based on GESLA-4 sea-level records. SEANOE. https://doi.org/10.17882/109129. Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The tide model is adjusted using the M2 and K1 tidal constants of its tide gauges in Canada, Japan, and the Netherlands."""
+            """Michael Hart-Davis, Denise Dettmering, Florian Seitz (2025). TICON-4: TIdal CONstants based on GESLA-4 sea-level records. SEANOE. https://doi.org/10.17882/109129. Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The data has been modified."""
         },
         Library(
             "NOAA CO-OPS harmonic constituents",
