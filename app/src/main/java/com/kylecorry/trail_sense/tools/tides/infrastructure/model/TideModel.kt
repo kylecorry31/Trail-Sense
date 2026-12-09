@@ -1,50 +1,24 @@
 package com.kylecorry.trail_sense.tools.tides.infrastructure.model
 
-import android.content.Context
-import android.util.Size
-import androidx.core.graphics.alpha
-import androidx.core.graphics.blue
-import androidx.core.graphics.green
-import androidx.core.graphics.red
-import com.kylecorry.andromeda.bitmaps.ImagePixelReader
 import com.kylecorry.luna.concurrency.onIO
-import com.kylecorry.andromeda.core.units.PixelCoordinate
-import com.kylecorry.andromeda.files.AssetFileSystem
-import com.kylecorry.luna.cache.MemoryLRUCache
 import com.kylecorry.sol.math.ComplexNumber
-import com.kylecorry.sol.math.MathExtensions.roundPlaces
-import com.kylecorry.sol.science.oceanography.TidalHarmonic
 import com.kylecorry.sol.science.oceanography.TideConstituent
 import com.kylecorry.sol.units.Coordinate
-import com.kylecorry.trail_sense.shared.andromeda_temp.GeographicImageUtils
-import com.kylecorry.trail_sense.shared.data.AssetInputStreamable
-import com.kylecorry.trail_sense.shared.data.EncodedDataImageReader
-import com.kylecorry.trail_sense.shared.data.GeographicImageSource
-import com.kylecorry.trail_sense.shared.data.SingleImageReader
+import com.kylecorry.trail_sense.shared.andromeda_temp.geopoint.NearbyGeoPoint
+import com.kylecorry.trail_sense.shared.andromeda_temp.geopoint.getNearbyPoints
+import com.kylecorry.trail_sense.shared.data.AssetGeoPointFile
+import kotlin.math.max
+import kotlin.math.pow
 
 object TideModel {
 
-    private val cache = MemoryLRUCache<PixelCoordinate, List<TidalHarmonic>>(size = 5)
-    private val locationToPixelCache = MemoryLRUCache<Coordinate, PixelCoordinate?>(size = 20)
-
-    private val size = Size(1440, 720)
-    private val condensedSize = Size(128, 172)
-    private const val SEARCH_SIZE = 8
-    private const val CONSTITUENTS_PER_IMAGE = 3
     private const val CENTIMETERS_PER_METER = 100f
+    private const val METERS_PER_KILOMETER = 1000
 
-    private val source = GeographicImageSource(
-        EncodedDataImageReader(
-            SingleImageReader(size, AssetInputStreamable("tides/tide-indices-1-2.webp")),
-            decoder = EncodedDataImageReader.scaledDecoder(1.0, 0.0, false),
-            maxChannels = 2
-        ),
-        precision = 0,
-        valuePixelOffset = 0.25f,
-        interpolationOrder = 0
-    )
+    // WHY: Point positions are only stored to about 1 km, so closer distances are not meaningful
+    private const val MIN_POINT_METERS = 200f
 
-    private val imageReader = ImagePixelReader(condensedSize, interpolate = false)
+    private val model = AssetGeoPointFile("tides/tide-model.tsgeo", "tide_model")
 
     /**
      * @param maximum the amplitude (cm) of the top level, or for a constituent with a reference, the ratio of its
@@ -54,110 +28,73 @@ object TideModel {
     private class StoredConstituent(
         val constituent: TideConstituent,
         val maximum: Double,
-        val levels: Int = 255,
         val reference: TideConstituent? = null
     ) {
-        fun amplitude(level: Int): Double {
-            val fraction = level.toDouble() / levels
-            return fraction * fraction * maximum
-        }
+        private val name = constituent.name.lowercase()
 
-        fun phase(level: Int): Double {
-            return level.toDouble() / levels * 360 - 180
+        fun read(point: NearbyGeoPoint): ComplexNumber? {
+            val fraction = point.getValue("${name}_amplitude") ?: return null
+            val phase = point.getValue("${name}_phase") ?: return null
+            return tidePhasor((fraction * fraction * maximum).toFloat(), phase)
         }
     }
 
     private val storedConstituents = listOf(
-        StoredConstituent(TideConstituent.J1, 4.0, reference = TideConstituent.K1),
-        StoredConstituent(TideConstituent.K1, 293.3113265854845),
-        StoredConstituent(TideConstituent.K2, 4.0, reference = TideConstituent.S2),
-        StoredConstituent(TideConstituent.M2, 474.86597380270075),
-        StoredConstituent(TideConstituent.M4, 136.47406850713318),
-        StoredConstituent(TideConstituent.MF, 20.88603423698092, levels = 63),
-        StoredConstituent(TideConstituent.MM, 16.035367287535355, levels = 63),
+        StoredConstituent(TideConstituent.M2, 498.973588),
+        StoredConstituent(TideConstituent.S2, 187.47289309608627),
         StoredConstituent(TideConstituent.N2, 4.0, reference = TideConstituent.M2),
-        StoredConstituent(TideConstituent.O1, 163.94115063214653),
+        StoredConstituent(TideConstituent.K2, 4.0, reference = TideConstituent.S2),
+        StoredConstituent(TideConstituent.K1, 293.31132658548455),
+        StoredConstituent(TideConstituent.O1, 163.9411506321465),
         StoredConstituent(TideConstituent.Q1, 4.0, reference = TideConstituent.O1),
-        StoredConstituent(TideConstituent.S2, 183.87443592927175),
-        StoredConstituent(TideConstituent.SA, 38.72791012552456, levels = 63),
-        StoredConstituent(TideConstituent.SSA, 3.399546967295074, levels = 63),
+        StoredConstituent(TideConstituent.J1, 4.0, reference = TideConstituent.K1),
+        StoredConstituent(TideConstituent.M4, 136.47406850713315),
+        StoredConstituent(TideConstituent.MS4, 26.736041999999998),
+        StoredConstituent(TideConstituent.MN4, 13.468864),
+        StoredConstituent(TideConstituent.M6, 24.3),
+        StoredConstituent(TideConstituent.MK3, 8.200000000000001),
+        StoredConstituent(TideConstituent.MF, 22.892971338388346),
+        StoredConstituent(TideConstituent.MM, 16.035367287535355),
+        StoredConstituent(TideConstituent.SA, 61.469817000000006),
+        StoredConstituent(TideConstituent.SSA, 22.7),
     )
 
     private val storedByConstituent = storedConstituents.associateBy { it.constituent }
 
-    suspend fun getHarmonics(
-        context: Context,
-        location: Coordinate
-    ): TideModelResult? = onIO {
-        val pixel = locationToPixelCache.getOrPut(
-            Coordinate(
-                location.latitude.roundPlaces(1),
-                location.longitude.roundPlaces(1)
-            )
-        ) {
-            GeographicImageUtils.getNearestPixelOfAsset(
-                source,
-                context,
-                location,
-                "tides/tide-indices-1-2.webp",
-                SEARCH_SIZE,
-                hasValue = { it.red > 0 || it.green > 0 },
-                hasMappedValue = { it[0] > 0f || it[1] > 0f }
-            )
-        } ?: return@onIO null
+    /**
+     * @return the harmonics interpolated from the closest tide gauges and ocean model points, or null if there are
+     * none near the location
+     */
+    suspend fun getHarmonics(location: Coordinate): TideModelResult? = onIO {
+        val file = model.get() ?: return@onIO null
+        val neighbors = file.getNumberProperty("neighbors")?.toInt() ?: return@onIO null
+        val power = file.getNumberProperty("distance_power")?.toFloat() ?: return@onIO null
+        val searchMeters = (file.getNumberProperty("search_km") ?: return@onIO null) * METERS_PER_KILOMETER
 
-        val harmonics = cache.getOrPut(pixel) { load(context, pixel) }
-        val corrected = TideGaugeCorrections.correct(harmonics, location)
-        TideModelResult(source.getLocation(pixel), MinorTideInference.infer(corrected))
-    }
+        val points = file.getNearbyPoints(location, searchMeters).take(neighbors)
+        val closest = points.firstOrNull() ?: return@onIO null
 
-    private suspend fun load(
-        context: Context,
-        pixel: PixelCoordinate
-    ): List<TidalHarmonic> = onIO {
-        val indices = source.read(pixel)
-        val x = indices[0].toInt() - 1
-        val y = indices[1].toInt() - 1
+        val weights = points.map { 1f / max(it.distanceMeters, MIN_POINT_METERS).pow(power) }
+        val totalWeight = weights.sum()
+        val readPoints = points.map { read(it) }
 
-        val stored = mutableMapOf<TideConstituent, ComplexNumber>()
-        val fileSystem = AssetFileSystem(context)
-        storedConstituents.chunked(CONSTITUENTS_PER_IMAGE).forEachIndexed { group, constituents ->
-            val first = group * CONSTITUENTS_PER_IMAGE + 1
-            val last = first + CONSTITUENTS_PER_IMAGE - 1
-            val amplitudePixel = fileSystem.stream("tides/tide-amplitudes-$first-$last.webp")
-                .use { imageReader.getPixel(it, x.toFloat(), y.toFloat(), false) } ?: return@forEachIndexed
-            val phasePixel = fileSystem.stream("tides/tide-phases-$first-$last.webp")
-                .use { imageReader.getPixel(it, x.toFloat(), y.toFloat(), false) } ?: return@forEachIndexed
-
-            constituents.forEachIndexed { j, constituent ->
-                val amplitude = constituent.amplitude(getColorIndex(amplitudePixel, j))
-                stored[constituent.constituent] = tidePhasor(
-                    amplitude.toFloat(),
-                    constituent.phase(getColorIndex(phasePixel, j)).toFloat()
-                )
+        val harmonics = storedConstituents.mapNotNull { stored ->
+            var average = ComplexNumber(0f, 0f)
+            for (i in points.indices) {
+                average += (readPoints[i][stored.constituent] ?: return@mapNotNull null) * (weights[i] / totalWeight)
             }
+            (average * (1 / CENTIMETERS_PER_METER)).toHarmonic(stored.constituent)
         }
-
-        storedConstituents.mapNotNull { constituent ->
-            val phasor = resolve(constituent.constituent, stored) ?: return@mapNotNull null
-            (phasor * (1 / CENTIMETERS_PER_METER)).toHarmonic(constituent.constituent)
-        }
+        TideModelResult(closest.location, MinorTideInference.infer(harmonics))
     }
 
-    private fun resolve(constituent: TideConstituent, stored: Map<TideConstituent, ComplexNumber>): ComplexNumber? {
-        val phasor = stored[constituent] ?: return null
-        val reference = storedByConstituent[constituent]?.reference ?: return phasor
-        val referencePhasor = resolve(reference, stored) ?: return null
-        return phasor * referencePhasor
-    }
-
-    private fun getColorIndex(color: Int, index: Int): Int {
-        return when (index) {
-            0 -> color.red
-            1 -> color.green
-            2 -> color.blue
-            3 -> color.alpha
-            else -> 0
+    private fun read(point: NearbyGeoPoint): Map<TideConstituent, ComplexNumber> {
+        val stored = storedConstituents.mapNotNull { constituent ->
+            constituent.read(point)?.let { constituent.constituent to it }
+        }.toMap()
+        return stored.mapValues { (constituent, phasor) ->
+            val reference = storedByConstituent.getValue(constituent).reference
+            if (reference == null) phasor else phasor * stored.getValue(reference)
         }
     }
 

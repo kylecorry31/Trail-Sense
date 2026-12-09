@@ -216,10 +216,7 @@ class TideTableWaterLevelCalculator(private val context: Context, private val ta
                 return@getOrPut null
             }
 
-            val result = TideModel.getHarmonics(
-                context,
-                table.location ?: locationSubsystem.location
-            )
+            val result = TideModel.getHarmonics(table.location ?: locationSubsystem.location)
             location = result?.location
             val harmonics = result?.harmonics ?: emptyList()
 

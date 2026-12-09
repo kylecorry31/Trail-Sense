@@ -250,7 +250,7 @@ class TideModelTest {
         )
 
         val errors = tests.flatMapIndexed { index, test ->
-            val harmonics = TideModel.getHarmonics(context, test.first)?.harmonics ?: emptyList()
+            val harmonics = TideModel.getHarmonics(test.first)?.harmonics ?: emptyList()
             check(index, harmonics, test.second)
         }
 

@@ -47,7 +47,7 @@ class TideModelNoaaTest {
 
         // Errors in minutes, or 6 hours if the model has no tide for the station or no tide of that type nearby
         val errors = stations.flatMap { station ->
-            val harmonics = TideModel.getHarmonics(context, station.location)?.harmonics
+            val harmonics = TideModel.getHarmonics(station.location)?.harmonics
                 ?: return@flatMap station.tides.map { NO_PREDICTION_MINUTES }
             val times = station.tides.map { it.second.atZone(ZoneOffset.UTC) }
             val predicted = Oceanography.getTides(

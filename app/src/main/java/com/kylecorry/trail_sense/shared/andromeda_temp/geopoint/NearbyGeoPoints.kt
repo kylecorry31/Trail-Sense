@@ -8,6 +8,7 @@ private const val METERS_PER_DEGREE = 111_000.0
 private const val MIN_COS_LATITUDE = 0.01
 
 class NearbyGeoPoint(
+    val location: Coordinate,
     val distanceMeters: Float,
     private val cell: GeoPointCell,
     private val index: Int
@@ -36,7 +37,7 @@ suspend fun GeoPointFile.getNearbyPoints(location: Coordinate, radiusMeters: Dou
         .flatMap { cell ->
             (0 until cell.size).map { i ->
                 val point = Coordinate(cell.latitudes[i], cell.longitudes[i])
-                NearbyGeoPoint(location.distanceTo(point), cell, i)
+                NearbyGeoPoint(point, location.distanceTo(point), cell, i)
             }
         }
         .filter { it.distanceMeters <= radiusMeters }
