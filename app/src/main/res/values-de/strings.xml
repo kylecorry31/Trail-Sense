@@ -1518,4 +1518,6 @@
     <string name="pref_copy_trail_maps_title">Karten zu Trail Sense kopieren</string>
     <string name="current_temperature">Aktuelle Temperatur</string>
     <string name="pref_navigation_show_azimuth_indicator_title">Azimutindikator anzeigen</string>
+    <string name="stone_format">%s st</string>
+    <string name="map_layer_tides_description">Ihre gespeicherten Gezeitentabellen und modellierte Küstengezeiten</string>
 </resources>
