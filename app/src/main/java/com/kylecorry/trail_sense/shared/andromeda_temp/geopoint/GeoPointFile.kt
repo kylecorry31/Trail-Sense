@@ -34,6 +34,13 @@ class GeoPointFile private constructor(
         return metadata.fields.any { it.name == name }
     }
 
+    /**
+     * Frees the decompressed blocks, which are read again when next needed.
+     */
+    suspend fun clearCache() {
+        cache.clear()
+    }
+
     override fun close() {
         reader.close()
     }
@@ -76,11 +83,11 @@ class GeoPointFile private constructor(
     companion object {
         private val MAGIC = "TSGP".toByteArray(Charsets.US_ASCII)
 
-        private const val FORMAT_VERSION = 1
+        private val FORMAT_VERSIONS = 1..2
         private const val HEADER_BYTES = 16
         private const val MAX_METADATA_BYTES = 64 * 1024
         private const val MAX_BLOCK_BYTES = 1024 * 1024
-        const val DEFAULT_CACHED_BLOCKS = 8
+        const val DEFAULT_CACHED_BLOCKS = 4
 
         /**
          * Opens a file by reading its header, metadata, and block directory, or returns null if it is not a file this
@@ -111,11 +118,11 @@ class GeoPointFile private constructor(
                 val version = header.get().toInt() and 0xFF
                 val metadataBytes = header.getInt(8)
                 val blockCount = header.getInt(12)
-                require(magic.contentEquals(MAGIC) && version == FORMAT_VERSION) { "Not a supported file" }
+                require(magic.contentEquals(MAGIC) && version in FORMAT_VERSIONS) { "Not a supported file" }
                 require(metadataBytes in 0..MAX_METADATA_BYTES) { "The metadata is too large" }
 
                 val json = String(reader.read(HEADER_BYTES.toLong(), metadataBytes), Charsets.UTF_8)
-                val metadata = GeoPointMetadata.parse(json)
+                val metadata = GeoPointMetadata.parse(json, version)
                 val directoryStart = HEADER_BYTES.toLong() + metadataBytes
                 val directory = GeoPointDirectory.read(reader, directoryStart, blockCount, metadata.grid.cellCount)
                 GeoPointFile(reader, metadata, directory, cachedBlocks)

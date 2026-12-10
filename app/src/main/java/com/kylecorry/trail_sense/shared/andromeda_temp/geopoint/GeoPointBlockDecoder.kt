@@ -1,7 +1,7 @@
 package com.kylecorry.trail_sense.shared.andromeda_temp.geopoint
 
-import com.kylecorry.trail_sense.shared.andromeda_temp.BytePlanes
-import com.kylecorry.trail_sense.shared.andromeda_temp.VarintReader
+import com.kylecorry.luna.struct.BytePlanes
+import com.kylecorry.luna.struct.VarintReader
 
 class GeoPointBlockDecoder(private val grid: GeoPointGrid, private val fields: List<GeoPointField>) {
 
@@ -18,7 +18,7 @@ class GeoPointBlockDecoder(private val grid: GeoPointGrid, private val fields: L
         // WHY: Every point takes at least one byte for its position, even if the file has no fields
         require(total * (fieldBytes + 1) <= data.size - reader.offset) { "The block has more points than bytes" }
         val positions = Array(cellIds.size) { readPositions(reader, counts[it]) }
-        val fieldValues = readFields(data, reader.offset, total.toInt())
+        val storedFields = readFields(data, reader.offset, total.toInt())
 
         val cells = HashMap<Int, GeoPointCell>(cellIds.size)
         var firstPoint = 0
@@ -27,13 +27,14 @@ class GeoPointBlockDecoder(private val grid: GeoPointGrid, private val fields: L
             // WHY: Points are stored in Morton order, so they must be re-sorted by latitude, then longitude
             val sortedIndices = positions[i].indices.sortedBy { positions[i][it] }
             val cellPositions = LongArray(counts[i]) { positions[i][sortedIndices[it]] }
-            val values = fields.indices.associate { index ->
-                fields[index].name to FloatArray(counts[i]) { fieldValues[index][firstPoint + sortedIndices[it]] }
+            val stored = fields.mapIndexed { index, field ->
+                toBytes(storedFields[index], field.bytes, counts[i]) { firstPoint + sortedIndices[it] }
             }
             cells[cell] = GeoPointCell(
                 DoubleArray(counts[i]) { grid.getLatitude(cell, cellPositions[it]) },
                 DoubleArray(counts[i]) { grid.getLongitude(cell, cellPositions[it]) },
-                values
+                fields,
+                stored
             )
             firstPoint += counts[i]
         }
@@ -61,12 +62,33 @@ class GeoPointBlockDecoder(private val grid: GeoPointGrid, private val fields: L
         }
     }
 
-    private fun readFields(data: ByteArray, offset: Int, count: Int): List<FloatArray> {
+    private fun readFields(data: ByteArray, offset: Int, count: Int): List<LongArray> {
         var planeStart = offset
         return fields.map { field ->
             val stored = BytePlanes.readUnsigned(data, planeStart, count, field.bytes)
             planeStart += field.bytes * count
-            FloatArray(count) { field.decode(stored[it]) }
+            if (field.delta) {
+                undoDelta(stored, field.bytes)
+            }
+            stored
         }
+    }
+
+    private fun undoDelta(stored: LongArray, bytes: Int) {
+        val mask = (1L shl (8 * bytes)) - 1
+        for (i in 1 until stored.size) {
+            stored[i] = (stored[i - 1] + stored[i]) and mask
+        }
+    }
+
+    private inline fun toBytes(stored: LongArray, bytes: Int, count: Int, getIndex: (Int) -> Int): ByteArray {
+        val output = ByteArray(count * bytes)
+        for (i in 0 until count) {
+            val value = stored[getIndex(i)]
+            for (b in 0 until bytes) {
+                output[i * bytes + b] = (value shr (8 * b)).toByte()
+            }
+        }
+        return output
     }
 }

@@ -18,7 +18,7 @@ object TideModel {
     // WHY: Point positions are only stored to about 1 km, so closer distances are not meaningful
     private const val MIN_POINT_METERS = 200f
 
-    private val model = AssetGeoPointFile("tides/tide-model.tsgeo", "tide_model")
+    private val model = AssetGeoPointFile("tides/tide-model.tsgeo", "tide_model", cachedBlocks = 2)
 
     /**
      * @param maximum the amplitude (cm) of the top level, or for a constituent with a reference, the ratio of its
@@ -89,6 +89,10 @@ object TideModel {
             (average * (1 / CENTIMETERS_PER_METER)).toHarmonic(stored.constituent)
         }
         TideModelResult(closest.location, MinorTideInference.infer(harmonics))
+    }
+
+    suspend fun clearCache() {
+        model.clearCache()
     }
 
     private fun NearbyGeoPoint.isRiver(): Boolean {

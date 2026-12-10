@@ -31,4 +31,8 @@ internal object HistoricMonthlyCloudRepo {
             Month.entries.associateWith { values[it.ordinal].coerceIn(0f, 1f) }
         }
     }
+
+    suspend fun clearCache() {
+        cache.clear()
+    }
 }

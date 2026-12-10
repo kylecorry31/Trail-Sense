@@ -5,27 +5,36 @@ import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.zip.Deflater
+import kotlin.math.floor
 import kotlin.math.roundToLong
 
 /**
- * Writes a geo point file the way the earth model generator does, for tests.
+ * Writes a geo point file the way the earth model generator does, for tests. Version 1 files store the steps per degree
+ * as decimals, so it must be a power of 10 for them.
  */
 class GeoPointFileBuilder(
     private val cellDegrees: Int = 5,
-    private val decimals: Int = 4,
+    private val stepsPerDegree: Long = 10_000,
+    private val centered: Boolean = false,
     private val fields: List<Field> = listOf(Field("value", 1)),
     private val blockPoints: Int = 2048,
     private val properties: Map<String, Any> = emptyMap(),
-    private val version: Int = 1,
+    private val version: Int = 2,
     private val magic: String = "TSGP"
 ) {
-    class Field(val name: String, val bytes: Int, val step: Double = 1.0, val offset: Double = 0.0)
+    class Field(
+        val name: String,
+        val bytes: Int,
+        val step: Double = 1.0,
+        val offset: Double = 0.0,
+        val delta: Boolean = false
+    )
 
     private class Point(val cell: Int, val code: Long, val values: LongArray)
 
     private val points = ArrayList<Point>()
     private val columns = 360 / cellDegrees
-    private val scale = (1..decimals).fold(1L) { value, _ -> value * 10 }
+    private val scale = stepsPerDegree
     private val steps = cellDegrees * scale
     private val bits = 64 - java.lang.Long.numberOfLeadingZeros(steps - 1)
 
@@ -33,8 +42,8 @@ class GeoPointFileBuilder(
      * Adds a point with the stored (not scaled) value of each field.
      */
     fun add(latitude: Double, longitude: Double, vararg values: Long): GeoPointFileBuilder {
-        val latitudeSteps = ((latitude + 90) * scale).roundToLong().coerceIn(0, 180 * scale - 1)
-        val longitudeSteps = Math.floorMod(((longitude + 180) * scale).roundToLong(), 360 * scale)
+        val latitudeSteps = toStep((latitude + 90) * scale).coerceIn(0, 180 * scale - 1)
+        val longitudeSteps = Math.floorMod(toStep((longitude + 180) * scale), 360 * scale)
         val cell = (latitudeSteps / steps * columns + longitudeSteps / steps).toInt()
         val code = interleave(latitudeSteps % steps, longitudeSteps % steps)
         points.add(Point(cell, code, LongArray(fields.size) { values.getOrElse(it) { 1 } }))
@@ -64,16 +73,26 @@ class GeoPointFileBuilder(
         }
         flush()
 
+        val grid = if (version == 1) {
+            mapOf("decimals" to stepsPerDegree.toString().length - 1)
+        } else {
+            mapOf("steps_per_degree" to stepsPerDegree, "centered" to centered)
+        }
         val metadata = JsonConvert.toJson(
             mapOf(
                 "cell_degrees" to cellDegrees,
-                "decimals" to decimals,
                 "count" to points.size,
                 "fields" to fields.map {
-                    mapOf("name" to it.name, "bytes" to it.bytes, "step" to it.step, "offset" to it.offset)
+                    mapOf(
+                        "name" to it.name,
+                        "bytes" to it.bytes,
+                        "step" to it.step,
+                        "offset" to it.offset,
+                        "delta" to it.delta
+                    )
                 },
                 "properties" to properties
-            )
+            ) + grid
         ).toByteArray(Charsets.UTF_8)
 
         val output = ByteArrayOutputStream()
@@ -114,8 +133,10 @@ class GeoPointFileBuilder(
         }
         val all = cells.flatMap { it.second }
         for ((index, field) in fields.withIndex()) {
+            val stored = all.map { it.values[index] }
+            val written = if (field.delta) stored.mapIndexed { i, value -> value - (stored.getOrNull(i - 1) ?: 0) } else stored
             for (b in 0 until field.bytes) {
-                all.forEach { raw.write(((it.values[index] shr (8 * b)) and 0xFF).toInt()) }
+                written.forEach { raw.write(((it shr (8 * b)) and 0xFF).toInt()) }
             }
         }
 
@@ -129,6 +150,10 @@ class GeoPointFileBuilder(
         }
         deflater.end()
         return compressed.toByteArray()
+    }
+
+    private fun toStep(value: Double): Long {
+        return if (centered) floor(value).toLong() else value.roundToLong()
     }
 
     // The bits of x at the even bits of the code and of y at the odd bits

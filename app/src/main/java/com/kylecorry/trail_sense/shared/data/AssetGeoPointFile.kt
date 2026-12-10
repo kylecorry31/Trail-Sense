@@ -8,7 +8,11 @@ import java.io.IOException
 /**
  * A geo point file in the assets, which is opened on first use and then kept open
  */
-class AssetGeoPointFile(private val path: String, private val type: String) {
+class AssetGeoPointFile(
+    private val path: String,
+    private val type: String,
+    private val cachedBlocks: Int = GeoPointFile.DEFAULT_CACHED_BLOCKS
+) {
 
     private val mutex = Mutex()
     private var file: GeoPointFile? = null
@@ -24,7 +28,7 @@ class AssetGeoPointFile(private val path: String, private val type: String) {
             return@withLock null
         }
         val opened = try {
-            GeoPointFile.open(AssetByteRangeReader(path))
+            GeoPointFile.open(AssetByteRangeReader(path), cachedBlocks)
         } catch (e: IOException) {
             return@withLock null
         }
@@ -35,6 +39,13 @@ class AssetGeoPointFile(private val path: String, private val type: String) {
         }
         file = opened
         opened
+    }
+
+    /**
+     * Frees the points read so far, keeping the file open.
+     */
+    suspend fun clearCache() {
+        mutex.withLock { file }?.clearCache()
     }
 
 }

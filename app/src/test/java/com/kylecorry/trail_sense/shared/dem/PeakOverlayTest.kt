@@ -24,7 +24,7 @@ class PeakOverlayTest {
     ): GeoPointFileBuilder {
         val properties = mutableMapOf<String, Any>("type" to type)
         radiusMeters?.let { properties["radius_meters"] = it }
-        return GeoPointFileBuilder(decimals = 4, fields = fields, properties = properties)
+        return GeoPointFileBuilder(fields = fields, properties = properties)
     }
 
     // A scale of 1 (64 steps of 1/64) and a base of 400 m (25 steps of 16 m)

@@ -195,6 +195,10 @@ class PeakOverlay private constructor(private val summits: GeoPointFile, private
         return eastOfWest <= east - west + margin || eastOfWest >= 360.0 - margin
     }
 
+    suspend fun clearCache() {
+        summits.clearCache()
+    }
+
     override fun close() {
         summits.close()
     }

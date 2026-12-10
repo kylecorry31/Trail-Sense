@@ -17,7 +17,7 @@ class NearbyGeoPoint(
      * @return null if the file has no such field
      */
     fun getValue(field: String): Float? {
-        return cell.getValues(field)?.get(index)
+        return cell.getValue(field, index)
     }
 }
 

@@ -58,4 +58,7 @@ internal object HistoricMonthlyTemperatureRangeRepo {
         }
     }
 
+    suspend fun clearCache() {
+        cache.clear()
+    }
 }

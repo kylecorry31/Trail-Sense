@@ -16,4 +16,8 @@ object BuiltInDem {
             DigitalElevationModelLoader.getTilesFromIndex(indexText, true)
         }
     }
+
+    suspend fun clearCache() {
+        cache.reset()
+    }
 }

@@ -31,7 +31,6 @@ class GeoPointFileTest {
     fun readsThePositionAndValuesOfAPoint() = runBlocking {
         val file = open(
             GeoPointFileBuilder(
-                decimals = 4,
                 fields = listOf(
                     GeoPointFileBuilder.Field("a", 1),
                     GeoPointFileBuilder.Field("b", 2, step = 16.0, offset = -100.0)
@@ -56,7 +55,7 @@ class GeoPointFileTest {
         val file = open(
             GeoPointFileBuilder(
                 cellDegrees = 15,
-                decimals = 7,
+                stepsPerDegree = 10_000_000,
                 fields = listOf(GeoPointFileBuilder.Field("value", 3, step = 0.5))
             ).add(-33.9249123, 18.4241456, 1_000_000)
         )
@@ -66,6 +65,59 @@ class GeoPointFileTest {
         assertEquals(-33.9249123, cell.latitudes[0], 1e-9)
         assertEquals(18.4241456, cell.longitudes[0], 1e-9)
         assertArrayEquals(floatArrayOf(500_000f), cell.getValues("value"))
+    }
+
+    @Test
+    fun readsVersionOneFiles() = runBlocking {
+        val file = open(
+            GeoPointFileBuilder(
+                version = 1,
+                stepsPerDegree = 1000,
+                fields = listOf(GeoPointFileBuilder.Field("b", 2, step = 16.0, offset = -100.0))
+            ).add(44.27, -71.303, 7).add(44.1, -71.2, 300)
+        )
+
+        val cell = file.getCells(44.0, 45.0, -72.0, -71.0).single()
+
+        assertEquals(listOf(44.1, 44.27), cell.latitudes.toList())
+        assertEquals(listOf(-71.2, -71.303), cell.longitudes.toList())
+        assertEquals(listOf(4700f, 12f), cell.getValues("b")!!.toList())
+    }
+
+    @Test
+    fun readsDeltaFields() = runBlocking {
+        val builder = GeoPointFileBuilder(
+            fields = listOf(
+                GeoPointFileBuilder.Field("small", 1, delta = true),
+                GeoPointFileBuilder.Field("large", 2, step = 0.5, delta = true)
+            )
+        )
+        // Across two cells of one block, with differences that wrap around
+        val points = listOf(
+            Triple(44.1, -71.2, longArrayOf(250, 65_000)),
+            Triple(44.5, -71.4, longArrayOf(3, 10)),
+            Triple(44.9, -71.0, longArrayOf(255, 0)),
+            Triple(44.2, -66.0, longArrayOf(0, 65_535))
+        )
+        points.forEach { (latitude, longitude, values) -> builder.add(latitude, longitude, *values) }
+        val file = open(builder)
+
+        val cells = file.getCells(44.0, 45.0, -72.0, -61.0)
+
+        assertEquals(listOf(250f, 3f, 255f), cells[0].getValues("small")!!.toList())
+        assertEquals(listOf(32_500f, 5f, 0f), cells[0].getValues("large")!!.toList())
+        assertEquals(listOf(0f), cells[1].getValues("small")!!.toList())
+        assertEquals(32_767.5f, cells[1].getValue("large", 0))
+    }
+
+    @Test
+    fun readsPixelCentersExactly() = runBlocking {
+        val file = open(GeoPointFileBuilder(stepsPerDegree = 240, centered = true).add(44.5 / 240 + 44, -71.5 / 240 - 71))
+
+        val cell = file.getCells(44.0, 45.0, -72.0, -71.0).single()
+
+        assertEquals((44 * 240 + 44 + 0.5) / 240, cell.latitudes.single())
+        assertEquals(-(71 * 240 + 71 + 0.5) / 240, cell.longitudes.single())
     }
 
     @Test
@@ -122,6 +174,19 @@ class GeoPointFileTest {
     }
 
     @Test
+    fun readsABlockAgainAfterTheCacheIsCleared() = runBlocking {
+        val bytes = GeoPointFileBuilder().add(44.0, -71.0).build()
+        var reads = 0
+        val file = GeoPointFile.open(countingReader(bytes) { reads++ })!!
+        val readByOpening = reads
+
+        file.getCells(44.0, 44.5, -72.0, -70.0)
+        file.clearCache()
+        assertEquals(1, file.getCells(44.0, 44.5, -72.0, -70.0).size)
+        assertEquals(2, reads - readByOpening)
+    }
+
+    @Test
     fun readsOnlyTheBlocksThatAreNeeded() = runBlocking {
         val bytes = GeoPointFileBuilder(blockPoints = 1).add(44.0, -71.0).add(44.0, -66.0).add(10.0, 10.0).build()
         var reads = 0
@@ -146,8 +211,17 @@ class GeoPointFileTest {
 
     @Test
     fun readsAFileWrittenByTheGenerator() = runBlocking {
-        // Written by generate-geo-point-test-data.py in the earth model generator
-        val bytes = javaClass.getResourceAsStream("/geo_points/generator_sample.tsgeo")!!.use { it.readBytes() }
+        assertGeneratorSample("generator_sample.tsgeo")
+    }
+
+    @Test
+    fun readsAVersionOneFileWrittenByTheGenerator() = runBlocking {
+        assertGeneratorSample("generator_sample_v1.tsgeo")
+    }
+
+    // Written by generate-geo-point-test-data.py in the earth model generator (version 1 by an older one)
+    private suspend fun assertGeneratorSample(name: String) {
+        val bytes = javaClass.getResourceAsStream("/geo_points/$name")!!.use { it.readBytes() }
         val file = GeoPointFile.open(ByteRangeReader.fromBytes(bytes))!!
 
         assertEquals("test", file.getStringProperty("type"))
@@ -182,7 +256,7 @@ class GeoPointFileTest {
         assertNotNull(open(GeoPointFileBuilder().build()))
         assertNull(open(ByteArray(0)))
         assertNull(open(GeoPointFileBuilder(magic = "NOPE").add(1.0, 1.0).build()))
-        assertNull(open(GeoPointFileBuilder(version = 2).add(1.0, 1.0).build()))
+        assertNull(open(GeoPointFileBuilder(version = 3).add(1.0, 1.0).build()))
         assertNull(open(GeoPointFileBuilder(cellDegrees = 7).build()))
         assertNull(open(GeoPointFileBuilder(fields = listOf(GeoPointFileBuilder.Field("value", 5))).build()))
         // Cut off in the directory, which follows the header and metadata

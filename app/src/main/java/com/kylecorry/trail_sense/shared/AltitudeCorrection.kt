@@ -37,4 +37,8 @@ object AltitudeCorrection : GeoidService {
     override fun isSameGeoid(location1: Coordinate, location2: Coordinate): Boolean {
         return source.getPixel(location1) == source.getPixel(location2)
     }
+
+    suspend fun clearCache() {
+        cache.clear()
+    }
 }

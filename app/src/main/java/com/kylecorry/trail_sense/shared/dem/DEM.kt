@@ -374,6 +374,14 @@ object DEM {
         cachedIsExternal = null
     }
 
+    /**
+     * Frees the elevations and summits read so far, which are read again when next needed.
+     */
+    suspend fun clearCaches() {
+        clearElevationCaches()
+        cachedPeaks?.clearCache()
+    }
+
     private fun clearElevationCaches() {
         cache = GeospatialCache(Distance.meters(CACHE_DISTANCE), size = CACHE_SIZE)
         pixelCache = MemoryLRUCache(1)

@@ -58,5 +58,7 @@ internal object HistoricMonthlyPrecipitationRepo {
         loaded
     }
 
-
+    suspend fun clearCache() {
+        cache.clear()
+    }
 }

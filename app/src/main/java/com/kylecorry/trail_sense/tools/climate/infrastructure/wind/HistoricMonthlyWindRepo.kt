@@ -46,4 +46,8 @@ internal object HistoricMonthlyWindRepo {
             Month.entries.associateWith { Vector2(eastValues[it.ordinal], northValues[it.ordinal]) }
         }
     }
+
+    suspend fun clearCache() {
+        cache.clear()
+    }
 }

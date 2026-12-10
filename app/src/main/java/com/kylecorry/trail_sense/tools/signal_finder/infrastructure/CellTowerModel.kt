@@ -49,6 +49,10 @@ object CellTowerModel {
         closest
     }
 
+    suspend fun clearCache() {
+        towers.clearCache()
+    }
+
     private fun closestTo(
         bounds: CoordinateBounds,
         towers: List<ApproximateCoordinate>,

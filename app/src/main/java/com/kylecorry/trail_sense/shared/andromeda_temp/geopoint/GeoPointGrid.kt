@@ -1,19 +1,23 @@
 package com.kylecorry.trail_sense.shared.andromeda_temp.geopoint
 
-import com.kylecorry.sol.math.arithmetic.Arithmetic
 import kotlin.math.floor
 
-class GeoPointGrid(val cellDegrees: Int, decimals: Int) {
+/**
+ * @param stepsPerDegree the number of positions per degree
+ * @param centered whether a position is the center of its step rather than its southwest corner
+ */
+class GeoPointGrid(val cellDegrees: Int, stepsPerDegree: Int, centered: Boolean = false) {
 
     init {
-        require(isValid(cellDegrees, decimals)) { "Unsupported grid: $cellDegrees degrees, $decimals decimals" }
+        require(isValid(cellDegrees, stepsPerDegree)) { "Unsupported grid: $cellDegrees degrees, $stepsPerDegree steps" }
     }
 
     val rows = 180 / cellDegrees
     val columns = 360 / cellDegrees
     val cellCount = rows * columns
-    private val stepsPerDegree = Arithmetic.power(10, decimals).toLong()
-    private val steps = cellDegrees * stepsPerDegree
+    private val stepsPerDegree = stepsPerDegree.toLong()
+    private val steps = cellDegrees * this.stepsPerDegree
+    private val center = if (centered) 0.5 else 0.0
 
     private val bits = 64 - java.lang.Long.numberOfLeadingZeros(steps - 1)
 
@@ -49,13 +53,13 @@ class GeoPointGrid(val cellDegrees: Int, decimals: Int) {
         return y * steps + x
     }
 
-    // WHY: Subtracting whole steps before dividing gives the closest double to the stored decimal
+    // WHY: Subtracting whole steps before dividing gives the closest double to the stored position
     fun getLatitude(cell: Int, position: Long): Double {
-        return ((cell / columns) * steps + position / steps - 90 * stepsPerDegree).toDouble() / stepsPerDegree
+        return ((cell / columns) * steps + position / steps - 90 * stepsPerDegree + center) / stepsPerDegree
     }
 
     fun getLongitude(cell: Int, position: Long): Double {
-        return ((cell % columns) * steps + position % steps - 180 * stepsPerDegree).toDouble() / stepsPerDegree
+        return ((cell % columns) * steps + position % steps - 180 * stepsPerDegree + center) / stepsPerDegree
     }
 
     private fun getRow(latitude: Double): Int {
@@ -63,10 +67,11 @@ class GeoPointGrid(val cellDegrees: Int, decimals: Int) {
     }
 
     companion object {
-        private const val MAX_DECIMALS = 7
+        private const val MAX_STEPS_PER_DEGREE = 10_000_000
 
-        private fun isValid(cellDegrees: Int, decimals: Int): Boolean {
-            return cellDegrees > 0 && 180 % cellDegrees == 0 && 360 % cellDegrees == 0 && decimals in 0..MAX_DECIMALS
+        private fun isValid(cellDegrees: Int, stepsPerDegree: Int): Boolean {
+            return cellDegrees > 0 && 180 % cellDegrees == 0 && 360 % cellDegrees == 0 &&
+                    stepsPerDegree in 1..MAX_STEPS_PER_DEGREE
         }
     }
 }
