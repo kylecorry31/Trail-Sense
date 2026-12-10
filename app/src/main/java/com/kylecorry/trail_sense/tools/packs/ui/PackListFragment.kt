@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.navigation.fragment.findNavController
 import com.kylecorry.andromeda.alerts.Alerts
+import com.kylecorry.andromeda.core.coroutines.BackgroundMinimumState
 import com.kylecorry.andromeda.core.tryOrNothing
 import com.kylecorry.andromeda.fragments.BoundFragment
 import com.kylecorry.andromeda.fragments.inBackground
@@ -164,10 +165,11 @@ class PackListFragment : BoundFragment<FragmentPackListBinding>() {
             getString(R.string.action_inventory_clear_confirm)
         ) { cancelled ->
             if (!cancelled) {
-                inBackground {
+                inBackground(BackgroundMinimumState.Created) {
                     withContext(Dispatchers.IO) {
                         packRepo.clearPackedAmounts(packId)
                     }
+                    Alerts.toast(requireContext(), getString(R.string.packed_amounts_cleared))
                 }
             }
         }
