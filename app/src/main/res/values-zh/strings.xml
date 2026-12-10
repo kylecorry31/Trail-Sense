@@ -400,7 +400,7 @@
     <string name="time_ago">%s 前</string>
     <string name="quality_good">好</string>
     <string name="quality_poor">差</string>
-    <string name="magnetic_field_format_precise">%s uT</string>
+    <string name="magnetic_field_format_precise">%s µT</string>
     <string name="help">求助</string>
     <string name="beam_distance">光束距离 %s</string>
     <string name="candela_format">%s cd</string>
