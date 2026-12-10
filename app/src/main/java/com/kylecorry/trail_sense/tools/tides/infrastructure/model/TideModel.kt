@@ -55,8 +55,8 @@ object TideModel {
         StoredConstituent(TideConstituent.MK3, 8.200000000000001),
         StoredConstituent(TideConstituent.MF, 22.892971338388346),
         StoredConstituent(TideConstituent.MM, 16.035367287535355),
-        StoredConstituent(TideConstituent.SA, 61.469817000000006),
-        StoredConstituent(TideConstituent.SSA, 22.7),
+        StoredConstituent(TideConstituent.SA, 123.259248),
+        StoredConstituent(TideConstituent.SSA, 82.96134099999999),
     )
 
     private val storedByConstituent = storedConstituents.associateBy { it.constituent }
@@ -70,8 +70,11 @@ object TideModel {
         val neighbors = file.getNumberProperty("neighbors")?.toInt() ?: return@onIO null
         val power = file.getNumberProperty("distance_power")?.toFloat() ?: return@onIO null
         val searchMeters = (file.getNumberProperty("search_km") ?: return@onIO null) * METERS_PER_KILOMETER
+        val riverReachMeters = ((file.getNumberProperty("river_reach_km") ?: 0.0) * METERS_PER_KILOMETER).toFloat()
 
-        val points = file.getNearbyPoints(location, searchMeters).take(neighbors)
+        val points = file.getNearbyPoints(location, searchMeters)
+            .filter { !it.isRiver() || it.distanceMeters <= riverReachMeters }
+            .take(neighbors)
         val closest = points.firstOrNull() ?: return@onIO null
 
         val weights = points.map { 1f / max(it.distanceMeters, MIN_POINT_METERS).pow(power) }
@@ -86,6 +89,10 @@ object TideModel {
             (average * (1 / CENTIMETERS_PER_METER)).toHarmonic(stored.constituent)
         }
         TideModelResult(closest.location, MinorTideInference.infer(harmonics))
+    }
+
+    private fun NearbyGeoPoint.isRiver(): Boolean {
+        return (getValue("river") ?: 0f) > 0f
     }
 
     private fun read(point: NearbyGeoPoint): Map<TideConstituent, ComplexNumber> {

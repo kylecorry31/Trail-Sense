@@ -18,6 +18,7 @@ import java.time.LocalDateTime
 import java.time.ZonedDateTime
 import java.time.ZoneOffset
 import kotlin.math.absoluteValue
+import kotlin.math.sqrt
 
 /**
  * Scores the model against official high and low tides. Station fixtures are rows of: station ID, latitude, longitude,
@@ -47,17 +48,26 @@ class TideModelTest {
 
     /**
      * Compares the model against official high and low tide times (March 15-17, 2025, UTC) at stations that are at
-     * least 20 km from every gauge the model was built from: NOAA subordinate stations (Pacific islands, Alaska, the
+     * least 20 km from every coastal gauge the model was built from: NOAA subordinate stations (Pacific islands, Alaska, the
      * Caribbean, and the Galapagos), Canadian Hydrographic Service stations (Arctic, Atlantic, and the British
      * Columbia coast), and Norwegian Mapping Authority points along the Norwegian coast. Their publishers predict
-     * them from nearby reference stations, so they test the model's interpolation rather than its gauges. Tidal
-     * rivers (Hartford, Cambridge Narrows) and inner fjords are included even though no global model resolves them,
-     * so the limits are looser than for the NOAA reference stations. It also holds tide times from local forecasts at a
+     * them from nearby reference stations, so they test the model's interpolation rather than its gauges. Some tidal
+     * river stations (Hartford, Indian Head, Quantico, Cambridge Narrows) have a river gauge in the model within 20 km.
+     * Inner fjords and rivers without a gauge are included too, so the limits are looser than for the NOAA reference
+     * stations. It also holds tide times from local forecasts at a
      * variety of tide types, locations, and moon phases.
      */
     @Test
     fun matchesGlobalPredictions() =
         checkAgainstStations("global_tide_predictions.csv", GLOBAL_LIMITS)
+
+    /** Hourly water levels NOAA predicts on March 15 of 2020, 2025 and 2030 (UTC) at the same reference stations. */
+    @Test
+    fun matchesNoaaWaterLevels() = checkWaterLevels("noaa_water_levels.csv", NOAA_LEVEL_LIMITS)
+
+    /** Hourly water levels the Canadian Hydrographic Service predicts on March 15, 2025 (UTC) at the global stations. */
+    @Test
+    fun matchesGlobalWaterLevels() = checkWaterLevels("global_water_levels.csv", GLOBAL_LEVEL_LIMITS)
 
     private class Limits(
         val timeMedian: Float,
@@ -72,6 +82,17 @@ class TideModelTest {
         val heightWithin10Percent: Float,
         val heightQuantile90Meters: Float
     )
+
+    private class LevelLimits(
+        val medianFraction: Float,
+        val quantile90Fraction: Float,
+        val quantile90Meters: Float,
+        val poorlyCorrelatedStations: Float
+    )
+
+    private class LevelStation(val id: String, val location: Coordinate, val levels: List<Pair<ZonedDateTime, Float>>) {
+        val range = levels.maxOf { it.second } - levels.minOf { it.second }
+    }
 
     private class OfficialTide(val isHigh: Boolean, val time: ZonedDateTime, val height: Float?)
 
@@ -204,6 +225,71 @@ class TideModelTest {
             }
     }
 
+    /**
+     * Compares the model's water level curve with the official one. Highs and lows are where the curve is flattest, so
+     * timing and shape errors show up here as height errors near mid-tide that the tide checks miss.
+     */
+    private fun checkWaterLevels(fixture: String, limits: LevelLimits) = runBlocking {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        DependencyRegistry.addSingleton(FileSubsystem.getInstance(instrumentation.targetContext))
+        val stations = loadLevelStations(instrumentation.context.assets.open(fixture).bufferedReader().readLines())
+
+        val results = stations.map { station ->
+            val harmonics = TideModel.getHarmonics(station.location)?.harmonics
+            assertTrue("Missing prediction for ${station.id}", harmonics != null)
+            val calculator = HarmonicWaterLevelCalculator(harmonics!!)
+            val official = station.levels.map { it.second }
+            val modeled = station.levels.map { calculator.calculate(it.first) }
+            val datumOffset = official.zip(modeled) { o, m -> o - m }.average().toFloat()
+            val errors = official.zip(modeled) { o, m -> o - m - datumOffset }
+            val correlation = correlation(official, modeled)
+            println(
+                "Levels ${station.id} ${station.location} range ${station.range}: correlation $correlation, " +
+                    "errors ${errors.map { (it * 100).toInt() }}"
+            )
+            Triple(station, errors, correlation)
+        }
+
+        val ranged = results.filter { it.first.range >= MIN_TIMED_RANGE }
+        val fractions = ranged.flatMap { (station, errors) -> errors.map { it.absoluteValue / station.range } }
+        val meters = results.flatMap { (_, errors) -> errors.map { it.absoluteValue } }
+        val poorlyCorrelated = ranged.count { it.third < MIN_CORRELATION } / ranged.size.toFloat()
+
+        println("Levels stations: ${results.size}, ranged: ${ranged.size}")
+        println("Levels median fraction: ${median(fractions)}")
+        println("Levels p90 fraction: ${quantile(fractions, 0.9f)}")
+        println("Levels p90 meters: ${quantile(meters, 0.9f)}")
+        println("Levels poorly correlated stations: $poorlyCorrelated")
+
+        assertAtMost("level median fraction", median(fractions), limits.medianFraction)
+        assertAtMost("level p90 fraction", quantile(fractions, 0.9f), limits.quantile90Fraction)
+        assertAtMost("level p90 meters", quantile(meters, 0.9f), limits.quantile90Meters)
+        assertAtMost("poorly correlated stations", poorlyCorrelated, limits.poorlyCorrelatedStations)
+    }
+
+    // WHY: Each water level fixture row is: station ID, latitude, longitude, time (UTC), height in meters
+    private fun loadLevelStations(lines: List<String>): List<LevelStation> {
+        return lines.filter { it.isNotBlank() }
+            .map { it.split(",") }
+            .groupBy { it[0] }
+            .map { (id, rows) ->
+                LevelStation(
+                    id,
+                    Coordinate(rows[0][1].toDouble(), rows[0][2].toDouble()),
+                    rows.map { LocalDateTime.parse(it[3]).atZone(ZoneOffset.UTC) to it[4].toFloat() }
+                )
+            }
+    }
+
+    private fun correlation(a: List<Float>, b: List<Float>): Float {
+        val meanA = a.average()
+        val meanB = b.average()
+        val covariance = a.zip(b) { x, y -> (x - meanA) * (y - meanB) }.sum()
+        val varianceA = a.sumOf { (it - meanA) * (it - meanA) }
+        val varianceB = b.sumOf { (it - meanB) * (it - meanB) }
+        return (covariance / sqrt(varianceA * varianceB)).toFloat()
+    }
+
     private fun median(values: List<Float>) = quantile(values, 0.5f)
 
     private fun quantile(values: List<Float>, quantile: Float) = Statistics.quantile(values, quantile)
@@ -223,6 +309,15 @@ class TideModelTest {
         const val MIN_TIMED_RANGE = 0.3f
         const val BAD_STATION_MINUTES = 30f
         const val COUNT_WINDOW_MINUTES = 45L
+        const val MIN_CORRELATION = 0.9f
+        val NOAA_LEVEL_LIMITS = LevelLimits(
+            medianFraction = 0.017f, quantile90Fraction = 0.062f, quantile90Meters = 0.085f,
+            poorlyCorrelatedStations = 0.06f
+        )
+        val GLOBAL_LEVEL_LIMITS = LevelLimits(
+            medianFraction = 0.042f, quantile90Fraction = 0.27f, quantile90Meters = 0.52f,
+            poorlyCorrelatedStations = 0.25f
+        )
         val NOAA_LIMITS = Limits(
             timeMedian = 5f, timeQuantile90 = 25f, within30 = 0.9f, within60 = 0.94f, timeBias = 3f,
             badTimeStations = 0.1f, tideCountMismatches = 0.15f,
