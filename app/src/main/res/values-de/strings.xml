@@ -21,7 +21,7 @@
     <string name="pref_theme_title">Design</string>
     <string name="pref_display_multi_beacons_title">Nahegelegene Wegpunkte anzeigen</string>
     <string name="pref_display_multi_beacons_summary">Zeigt nahegelegene Wegpunkte auf dem Kompass an</string>
-    <string name="pref_storm_alert_sensitivity_title">Sturm Empfindlichkeit</string>
+    <string name="pref_storm_alert_sensitivity_title">Sturm-Empfindlichkeit</string>
     <string name="pref_show_sun_moon_compass_title">Sonne/Mond auf dem Kompass anzeigen</string>
     <string name="pref_show_linear_compass_title">Linearen Kompass anzeigen</string>
     <string name="pref_show_linear_compass_summary">Wenn das Telefon senkrecht steht</string>
@@ -162,7 +162,7 @@
     <string name="error_occurred">Ein Fehler ist aufgetreten</string>
     <string name="access_background_location">Standortseinstellungen aktualisieren</string>
     <string name="access_background_location_rationale">Trail Sense nutzt Ortungsdaten im Hintergrund zur Kalibrierung des Luftdrucks auf Meereshöhe im Wettermonitor und um Sonnenuntergangsbenachrichtigungen anzubieten. [Datenschutzbestimmungen](https://kylecorry.com/Trail-Sense/privacy_policy.html)</string>
-    <string name="pref_adjust_for_temperature_title">Faktor für Temperatur</string>
+    <string name="pref_adjust_for_temperature_title">Temperatur berücksichtigen</string>
     <string name="navigation_nearby_category">Nahegelegen</string>
     <string name="forecasts_category">Vorhersagen</string>
     <string name="tap_sun_moon_hint">Tippe Sonne oder Mond an, um Positionseinzelheiten zu sehen</string>
@@ -193,7 +193,7 @@
     <string name="water_purification_step_2">Wasser zum Kochen bringen</string>
     <string name="water_purification_step_1">Filter das Wasser</string>
     <string name="tool_ruler_title">Lineal</string>
-    <string name="distance_to">Bis</string>
+    <string name="distance_to">Nach</string>
     <string name="distance_from">Von</string>
     <string name="inventory_empty_text">Keine Einträge</string>
     <string name="tool_whistle_title">Trillerpfeife</string>
@@ -419,9 +419,9 @@
     <string name="pref_backtrack_save_cell_summary">Nehme Mobilfunksignale an den Wegpunkten auf. Das Internet wird nicht genutzt.</string>
     <string name="distance_from_flashlight">Distanz vom Handy zur Taschenlampe</string>
     <string name="beacon_export_error">Beacons konnten nicht exportiert werden</string>
-    <string name="onboarding_user_guide">Lernen Sie mithilfe des Benutzerhandbuchs, wie Sie die Funktionen von Trail Sense nutzen. Es befindet sich auf der Werkzeuge-Seite.</string>
+    <string name="onboarding_user_guide">Lerne mithilfe des Benutzerhandbuchs, wie du die Funktionen von Trail Sense nutzt. Es befindet sich unten auf der Werkzeuge-Seite.</string>
     <string name="backtrack_disabled_low_power_toast">Rückweg ist im Energiespar-Modus deaktiviert</string>
-    <string name="magnetic_field_format_precise">%s uT</string>
+    <string name="magnetic_field_format_precise">%s µT</string>
     <string name="turn_off">Ausschalten</string>
     <string name="cirrocumulus_desc">Hohe Wolken, die eine gewellte Schicht bilden. Die Schicht besteht aus kleinen Punkten, die fast zweidimensional aussehen.</string>
     <string name="delete_tide_prompt">Gezeiten löschen\?</string>
@@ -602,8 +602,8 @@
     <string name="elevation_history_length">Länge des Höhenverlaufs</string>
     <string name="last_duration">Letzte %s</string>
     <string name="elevation_override_resolution">Auto-Kalibrierung in den Einstellungen aktivieren.</string>
-    <string name="unblock_notification_channel">%s-Benachrichtigungen für Trail Sense entblockieren</string>
-    <string name="get_gps_signal">Gehen nach draußen mit freiem Blick auf den Himmel.</string>
+    <string name="unblock_notification_channel">%s-Benachrichtigungen für Trail Sense erlauben</string>
+    <string name="get_gps_signal">Gehe nach draußen mit freiem Blick auf den Himmel.</string>
     <string name="activity_recognition">Körperliche Aktivität</string>
     <string name="grant_permission">Erteile die %s-Berechtigung</string>
     <string name="no_resolution">Keine Auflösung</string>
@@ -673,15 +673,15 @@
     <string name="pref_show_nearest_tide_title">Nächste Gezeit anzeigen</string>
     <string name="weather_monitoring_disabled">Wettermonitor deaktiviert</string>
     <string name="no_clouds">Keine Wolken</string>
-    <string name="precipitation_ice_pellets">Hagelkörner</string>
-    <string name="precipitation_snow_grains">Schneekörner</string>
+    <string name="precipitation_ice_pellets">Eiskörner</string>
+    <string name="precipitation_snow_grains">Schneegriesel</string>
     <string name="precipitation_rain">Regen</string>
     <string name="precipitation_none">Kein Niederschlag</string>
     <string name="precipitation_drizzle">Nieseln</string>
     <string name="precipitation_snow">Schnee</string>
-    <string name="precipitation_snow_pellets">Schneeflocken</string>
+    <string name="precipitation_snow_pellets">Reifgraupel</string>
     <string name="precipitation_hail">Hagel</string>
-    <string name="precipitation_small_hail">Wenig Hagel</string>
+    <string name="precipitation_small_hail">Kleiner Hagel</string>
     <string name="precipitation_chance">Niederschlagswahrscheinlichkeit: %s</string>
     <string name="take_photo">Foto aufnehmen</string>
     <string name="no_camera_access">Kann nicht auf die Kamera zugreifen</string>
@@ -967,10 +967,10 @@
     <string name="map_calibration">Karte kalibrieren</string>
     <string name="compass_source_legacy_android">Veraltet (Android)</string>
     <string name="astronomy_set">Untergang</string>
-    <string name="pref_keep_map_facing_up_summary">Die karte zeigt immer nach oben und nicht zu dem echten Norden.</string>
+    <string name="pref_keep_map_facing_up_summary">Die Karte zeigt immer nach oben und nicht zum wahren Norden.</string>
     <string name="until_sunrise">Bis Sonnenaufgang</string>
     <string name="until_sunset">Bis Sonnenuntergang</string>
-    <string name="map_calibration_instructions">Wähle einen bekannten Punkt aus, und gebe seine echten Koordinaten ein. Sie können mit einem Klick auf \"Fertig\" speichern.\n \nGut geeignet für die Kalibration sind, Parkplätze, Häuser oder Kreuzungen.</string>
+    <string name="map_calibration_instructions">Wähle einen bekannten Punkt aus, und gebe seine echten Koordinaten ein. Sie können mit einem Klick auf \"Fertig\" speichern.\n \nGute Punkte sind weit auseinander und einfach zu erkennen, wie der Wanderwegstartpunkt, ein Parkplatz, Landmarke, Kartengitterkreuzung oder Wegkreuzung Kartengitterkreuzung oder Wegkreuzung.\n\nWenn beide Punkte gültig sind, tippe auf Kalibrierung abschließen. Wenn du nur ein Punkt hast oder später beenden möchtest, tippe auf Entwurf speichern.</string>
     <string name="astronomy_rise">Aufgang</string>
     <string name="compass_source_mag_gyro">Magnetometer + Gyro</string>
     <string name="data_source">Quelle: %s</string>
@@ -979,7 +979,7 @@
     <string name="reset_calibration">Lösche Kalibrierung</string>
     <string name="learn_more">Lerne mehr</string>
     <string name="magnitude">Größe</string>
-    <string name="backtrack_no_permission">Rückweg benötigt Standort Zugriff das es funktioniert</string>
+    <string name="backtrack_no_permission">Die Rückweg-Funktion benötigt Standort-Zugriff</string>
     <string name="notifications_channel">Benachrichtigung (%s)</string>
     <string name="sunset_alert_scheduled">Alarm gesetzt für %s vor Sonnenuntergang</string>
     <string name="battery_settings_limit_accuracy">Energiesparer reduziert eventuell die Genauigkeit</string>
@@ -988,17 +988,15 @@
     <string name="rotation_amount">Rotation: %s</string>
     <string name="astronomy_direction_peak">Spitzenrichtung</string>
     <string name="i_agree">Ich akzeptiere</string>
-    <string name="battery_usage_allowed">Batterie nutzung erlaubt</string>
+    <string name="battery_usage_allowed">Batterienutzung erlaubt</string>
     <string name="allow_ignore_battery_restrictions">Erlaube %s den Energiesparmodus zu ignorieren</string>
-    <string name="sunset_alerts_background_location_disclaimer">Sonnenuntergang Alarme sind vielleicht ungenau während dem Reisen</string>
+    <string name="sunset_alerts_background_location_disclaimer">Sonnenuntergangs-Alarme sind vielleicht ungenau während des Reisens</string>
     <string name="allow_schedule_exact_alarms">Erlaube %s Alarme und Erinnerungen zu starten</string>
-    <string name="allow_schedule_exact_alarms_instructions">Dies erlaubt %1$s exakte Alarme und Erinnerungen, wie z.B. Sonnenuntergangs Alarme zu starten.
-\nOhne dies, Alarme starten vielleicht nicht zur richtigen zeit.
-\n\tUm dies zu erlauben, drücke \"%2$s\" und schalte die Einstellung für das erlauben der exakten Alarme und Erinnerungen.</string>
+    <string name="allow_schedule_exact_alarms_instructions">Dies erlaubt %1$s exakte Alarme und Erinnerungen, wie z.B. Sonnenuntergangs Alarme zu starten. \nOhne dies starten Alarme vielleicht nicht zur richtigen Zeit. \n\tUm dies zu erlauben, drücke \"%2$s\" und aktiviere die Einstellung für das Erlauben der Alarme und Erinnerungen.</string>
     <string name="gps_elevation_accuracy">GPS Höhengenauigkeit</string>
     <string name="gps_satellites">GPS Satelliten</string>
     <string name="gps_location_accuracy">GPS Positionsgenauigkeit</string>
-    <string name="gps_accuracy_tip">Stelle sicher das du eine freie sicht auf den Himmel hast und bewege dich von großen Gebäuden und bäumen weg.</string>
+    <string name="gps_accuracy_tip">Stelle sicher, dass du eine freie Sicht auf den Himmel hast und bewege dich von großen Gebäuden und Bäumen weg.</string>
     <string name="invalid_backup_file">Ungültige Wiederherstellungsdatei</string>
     <string name="backup_restore">Sichern / Wiederherstellen</string>
     <string name="restore_complete_message">Wiederherstellung erfolgreich, startet neu um Änderungen zu übernehmen</string>
@@ -1024,7 +1022,7 @@
     <string name="reduce_pdf_resolution">PDF Auflösung reduzieren</string>
     <string name="unit_millimeters">Millimeter</string>
     <string name="import_packing_list">Importiere Packliste</string>
-    <string name="enter_the_current_pressure">Gebe den aktuellen Druck ein</string>
+    <string name="enter_the_current_pressure">Gib den aktuellen Druck ein</string>
     <string name="sunset">Sonnenuntergang</string>
     <string name="sunrise">Sonnenaufgang</string>
     <string name="estimate_method">Schätzungsmethode</string>
@@ -1033,7 +1031,7 @@
     <string name="lunitidal_interval_local">Mondflutintervall (lokal)</string>
     <string name="lunitidal_interval_utc">Mondflutintervall (UTC/Greenwich)</string>
     <string name="field_required">%s (benötigt)</string>
-    <string name="sun_moon_chart">Sonne &amp; Mond Horoskop</string>
+    <string name="sun_moon_chart">Sonne &amp; Mond Diagramm</string>
     <string name="unable_to_create_an_automatic_backup">Eine automatische Sicherung konnte nicht erstellt werden.</string>
     <string name="auto_backup_instructions">Einmal am Tag wird eine Sicherung nach %1$s erstellt. Es werden nur die letzten %2$d Backups aufbewahrt.</string>
     <string name="backup_failed">Sicherung fehlgeschlagen</string>
@@ -1059,7 +1057,7 @@
     <string name="pref_tiles_enabled_battery_log_summary">Speichert den Ladestand der Batterie jede Stunde, um die Restlaufzeit abzuschätzen</string>
     <string name="pref_enable_analog_title">Analoge Uhr</string>
     <string name="restoring_loading_message">Lade neue Einstellungen…</string>
-    <string name="sunrise_alert_scheduled">Alarm vermerkt für %s vor Sonnenaufgang</string>
+    <string name="sunrise_alert_scheduled">Alarm gesetzt für %s vor Sonnenaufgang</string>
     <string name="restore">Wiederherstellen</string>
     <string name="no_qr_code_detected">Kein QR-Code erkannt</string>
     <string name="backup_disclaimer">Eine Backup-Datei mit allen Ihren aktuellen Daten wird erstellt. Diese wird Einstellungen, Pfade, Wegpunkte, Karten, etc. beinhalten\n\nDiese Datei ist nicht verschlüsselt. Teilen Sie sie mit niemandem, dem Sie nicht vertrauen.</string>
@@ -1139,7 +1137,7 @@
     <string name="compass_dynamic_colors_summary">Dynamische Farben für die Himmelsrichtungen nutzen</string>
     <string name="view_in_3d">In 3D ansehen</string>
     <string name="show_dial_ticks_on_nearby_radar_summary">Ihr Gerät hat keinen Kompass, Sie können jedoch sehen, in welcher Richtung sich Wegpunkte befinden.</string>
-    <string name="screen_flashlight_full_name">Bildschrim-Taschenlampe</string>
+    <string name="screen_flashlight_full_name">Bildschirm-Taschenlampe</string>
     <string name="fast_path_rendering_summary">Verbessert die Leistung auf Kosten des Aussehens</string>
     <string name="compass_dynamic_colors">Dynamische Kompassfarben</string>
     <string name="compact_mode">Kompakter Modus</string>
@@ -1186,7 +1184,7 @@
     <string name="cave">Höhle</string>
     <string name="activity_pattern">Aktivitätsmuster</string>
     <string name="above">Über</string>
-    <string name="select_from_gallery">Aus der Gallerie wählen</string>
+    <string name="select_from_gallery">Aus der Galerie wählen</string>
     <string name="ar_calibration_instructions_hint">Zur Kalibrierung der augmentierten Realität, auf das Icon oben links auf dem Schirm drücken und den Instruktionen folgen.</string>
     <string name="grid">Netz</string>
     <string name="quick_actions">Schnellzugriff</string>
@@ -1203,7 +1201,7 @@
     <string name="climate_precipitation_amount">Niederschlag: %s Monatssumme</string>
     <string name="urban">Städtisch</string>
     <string name="locate">Verorten</string>
-    <string name="magnetometer_gyro_custom">Magnetometer + Gyroskop (üblich)</string>
+    <string name="magnetometer_gyro_custom">Magnetometer + Gyroskop (angepasst)</string>
     <string name="visible">Sichtbar</string>
     <string name="path_distance_performance_disclaimer">Empfohlenes Maximum von %s</string>
     <string name="navigate_to_nearest_cell_signal">Zum nächsten Mobilfunkmast navigieren</string>
@@ -1239,7 +1237,7 @@
     <string name="climate_no_dry_season_description">Es gibt keine Trockenzeit.</string>
     <string name="speed_format_meters_per_second">%s m/s</string>
     <string name="climate_monsoon_description">Es gibt eine kurze Trockenzeit.</string>
-    <string name="survival_guide_empty_desc">Suchem Sie nach Überlebensthemen wie Wasser, Medizin, Nahrung, Wetter, Schutz oder Navigationstechniken.</string>
+    <string name="survival_guide_empty_desc">Suche nach Überlebensthemen wie Wasser, Medizin, Nahrung, Wetter, Schutz oder Navigationstechniken.</string>
     <string name="climate_tropical_rainforest">Tropischer Regenwald</string>
     <string name="climate_polar_description">Ein extrem kaltes Klima mit kurzen Sommern.</string>
     <string name="declination">Deklination</string>
@@ -1251,12 +1249,12 @@
     <string name="local_messaging">Lokale Nachrichten</string>
     <string name="ballistics">Ballistik</string>
     <string name="pref_start_camera_in_3d_view_summary">Öffne die Kamera bei Druck auf 3D-Knopf</string>
-    <string name="invalid_dem_file">Ungültige DEM Datei</string>
+    <string name="invalid_dem_file">Ungültige DEM-/DHM-Datei</string>
     <string name="widget_pref_title">Widgets in der Applikation</string>
     <string name="pref_navigation_lock_screen_when_open_title">Wenn geöffnet, auf dem Sperrbildschirm anzeigen</string>
     <string name="pref_start_camera_in_3d_view_title">Kamera für 3D-Anzeige nutzen</string>
     <string name="tool_quick_action_summary">Navigationsknopf lange drücken oder im Werkzeugtab ansehen.</string>
-    <string name="muzzle_velocity">Initiale Geschwindigkeit</string>
+    <string name="muzzle_velocity">Mündungsgeschwindigkeit</string>
     <string name="projection_estimated_intrinsics">Geschätze intrinsische Werte</string>
     <string name="field_guide">Naturführer</string>
     <string name="drop_header_units">Fall (%s)</string>
@@ -1265,7 +1263,7 @@
     <string name="no_recorded_cell_signal_nearby">Kein Mobilfunksignal in der Nähe</string>
     <string name="loaded">Geladen</string>
     <string name="climate_ice_cap_description">Das Eis schmilzt während des Jahres nicht und Vegetation fehlt.</string>
-    <string name="ar_calibration_disclaimer">Vor jeder Verwendung des Augmented Reality-Tools überprüfen Sie die Sonnen- oder Mondsymbole richtig auf die reale Welt ausgerichtet. Wenn nicht, klicken Sie auf das Kompass-Symbol in der oberen linken Seite des Bildschirms und folgen Sie den Anweisungen zum Kalibrieren.</string>
+    <string name="ar_calibration_disclaimer">Vor jeder Verwendung des Augmented Reality-Tools überprüfen Sie, ob die Ausrichtung der Sonnen- oder Mondsymbole der realen Welt entspricht. Wenn nicht, klicken Sie auf das Kompass-Symbol in der oberen linken Seite des Bildschirms und folgen Sie den Anweisungen zum Kalibrieren.</string>
     <string name="survival_guide_disclaimer">Dieser Leitfaden ist nur für Informationszwecke vorgesehen, und weder der Autor, Verleger oder alle Mitwirkenden garantieren seine Richtigkeit oder Eignung für jeden Zweck. Durch die Nutzung dieses Leitfadens erkennen Sie an, dass Outdoor-Aktivitäten mit Risiken verbunden sind und dass Sie dies auf eigenes Risiko tun. Sie erklären sich damit einverstanden, den Autor, den Herausgeber und alle Mitwirkenden von jeglichen Ansprüchen oder Schäden freizustellen, die sich aus Ihrer Nutzung dieses Leitfadens ergeben. Wenden Sie sich für eine individuelle Beratung zu Ihrer Situation immer an einen Fachmann, da dieser Leitfaden keine professionelle Beratung ersetzt. Beachten Sie außerdem, dass lokale Gesetze und Vorschriften die legale Anwendung der hier beschriebenen Techniken beeinträchtigen können. Für die Einhaltung dieser Gesetze sind Sie selbst verantwortlich.</string>
     <string name="safe_mode_toast">Abstürze erkannt, einige Funktionen werden für einige Sekunden deaktiviert.</string>
     <string name="opacity">Deckkraft</string>
@@ -1281,7 +1279,7 @@
     <string name="climate_cold_summer_description">Planen Sie im Sommer kühle Temperaturen ein.</string>
     <string name="climate_very_cold_winter_description">Planen Sie im Winter extrem kalte Temperaturen ein.</string>
     <string name="climate_tropical_description">Ein heißes und humides Klima mit erheblichen Niederschlägen das ganze Jahr über.</string>
-    <string name="climate_dry_description">Ein arides Klima mit wenig Niederschlag und sparsamer Vegetation.</string>
+    <string name="climate_dry_description">Ein arides Klima mit wenig Niederschlag und spärlicher Vegetation.</string>
     <string name="record_sighting">Rekordsichtung</string>
     <string name="sightings">Sichtungen</string>
     <string name="climate_warm_summer_description">Planen Sie im Sommer warme Temperaturen ein.</string>
@@ -1328,19 +1326,19 @@
     <string name="remove_dem">Entferne DHM</string>
     <string name="digital_elevation_model_link">Sie können ein digitales Höhenmodell in verschiedenen Größen von %s herunterladen</string>
     <string name="use_path_elevation">Zeige Pfaderhebungen</string>
-    <string name="widget_bottom_sheet_instructions">Drücke lange die Bodennavigation oder verwenden die Widgets schnellaktion.</string>
+    <string name="widget_bottom_sheet_instructions">Navigationsknopf lange drücken oder die Widgets-Schnellaktion verwenden.</string>
     <string name="scope_height">Zielfernrohrhöhe</string>
     <string name="sight_in_range">Einschießentfernung</string>
-    <string name="climate_savanna_description">Es gibt eine trockene Jahreszeit. Es kann Grasland mit sparsamen Bäumen enthalten.</string>
+    <string name="climate_savanna_description">Es gibt eine trockene Jahreszeit. Es kann Grasland mit spärlichen Bäumen enthalten.</string>
     <string name="trace">Spur</string>
     <string name="map_trace_instructions">Bewege dich in einen schattigen Bereich oder blockiere die Sonne mit einem Tuch und lege Papier über deinen Bildschirm, sodass du die Karte durch das Papier sehen kannst. Verwende einen Stift oder Bleistift, um die Karte nachzuzeichnen, aber vermeide Marker oder Stifte, die durch das Papier durchdringen können.\n\nDie untere Navigationsleiste wird deaktiviert, bis du den Nachzeichnungsmodus ausschaltest.</string>
     <string name="ungroup_all">Alle Gruppierungen aufheben</string>
-    <string name="notification_grouping">Mitteilungen Gruppieren</string>
+    <string name="notification_grouping">Mitteilungen gruppieren</string>
     <string name="ungroup_alerts">Alle Alarmgruppierungen aufheben</string>
     <string name="feet_per_second">Fuß pro Sekunde</string>
     <string name="climate_temperate">Gemäßigt</string>
     <string name="adjustment_per_click">Änderung pro Click</string>
-    <string name="format_joules">%s Joul</string>
+    <string name="format_joules">%s Joule</string>
     <string name="format_fpe">%s FPE</string>
     <string name="scope">Zielfernrohr</string>
     <string name="ballistic_coefficient">Ballistischer Koeffizient</string>
@@ -1364,9 +1362,9 @@
     <string name="show_labels">Beschriftungen anzeigen</string>
     <string name="map_tool_disclaimer">Dieses Tool beinhaltet keine eingebauten Straßenkarten, Satellitenbilder oder Wanderwegdaten. Es lädt keine Karten aus dem Internet herunter. Um einen Kartenhintergrund anzuzeigen, müssen Sie ihr eigenes Bild mithilfe des Bilderkarten-Tools importieren. Falls Sie Live- oder vorgeladene Karten brauchen, nutzen Sie stattdessen eine separate Kartenapp.</string>
     <string name="basemap">Hintergrundkarte</string>
-    <string name="load_pdf_tiles">Lade PDF teile</string>
+    <string name="load_pdf_tiles">Lade PDF Kacheln</string>
     <string name="load_pdf_tiles_summary">PDF-Karten sind schärfer, aber die Leistung wird verringert</string>
-    <string name="show_gps_accuracy">Zeige GPS-Genauigkeit</string>
+    <string name="show_gps_accuracy">GPS-Genauigkeit anzeigen</string>
     <string name="increase_exposure_at_night">Erhöhe die Blende bei Nacht</string>
     <string name="show_constellations">Konstellationen anzeigen</string>
     <string name="constellation">Konstellation</string>
@@ -1392,16 +1390,16 @@
     <string name="sleep_sound_fan">Lüfter</string>
     <string name="color_usgs">USGS</string>
     <string name="add_to_homescreen">Zum Startbildschirm hinzufügen</string>
-    <string name="hillshade">Hügelschatten</string>
+    <string name="hillshade">Hügelschattierung</string>
     <string name="battery_tip_disable_services">Dienste deaktivieren, die Sie nicht nutzen.</string>
     <string name="battery_tip_airplane_mode">Schalten Sie den Flugzeugmodus ein, um alle drahtlosen Verbindungen zu deaktivieren.</string>
-    <string name="battery_tip_wifi">Schalte das Wi-Fi aus, wenn Sie nicht in der nähe eines WLAN-Netzwerkes sind oder das Internet nicht benötigen.</string>
+    <string name="battery_tip_wifi">Schalte das Wi-Fi aus, wenn du nicht in der Nähe eines WLAN-Netzwerkes bist oder das Internet nicht benötigen.</string>
     <string name="battery_tip_bluetooth">Schalte Bluetooth aus wenn du es nicht benutzt.</string>
     <string name="battery_tip_nfc">Schalte NFC aus, wenn keine kontaktlosen Zahlungen getätigt werden.</string>
     <string name="battery_tip_location">Schalte Standortdienste aus, wenn kein GPS benötigt wird.</string>
-    <string name="battery_tip_battery_saver">Schalten Sie den Batteriesparmodus ein, um bestimmte funktionen zu begrenzen.</string>
-    <string name="battery_tip_data_saver">Schalten Sie datensparen ein, um Apps von der Nutzung mobiler Daten im Hintergrund zu beschränken.</string>
-    <string name="battery_tip_adaptive_brightness">Schalten adaptive Helligkeit ein oder dimmen den Bildschirm.</string>
+    <string name="battery_tip_battery_saver">Schalte den Batteriesparmodus ein, um bestimmte Funktionen zu begrenzen.</string>
+    <string name="battery_tip_data_saver">Schalte Datensparen ein, um Apps von der Nutzung mobiler Daten im Hintergrund zu beschränken.</string>
+    <string name="battery_tip_adaptive_brightness">Schalte die adaptive Helligkeit ein oder dimme den Bildschirm.</string>
     <string name="battery_tip_display_timeout">Bildschirm-Timeout für den Fall reduzieren, dass die Power-Taste nicht gedrückt wird. Always-On-Display ausschalten.</string>
     <string name="battery_tip_dark_theme">Dunkles Design aktivieren, wenn Gerät über OLED-Bildschirm verfügt.</string>
     <string name="battery_tip_background_apps">Hintergrundaktivität für Apps einschränken, die nicht im Hintergrund ausgeführt werden müssen.</string>
@@ -1413,7 +1411,7 @@
     <string name="data_saver">Datensparmodus</string>
     <string name="adaptive_brightness">Adaptive Helligkeit</string>
     <string name="screen_timeout">Bildschirm-Timeout</string>
-    <string name="dark_theme">Dunkeles Design</string>
+    <string name="dark_theme">Dunkles Design</string>
     <string name="restrict_app_background_activity">App-Hintergrundaktivität einschränken</string>
     <string name="system">System</string>
     <string name="battery_tip_system">Systemeinstellungen anpassen, um den Akkuverbrauch zu reduzieren.</string>
@@ -1474,7 +1472,7 @@
     <string name="available_plugins">Verfügbare Plugins</string>
     <string name="plugin_name">Plugin: %s</string>
     <string name="plugin_connect_title">Plugin verbinden?</string>
-    <string name="plugin_connect_message">Verbinden Sie %s nur wenn Sie ihm/ihr vertrauen.</string>
+    <string name="plugin_connect_message">Verbinde %s nur wenn du es vertraust.</string>
     <string name="plugin_disconnect_title">Plugin-Verbindung trennen?</string>
     <string name="plugin_disconnect_message">Verbindung mit %s trennen?</string>
     <string name="brightness">Helligkeit</string>
@@ -1508,7 +1506,7 @@
     <string name="clock_device_time_accurate">Geräteuhr ist akkurat</string>
     <plurals name="clock_device_time_slow">
         <item quantity="one">Geräteuhr geht %d Sekunde nach</item>
-        <item quantity="other">Geräteuhr geht %s Sekunden nach</item>
+        <item quantity="other">Geräteuhr geht %d Sekunden nach</item>
     </plurals>
     <plurals name="clock_device_time_fast">
         <item quantity="one">Geräteuhr geht %d Sekunde vor</item>
@@ -1519,5 +1517,7 @@
     <string name="current_temperature">Aktuelle Temperatur</string>
     <string name="pref_navigation_show_azimuth_indicator_title">Azimutindikator anzeigen</string>
     <string name="stone_format">%s st</string>
-    <string name="map_layer_tides_description">Ihre gespeicherten Gezeitentabellen und modellierte Küstengezeiten</string>
+    <string name="map_layer_tides_description">Deine gespeicherten Gezeitentabellen und modellierte Küstengezeiten</string>
+    <string name="bubble_level_angles">X: %1$s\nY: %2$s\nWinkel: %3$s</string>
+    <string name="stone">Stein</string>
 </resources>
