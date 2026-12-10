@@ -3,369 +3,237 @@ package com.kylecorry.trail_sense.tools.tides
 import androidx.test.platform.app.InstrumentationRegistry
 import com.kylecorry.andromeda.core.cache.DependencyRegistry
 import com.kylecorry.sol.math.optimization.GoldenSearchExtremaFinder
-import com.kylecorry.sol.math.statistics.Statistics
 import com.kylecorry.sol.science.oceanography.Oceanography
-import com.kylecorry.sol.science.oceanography.TidalHarmonic
-import com.kylecorry.sol.science.oceanography.TideConstituent
-import com.kylecorry.sol.science.oceanography.Tide
 import com.kylecorry.sol.science.oceanography.waterlevel.HarmonicWaterLevelCalculator
-import com.kylecorry.sol.time.Time.atEndOfDay
-import com.kylecorry.sol.time.Time.atStartOfDay
+import com.kylecorry.sol.math.statistics.Statistics
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.shared.io.FileSubsystem
 import com.kylecorry.trail_sense.tools.tides.infrastructure.model.TideModel
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Duration
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
+import java.time.LocalDateTime
 import java.time.ZonedDateTime
+import java.time.ZoneOffset
 import kotlin.math.absoluteValue
-import kotlin.math.roundToInt
 
+/**
+ * Scores the model against official high and low tides. Station fixtures are rows of: station ID, latitude, longitude,
+ * H (high) or L (low), time (UTC), and height in meters above the station's datum (blank when unknown).
+ *
+ * Time is scored per tide, matching each official tide to the closest predicted tide of the same type. Height is the
+ * model's water level at the official time, compared with the official height after removing one offset per station,
+ * because the model's zero is mean sea level while each publisher uses its own datum. Stations whose tide is under
+ * [MIN_TIMED_RANGE] meters are left out of the time scores and the relative height scores: their high and low times
+ * move by hours with centimeters of noise, and an error as a fraction of a near-zero range means nothing.
+ */
 class TideModelTest {
 
+    /**
+     * Compares the model against the high and low tide times NOAA predicts (March 15-17 of 2020, 2025 and 2030, GMT)
+     * at 70 harmonic reference stations spread across the US coasts, Alaska, Hawaii, and the Pacific. Many of the
+     * stations are in bays and estuaries, where a global model is least accurate.
+     */
+    @Test
+    fun matchesNoaaPredictions() = checkAgainstStations("noaa_tide_predictions.csv", NOAA_LIMITS)
 
     @Test
-    fun testTideModel() = runBlocking {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        DependencyRegistry.addSingleton(FileSubsystem.getInstance(context))
+    fun matchesNoaaPredictions2020() = checkAgainstStations("noaa_tide_predictions_2020.csv", NOAA_LIMITS)
 
-        val tests = listOf(
-            // Semi-diurnal tides
-            rhodeIsland to tides(
-                date(2024, 11, 25),
-                "-05:00",
-                high(3, 16),
-                low(9, 28),
-                high(15, 37),
-                low(21, 30)
-            ),
-            california to tides(
-                date(2024, 11, 25),
-                "-08:00",
-                high(5, 47),
-                low(12, 13),
-                high(17, 49),
-                low(23, 33)
-            ),
-            dublin to tides(
-                date(2024, 11, 25),
-                "+00:00",
-                low(0, 46),
-                high(7, 19),
-                low(13, 0),
-                high(19, 21)
-            ),
-            hongKong to tides(
-                date(2024, 11, 27),
-                "+08:00",
-                low(1, 12),
-                high(7, 13),
-                low(12, 24),
-                high(19, 25)
-            ),
-            panama to tides(
-                date(2024, 11, 28),
-                "-05:00",
-                high(1, 36),
-                low(8, 1),
-                high(14, 9),
-                low(20, 4)
-            ),
-            hawaii to tides(
-                date(2024, 11, 28),
-                "-10:00",
-                high(1, 52),
-                low(8, 7),
-                high(12, 48),
-                low(19, 10)
-            ),
-            fiji to tides(
-                date(2024, 11, 25),
-                "+12:00",
-                high(1, 51),
-                low(8, 6),
-                high(14, 30),
-                low(20, 45)
-            ),
-            southAfrica to tides(
-                date(2024, 11, 26),
-                "+02:00",
-                high(0, 22),
-                low(6, 13),
-                high(12, 29),
-                low(18, 54)
-            ),
-            italy to tides(
-                date(2024, 11, 28),
-                "+01:00",
-                low(1, 2),
-                high(7, 19),
-                low(13, 11),
-                high(19, 9)
-            ),
-            alaska to tides(date(2024, 11, 27), "-09:00", low(5, 30), high(11, 43), low(18, 42)),
-            india to tides(
-                date(2024, 11, 29),
-                "+05:30",
-                low(1, 17),
-                high(6, 57),
-                low(13, 6),
-                high(19, 42)
-            ),
-            brazil to tides(
-                date(2026, 12, 8),
-                "-03:00",
-                low(5, 12),
-                high(10, 57),
-                low(16, 57),
-                high(22, 47)
-            ),
-            chile to tides(
-                date(2024, 11, 30),
-                "-03:00",
-                low(4, 38),
-                high(10, 15),
-                low(15, 57),
-                high(22, 32)
-            ),
-            nigeria to tides(
-                date(2024, 11, 30),
-                "+01:00",
-                high(3, 37),
-                low(9, 54),
-                high(16, 23),
-                low(21, 55)
-            ),
-            madagascar to tides(
-                date(2024, 11, 30),
-                "+03:00",
-                low(4, 38),
-                high(11, 0),
-                low(17, 23),
-                high(23, 27)
-            ),
-            egypt to tides(
-                date(2024, 11, 30),
-                "+02:00",
-                high(5, 20),
-                low(11, 29),
-                high(17, 23),
-                low(23, 47)
-            ),
-            bulgaria to tides(
-                date(2024, 11, 30),
-                "+02:00",
-                high(2, 30),
-                low(8, 42),
-                high(13, 45),
-                low(20, 2)
-            ),
-            canada to tides(
-                date(2024, 11, 30),
-                "-05:00",
-                high(2, 24),
-                low(8, 47),
-                high(14, 50),
-                low(21, 8)
-            ),
-            greenland to tides(
-                date(2024, 11, 30),
-                "-02:00",
-                low(0, 44),
-                high(7, 9),
-                low(13, 26),
-                high(19, 17)
-            ),
-            // Mixed tides
-            russia to tides(date(2024, 11, 26), "+12:00", high(3, 35), low(11, 48)),
-            antarctica to tides(date(2024, 12, 1), "+07:00", high(2, 2), low(10, 44)),
-            indonesia to tides(
-                date(2024, 11, 26),
-                "+09:00",
-                low(4, 47),
-                high(10, 50),
-                low(16, 18),
-                high(22, 39)
-            ),
-            mexico to tides(
-                date(2024, 11, 25),
-                "-06:00",
-                low(4, 59),
-                high(11, 26),
-                low(16, 58),
-                high(22, 9)
-            ),
-            japan to tides(
-                date(2024, 11, 30),
-                "+09:00",
-                low(0, 55),
-                high(7, 21),
-                low(13, 10),
-                high(18, 47)
-            ),
-            // Diurnal tides
-            perth to tides(date(2025, 12, 3), "+08:00", low(7, 24), high(21, 37)),
-            louisiana to tides(date(2024, 11, 26), "-06:00", low(5, 2), high(19, 17)),
-            dominicanRepublic to tides(date(2024, 11, 30), "-04:00", low(0, 14), high(10, 26)),
-            // New moon
-            rhodeIsland to tides(
-                date(2024, 12, 1),
-                "-05:00",
-                low(0, 24),
-                high(7, 22),
-                low(13, 27),
-                high(19, 44)
-            ),
-            // Full moon
-            rhodeIsland to tides(
-                date(2024, 12, 15),
-                "-05:00",
-                low(0, 5),
-                high(7, 19),
-                low(13, 39),
-                high(19, 43)
-            ),
-            // First quarter
-            rhodeIsland to tides(
-                date(2024, 12, 8),
-                "-05:00",
-                high(0, 40),
-                low(6, 0),
-                high(13, 1),
-                low(18, 44)
-            ),
-            // Third quarter
-            rhodeIsland to tides(
-                date(2024, 12, 22),
-                "-05:00",
-                high(0, 46),
-                low(5, 58),
-                high(13, 0),
-                low(18, 33)
+    @Test
+    fun matchesNoaaPredictions2030() = checkAgainstStations("noaa_tide_predictions_2030.csv", NOAA_LIMITS)
+
+    /**
+     * Compares the model against official high and low tide times (March 15-17, 2025, UTC) at stations that are at
+     * least 20 km from every gauge the model was built from: NOAA subordinate stations (Pacific islands, Alaska, the
+     * Caribbean, and the Galapagos), Canadian Hydrographic Service stations (Arctic, Atlantic, and the British
+     * Columbia coast), and Norwegian Mapping Authority points along the Norwegian coast. Their publishers predict
+     * them from nearby reference stations, so they test the model's interpolation rather than its gauges. Tidal
+     * rivers (Hartford, Cambridge Narrows) and inner fjords are included even though no global model resolves them,
+     * so the limits are looser than for the NOAA reference stations. It also holds tide times from local forecasts at a
+     * variety of tide types, locations, and moon phases.
+     */
+    @Test
+    fun matchesGlobalPredictions() =
+        checkAgainstStations("global_tide_predictions.csv", GLOBAL_LIMITS)
+
+    private class Limits(
+        val timeMedian: Float,
+        val timeQuantile90: Float,
+        val within30: Float,
+        val within60: Float,
+        val timeBias: Float,
+        val badTimeStations: Float,
+        val tideCountMismatches: Float,
+        val heightMedianFraction: Float,
+        val heightQuantile90Fraction: Float,
+        val heightWithin10Percent: Float,
+        val heightQuantile90Meters: Float
+    )
+
+    private class OfficialTide(val isHigh: Boolean, val time: ZonedDateTime, val height: Float?)
+
+    private class Station(val id: String, val location: Coordinate, val tides: List<OfficialTide>) {
+        val meanRange = tides.mapNotNull { it.height }.zipWithNext { a, b -> (a - b).absoluteValue }
+            .takeIf { it.isNotEmpty() }?.average()?.toFloat()
+        val isTimed = meanRange == null || meanRange >= MIN_TIMED_RANGE
+    }
+
+    private class StationResult(
+        val station: Station,
+        val timeErrors: List<Float>,
+        val tideCountMatches: Boolean,
+        val heightErrors: List<Float>
+    )
+
+    private fun checkAgainstStations(fixture: String, limits: Limits) = runBlocking {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        DependencyRegistry.addSingleton(FileSubsystem.getInstance(instrumentation.targetContext))
+        val stations =
+            loadStations(instrumentation.context.assets.open(fixture).bufferedReader().readLines())
+
+        val results = stations.map { score(it) }
+        results.forEach {
+            println(
+                "Station ${it.station.id} ${it.station.location} range ${it.station.meanRange}: " +
+                    "time ${it.timeErrors.map { delta -> delta.toInt() }} " +
+                    "height ${it.heightErrors.map { delta -> (delta * 100).toInt() }}"
             )
+        }
+
+        val timed = results.filter { it.station.isTimed }
+        val timeErrors = timed.flatMap { it.timeErrors }
+        val missing = results.sumOf { r -> r.timeErrors.count { it == NO_PREDICTION_MINUTES } }
+        val stationBias = median(timed.map { it.timeErrors.average().toFloat() })
+        val badStations = timed.count { median(it.timeErrors.map(Float::absoluteValue)) > BAD_STATION_MINUTES }
+        val countMismatches = timed.count { !it.tideCountMatches }
+
+        val ranged = results.filter { (it.station.meanRange ?: 0f) >= MIN_TIMED_RANGE && it.heightErrors.isNotEmpty() }
+        val heightFractions = ranged.flatMap { r -> r.heightErrors.map { it.absoluteValue / r.station.meanRange!! } }
+        val heightMeters = results.flatMap { r -> r.heightErrors.map { it.absoluteValue } }
+
+        val summary = mapOf(
+            "stations" to results.size,
+            "timed stations" to timed.size,
+            "tides" to timeErrors.size,
+            "missing" to missing,
+            "time median" to median(timeErrors.map { it.absoluteValue }),
+            "time p90" to quantile(timeErrors.map { it.absoluteValue }, 0.9f),
+            "time within 30" to timeErrors.fractionWithin(30f),
+            "time within 60" to timeErrors.fractionWithin(60f),
+            "time bias" to stationBias,
+            "bad time stations" to badStations / timed.size.toFloat(),
+            "tide count mismatches" to countMismatches / timed.size.toFloat(),
+            "height median fraction" to median(heightFractions),
+            "height p90 fraction" to quantile(heightFractions, 0.9f),
+            "height within 10%" to heightFractions.fractionWithin(0.1f),
+            "height p90 meters" to quantile(heightMeters, 0.9f)
+        )
+        summary.forEach { println("Tide ${it.key}: ${it.value}") }
+
+        assertEquals("Missing predictions", 0, missing)
+        assertAtMost("time median", median(timeErrors.map { it.absoluteValue }), limits.timeMedian)
+        assertAtMost("time p90", quantile(timeErrors.map { it.absoluteValue }, 0.9f), limits.timeQuantile90)
+        assertAtLeast("time within 30", timeErrors.fractionWithin(30f), limits.within30)
+        assertAtLeast("time within 60", timeErrors.fractionWithin(60f), limits.within60)
+        assertAtMost("time bias", stationBias.absoluteValue, limits.timeBias)
+        assertAtMost("bad time stations", badStations / timed.size.toFloat(), limits.badTimeStations)
+        assertAtMost("tide count mismatches", countMismatches / timed.size.toFloat(), limits.tideCountMismatches)
+        if (heightFractions.isNotEmpty()) {
+            assertAtMost("height median fraction", median(heightFractions), limits.heightMedianFraction)
+            assertAtMost("height p90 fraction", quantile(heightFractions, 0.9f), limits.heightQuantile90Fraction)
+            assertAtLeast("height within 10%", heightFractions.fractionWithin(0.1f), limits.heightWithin10Percent)
+            assertAtMost("height p90 meters", quantile(heightMeters, 0.9f), limits.heightQuantile90Meters)
+        }
+    }
+
+    private suspend fun score(station: Station): StationResult {
+        val harmonics = TideModel.getHarmonics(station.location)?.harmonics
+        if (harmonics == null) {
+            return StationResult(station, station.tides.map { NO_PREDICTION_MINUTES }, false, emptyList())
+        }
+        val calculator = HarmonicWaterLevelCalculator(harmonics)
+        val times = station.tides.map { it.time }
+        val predicted = Oceanography.getTides(
+            calculator,
+            times.first().minusHours(12),
+            times.last().plusHours(12),
+            GoldenSearchExtremaFinder(30.0, 1.0)
         )
 
-        val errors = tests.flatMapIndexed { index, test ->
-            val harmonics = TideModel.getHarmonics(test.first)?.harmonics ?: emptyList()
-            check(index, harmonics, test.second)
+        val timeErrors = station.tides.map { official ->
+            val closest = predicted.filter { it.isHigh == official.isHigh }
+                .minByOrNull { Duration.between(it.time, official.time).abs() }
+            closest?.let { Duration.between(it.time, official.time).seconds / 60f } ?: NO_PREDICTION_MINUTES
         }
 
-        val absoluteErrors = errors.map { it.absoluteValue }
+        val window = Duration.ofMinutes(COUNT_WINDOW_MINUTES)
+        val predictedCount = predicted.count { it.time >= times.first() - window && it.time <= times.last() + window }
 
-        println("Average: ${Statistics.mean(absoluteErrors)} m")
-        println("50%: ${Statistics.quantile(absoluteErrors, 0.5f)} m")
-        println("90%: ${Statistics.quantile(absoluteErrors, 0.9f)} m")
-        println("Min: ${absoluteErrors.minOrNull()?.roundToInt()} m")
-        println("Max: ${absoluteErrors.maxOrNull()?.roundToInt()} m")
-
-        val absAverageError = Statistics.mean(absoluteErrors)
-        val abs50QuantileError = Statistics.quantile(absoluteErrors, 0.5f)
-        val abs90QuantileError = Statistics.quantile(absoluteErrors, 0.9f)
-
-        assertEquals("Average", 0f, absAverageError, 14f)
-        assertEquals("50% Quantile", 0f, abs50QuantileError, 9f)
-        assertEquals("90% Quantile", 0f, abs90QuantileError, 32f)
+        return StationResult(station, timeErrors, predictedCount == station.tides.size, heightErrors(station, calculator))
     }
 
-    private val rhodeIsland = Coordinate(41.49008, -71.312796)
-    private val louisiana = Coordinate(29.06, -90.96)
-    private val california = Coordinate(33.7833, -118.4167)
-    private val dublin = Coordinate(53.35, -6.22)
-    private val hongKong = Coordinate(22.28, 114.18)
-    private val perth = Coordinate(-31.97, 115.85)
-    private val panama = Coordinate(8.27, -82.85)
-    private val antarctica = Coordinate(-68.0, 78.5)
-    private val hawaii = Coordinate(19.73, -155.06)
-    private val fiji = Coordinate(-18.13, 178.43)
-    private val russia = Coordinate(62.38, 164.50)
-    private val indonesia = Coordinate(-3.68, 128.18)
-    private val mexico = Coordinate(22.22, -97.86)
-    private val southAfrica = Coordinate(-33.9, 18.42)
-    private val italy = Coordinate(40.86, 14.28)
-    private val alaska = Coordinate(56.30, -158.40)
-    private val india = Coordinate(13.10, 80.30)
-    private val brazil = Coordinate(-1.40, -48.49)
-    private val chile = Coordinate(-27.07, -70.83)
-    private val nigeria = Coordinate(4.30, 6.24)
-    private val madagascar = Coordinate(-22.13, 48.02)
-    private val egypt = Coordinate(27.24, 33.84)
-    private val bulgaria = Coordinate(43.22, 27.95)
-    private val japan = Coordinate(31.85, 130.22)
-    private val canada = Coordinate(55.28, -85.10)
-    private val dominicanRepublic = Coordinate(18.45, -69.61)
-    private val greenland = Coordinate(63.08, -50.68)
-
-    private fun low(hour: Int, minute: Int, add12Hours: Boolean = false): Pair<LocalTime, Boolean> {
-        return time(hour + if (add12Hours) 12 else 0, minute) to false
-    }
-
-    private fun high(
-        hour: Int,
-        minute: Int,
-        add12Hours: Boolean = false
-    ): Pair<LocalTime, Boolean> {
-        return time(hour + if (add12Hours) 12 else 0, minute) to true
-    }
-
-    private fun time(hour: Int, minute: Int): LocalTime {
-        return LocalTime.of(hour, minute)
-    }
-
-    private fun date(year: Int, month: Int, day: Int): LocalDate {
-        return LocalDate.of(year, month, day)
-    }
-
-    private fun tides(
-        date: LocalDate,
-        zoneId: String,
-        vararg tides: Pair<LocalTime, Boolean>
-    ): List<Tide> {
-        return tides.map {
-            Tide(ZonedDateTime.of(date, it.first, ZoneId.of(zoneId)), it.second)
+    /** Errors in meters, after removing the station's datum offset (the median difference). */
+    private fun heightErrors(station: Station, calculator: HarmonicWaterLevelCalculator): List<Float> {
+        if (station.tides.any { it.height == null }) {
+            return emptyList()
         }
+        val differences = station.tides.map { it.height!! - calculator.calculate(it.time) }
+        val datumOffset = median(differences)
+        return differences.map { it - datumOffset }
     }
 
-    private fun check(
-        index: Int,
-        harmonics: List<TidalHarmonic>,
-        expected: List<Tide>
-    ): List<Float> {
-        val calculator = HarmonicWaterLevelCalculator(harmonics)
-        val start = expected.first().time.atStartOfDay().minusHours(12)
-        val end = expected.first().time.atEndOfDay().plusHours(12)
-        val actual =
-            Oceanography.getTides(calculator, start, end, GoldenSearchExtremaFinder(30.0, 1.0))
-        val matchedTides = expected.map {
-            val closest = actual.minBy { actualTide ->
-                Duration.between(actualTide.time, it.time).abs()
+    private fun loadStations(lines: List<String>): List<Station> {
+        return lines.filter { it.isNotBlank() }
+            .map { it.split(",") }
+            .groupBy { it[0] }
+            .map { (id, rows) ->
+                Station(
+                    id,
+                    Coordinate(rows[0][1].toDouble(), rows[0][2].toDouble()),
+                    rows.map {
+                        OfficialTide(
+                            it[3] == "H",
+                            LocalDateTime.parse(it[4]).atZone(ZoneOffset.UTC),
+                            it.getOrNull(5)?.toFloatOrNull()
+                        )
+                    }
+                )
             }
-            closest
-        }
-
-        // Verify there are no tides between the first matched tide and the last matched tide that are not matched
-        val firstIdx = actual.indexOf(matchedTides.first())
-        for (i in firstIdx until (firstIdx + matchedTides.size)) {
-            assertEquals(index.toString(), matchedTides[i - firstIdx], actual[i])
-        }
-
-        return matchedTides.zip(expected).map {
-            check(index, it.first, it.second)
-        }
     }
 
-    private fun check(
-        index: Int,
-        actual: Tide,
-        expected: Tide
-    ): Float {
-        assertEquals(index.toString(), expected.isHigh, actual.isHigh)
-        val delta = Duration.between(actual.time, expected.time).seconds / 60f
-        assertEquals(index.toString(), 0f, delta, 64f)
-        return delta
+    private fun median(values: List<Float>) = quantile(values, 0.5f)
+
+    private fun quantile(values: List<Float>, quantile: Float) = Statistics.quantile(values, quantile)
+
+    private fun List<Float>.fractionWithin(limit: Float) = count { it.absoluteValue <= limit } / size.toFloat()
+
+    private fun assertAtMost(name: String, value: Float, limit: Float) {
+        assertTrue("$name $value exceeds $limit", value <= limit)
     }
 
+    private fun assertAtLeast(name: String, value: Float, limit: Float) {
+        assertTrue("$name $value is below $limit", value >= limit)
+    }
+
+    private companion object {
+        const val NO_PREDICTION_MINUTES = 360f
+        const val MIN_TIMED_RANGE = 0.3f
+        const val BAD_STATION_MINUTES = 30f
+        const val COUNT_WINDOW_MINUTES = 45L
+        val NOAA_LIMITS = Limits(
+            timeMedian = 5f, timeQuantile90 = 25f, within30 = 0.9f, within60 = 0.94f, timeBias = 3f,
+            badTimeStations = 0.1f, tideCountMismatches = 0.15f,
+            heightMedianFraction = 0.025f, heightQuantile90Fraction = 0.09f, heightWithin10Percent = 0.93f,
+            heightQuantile90Meters = 0.1f
+        )
+        val GLOBAL_LIMITS = Limits(
+            timeMedian = 13f, timeQuantile90 = 80f, within30 = 0.74f, within60 = 0.86f, timeBias = 6f,
+            badTimeStations = 0.2f, tideCountMismatches = 0.11f,
+            heightMedianFraction = 0.06f, heightQuantile90Fraction = 0.28f, heightWithin10Percent = 0.72f,
+            heightQuantile90Meters = 0.36f
+        )
+    }
 }
