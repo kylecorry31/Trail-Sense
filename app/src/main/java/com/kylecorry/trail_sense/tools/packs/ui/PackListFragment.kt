@@ -50,6 +50,7 @@ class PackListFragment : BoundFragment<FragmentPackListBinding>() {
             PackAction.Delete -> deletePack(pack)
             PackAction.Open -> openPack(pack.id)
             PackAction.Export -> exportPack(pack)
+            PackAction.ClearAmounts -> clearPackedAmounts(pack.id)
         }
     }
 
@@ -150,6 +151,22 @@ class PackListFragment : BoundFragment<FragmentPackListBinding>() {
 
                     withContext(Dispatchers.Main) {
                         openPack(packId)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun clearPackedAmounts(packId: Long) {
+        Alerts.dialog(
+            requireContext(),
+            getString(R.string.clear_amounts),
+            getString(R.string.action_inventory_clear_confirm)
+        ) { cancelled ->
+            if (!cancelled) {
+                inBackground {
+                    withContext(Dispatchers.IO) {
+                        packRepo.clearPackedAmounts(packId)
                     }
                 }
             }

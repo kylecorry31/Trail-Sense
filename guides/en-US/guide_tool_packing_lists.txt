@@ -91,11 +91,12 @@ To rename a packing list, do one of the following:
 Then enter a new name.
 
 ## Clear the packed amounts
-To set the packed amounts of all items to 0 without deleting the items, do the following:
+To set the packed amounts of all items in a packing list to 0 without deleting the items, do one of the following:
 
-1. Open the packing list.
-2. Tap the menu button in the top-right corner.
-3. Select **Clear amounts**.
+- On the **Packing Lists** screen, tap the menu button next to the list and select **Clear amounts**.
+- Open the packing list, tap the menu button in the top-right corner, and select **Clear amounts**.
+
+Confirm to reset the packed amounts.
 
 ## Delete a packing list
 **Warning:** Deleting a packing list permanently deletes all of the items in it.

@@ -268,6 +268,40 @@ class ToolPackingListTest : ToolTestBase(Tools.PACKING_LISTS) {
     }
 
     @Test
+    fun canClearPackedAmountsFromPackList() {
+        assumeFalse(isStagingBuild)
+        val selectedPack = "Hiking"
+        val otherPack = "Camping"
+        relaunchTool {
+            TestData.addPack(selectedPack, listOf(foodItem(2)))
+            TestData.addPack(otherPack, listOf(clothingItem(1)))
+        }
+
+        val clearAmounts = string(R.string.clear_amounts)
+
+        clickListItemMenu(selectedPack, clearAmounts)
+        hasText(string(R.string.action_inventory_clear_confirm))
+        click(string(android.R.string.cancel))
+
+        click(selectedPack, exact = true)
+        hasText(R.id.inventory_list_title, selectedPack)
+        hasText("2 / 2", exact = true)
+        TestUtils.back()
+
+        clickListItemMenu(selectedPack, clearAmounts)
+        clickOk()
+
+        click(selectedPack, exact = true)
+        hasText(R.id.inventory_list_title, selectedPack)
+        hasText("0 / 2", exact = true)
+        TestUtils.back()
+
+        click(otherPack, exact = true)
+        hasText(R.id.inventory_list_title, otherPack)
+        hasText("1 / 2", exact = true)
+    }
+
+    @Test
     fun canExportAPack() {
         openPack("Test Pack 2", foodItem(2))
 
