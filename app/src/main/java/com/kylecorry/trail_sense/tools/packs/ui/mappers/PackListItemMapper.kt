@@ -14,7 +14,8 @@ enum class PackAction {
     Copy,
     Export,
     Delete,
-    Open
+    Open,
+    ClearAmounts
 }
 
 
@@ -53,6 +54,12 @@ class PackListItemMapper(
                     actionHandler(
                         value,
                         PackAction.Delete
+                    )
+                },
+                ListMenuItem(context.getString(R.string.clear_amounts)) {
+                    actionHandler(
+                        value,
+                        PackAction.ClearAmounts
                     )
                 },
             )
