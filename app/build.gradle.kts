@@ -7,6 +7,11 @@ plugins {
     id("kotlin-parcelize")
 }
 
+val enableCompose = (findProperty("enableCompose") as? String)?.toBoolean() ?: false
+if (enableCompose) {
+    apply(plugin = "org.jetbrains.kotlin.plugin.compose")
+}
+
 android {
     namespace = "com.kylecorry.trail_sense"
     compileSdk = 37
@@ -54,6 +59,14 @@ android {
         // Support for view binding
         viewBinding = true
         buildConfig = true
+        compose = enableCompose
+    }
+    sourceSets {
+        getByName("main") {
+            val uiSrcDir = if (enableCompose) "src/composeUi/java" else "src/viewUi/java"
+            java.directories.add(uiSrcDir)
+            kotlin.directories.add(uiSrcDir)
+        }
     }
     buildTypes {
         // ------- RELEASES -------
@@ -186,6 +199,14 @@ dependencies {
     // Material
     implementation(libs.material)
     implementation(libs.flexbox)
+
+    // Compose (opt-in via -PenableCompose=true)
+    if (enableCompose) {
+        val composeBom = platform(libs.compose.bom)
+        implementation(composeBom)
+        implementation(libs.compose.ui)
+        implementation(libs.compose.material3)
+    }
 
     // Andromeda
     implementation(libs.andromeda.core)
