@@ -8,6 +8,7 @@ import com.kylecorry.sol.math.optimization.GoldenSearchExtremaFinder
 import com.kylecorry.sol.science.oceanography.Oceanography
 import com.kylecorry.sol.science.oceanography.Tide
 import com.kylecorry.sol.science.oceanography.waterlevel.AboveMeanLowerLowWaterCalculator
+import com.kylecorry.sol.science.oceanography.waterlevel.HarmonicWaterLevelCalculator
 import com.kylecorry.sol.science.oceanography.waterlevel.IWaterLevelCalculator
 import com.kylecorry.sol.science.oceanography.waterlevel.LunitidalWaterLevelCalculator
 import com.kylecorry.sol.science.oceanography.waterlevel.RuleOfTwelfthsWaterLevelCalculator
@@ -224,7 +225,11 @@ class TideTableWaterLevelCalculator(private val context: Context, private val ta
                 return@getOrPut null
             }
 
-            AboveMeanLowerLowWaterCalculator(harmonics)
+            if (table.isRelativeToMllw) {
+                AboveMeanLowerLowWaterCalculator(harmonics)
+            } else {
+                HarmonicWaterLevelCalculator(harmonics)
+            }
         }
     }
 

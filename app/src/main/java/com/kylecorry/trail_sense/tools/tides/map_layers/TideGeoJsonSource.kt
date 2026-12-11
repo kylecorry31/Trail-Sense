@@ -110,6 +110,7 @@ class TideGeoJsonSource : GeoJsonSource {
                 null,
                 estimator = TideEstimator.TideModel,
                 isEditable = false,
+                isRelativeToMllw = false,
                 location = it
             )
         }

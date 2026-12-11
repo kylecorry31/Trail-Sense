@@ -17,7 +17,8 @@ data class TideTable(
     val estimator: TideEstimator = TideEstimator.Clock,
     val lunitidalInterval: Duration? = null,
     val lunitidalIntervalIsUtc: Boolean = false,
-    val isEditable: Boolean = true
+    val isEditable: Boolean = true,
+    val isRelativeToMllw: Boolean = true
 ) : Identifiable {
 
     val principalFrequency: Float
