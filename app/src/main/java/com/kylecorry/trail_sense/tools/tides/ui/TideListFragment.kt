@@ -21,8 +21,6 @@ import com.kylecorry.trail_sense.shared.extensions.useTrigger
 import com.kylecorry.trail_sense.shared.sensors.SensorSubsystem
 import com.kylecorry.trail_sense.tools.tides.domain.TideService
 import com.kylecorry.trail_sense.tools.tides.domain.TideTable
-import com.kylecorry.trail_sense.tools.tides.domain.commands.CurrentTideTypeCommand
-import com.kylecorry.trail_sense.tools.tides.domain.commands.ToggleTideTableVisibilityCommand
 import com.kylecorry.trail_sense.tools.tides.infrastructure.persistence.TideTableRepo
 import com.kylecorry.trail_sense.tools.tides.ui.mappers.TideTableAction
 import com.kylecorry.trail_sense.tools.tides.ui.mappers.TideTableListItemMapper
@@ -42,7 +40,7 @@ class TideListFragment : TrailSenseReactiveFragment(R.layout.fragment_tide_list)
         val tideRepo = useMemo(context) { TideTableRepo.getInstance(context) }
         val prefs = useService<UserPreferences>()
         val sensors = useService<SensorSubsystem>()
-        val tideTypeCommand = useMemo(context) { CurrentTideTypeCommand(TideService(context)) }
+        val tideService = useMemo(context) { TideService(context) }
 
         val (tides, setTides) = useState(emptyList<Pair<TideTable, TideType?>>())
         val (refreshKey, triggerRefresh) = useTrigger()
@@ -65,7 +63,7 @@ class TideListFragment : TrailSenseReactiveFragment(R.layout.fragment_tide_list)
         useBackgroundEffect(
             tideRepo,
             sensors,
-            tideTypeCommand,
+            tideService,
             refreshKey,
             setTides,
             lifecycleHookTrigger.onResume()
@@ -78,7 +76,7 @@ class TideListFragment : TrailSenseReactiveFragment(R.layout.fragment_tide_list)
 
             tideTypeRunner.run(tides.mapIndexed { index, tide ->
                 {
-                    val type = tideTypeCommand.execute(tide.first)
+                    val type = tideService.getCurrentTide(tide.first)
                     synchronized(tideLock) {
                         tides = tides.toMutableList().also {
                             it[index] = tide.first to type
@@ -150,7 +148,10 @@ class TideListFragment : TrailSenseReactiveFragment(R.layout.fragment_tide_list)
 
     private fun toggleVisibility(tide: TideTable, refreshTideTables: () -> Unit) {
         inBackground {
-            ToggleTideTableVisibilityCommand(requireContext()).execute(tide)
+            onIO {
+                TideTableRepo.getInstance(requireContext())
+                    .addTideTable(tide.copy(isVisible = !tide.isVisible))
+            }
             refreshTideTables()
         }
     }

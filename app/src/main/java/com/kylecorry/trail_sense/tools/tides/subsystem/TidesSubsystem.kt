@@ -8,10 +8,11 @@ import com.kylecorry.trail_sense.tools.tides.domain.TideDetails
 import com.kylecorry.trail_sense.tools.tides.domain.TideLocationKey
 import com.kylecorry.trail_sense.tools.tides.domain.TideService
 import com.kylecorry.trail_sense.tools.tides.domain.TideTable
+import com.kylecorry.trail_sense.tools.tides.domain.TideTableSelector
 import com.kylecorry.trail_sense.tools.tides.domain.commands.CurrentTideCommand
 import com.kylecorry.trail_sense.tools.tides.domain.commands.DailyTideCommand
-import com.kylecorry.trail_sense.tools.tides.domain.loading.TideLoaderFactory
 import com.kylecorry.trail_sense.tools.tides.domain.waterlevel.TideEstimator
+import com.kylecorry.trail_sense.tools.tides.infrastructure.persistence.TideTableRepo
 import com.kylecorry.trail_sense.tools.tides.ui.DailyTideData
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -20,7 +21,6 @@ import java.time.LocalDate
 class TidesSubsystem private constructor(private val context: Context) {
 
     private val tideService = TideService(context)
-    private val tideLoaderFactory = TideLoaderFactory()
 
     private var lastTable: TideTable? = null
     private var lastLocation: Coordinate? = null
@@ -58,8 +58,11 @@ class TidesSubsystem private constructor(private val context: Context) {
     }
 
     private suspend fun getTideTable(location: Coordinate?): TideTable? {
-        val loader = tideLoaderFactory.getTideLoader(context, false, location)
-        val table = loader.getTideTable() ?: return null
+        val table = TideTableSelector.select(
+            TideTableRepo.getInstance(context).getTideTables(),
+            null,
+            location ?: LocationSubsystem.getInstance(context).location
+        ) ?: return null
 
         if (table.isEditable || location == null) {
             return table

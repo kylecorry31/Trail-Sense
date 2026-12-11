@@ -10,6 +10,7 @@ import com.kylecorry.andromeda.geojson.GeoJsonObject
 import com.kylecorry.luna.concurrency.Parallel
 import com.kylecorry.sol.science.geology.CoordinateBounds
 import com.kylecorry.sol.science.oceanography.TideType
+import com.kylecorry.sol.time.Time.toZonedDateTime
 import com.kylecorry.trail_sense.shared.extensions.point
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.MapLayerParams
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.geojson.sources.GeoJsonSource
@@ -18,10 +19,8 @@ import com.kylecorry.trail_sense.tools.beacons.domain.BeaconIcon
 import com.kylecorry.trail_sense.tools.map.infrastructure.LandModel
 import com.kylecorry.trail_sense.tools.tides.domain.TideService
 import com.kylecorry.trail_sense.tools.tides.domain.TideTable
-import com.kylecorry.trail_sense.tools.tides.domain.commands.CurrentTidePhaseCommand
-import com.kylecorry.trail_sense.tools.tides.domain.commands.CurrentTideTypeCommand
-import com.kylecorry.trail_sense.tools.tides.domain.commands.LoadAllTideTablesCommand
 import com.kylecorry.trail_sense.tools.tides.domain.waterlevel.TideEstimator
+import com.kylecorry.trail_sense.tools.tides.infrastructure.persistence.TideTableRepo
 
 import java.time.Instant
 
@@ -41,16 +40,14 @@ class TideGeoJsonSource : GeoJsonSource {
         val showPhase =
             preferences.getBoolean(SHOW_PHASE, DEFAULT_SHOW_PHASE)
 
-        val time = Instant.ofEpochMilli(params.getLong(MapLayerParams.PARAM_TIME))
+        val time = Instant.ofEpochMilli(params.getLong(MapLayerParams.PARAM_TIME)).toZonedDateTime()
         val context = DependencyRegistry.get<Context>()
         val tideService = TideService(context)
-        val tables = LoadAllTideTablesCommand(context).execute() + getNearbyTideTables(
+        val tables = TideTableRepo.getInstance(context).getTideTables() + getNearbyTideTables(
             bounds,
             zoom,
             showModeledTides
         )
-        val currentTideCommand = CurrentTideTypeCommand(tideService)
-        val tidePhaseCommand = CurrentTidePhaseCommand(tideService)
         val tides =
             tables.filter { it.location != null && it.isVisible }
 
@@ -58,7 +55,7 @@ class TideGeoJsonSource : GeoJsonSource {
             val location = table.location ?: return@map null
 
             val phase = if (showPhase) {
-                tidePhaseCommand.execute(table, time) ?: return@map null
+                tideService.getPhase(table, time) ?: return@map null
             } else {
                 null
             }
@@ -66,7 +63,7 @@ class TideGeoJsonSource : GeoJsonSource {
             val icon = if (showPhase) {
                 BeaconIcon.Arrow
             } else {
-                when (currentTideCommand.execute(table, time)) {
+                when (tideService.getCurrentTide(table, time)) {
                     TideType.High -> BeaconIcon.TideHigh
                     TideType.Low -> BeaconIcon.TideLow
                     null -> BeaconIcon.TideHalf

@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.view.View
 import androidx.core.view.isVisible
 import androidx.navigation.fragment.findNavController
-import com.kylecorry.andromeda.alerts.Alerts
 import com.kylecorry.andromeda.core.system.Resources
 import com.kylecorry.andromeda.core.ui.setCompoundDrawables
 import com.kylecorry.andromeda.fragments.useBackgroundCallback
@@ -137,17 +136,6 @@ class TidesFragment : TrailSenseReactiveFragment(R.layout.fragment_tool_tide, IN
         useEffect(loadState, setTable) {
             val result = loadState as? TideTableLoadState.Loaded ?: return@useEffect
             setTable(result.table)
-            if (result.table == null) {
-                Alerts.dialog(
-                    requireContext(),
-                    getString(R.string.no_tides),
-                    getString(R.string.calibrate_new_tide)
-                ) { cancelled ->
-                    if (!cancelled) {
-                        findNavController().navigate(R.id.action_tides_to_tideList)
-                    }
-                }
-            }
         }
 
         useEffect(tideListDate, setDisplayDate) {
