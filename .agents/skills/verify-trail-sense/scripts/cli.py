@@ -1346,6 +1346,22 @@ def cmd_perf_frames(ctx):
     return Out(data, "\n".join(f"{k}: {v}" for k, v in data.items()) or out.rstrip())
 
 
+def cmd_perf_mem(ctx):
+    """Memory summary (KB) of the running app from `dumpsys meminfo`."""
+    out = text(ctx.target.shell("dumpsys", "meminfo", ctx.package))
+    keys = ("Java Heap", "Native Heap", "Code", "Stack", "Graphics", "Private Other", "System", "TOTAL PSS",
+            "TOTAL RSS")
+    data = {}
+    for line in out.splitlines():
+        line = line.strip()
+        for k in keys:
+            if line.startswith(k + ":") and k not in data:
+                data[k] = line.split(":", 1)[1].split()[0]
+    if not data:
+        raise Failed(f"no memory info for {ctx.package}; is it running?")
+    return Out(data, "\n".join(f"{k}: {v} KB" for k, v in data.items()))
+
+
 def cmd_perf_cpu(ctx):
     """Samples the running app's CPU with simpleperf (call graphs, JIT symbols) and reports the hottest symbols."""
     a = ctx.args
@@ -1642,6 +1658,7 @@ def build_parser():
                  "          tsctl perf cpu nav-before --seconds 10 --thread main")
     pf = leaf(perf, "frames", cmd_perf_frames, ACT, "frame timing summary from dumpsys gfxinfo (--reset starts a new window)")
     pf.add_argument("--reset", action="store_true")
+    leaf(perf, "mem", cmd_perf_mem, ACT, "memory summary (KB) of the running app from dumpsys meminfo")
     pc = leaf(perf, "cpu", cmd_perf_cpu, ACT,
               "simpleperf CPU samples to captures/verify/$TSCTL_RUN/perf/NAME.{data,txt} with a hottest-symbols report")
     pc.add_argument("name", nargs="?", default="cpu")

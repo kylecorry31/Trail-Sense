@@ -26,7 +26,7 @@ $T <group> <cmd> --help   # flags for one command
 | App state | `pref`, `db` |
 | Fake the world (emulator only) | `env geo`, `env sensor set\|get\|status`, `env display`, `env doze`; `env torch` reads the torch on any device |
 | Drive and capture | `ui tap\|type\|scroll\|find\|snap\|record...`, `logs`, `notifications` |
-| Measure performance | `perf frames [--reset]`, `perf cpu NAME [--seconds N] [--thread main]` |
+| Measure performance | `perf frames [--reset]`, `perf mem`, `perf cpu NAME [--seconds N] [--thread main]` |
 | Escape hatch | `adb --` |
 
 **Global flags** (before or after the command):
@@ -249,6 +249,7 @@ Measure on a warmed-up app (drive the screen for ~30 s after an install, since t
 ```bash
 $T perf frames --reset              # start a gfxinfo window; use the app; then:
 $T perf frames                      # frames rendered, janky frames, percentiles
+$T perf mem                         # Java/native heap, graphics, total PSS (KB) from dumpsys meminfo
 $T perf cpu nav --seconds 20        # simpleperf from the newest NDK -> captures/verify/$TSCTL_RUN/perf/nav.{data,txt}
 $T perf cpu nav --thread main --children --percent-limit 1   # inclusive time on the UI thread
 ```

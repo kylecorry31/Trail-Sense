@@ -7,6 +7,7 @@ import com.kylecorry.trail_sense.tools.climate.infrastructure.cloud.HistoricMont
 import com.kylecorry.trail_sense.tools.climate.infrastructure.precipitation.HistoricMonthlyPrecipitationRepo
 import com.kylecorry.trail_sense.tools.climate.infrastructure.temperatures.HistoricMonthlyTemperatureRangeRepo
 import com.kylecorry.trail_sense.tools.climate.infrastructure.wind.HistoricMonthlyWindRepo
+import com.kylecorry.trail_sense.tools.map.infrastructure.LandModel
 import com.kylecorry.trail_sense.tools.signal_finder.infrastructure.CellTowerModel
 import com.kylecorry.trail_sense.tools.tides.infrastructure.model.TideModel
 import kotlinx.coroutines.CoroutineScope
@@ -28,6 +29,7 @@ object MemoryManager {
             AltitudeCorrection.clearCache()
             TideModel.clearCache()
             CellTowerModel.clearCache()
+            LandModel.clearCache()
             HistoricMonthlyCloudRepo.clearCache()
             HistoricMonthlyPrecipitationRepo.clearCache()
             HistoricMonthlyTemperatureRangeRepo.clearCache()

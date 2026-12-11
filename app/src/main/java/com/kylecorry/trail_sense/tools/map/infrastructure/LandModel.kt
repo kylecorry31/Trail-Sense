@@ -1,127 +1,84 @@
 package com.kylecorry.trail_sense.tools.map.infrastructure
 
-import android.content.Context
-import android.graphics.Rect
-import android.util.Size
-import androidx.core.graphics.blue
-import androidx.core.graphics.green
-import androidx.core.graphics.red
-import com.kylecorry.andromeda.bitmaps.BitmapUtils.use
-import com.kylecorry.andromeda.bitmaps.ImageRegionLoader
-import com.kylecorry.andromeda.bitmaps.operations.get
-import com.kylecorry.andromeda.bitmaps.operations.getPixels
+import android.graphics.RectF
 import com.kylecorry.luna.concurrency.onIO
-import com.kylecorry.andromeda.core.units.PixelCoordinate
-import com.kylecorry.andromeda.files.AssetFileSystem
-import com.kylecorry.sol.math.arithmetic.Arithmetic
 import com.kylecorry.sol.science.geology.CoordinateBounds
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.shared.data.AssetInputStreamable
-import com.kylecorry.trail_sense.shared.data.EncodedDataImageReader
-import com.kylecorry.trail_sense.shared.data.GeographicImageSource
-import com.kylecorry.trail_sense.shared.data.SingleImageReader
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlin.math.cos
+import kotlin.math.hypot
 
 object LandModel {
 
-    private val size = Size(3800, 1900)
-    private const val PRECISION = 4
-    private const val OFFSET = 0.5f
+    private const val SHAPES_ASSET = "land/land.bin"
+    private const val COASTAL_LOCATION_SPACING_KM = 10f
+    private const val KM_PER_DEGREE = 111.32f
 
-    private val source = GeographicImageSource(
-        EncodedDataImageReader(
-            SingleImageReader(size, AssetInputStreamable("land.webp")),
-            decoder = EncodedDataImageReader.scaledDecoder(1.0, 0.0, false),
-            maxChannels = 3,
-        ),
-        precision = PRECISION,
-        interpolationOrder = 0
-    )
+    private val lock = Mutex()
+    private var shapes: LandShapes? = null
 
-    suspend fun getCoastalLocations(
-        context: Context,
-        bounds: CoordinateBounds
-    ): List<Coordinate> = onIO {
-        val minWaterNeighbors = 1
-        val minLandNeighbors = 1
+    suspend fun getShapes(): LandShapes = onIO {
+        lock.withLock {
+            shapes ?: load().also { shapes = it }
+        }
+    }
 
-        val fileSystem = AssetFileSystem(context)
+    suspend fun clearCache() {
+        lock.withLock {
+            shapes = null
+        }
+    }
+
+    suspend fun getCoastalLocations(bounds: CoordinateBounds): List<Coordinate> = onIO {
+        val land = getShapes().land
+        val east = if (bounds.east < bounds.west) bounds.east + 360 else bounds.east
+        val area = RectF(bounds.west.toFloat(), bounds.south.toFloat(), east.toFloat(), bounds.north.toFloat())
         val coastalLocations = mutableListOf<Coordinate>()
 
-        val topLeft = source.getPixel(Coordinate(bounds.north, bounds.west))
-        val bottomRight = source.getPixel(Coordinate(bounds.south, bounds.east))
-
-        val right = if (topLeft.x > bottomRight.x) {
-            bottomRight.x + source.imageSize.width
-        } else {
-            bottomRight.x
-        }
-
-        val rect = Rect(
-            (topLeft.x.toInt() - 1),
-            (topLeft.y.toInt() - 1),
-            (right.toInt() + 1),
-            (bottomRight.y.toInt() + 1)
-        )
-
-        fileSystem.stream("land.webp").use { stream ->
-            ImageRegionLoader.decodeBitmapRegionWrapped(stream, rect, size, wrap = true)
-                .use {
-                    val pixels = getPixels()
-                    val w = width
-                    val h = height
-
-                    for (y in 1 until h - 1) {
-                        for (x in 1 until w - 1) {
-                            val color = pixels.get(x, y, w)
-                            if (!isWater(color)) {
-                                continue
-                            }
-
-                            var landNeighbors = 0
-                            var waterNeighbors = 0
-
-                            for (dy in -1..1) {
-                                for (dx in -1..1) {
-                                    if (dx == 0 && dy == 0) {
-                                        continue
-                                    }
-                                    val neighborColor = pixels.get(x + dx, y + dy, w)
-                                    if (!isWater(neighborColor)) {
-                                        landNeighbors++
-                                    } else {
-                                        waterNeighbors++
-                                    }
-                                }
-                            }
-
-                            if (landNeighbors >= minLandNeighbors && waterNeighbors >= minWaterNeighbors) {
-                                val globalX =
-                                    Arithmetic.wrap(
-                                        rect.left + x.toFloat() + OFFSET,
-                                        0f,
-                                        size.width.toFloat()
-                                    )
-                                val globalY =
-                                    (rect.top + y + OFFSET)
-                                        .coerceIn(0f, size.height.toFloat() - 1f)
-                                coastalLocations.add(
-                                    source.getLocation(
-                                        PixelCoordinate(
-                                            globalX,
-                                            globalY
-                                        )
-                                    )
-                                )
-                            }
+        // WHY: An area past the antimeridian sees the polygons on the other side of it
+        for (shift in listOf(-360f, 0f, 360f)) {
+            val shiftedArea = RectF(area).apply { offset(-shift, 0f) }
+            for (polygon in land) {
+                if (!RectF.intersects(polygon.bounds, shiftedArea)) {
+                    continue
+                }
+                for (ring in polygon.rings) {
+                    forEachCoastPoint(ring) { longitude, latitude ->
+                        if (shiftedArea.contains(longitude, latitude)) {
+                            coastalLocations.add(
+                                Coordinate(latitude.toDouble(), Coordinate.toLongitude(longitude.toDouble()))
+                            )
                         }
                     }
                 }
+            }
         }
+
         coastalLocations
     }
 
-    private fun isWater(color: Int): Boolean {
-        return color.red == 0 && color.green == 0 && color.blue == 0
+    private suspend fun load(): LandShapes {
+        val stream = checkNotNull(AssetInputStreamable(SHAPES_ASSET).getInputStream())
+        return LandShapesReader.read(stream)
     }
 
+    private inline fun forEachCoastPoint(ring: FloatArray, action: (longitude: Float, latitude: Float) -> Unit) {
+        var distanceToNext = 0f
+        for (i in ring.indices step 2) {
+            val next = (i + 2) % ring.size
+            val deltaLongitude = ring[next] - ring[i]
+            val deltaLatitude = ring[next + 1] - ring[i + 1]
+            val longitudeScale = cos(Math.toRadians(ring[i + 1].toDouble())).toFloat()
+            val length = hypot(deltaLongitude * longitudeScale, deltaLatitude) * KM_PER_DEGREE
+            var distance = distanceToNext
+            while (distance < length) {
+                val fraction = distance / length
+                action(ring[i] + deltaLongitude * fraction, ring[i + 1] + deltaLatitude * fraction)
+                distance += COASTAL_LOCATION_SPACING_KM
+            }
+            distanceToNext = distance - length
+        }
+    }
 }
