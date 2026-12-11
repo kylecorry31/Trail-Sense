@@ -283,7 +283,7 @@
     <string name="location_input_help_title">Ondersteunde locatieformaten</string>
     <string name="pref_backtrack_frequency_title">Afstand tussen routepunten</string>
     <string name="pref_backtrack_enabled_summary">Routepunten opnemen</string>
-    <string name="magnetic_field_format_precise">%s uT</string>
+    <string name="magnetic_field_format_precise">%s µT</string>
     <string name="clock_sync_time_settings">Tijdsinstellingen openen\?</string>
     <string name="clock_sync_instructions">Stel de tijd in op %s wanneer de melding binnenkomt</string>
     <string name="clock_sync_notification">Kloksynchronisatie - %s</string>
@@ -1706,4 +1706,8 @@
     <string name="tonights_forecast">Verwachting voor vanavond</string>
     <string name="weather_mostly_clear">Grotendeels helder</string>
     <string name="weather_cloudy">Bewolkt</string>
+    <string name="weather_likelihood_arrival">%1$s%2$s</string>
+    <string name="weather_monitor_off_banner">Weervoorspelling staat uit. De verwachting wordt niet bijgewerkt op de achtergrond.</string>
+    <string name="weather_readings_out_of_date">Geen drukmetingen in de laatste %s. De verwachting wordt bijgewerkt na de volgende meting.</string>
+    <string name="packed_amounts_cleared">Ingepakte bedragen gewist</string>
 </resources>

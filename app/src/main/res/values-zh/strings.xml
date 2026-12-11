@@ -400,7 +400,7 @@
     <string name="time_ago">%s 前</string>
     <string name="quality_good">好</string>
     <string name="quality_poor">差</string>
-    <string name="magnetic_field_format_precise">%s uT</string>
+    <string name="magnetic_field_format_precise">%s µT</string>
     <string name="help">求助</string>
     <string name="beam_distance">光束距离 %s</string>
     <string name="candela_format">%s cd</string>
@@ -567,20 +567,20 @@
     <string name="delete_pack">删除背包？</string>
     <string name="new_packing_list">创建背包清单</string>
     <string name="no_packing_lists">无背包清单</string>
-    <string name="percent_packed">%s 已打包</string>
+    <string name="percent_packed">%s 已装入</string>
     <string name="packing_lists">背包清单</string>
     <string name="hygiene">卫生</string>
     <string name="documents">文档</string>
     <string name="electronics">电子产品</string>
     <string name="clear_amounts">清除数量</string>
     <string name="desired_amount">期望数目</string>
-    <string name="packed_amount">装入数目</string>
-    <string name="action_inventory_clear_confirm">清除所有包装数\?</string>
+    <string name="packed_amount">装包数目</string>
+    <string name="action_inventory_clear_confirm">清除所有装包数?</string>
     <string name="weight_per_item">每件重量</string>
     <string name="pack_sort_weight_high_to_low">重量 (从高到低)</string>
     <string name="pack_sort_weight_low_to_high">重量 (从低到高)</string>
-    <string name="pack_sort_percent_high_to_low">已打包百分比 (从高到低)</string>
-    <string name="pack_sort_percent_low_to_high">已打包百分比 (从低到高)</string>
+    <string name="pack_sort_percent_high_to_low">已装包百分比 (从高到低)</string>
+    <string name="pack_sort_percent_low_to_high">已装入百分比 (从低到高)</string>
     <string name="sort">排序</string>
     <string name="current_format">%s 毫安</string>
     <string name="wgs84">WGS 84</string>
@@ -1689,4 +1689,6 @@
     <string name="tonights_forecast">今夜预测</string>
     <string name="weather_cloudy">多云</string>
     <string name="weather_mostly_clear">大部晴朗</string>
+    <string name="weather_based_on_readings">基于 %s 的读数</string>
+    <string name="packed_amounts_cleared">已清除装包数</string>
 </resources>
