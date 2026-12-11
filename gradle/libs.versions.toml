@@ -25,6 +25,8 @@ junit = "4.13.2"
 kotlinxCoroutinesAndroid = "1.11.0"
 ksp = "2.3.14"
 kotlinParcelize = "2.4.21"
+kotlinCompose = "2.4.21"
+composeBom = "2026.06.00"
 navVersion = "2.10.2"
 lifecycleVersion = "2.11.0"
 material = "1.14.0"
@@ -117,9 +119,15 @@ sol = { module = "com.github.kylecorry31:sol", version.ref = "sol" }
 work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "workRuntimeKtx" }
 preference-ktx = { module = "androidx.preference:preference-ktx", version.ref = "preferenceKtx" }
 work-testing = { module = "androidx.work:work-testing", version.ref = "workRuntimeKtx" }
+compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
+compose-ui = { module = "androidx.compose.ui:ui" }
+compose-foundation = { module = "androidx.compose.foundation:foundation" }
+compose-material3 = { module = "androidx.compose.material3:material3" }
+compose-runtime-livedata = { module = "androidx.compose.runtime:runtime-livedata" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "androidApplication" }
 detekt = { id = "dev.detekt", version.ref = "detekt" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlinParcelize" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlinCompose" }
