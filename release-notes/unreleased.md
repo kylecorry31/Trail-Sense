@@ -1,0 +1,22 @@
+- Weather: redesigned the Weather tool with a forecast card (primary and secondary condition, chance, timing, forecast timeline, and when the readings were last recorded), plus separate pressure, temperature, humidity, and clouds cards
+- Weather: new neural network forecast model, replacing the previous model (removed weather front prediction and the "pressure tides" input)
+- Weather: new conditions (mostly clear, partly cloudy, cloudy, wind, thunderstorm), and likelihood wording ("slight chance", "possible", "likely") in the forecast and notifications
+- Weather: the forecast now factors in the historic climate (cloud cover and prevailing wind) and the clouds you logged in the past 4 hours
+- Weather: storm alerts show the chance of the storm and when it may arrive
+- Weather: new forecast timeline widget
+- Weather: pressure chart duration can be changed on the card (6h, 12h, 24h, 48h) instead of in settings
+- Weather: banner to turn on the weather monitor when it is off
+- Weather: removed the "Show pressure forecast on chart" and "Pressure history" settings
+- Barometer: automatic smoothing of pressure readings (new recommended smoothing value)
+- Clouds: improved the cloud classification model
+- Climate: wind and cloud cover charts
+- Tides: new tide model (TICON) with river gauges
+- Tides: heights are now shown above mean lower low water (MLLW), matching NOAA tide tables
+- Navigation: view the elevation profile of the path you are following by tapping the elevation gain and loss
+- Navigation: ETA now uses your average walking speed
+- Navigation: performance improvements
+- Map: increased basemap resolution
+- Offline maps: fixed a crash when adding a map and leaving the screen before it finished
+- Packing lists: clear packed amounts from a list's menu on the Packing Lists screen (thanks to @Aerososec for the contribution)
+- Field guide: removed the built-in pages (pages with sightings are copied to your own pages)
+- Memory: caches are cleared when Android requests memory to be freed
