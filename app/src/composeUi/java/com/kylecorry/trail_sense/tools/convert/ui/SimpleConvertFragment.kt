@@ -1,6 +1,7 @@
 package com.kylecorry.trail_sense.tools.convert.ui
 
 import android.content.Context
+import android.content.res.Configuration
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.LayoutInflater
@@ -11,7 +12,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -27,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -64,6 +65,7 @@ import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.R as MaterialR
 import com.kylecorry.trail_sense.R
 
@@ -79,6 +81,21 @@ abstract class SimpleConvertFragment<T>(private val defaultFrom: T, private val 
     ): View {
         return ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: View) {
+                    var currentParent = v.parent
+                    while (currentParent is ViewGroup) {
+                        if (currentParent is RecyclerView) {
+                            currentParent.isFocusable = false
+                            currentParent.isFocusableInTouchMode = false
+                            break
+                        }
+                        currentParent = currentParent.parent
+                    }
+                }
+
+                override fun onViewDetachedFromWindow(v: View) = Unit
+            })
             setContent {
                 TrailSenseConvertTheme { textColorPrimary, textColorSecondary ->
                     SimpleConvertScreen(
@@ -132,9 +149,11 @@ private fun TrailSenseConvertTheme(
     content: @Composable (textColorPrimary: Color, textColorSecondary: Color) -> Unit
 ) {
     val context = LocalContext.current
-    val defaults = lightColorScheme()
-    val colorScheme = remember(context.theme) {
-        lightColorScheme(
+    val isNight = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+        Configuration.UI_MODE_NIGHT_YES
+    val defaults = if (isNight) darkColorScheme() else lightColorScheme()
+    val colorScheme = remember(context.theme, isNight) {
+        defaults.copy(
             primary = resolveThemeColor(context, androidx.appcompat.R.attr.colorPrimary, defaults.primary),
             onPrimary = resolveThemeColor(context, MaterialR.attr.colorOnPrimary, defaults.onPrimary),
             primaryContainer = resolveThemeColor(context, MaterialR.attr.colorPrimaryContainer, defaults.primaryContainer),
@@ -207,96 +226,95 @@ private fun SimpleConvertScreen(
         platformStyle = PlatformTextStyle(includeFontPadding = true)
     )
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Spacer(modifier = Modifier.height(37.5.dp))
+        Spacer(modifier = Modifier.height(37.5.dp))
 
-            OutlinedTextField(
-                value = amountText,
-                onValueChange = { amountText = it },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Decimal,
-                    imeAction = ImeAction.None
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-            )
+        OutlinedTextField(
+            value = amountText,
+            onValueChange = { amountText = it },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Decimal,
+                imeAction = ImeAction.None
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+        )
 
-            Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
-            Text(
-                text = stringResource(R.string.distance_from),
-                style = labelStyle,
-                color = textColorSecondary,
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
+        Text(
+            text = stringResource(R.string.distance_from),
+            style = labelStyle,
+            color = textColorSecondary,
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
 
-            Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
-            UnitDropdown(
-                selectedIndex = fromIndex,
-                unitNames = unitNames,
-                textColor = textColorPrimary,
-                arrowColor = textColorSecondary,
-                popupBackgroundColor = MaterialTheme.colorScheme.surface,
-                onSelected = { fromIndex = it }
-            )
+        UnitDropdown(
+            selectedIndex = fromIndex,
+            unitNames = unitNames,
+            textColor = textColorPrimary,
+            arrowColor = textColorSecondary,
+            popupBackgroundColor = MaterialTheme.colorScheme.surface,
+            onSelected = { fromIndex = it }
+        )
 
-            Box(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Spacer(modifier = Modifier.height(8.dp))
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Spacer(modifier = Modifier.height(8.dp))
 
-                    Text(
-                        text = stringResource(R.string.distance_to),
-                        style = labelStyle,
-                        color = textColorSecondary,
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    )
+                Text(
+                    text = stringResource(R.string.distance_to),
+                    style = labelStyle,
+                    color = textColorSecondary,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
-                    UnitDropdown(
-                        selectedIndex = toIndex,
-                        unitNames = unitNames,
-                        textColor = textColorPrimary,
-                        arrowColor = textColorSecondary,
-                        popupBackgroundColor = MaterialTheme.colorScheme.surface,
-                        onSelected = { toIndex = it }
-                    )
-                }
-
-                IconButton(
-                    onClick = {
-                        val previousFrom = fromIndex
-                        fromIndex = toIndex
-                        toIndex = previousFrom
-                    },
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .size(width = 48.dp, height = 44.dp)
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_import_export),
-                        contentDescription = null,
-                        tint = textColorSecondary
-                    )
-                }
+                UnitDropdown(
+                    selectedIndex = toIndex,
+                    unitNames = unitNames,
+                    textColor = textColorPrimary,
+                    arrowColor = textColorSecondary,
+                    popupBackgroundColor = MaterialTheme.colorScheme.surface,
+                    onSelected = { toIndex = it }
+                )
             }
 
-            Spacer(modifier = Modifier.height(30.dp))
-
-            Text(
-                text = result,
-                style = resultStyle,
-                color = textColorSecondary,
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
+            IconButton(
+                onClick = {
+                    val previousFrom = fromIndex
+                    fromIndex = toIndex
+                    toIndex = previousFrom
+                },
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .size(width = 48.dp, height = 44.dp)
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_import_export),
+                    contentDescription = null,
+                    tint = textColorSecondary
+                )
+            }
         }
+
+        Spacer(modifier = Modifier.height(30.dp))
+
+        Text(
+            text = result,
+            style = resultStyle,
+            color = textColorSecondary,
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
     }
 }
 
