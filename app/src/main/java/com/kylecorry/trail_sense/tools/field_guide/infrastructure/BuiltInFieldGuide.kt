@@ -6,6 +6,7 @@ import com.kylecorry.andromeda.json.JsonConvert
 import com.kylecorry.luna.hooks.Hooks
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.ProguardIgnore
+import com.kylecorry.trail_sense.shared.io.FileSubsystem
 import com.kylecorry.trail_sense.shared.text.TextUtils
 import com.kylecorry.trail_sense.tools.field_guide.domain.FieldGuidePage
 import com.kylecorry.trail_sense.tools.field_guide.domain.FieldGuidePageTag
@@ -37,12 +38,6 @@ object BuiltInFieldGuide {
             ?.let { loadPage(context, it, -id.toInt() - 1) }
     }
 
-    fun getFieldGuide(context: Context): List<FieldGuidePage> {
-        return getPages(context).mapIndexed { index, page ->
-            loadPage(context, page, index)
-        }
-    }
-
     @SuppressLint("DiscouragedApi")
     private fun loadPage(
         context: Context,
@@ -58,10 +53,9 @@ object BuiltInFieldGuide {
             id = -(index.toLong() + 1),
             name = name,
             scientificName = page.scientificName,
-            images = listOf("android-assets://${page.image}"),
+            images = listOf("${FileSubsystem.SCHEME_ASSETS}${page.image}"),
             directTags = page.tags.map { FieldGuidePageTag.valueOf(it.split("_").last()) },
-            notes = notes,
-            isBuiltIn = true
+            notes = notes
         )
     }
 }

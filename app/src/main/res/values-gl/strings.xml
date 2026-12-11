@@ -1460,8 +1460,6 @@
     </plurals>
     <string name="scientific_name">Nome científico</string>
     <string name="field_guide_name_display">Nome amosado</string>
-    <string name="built_in_pages">Páxinas integradas</string>
-    <string name="hide_field_guide_page_message">%1$s\n\nPodes voltar amosar esta páxina nos axustes da Guía de campo.</string>
     <string name="common_name">Nome común</string>
     <string name="both_names">Ambos os nomes</string>
     <string name="clock_source_device">Hora do dispositivo</string>

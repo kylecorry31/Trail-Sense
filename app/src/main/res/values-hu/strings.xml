@@ -1341,8 +1341,6 @@
     <string name="brightness">Fényerő</string>
     <string name="scientific_name">Tudományos név</string>
     <string name="field_guide_name_display">Kijelzett név</string>
-    <string name="built_in_pages">Beépített lapok</string>
-    <string name="hide_field_guide_page_message">%1$s\n\nKikapcsolhatod ennek a lapnak az elrejtését a Terepi Útmutató beállításaiban.</string>
     <string name="common_name">Hétköznapi név</string>
     <string name="both_names">Mindkét név</string>
     <string name="recording">Felvétel</string>

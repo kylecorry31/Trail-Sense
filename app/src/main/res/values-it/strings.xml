@@ -1230,8 +1230,6 @@
     <string name="feature_layer">Livello di elementi</string>
     <string name="overlay_layer">Livello sovrapposto</string>
     <string name="plugin_connect_message">Connettiti solo a %s di cui ti fidi.</string>
-    <string name="built_in_pages">Pagine integrate</string>
-    <string name="hide_field_guide_page_message">%1$s\n\nPuoi visualizzare questa pagina nelle impostazioni della Guida sul campo.</string>
     <string name="pref_ruler_flip_direction_title">Invertire la direzione del righello</string>
     <string name="pref_nearby_linear_only_title">Mostra solo i beacon vicini sulla bussola lineare</string>
     <string name="pref_navigation_draw_compass_dial_bezel_title">Mostra la lunetta del quadrante della bussola</string>

@@ -1531,8 +1531,6 @@
     <string name="map_layer_hillshade_description">地形陰影以視覺化海拔變化</string>
     <string name="scientific_name">學名</string>
     <string name="field_guide_name_display">名稱顯示</string>
-    <string name="built_in_pages">內建頁面</string>
-    <string name="hide_field_guide_page_message">%1$s\n\n你可以在野外指南設定中取消隱藏此頁面。</string>
     <string name="common_name">通用名稱</string>
     <string name="both_names">兩種名稱</string>
     <string name="clock_device_time_accurate">裝置時鐘準確</string>

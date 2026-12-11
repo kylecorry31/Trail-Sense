@@ -24,14 +24,18 @@ import com.kylecorry.trail_sense.test_utils.TestUtils
 import com.kylecorry.trail_sense.test_utils.TestUtils.back
 import com.kylecorry.trail_sense.test_utils.TestUtils.backIfPossible
 import com.kylecorry.trail_sense.test_utils.TestUtils.clickListItemMenu
+import com.kylecorry.trail_sense.test_utils.TestUtils.context
 import com.kylecorry.trail_sense.test_utils.TestUtils.pickDate
 import com.kylecorry.trail_sense.test_utils.TestUtils.pickTime
 import com.kylecorry.trail_sense.test_utils.TestUtils.waitFor
 import com.kylecorry.trail_sense.test_utils.ToolTestBase
 import com.kylecorry.trail_sense.tools.field_guide.domain.FieldGuidePageTag
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
+import java.io.File
 import java.time.LocalDateTime
 import java.time.ZoneId
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeFalse
 import org.junit.Test
 
@@ -51,43 +55,50 @@ class ToolFieldGuideTest : ToolTestBase(Tools.FIELD_GUIDE) {
     }
 
     @Test
-    fun canBrowseSearchAndHideBuiltInPages() {
+    fun convertsBuiltInPagesWithSightingsToUserPages() {
+        assumeFalse(isStagingBuild)
+        relaunchTool {
+            TestData.addFieldGuideSighting(BUILT_IN_SQUIRREL_ID, notes = "Squirrel sighting")
+            TestData.addFieldGuideSighting(BUILT_IN_CLAM_ID, notes = "Clam sighting 1")
+            TestData.addFieldGuideSighting(BUILT_IN_CLAM_ID, notes = "Clam sighting 2")
+        }
         clickOk()
 
-        for (category in listOf("Plant", "Other")) {
-            scrollUntil {
-                hasText(category)
-            }
-        }
+        val pages = TestData.getFieldGuidePages()
+        assertEquals(listOf("Clam", "Squirrel"), pages.map { it.name }.sorted())
+        assertEquals(listOf(2, 1), pages.sortedBy { it.name }.map { it.sightings.size })
+        assertTrue(pages.all { it.id > 0 })
+        assertTrue(pages.all { page -> page.images.single().startsWith("field_guide/") })
+        assertTrue(pages.all { page -> File(context.filesDir, page.images.single()).exists() })
 
-        scrollToStart(R.id.list)
-        click("Animal")
-        hasText("Ant")
+        input(R.id.search, "Rabbit")
+        hasText("No pages")
+
+        input(R.id.search, "Mammal")
+        hasText("Squirrel")
+        doesNotHaveText("Clam", waitForTime = 0)
+
+        input(R.id.search, "shoreline")
         hasText("Clam")
+        doesNotHaveText("Squirrel", waitForTime = 0)
+        backIfPossible()
 
-        click("Ant")
-        hasText(R.id.field_guide_page_title, "Ant")
-        hasText("A small insect")
+        click("Animal")
+        hasText("Clam")
+        hasText("Squirrel")
+        doesNotHaveText("Rabbit", waitForTime = 0)
+
+        click("Squirrel")
+        hasText(R.id.field_guide_page_title, "Squirrel")
         scrollUntil {
             hasText("Grassland")
         }
+        click("Sightings (1)")
+        hasText("Squirrel sighting")
         back()
 
-        backIfPossible()
-        input(R.id.search, "Rabbit")
-        hasText("Rabbit")
-
-        input(R.id.search, "Insect")
-        hasText("Ant")
-
-        backIfPossible()
-        hasText("Plant")
-
-        click("Animal")
-        hasText("Ant")
-        clickListItemMenu("Hide")
-        clickOk()
-        doesNotHaveText("Ant")
+        clickRightToolbarButton(R.id.field_guide_page_title)
+        hasText(R.id.name, "Squirrel")
     }
 
     @Test
@@ -258,6 +269,10 @@ class ToolFieldGuideTest : ToolTestBase(Tools.FIELD_GUIDE) {
 
     @Test
     fun canLogAndEditSightings() {
+        assumeFalse(isStagingBuild)
+        relaunchTool {
+            TestData.addFieldGuidePage("Ant", listOf(FieldGuidePageTag.Insect))
+        }
         clickOk()
 
         click("Animal")
@@ -315,7 +330,7 @@ class ToolFieldGuideTest : ToolTestBase(Tools.FIELD_GUIDE) {
         assumeFalse(isStagingBuild)
         relaunchTool {
             TestData.addFieldGuideSighting(
-                TestData.builtInFieldGuidePageId("Ant"),
+                TestData.addFieldGuidePage("Ant", listOf(FieldGuidePageTag.Insect)),
                 time = LocalDateTime.of(2025, 1, 1, 6, 0).atZone(ZoneId.systemDefault()).toInstant(),
                 location = Coordinate(42.0, 72.0),
                 altitudeMeters = 30.48f,
@@ -363,5 +378,10 @@ class ToolFieldGuideTest : ToolTestBase(Tools.FIELD_GUIDE) {
         hasText("No sightings")
         back()
         hasText("Sightings (0)")
+    }
+
+    companion object {
+        private const val BUILT_IN_SQUIRREL_ID = -1L
+        private const val BUILT_IN_CLAM_ID = -7L
     }
 }

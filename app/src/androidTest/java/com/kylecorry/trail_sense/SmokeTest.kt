@@ -65,7 +65,6 @@ class SmokeTest {
         Tools.OFFLINE_MAPS to ::smokeTestPhotoMaps,
         Tools.CLOUDS to ::smokeTestClouds,
         Tools.SURVIVAL_GUIDE to ::smokeTestSurvivalGuide,
-        Tools.FIELD_GUIDE to ::smokeTestFieldGuide,
         Tools.USER_GUIDE to ::smokeTestUserGuide,
         Tools.BEACONS to ::smokeTestBeacons
     )
@@ -179,15 +178,6 @@ class SmokeTest {
         clickOk()
         click("Overview")
         scrollUntil { click("Be prepared") }
-        back()
-    }
-
-    private fun smokeTestFieldGuide() {
-        clickOk()
-        click("Animal")
-        click("Ant")
-        hasText("A small insect")
-        back()
         back()
     }
 

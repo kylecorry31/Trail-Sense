@@ -32,7 +32,6 @@ data class FieldGuidePageEntity(
                 FieldGuidePageTag.entries.withId(id)
             },
             notes = notes,
-            isBuiltIn = false,
             sightings = emptyList(),
             importId = importId
         )

@@ -1523,8 +1523,6 @@
     <string name="brightness">Kecerahan</string>
     <string name="scientific_name">Nama ilmiah</string>
     <string name="field_guide_name_display">Tampilan nama</string>
-    <string name="built_in_pages">Halaman bawaan</string>
-    <string name="hide_field_guide_page_message">%1$s\n\nAnda dapat menampilkan kembali halaman ini di pengaturan Panduan Lapangan.</string>
     <string name="common_name">Nama umum</string>
     <string name="both_names">Kedua nama</string>
     <string name="clock_source_gps">Waktu GPS</string>

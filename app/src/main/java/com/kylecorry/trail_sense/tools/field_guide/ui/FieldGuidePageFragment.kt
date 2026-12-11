@@ -92,7 +92,7 @@ class FieldGuidePageFragment : TrailSenseReactiveFragment(R.layout.fragment_fiel
         }
 
         useEffect(page, titleView, notesView, tagsView, navController, fieldGuideFormatter) {
-            titleView.rightButton.isVisible = page?.isBuiltIn == false
+            titleView.rightButton.isVisible = page != null
             titleView.rightButton.setOnClickListener {
                 navController.navigate(
                     R.id.createFieldGuidePageFragment,

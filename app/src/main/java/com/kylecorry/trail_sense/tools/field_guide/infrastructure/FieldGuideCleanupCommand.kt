@@ -12,7 +12,7 @@ class FieldGuideCleanupCommand(context: Context) : CoroutineCommand {
 
 
     override suspend fun execute() = onIO {
-        val pages = repo.getAllPages().filter { !it.isBuiltIn }
+        val pages = repo.getAllPages()
         val allFiles = files.list("field_guide").map { "field_guide/${it.name}" }
 
         val existingFiles = pages.flatMap { it.images }

@@ -264,7 +264,7 @@ object TestData {
         )
     }
 
-    fun builtInFieldGuidePageId(name: String): Long = runBlocking {
-        FieldGuideRepo.getInstance(context).getAllPages().first { it.isBuiltIn && it.name == name }.id
+    fun getFieldGuidePages(): List<FieldGuidePage> = runBlocking {
+        FieldGuideRepo.getInstance(context).getAllPages()
     }
 }

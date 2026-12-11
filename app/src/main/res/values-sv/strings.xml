@@ -241,8 +241,6 @@
     </plurals>
     <string name="scientific_name">Vetenskapligt namn</string>
     <string name="field_guide_name_display">Namnvisning</string>
-    <string name="built_in_pages">Inbyggda sidor</string>
-    <string name="hide_field_guide_page_message">%1$s\n\nDu kan visa sidan igen i inställningarna för fälthandboken.</string>
     <string name="common_name">Trivialnamn</string>
     <string name="both_names">Båda namnen</string>
     <string name="stop">Stoppa</string>

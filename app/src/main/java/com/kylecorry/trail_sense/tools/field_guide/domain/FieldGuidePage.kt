@@ -10,8 +10,6 @@ data class FieldGuidePage(
     val images: List<String> = emptyList(),
     val directTags: List<FieldGuidePageTag> = emptyList(),
     val notes: String? = null,
-    val isBuiltIn: Boolean = false,
-    val isHidden: Boolean = false,
     val sightings: List<Sighting> = emptyList(),
     val importId: Long? = null
 ) : Identifiable {

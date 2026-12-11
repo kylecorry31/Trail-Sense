@@ -16,6 +16,12 @@ interface FieldGuideSightingDao {
     @Query("SELECT * FROM field_guide_sightings")
     suspend fun getAllSightings(): List<FieldGuideSightingEntity>
 
+    @Query("SELECT DISTINCT field_guide_page_id FROM field_guide_sightings WHERE field_guide_page_id < 0")
+    suspend fun getBuiltInPageIds(): List<Long>
+
+    @Query("UPDATE field_guide_sightings SET field_guide_page_id = :toPageId WHERE field_guide_page_id = :fromPageId")
+    suspend fun moveSightings(fromPageId: Long, toPageId: Long)
+
     @Delete
     suspend fun delete(sighting: FieldGuideSightingEntity)
 

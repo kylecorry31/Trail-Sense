@@ -31,6 +31,7 @@ import com.kylecorry.trail_sense.shared.sensors.gps.modules.GPSCacheData
 import com.kylecorry.trail_sense.shared.sensors.providers.CompassProvider
 import com.kylecorry.trail_sense.tools.astronomy.infrastructure.AstronomyDailyWorker
 import com.kylecorry.trail_sense.tools.beacons.map_layers.BeaconGeoJsonSource
+import com.kylecorry.trail_sense.tools.field_guide.infrastructure.BuiltInFieldGuidePageMigrationWorker
 import com.kylecorry.trail_sense.tools.map.MapToolRegistration
 import com.kylecorry.trail_sense.tools.map.map_layers.BaseMapTileSource
 import com.kylecorry.trail_sense.tools.map.map_layers.MyLocationGeoJsonSource
@@ -111,7 +112,7 @@ class PreferenceMigrator private constructor() {
         internal const val LEGACY_LAST_VERTICAL_ACCURACY = "last_vertical_accuracy"
         internal const val LEGACY_AUTO_LOCATION = "pref_auto_location"
 
-        internal const val version = 42
+        internal const val version = 43
         internal val migrations = listOf(
             PreferenceMigration(0, 1) { _, prefs ->
                 if (prefs.contains("pref_enable_experimental")) {
@@ -651,6 +652,12 @@ class PreferenceMigrator private constructor() {
                 // WHY: The pressure chart no longer offers 4 hours, so the closest option replaces it
                 if (prefs.getString(key) == "4") {
                     prefs.putString(key, "6")
+                }
+            },
+            PreferenceMigration(42, 43) { context, prefs ->
+                prefs.remove("pref_field_guide_hidden_pages")
+                if (AppState.isReturningUser) {
+                    BuiltInFieldGuidePageMigrationWorker.start(context)
                 }
             }
         )

@@ -19,8 +19,7 @@ import com.kylecorry.trail_sense.tools.field_guide.domain.FieldGuidePage
 enum class FieldGuidePageListItemActionType {
     View,
     Edit,
-    Delete,
-    Hide
+    Delete
 }
 
 class FieldGuidePageListItemMapper(
@@ -48,27 +47,12 @@ class FieldGuidePageListItemMapper(
                 scaleType = ImageView.ScaleType.CENTER_CROP,
                 clearOnPause = true
             ),
-            menu = if (showMenu) listOfNotNull(
-                if (!value.isBuiltIn) ListMenuItem(context.getString(R.string.edit)) {
-                    action(
-                        FieldGuidePageListItemActionType.Edit,
-                        value
-                    )
-                } else null,
-                if (!value.isBuiltIn) {
-                    ListMenuItem(context.getString(R.string.delete)) {
-                        action(
-                            FieldGuidePageListItemActionType.Delete,
-                            value
-                        )
-                    }
-                } else {
-                    ListMenuItem(context.getString(R.string.hide)) {
-                        action(
-                            FieldGuidePageListItemActionType.Hide,
-                            value
-                        )
-                    }
+            menu = if (showMenu) listOf(
+                ListMenuItem(context.getString(R.string.edit)) {
+                    action(FieldGuidePageListItemActionType.Edit, value)
+                },
+                ListMenuItem(context.getString(R.string.delete)) {
+                    action(FieldGuidePageListItemActionType.Delete, value)
                 }
             ) else emptyList()
         ) {

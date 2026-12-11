@@ -1586,8 +1586,6 @@
     <string name="until_sunset">直到日落</string>
     <string name="scientific_name">学名</string>
     <string name="field_guide_name_display">名称显示</string>
-    <string name="built_in_pages">内置页面</string>
-    <string name="hide_field_guide_page_message">%1$s\n\n可以在野外图鉴设置中取消隐藏此页面。</string>
     <string name="common_name">通用名</string>
     <string name="both_names">两种名称</string>
     <string name="pref_large_tile_cache_title">地图图块使用更多缓存</string>
