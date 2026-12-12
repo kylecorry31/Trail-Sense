@@ -8,6 +8,7 @@ import com.kylecorry.andromeda.background.services.ForegroundInfo
 import com.kylecorry.andromeda.core.cache.DependencyRegistry
 import com.kylecorry.luna.time.CoroutineTimer
 import com.kylecorry.andromeda.notify.Notify
+import com.kylecorry.andromeda.preferences.IPreferences
 import com.kylecorry.andromeda.sound.ISoundPlayer
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.main.getAppService
@@ -17,6 +18,7 @@ import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
 import com.kylecorry.trail_sense.shared.withId
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import com.kylecorry.trail_sense.tools.whitenoise.WhiteNoiseToolRegistration
+import com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams.MixedSampleStream
 import java.time.Duration
 import java.time.Instant
 
@@ -37,17 +39,27 @@ class WhiteNoiseService : AndromedaService() {
             Tools.broadcast(WhiteNoiseToolRegistration.BROADCAST_PLAYBACK_STATE_CHANGED)
             val stopAt = cache.getInstant(CACHE_KEY_OFF_TIME)
             if (stopAt != null && Instant.now() < stopAt) {
+                offTimer.stop()
                 offTimer.once(Duration.between(Instant.now(), stopAt))
             }
 
-            val soundId = cache.getLong(CACHE_KEY_SLEEP_SOUND_ID) ?: SleepSound.PinkNoise.id
-            val sound = SleepSound.entries.withId(soundId) ?: SleepSound.PinkNoise
-
             soundPlayer?.fadeOff(true)
-            soundPlayer = SleepSoundFactory().getSleepSound(sound)
+            soundPlayer = createSoundPlayer()
             soundPlayer?.fadeOn()
             START_STICKY
         }
+    }
+
+    private fun createSoundPlayer(): ISoundPlayer {
+        val sounds = getSelectedSounds(cache)
+        val stream = SleepSoundFactory().getSleepSounds(
+            sounds,
+            getVolumes(cache, sounds),
+            getOverallVolume(cache)
+        )
+        mix = stream
+        mixedSounds = sounds
+        return SampleStreamSoundPlayer(stream)
     }
 
     override fun getForegroundInfo(): ForegroundInfo {
@@ -67,6 +79,7 @@ class WhiteNoiseService : AndromedaService() {
         getAppService<Logger>().info(TAG, "Stopped")
         offTimer.stop()
         isRunning = false
+        mix = null
         soundPlayer?.fadeOff(true)
         stopService(true)
         clearSleepTimer(this)
@@ -81,10 +94,67 @@ class WhiteNoiseService : AndromedaService() {
         const val NOTIFICATION_CHANNEL_ID = "white_noise"
         const val CACHE_KEY_OFF_TIME = "cache_white_noise_off_at"
 
-        const val CACHE_KEY_SLEEP_SOUND_ID = "cache_sleep_sound_id"
+        private const val CACHE_KEY_SLEEP_SOUND_IDS = "cache_sleep_sound_ids"
+
+        fun getSelectedSounds(cache: IPreferences): List<SleepSound> {
+            return cache.getString(CACHE_KEY_SLEEP_SOUND_IDS)
+                .orEmpty()
+                .split(",")
+                .mapNotNull { id -> id.toLongOrNull()?.let { SleepSound.entries.withId(it) } }
+                .ifEmpty { listOf(SleepSound.PinkNoise) }
+        }
+
+        fun setSelectedSounds(cache: IPreferences, sounds: List<SleepSound>) {
+            cache.putString(CACHE_KEY_SLEEP_SOUND_IDS, sounds.joinToString(",") { it.id.toString() })
+        }
 
         var isRunning = false
             private set
+
+        private const val CACHE_KEY_VOLUME_PREFIX = "cache_sleep_sound_volume_"
+        const val DEFAULT_VOLUME = 0.5f
+        private const val CACHE_KEY_OVERALL_VOLUME = "cache_white_noise_volume"
+        private const val DEFAULT_OVERALL_VOLUME = 1f
+
+        private var mix: MixedSampleStream? = null
+        private var mixedSounds: List<SleepSound> = emptyList()
+
+        fun getVolume(cache: IPreferences, sound: SleepSound): Float {
+            return cache.getFloat(CACHE_KEY_VOLUME_PREFIX + sound.id) ?: DEFAULT_VOLUME
+        }
+
+        fun setVolume(cache: IPreferences, sound: SleepSound, volume: Float) {
+            cache.putFloat(CACHE_KEY_VOLUME_PREFIX + sound.id, volume)
+            updateGains(cache)
+        }
+
+        fun getOverallVolume(cache: IPreferences): Float {
+            return cache.getFloat(CACHE_KEY_OVERALL_VOLUME) ?: DEFAULT_OVERALL_VOLUME
+        }
+
+        fun setOverallVolume(cache: IPreferences, volume: Float) {
+            cache.putFloat(CACHE_KEY_OVERALL_VOLUME, volume)
+            updateGains(cache)
+        }
+
+        private fun updateGains(cache: IPreferences) {
+            mix?.setGains(
+                SleepSoundFactory().getGains(
+                    mixedSounds,
+                    getVolumes(cache, mixedSounds),
+                    getOverallVolume(cache)
+                )
+            )
+        }
+
+        private fun getVolumes(cache: IPreferences, sounds: List<SleepSound>): List<Float> {
+            // WHY: A sound playing alone has no slider of its own, so a volume set for a mix must not apply
+            return if (sounds.size == 1) {
+                listOf(DEFAULT_VOLUME)
+            } else {
+                sounds.map { getVolume(cache, it) }
+            }
+        }
 
         fun intent(context: Context): Intent {
             return Intent(context, WhiteNoiseService::class.java)
@@ -103,7 +173,7 @@ class WhiteNoiseService : AndromedaService() {
             }
 
             if (sleepSound != null) {
-                cache.putLong(CACHE_KEY_SLEEP_SOUND_ID, sleepSound.id)
+                setSelectedSounds(cache, listOf(sleepSound))
             }
             start(context)
         }

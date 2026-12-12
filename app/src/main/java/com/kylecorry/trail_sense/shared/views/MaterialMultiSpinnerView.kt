@@ -69,9 +69,11 @@ class MaterialMultiSpinnerView(context: Context, attrs: AttributeSet?) :
         this.descriptions = descriptions
     }
 
-    fun setSelection(positions: List<Int>) {
+    fun setSelection(positions: List<Int>, notify: Boolean = true) {
         selectedItemPositions = positions
-        listener?.invoke(positions)
+        if (notify) {
+            listener?.invoke(positions)
+        }
         val names = positions.mapNotNull { items.getOrNull(it) }
         edittext.setText(names.joinToString(", "))
     }

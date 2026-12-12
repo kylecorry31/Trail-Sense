@@ -1,125 +1,112 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
-import com.kylecorry.andromeda.sound.stream.AudioStream
-import com.kylecorry.andromeda.sound.stream.PrecomputedAudioStream
-import com.kylecorry.andromeda.sound.stream.SineWaveAudioStream
-import com.kylecorry.andromeda.sound.stream.SumAudioStream
-import com.kylecorry.sol.math.interpolation.Interpolation
 import kotlin.math.PI
+import kotlin.math.pow
+import kotlin.math.sin
+import kotlin.random.Random
 
-class CricketsAudioStream(private val includeNearbyCricket: Boolean = true) : AudioStream {
+class CricketsAudioStream(seed: Int = 0) : StereoSampleStream() {
 
-    private val brownNoise = BrownNoiseAudioStream()
-    private val whiteNoise1 =
-        PrecomputedAudioStream(
-            BandedNoiseAudioStream(1800.0, 2500.0, numOscillators = 50),
-            TOTAL_CHIRP_DURATION,
-            0.05
-        )
-    private val whiteNoise2 =
-        PrecomputedAudioStream(
-            BandedNoiseAudioStream(3800.0, 5800.0, numOscillators = 50),
-            TOTAL_CHIRP_DURATION,
-            0.05
-        )
-    private val cricketChirpSound = PrecomputedAudioStream(
-        BandedNoiseAudioStream(
-            4200.0,
-            5000.0,
-            numOscillators = 10,
-            evenDistribution = true
-        ) { frequency, _ ->
-            val normFrequency = Interpolation.norm(frequency, 4200.0, 5000.0)
-            BandedNoiseAudioStream.Oscillator(
-                normFrequency,
-                frequency,
-                (1 - normFrequency) * 2 * PI
-            )
-        }, IMPULSE_DURATION,
-        0.0
-    )
-    private val chirpFade = SineWaveAudioStream(0.5)
+    private val random = Random(seed + 5)
+    private val swell = SmoothRandom(random, 4f, 10f)
 
-    private val backgroundNoise = SumAudioStream(
-        0.7f to whiteNoise1,
-        0.29f to whiteNoise2,
-        0.01f to brownNoise
+    private val near = Cricket(position = 0.4f, pitch = 1f, nearness = 1f, delaySeconds = 0f)
+    private val far = arrayOf(
+        Cricket(position = 0.8f, pitch = 0.94f, nearness = 0.3f, delaySeconds = 0.42f),
+        Cricket(position = 0.175f, pitch = 1.06f, nearness = 0.22f, delaySeconds = 0.33f),
+        Cricket(position = 0.625f, pitch = 0.9f, nearness = 0.18f, delaySeconds = 0.52f)
     )
 
-    private var t = 0.0
+    private var frame = 0
+    private var cycleFrames = 0
+    private var nearVolume = 0f
+    private var visitor = 0
+    private var visitorVolume = 0f
+    private var visitSeconds = 0f
+    private var secondsIntoVisit = 0f
 
-    private suspend fun getChirp(
-        t: Double,
-        sampleRate: Int,
-        startGapDuration: Double = 0.0,
-        endGapDuration: Double = 0.5
-    ): Double {
-        var currentCycleT = t % (
-                NUM_PULSES * (IMPULSE_DURATION + IMPULSE_GAP_DURATION)
-                        + endGapDuration
-                        + startGapDuration
-                )
-        if (currentCycleT < startGapDuration) {
-            return 0.0
+    override fun nextFrame(sampleRate: Int) {
+        if (frame >= cycleFrames) {
+            startCycle(sampleRate)
         }
-        currentCycleT -= startGapDuration
-        if (currentCycleT % (IMPULSE_DURATION + IMPULSE_GAP_DURATION) > IMPULSE_DURATION) {
-            return 0.0
-        }
-        if (currentCycleT > NUM_PULSES * (IMPULSE_DURATION + IMPULSE_GAP_DURATION)) {
-            return 0.0
-        }
-        val newT = (currentCycleT % (IMPULSE_DURATION + IMPULSE_GAP_DURATION)).toFloat()
-        var signal = cricketChirpSound.peek(t, sampleRate).toDouble()
-        signal *= chirpFade.peek(newT / IMPULSE_DURATION, sampleRate).toDouble()
-        return signal
+        val visiting = far[visitor]
+        val nearSample = near.next(frame, nearVolume, sampleRate)
+        val farSample = visiting.next(frame, visitorVolume, sampleRate)
+        frame++
+
+        left = nearSample * near.pan.left + farSample * visiting.pan.left
+        right = nearSample * near.pan.right + farSample * visiting.pan.right
     }
 
-    override suspend fun next(sampleRate: Int): Float {
-        var amplitude = 0.0
-        if (includeNearbyCricket) {
-            for (cricket in crickets) {
-                amplitude += cricket.volume * getChirp(
-                    t,
-                    sampleRate,
-                    cricket.startOffset,
-                    cricket.endOffset
-                )
+    private fun startCycle(sampleRate: Int) {
+        val seconds = CYCLE_SECONDS * (0.98f + 0.04f * random.nextFloat())
+        frame = 0
+        cycleFrames = (seconds * sampleRate).toInt()
+        nearVolume = 0.75f + 0.25f * swell.next(seconds)
 
+        secondsIntoVisit += seconds
+        if (secondsIntoVisit >= visitSeconds) {
+            secondsIntoVisit = 0f
+            visitSeconds = 20f + 20f * random.nextFloat()
+            visitor = (visitor + 1 + random.nextInt(far.size - 1)) % far.size
+        }
+        val arrival = sin(PI.toFloat() * secondsIntoVisit / visitSeconds)
+        visitorVolume = far[visitor].nearness * (arrival * 1.6f - 0.3f).coerceIn(0f, 1f)
+    }
+
+    private class Cricket(
+        position: Float,
+        private val pitch: Float,
+        val nearness: Float,
+        private val delaySeconds: Float
+    ) {
+        val pan = Pan(position)
+
+        private var tone = FloatArray(0)
+        private var toneIndex = 0
+
+        fun next(cycleFrame: Int, volume: Float, sampleRate: Int): Float {
+            if (tone.isEmpty()) {
+                tone = createTone(sampleRate)
+            }
+            var sample = 0f
+            val periodFrames = (PULSE_PERIOD_SECONDS * sampleRate).toInt()
+            val chirpFrame = cycleFrame - (delaySeconds * sampleRate).toInt()
+            val inPulse = chirpFrame % periodFrames
+            if (chirpFrame >= 0 && chirpFrame < PULSES * periodFrames && inPulse < tone.size) {
+                val envelope = SineTable.sine(inPulse / tone.size.toFloat() * 0.5f)
+                sample = tone[toneIndex] * envelope * volume * LEVEL
+            }
+            toneIndex = (toneIndex + 1) % tone.size
+            return sample
+        }
+
+        // WHY: Closely spaced tones beat against each other like a cricket's wings, which one tone can't
+        private fun createTone(sampleRate: Int): FloatArray {
+            val frequencies = DoubleArray(TONES) {
+                LOW_FREQUENCY * (HIGH_FREQUENCY / LOW_FREQUENCY).pow(it / (TONES - 1.0))
+            }
+            val loudness = frequencies.map { (it - LOW_FREQUENCY) / (HIGH_FREQUENCY - LOW_FREQUENCY) }
+            val total = loudness.sum()
+            return FloatArray((PULSE_SECONDS * sampleRate).toInt()) { i ->
+                var sum = 0.0
+                for (tone in frequencies.indices) {
+                    val phase = (1 - loudness[tone]) * 2 * PI
+                    sum += loudness[tone] * sin(2 * PI * frequencies[tone] * pitch * i / sampleRate + phase)
+                }
+                (sum / total).toFloat()
             }
         }
-        amplitude += if (includeNearbyCricket) {
-            BACKGROUND_VOLUME
-        } else {
-            1.0
-        } * backgroundNoise.next(sampleRate)
-        t += 1 / sampleRate.toDouble()
-        return amplitude.toFloat()
-    }
-
-    override suspend fun reset() {
-        backgroundNoise.reset()
-        cricketChirpSound.reset()
-        chirpFade.reset()
-        t = 0.0
-    }
-
-    private class Cricket(val volume: Double, val startOffset: Double) {
-        val endOffset = TIME_BETWEEN_CHIRPS - startOffset
     }
 
     companion object {
-        private const val IMPULSE_DURATION = 0.04
-        private const val IMPULSE_GAP_DURATION = 0.01
-        private const val NUM_PULSES = 3
-        private const val BACKGROUND_VOLUME = 0.8
-        private const val TIME_BETWEEN_CHIRPS = 0.4
-
-        const val TOTAL_CHIRP_DURATION =
-            NUM_PULSES * (IMPULSE_DURATION + IMPULSE_GAP_DURATION) + TIME_BETWEEN_CHIRPS
-
-        private val crickets = listOf<Cricket>(
-            Cricket(0.2, 0.0)
-        )
+        private const val TONES = 10
+        private const val LOW_FREQUENCY = 4200.0
+        private const val HIGH_FREQUENCY = 5000.0
+        private const val LEVEL = 0.3f
+        private const val CYCLE_SECONDS = 0.85f
+        private const val PULSES = 3
+        private const val PULSE_SECONDS = 0.04f
+        private const val PULSE_PERIOD_SECONDS = 0.05f
     }
 }

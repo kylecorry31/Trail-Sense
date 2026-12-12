@@ -29,6 +29,7 @@ import com.kylecorry.trail_sense.shared.sensors.gps.GPSLocationSource
 import com.kylecorry.trail_sense.shared.sensors.gps.modules.CacheGPSModule
 import com.kylecorry.trail_sense.shared.sensors.gps.modules.GPSCacheData
 import com.kylecorry.trail_sense.shared.sensors.providers.CompassProvider
+import com.kylecorry.trail_sense.shared.withId
 import com.kylecorry.trail_sense.tools.astronomy.infrastructure.AstronomyDailyWorker
 import com.kylecorry.trail_sense.tools.beacons.map_layers.BeaconGeoJsonSource
 import com.kylecorry.trail_sense.tools.field_guide.infrastructure.BuiltInFieldGuidePageMigrationWorker
@@ -45,6 +46,8 @@ import com.kylecorry.trail_sense.tools.paths.map_layers.PathGeoJsonSource
 import com.kylecorry.trail_sense.tools.signal_finder.map_layers.CellTowerGeoJsonSource
 import com.kylecorry.trail_sense.tools.tides.map_layers.TideGeoJsonSource
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
+import com.kylecorry.trail_sense.tools.whitenoise.infrastructure.SleepSound
+import com.kylecorry.trail_sense.tools.whitenoise.infrastructure.WhiteNoiseService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -112,7 +115,7 @@ class PreferenceMigrator private constructor() {
         internal const val LEGACY_LAST_VERTICAL_ACCURACY = "last_vertical_accuracy"
         internal const val LEGACY_AUTO_LOCATION = "pref_auto_location"
 
-        internal const val version = 43
+        internal const val version = 44
         internal val migrations = listOf(
             PreferenceMigration(0, 1) { _, prefs ->
                 if (prefs.contains("pref_enable_experimental")) {
@@ -659,6 +662,21 @@ class PreferenceMigrator private constructor() {
                 if (AppState.isReturningUser) {
                     BuiltInFieldGuidePageMigrationWorker.start(context)
                 }
+            },
+            PreferenceMigration(43, 44) { _, prefs ->
+                val key = "cache_sleep_sound_id"
+                val insects = listOf(SleepSound.LowInsects, SleepSound.HighInsects)
+                // WHY: 4 and 5 were crickets with and without chirping, and both had a background of insects
+                val sounds = when (val id = prefs.getLong(key)) {
+                    null -> emptyList()
+                    4L -> listOf(SleepSound.Crickets) + insects
+                    5L -> insects
+                    else -> listOfNotNull(SleepSound.entries.withId(id))
+                }
+                if (sounds.isNotEmpty()) {
+                    WhiteNoiseService.setSelectedSounds(prefs, sounds)
+                }
+                prefs.remove(key)
             }
         )
 

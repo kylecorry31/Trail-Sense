@@ -22,6 +22,9 @@ class MaterialSpinnerView(context: Context, attrs: AttributeSet?) : FrameLayout(
     var selectedItemPosition: Int = 0
         private set
 
+    /** Shown when the selected position isn't one of the items */
+    var emptyText: String = ""
+
     init {
         inflate(context, R.layout.view_material_spinner, this)
         edittext = findViewById(R.id.material_spinner_edittext)
@@ -68,10 +71,12 @@ class MaterialSpinnerView(context: Context, attrs: AttributeSet?) : FrameLayout(
         this.descriptions = descriptions
     }
 
-    fun setSelection(position: Int) {
+    fun setSelection(position: Int, notify: Boolean = true) {
         selectedItemPosition = position
-        listener?.invoke(position)
-        edittext.setText(items.getOrNull(position) ?: "")
+        if (notify) {
+            listener?.invoke(position)
+        }
+        edittext.setText(items.getOrNull(position) ?: emptyText)
     }
 
     fun setHint(hint: String) {

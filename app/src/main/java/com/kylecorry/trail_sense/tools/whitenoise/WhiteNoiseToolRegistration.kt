@@ -1,6 +1,7 @@
 package com.kylecorry.trail_sense.tools.whitenoise
 
 import android.content.Context
+import com.kylecorry.andromeda.core.cache.DependencyRegistry
 import com.kylecorry.andromeda.notify.Notify
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.volume.SystemVolumeAction
@@ -16,6 +17,7 @@ import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolVolumeActionPrio
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import com.kylecorry.trail_sense.tools.tools.infrastructure.diagnostics.ToolDiagnosticFactory
 import com.kylecorry.trail_sense.tools.whitenoise.infrastructure.WhiteNoiseService
+import com.kylecorry.trail_sense.tools.whitenoise.infrastructure.persistence.SleepSoundMixRepo
 import com.kylecorry.trail_sense.tools.whitenoise.quickactions.QuickActionWhiteNoise
 import com.kylecorry.trail_sense.tools.whitenoise.services.WhiteNoiseToolService
 
@@ -69,6 +71,9 @@ object WhiteNoiseToolRegistration : ToolRegistration {
                 )
             ),
             services = listOf(WhiteNoiseToolService(context)),
+            initialize = {
+                DependencyRegistry.addSingleton(SleepSoundMixRepo.getInstance(it))
+            },
             diagnostics = listOf(
                 ToolDiagnosticFactory.notification(
                     WhiteNoiseService.NOTIFICATION_CHANNEL_ID,

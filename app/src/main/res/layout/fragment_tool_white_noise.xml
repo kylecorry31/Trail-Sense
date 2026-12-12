@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:gravity="center"
-    android:orientation="vertical">
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingTop="16dp"
+        android:paddingBottom="16dp">
 
     <com.kylecorry.trail_sense.shared.views.TileButton
         android:id="@+id/white_noise_btn"
@@ -13,12 +20,37 @@
         app:tileIcon="@drawable/ic_tool_white_noise"
         app:tilePadding="64dp" />
 
-    <com.kylecorry.trail_sense.shared.views.MaterialSpinnerView
-        android:id="@+id/sound_spinner"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:layout_marginTop="32dp"
+        android:layout_marginEnd="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.kylecorry.trail_sense.shared.views.MaterialSpinnerView
+            android:id="@+id/mix_spinner"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/mix_menu_btn"
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/sleep_mix_options"
+            app:icon="@drawable/ic_menu_dots" />
+
+    </LinearLayout>
+
+    <com.kylecorry.trail_sense.shared.views.MaterialMultiSpinnerView
+        android:id="@+id/sound_spinner"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="8dp"
         android:layout_marginEnd="16dp" />
 
     <com.google.android.material.materialswitch.MaterialSwitch
@@ -38,4 +70,33 @@
         android:layout_marginTop="16dp"
         android:layout_marginEnd="16dp" />
 
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp"
+        android:text="@string/volume" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/white_noise_volume"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:contentDescription="@string/volume"
+        android:valueFrom="0"
+        android:valueTo="1"
+        app:labelBehavior="gone" />
+
+    <LinearLayout
+        android:id="@+id/sound_volumes"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp"
+        android:orientation="vertical" />
+
 </LinearLayout>
+</ScrollView>

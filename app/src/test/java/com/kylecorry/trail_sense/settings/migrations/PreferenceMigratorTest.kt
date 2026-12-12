@@ -142,6 +142,29 @@ class PreferenceMigratorTest {
     }
 
     @Test
+    fun migratesTheSleepSoundToASelectionOfSounds() {
+        val cases = listOf(
+            null to null,
+            2L to "2",
+            7L to "7",
+            // Crickets, which also played a background of insects
+            4L to "4,11,12",
+            // Crickets without chirping, which was only the insects
+            5L to "11,12",
+            99L to null
+        )
+        for ((stored, expected) in cases) {
+            val settings = InMemoryPreferences()
+            stored?.let { settings.putLong("cache_sleep_sound_id", it) }
+
+            PreferenceMigrator.migrations.first { it.fromVersion == 43 }.action(mock(), settings)
+
+            assertEquals(expected, settings.getString("cache_sleep_sound_ids"), "Sound $stored")
+            assertFalse(settings.contains("cache_sleep_sound_id"))
+        }
+    }
+
+    @Test
     fun runsEveryMigrationInOrderForANewInstall() {
         val ran = migrate()
 

@@ -19,7 +19,7 @@ from core import (
     BASE_PACKAGE, NO_DEVICE, NO_DEVICE_DRY, PROTECTED_PACKAGE, VARIANTS, Failed, Policy, Refused,
     UsageError, apply_pref_edits, expired, check_dry_run, classify, decide, describe_node, flatten_layout,
     node_matches, parse_flash_units, parse_focused_package, parse_granted_permissions, parse_input_results,
-    parse_installed_info, parse_prefs, validate_grant, parse_string_resources, parse_tool_ids, parse_torch_state, positive_int,
+    parse_audio_tracks, parse_installed_info, parse_prefs, parse_thread_usage, validate_grant, parse_string_resources, parse_tool_ids, parse_torch_state, positive_int,
     prefs_dict, prune_state, resolve_pref_key, resolve_tool, serialize_prefs, shard,
 )
 
@@ -1362,6 +1362,46 @@ def cmd_perf_mem(ctx):
     return Out(data, "\n".join(f"{k}: {v} KB" for k, v in data.items()))
 
 
+def cmd_perf_audio(ctx):
+    """CPU time and wakeups of the app and audioserver over a window, plus the app's audio tracks."""
+    pid = text(ctx.target.shell("pidof", ctx.package, check=False)).strip()
+    if not pid:
+        raise Failed(f"{ctx.package} is not running. Start playback first.")
+    server = text(ctx.target.shell("pidof", "audioserver")).strip()
+    hz = int(text(ctx.target.shell("getconf", "CLK_TCK")).strip())
+
+    def usage(process):
+        files = f"/proc/{process}/task/*"
+        return parse_thread_usage(text(ctx.target.shell(f"cat {files}/stat {files}/status 2>/dev/null", check=False)))
+
+    start = time.monotonic()
+    before = {pid: usage(pid), server: usage(server)}
+    time.sleep(ctx.args.seconds)
+    after = {pid: usage(pid), server: usage(server)}
+    elapsed = time.monotonic() - start
+
+    def rates(process):
+        threads = []
+        for tid, (name, cpu, switches) in after[process].items():
+            _, old_cpu, old_switches = before[process].get(tid, (name, 0, 0))
+            threads.append({"thread": name, "cpu_percent": round((cpu - old_cpu) * 100 / hz / elapsed, 2),
+                            "wakeups_per_s": round((switches - old_switches) / elapsed, 1)})
+        total = {k: round(sum(t[k] for t in threads), 2) for k in ("cpu_percent", "wakeups_per_s")}
+        busiest = sorted(threads, key=lambda t: (t["cpu_percent"], t["wakeups_per_s"]), reverse=True)
+        return total, busiest[:ctx.args.threads]
+
+    app_total, app_threads = rates(pid)
+    server_total, _ = rates(server)
+    flinger = text(ctx.target.shell("dumpsys", "media.audio_flinger"))
+    data = {"app": app_total, "audioserver": server_total, "threads": app_threads,
+            "tracks": parse_audio_tracks(flinger, pid)}
+    lines = [f"app: {app_total['cpu_percent']}% CPU, {app_total['wakeups_per_s']} wakeups/s",
+             f"audioserver: {server_total['cpu_percent']}% CPU, {server_total['wakeups_per_s']} wakeups/s"]
+    lines += [f"  {t['thread']}: {t['cpu_percent']}% CPU, {t['wakeups_per_s']} wakeups/s" for t in app_threads]
+    lines += [f"track: {json.dumps(t)}" for t in data["tracks"]] or ["no audio tracks"]
+    return Out(data, "\n".join(lines))
+
+
 def cmd_perf_cpu(ctx):
     """Samples the running app's CPU with simpleperf (call graphs, JIT symbols) and reports the hottest symbols."""
     a = ctx.args
@@ -1659,6 +1699,10 @@ def build_parser():
     pf = leaf(perf, "frames", cmd_perf_frames, ACT, "frame timing summary from dumpsys gfxinfo (--reset starts a new window)")
     pf.add_argument("--reset", action="store_true")
     leaf(perf, "mem", cmd_perf_mem, ACT, "memory summary (KB) of the running app from dumpsys meminfo")
+    pa = leaf(perf, "audio", cmd_perf_audio, ACT,
+              "CPU and wakeups of the app and audioserver over a window, and the app's audio buffer and underruns")
+    pa.add_argument("--seconds", type=positive_int, default=20)
+    pa.add_argument("--threads", type=positive_int, default=4, help="how many of the busiest app threads to list")
     pc = leaf(perf, "cpu", cmd_perf_cpu, ACT,
               "simpleperf CPU samples to captures/verify/$TSCTL_RUN/perf/NAME.{data,txt} with a hottest-symbols report")
     pc.add_argument("name", nargs="?", default="cpu")

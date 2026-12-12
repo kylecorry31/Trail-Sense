@@ -18,5 +18,9 @@
 - Map: increased basemap resolution
 - Offline maps: fixed a crash when adding a map and leaving the screen before it finished
 - Packing lists: clear packed amounts from a list's menu on the Packing Lists screen (thanks to @Aerososec for the contribution)
+- White noise: new sleep sounds (katydids, low insects, high insects, rain, thunder, wind, campfire), more natural crickets and ocean waves, and balanced volumes ("Crickets (no chirping)" is now low and high insects)
+- White noise: play several sounds together with a volume for each, and a new volume slider
+- White noise: reduced battery usage
+- White noise: save mixes of sounds, with a few included to start
 - Field guide: removed the built-in pages (pages with sightings are copied to your own pages)
 - Memory: caches are cleared when Android requests memory to be freed

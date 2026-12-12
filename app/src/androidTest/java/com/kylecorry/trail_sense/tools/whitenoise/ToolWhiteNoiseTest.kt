@@ -62,6 +62,40 @@ class ToolWhiteNoiseTest : ToolTestBase(Tools.WHITE_NOISE) {
         verifyQuickAction()
     }
 
+    @Test
+    fun canSaveLoadAndDeleteAMix() {
+        click("Custom")
+        click("Summer night")
+        clickOk()
+        hasText("Crickets, Katydids, Low insects, High insects")
+
+        click(R.id.mix_menu_btn)
+        click("Save as new")
+        input("Name", "My mix")
+        clickOk()
+        hasText("My mix")
+
+        click("My mix")
+        click("Thunderstorm")
+        clickOk()
+        hasText("Rain, Thunder, Wind")
+
+        click("Thunderstorm")
+        click("My mix")
+        clickOk()
+        hasText("Crickets, Katydids, Low insects, High insects")
+
+        click(R.id.mix_menu_btn)
+        click("Delete")
+        clickOk()
+        hasText("Custom")
+
+        click("Custom")
+        click("New mix")
+        clickOk()
+        hasText("Pink noise")
+    }
+
     private fun canChangeSleepSound() {
         click("Pink noise")
         click("Crickets")

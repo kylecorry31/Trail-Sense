@@ -63,11 +63,14 @@ import com.kylecorry.trail_sense.tools.tides.infrastructure.persistence.TideSour
 import com.kylecorry.trail_sense.tools.tides.infrastructure.persistence.TideSourceRowEntity
 import com.kylecorry.trail_sense.tools.weather.infrastructure.persistence.PressureReadingDao
 import com.kylecorry.trail_sense.tools.weather.infrastructure.persistence.PressureReadingEntity
+import com.kylecorry.trail_sense.tools.whitenoise.infrastructure.persistence.SleepSoundMixDao
+import com.kylecorry.trail_sense.tools.whitenoise.infrastructure.persistence.SleepSoundMixEntity
+import com.kylecorry.trail_sense.tools.whitenoise.infrastructure.persistence.SleepSoundMixSoundEntity
 
 @Suppress("LocalVariableName")
 @Database(
-    entities = [PackItemEntity::class, Note::class, WaypointEntity::class, PressureReadingEntity::class, BeaconEntity::class, BeaconGroupEntity::class, PhotoMapEntity::class, BatteryReadingEntity::class, PackEntity::class, CloudReadingEntity::class, PathEntity::class, TideSourceEntity::class, TideSourceRowEntity::class, PathGroupEntity::class, LightningStrikeEntity::class, MapGroupEntity::class, FieldGuidePageEntity::class, FieldGuideSightingEntity::class, DigitalElevationModelEntity::class, NavigationBearingEntity::class, CachedTileEntity::class, PluginEntity::class, PluginRegistrationEntity::class, TrailMapEntity::class, StepTrackingPeriodEntity::class, StepCountBucketEntity::class],
-    version = 62,
+    entities = [PackItemEntity::class, Note::class, WaypointEntity::class, PressureReadingEntity::class, BeaconEntity::class, BeaconGroupEntity::class, PhotoMapEntity::class, BatteryReadingEntity::class, PackEntity::class, CloudReadingEntity::class, PathEntity::class, TideSourceEntity::class, TideSourceRowEntity::class, PathGroupEntity::class, LightningStrikeEntity::class, MapGroupEntity::class, FieldGuidePageEntity::class, FieldGuideSightingEntity::class, DigitalElevationModelEntity::class, NavigationBearingEntity::class, CachedTileEntity::class, PluginEntity::class, PluginRegistrationEntity::class, TrailMapEntity::class, StepTrackingPeriodEntity::class, StepCountBucketEntity::class, SleepSoundMixEntity::class, SleepSoundMixSoundEntity::class],
+    version = 63,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -96,6 +99,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun pluginRegistrationDao(): PluginRegistrationDao
     abstract fun trailMapDao(): TrailMapDao
     abstract fun stepTrackerDao(): StepTrackerDao
+    abstract fun sleepSoundMixDao(): SleepSoundMixDao
 
     companion object {
         private const val TAG = "AppDatabase"
@@ -602,6 +606,14 @@ abstract class AppDatabase : RoomDatabase() {
                 }
             }
 
+            val MIGRATION_62_63 = object : Migration(62, 63) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("CREATE TABLE IF NOT EXISTS `sleep_sound_mixes` (`_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL)")
+                    db.execSQL("CREATE TABLE IF NOT EXISTS `sleep_sound_mix_sounds` (`_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `mix_id` INTEGER NOT NULL, `sound_id` INTEGER NOT NULL, `volume` REAL NOT NULL)")
+                    db.execSQL("CREATE INDEX IF NOT EXISTS `index_sleep_sound_mix_sounds_mix_id` ON `sleep_sound_mix_sounds` (`mix_id`)")
+                }
+            }
+
             return Room.databaseBuilder(context, AppDatabase::class.java, "trail_sense")
                 .addMigrations(*withLogging(
                     MIGRATION_1_2,
@@ -664,7 +676,8 @@ abstract class AppDatabase : RoomDatabase() {
                     MIGRATION_58_59,
                     MIGRATION_59_60,
                     MIGRATION_60_61,
-                    MIGRATION_61_62
+                    MIGRATION_61_62,
+                    MIGRATION_62_63
                 ))
                 .build()
         }

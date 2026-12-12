@@ -7,7 +7,13 @@ enum class SleepSound(override val id: Long) : Identifiable {
     PinkNoise(2),
     BrownNoise(3),
     Crickets(4),
-    CricketsNoChirp(5),
     OceanWaves(6),
-    Fan(7)
+    Fan(7),
+    Campfire(8),
+    Rain(9),
+    Thunder(10),
+    LowInsects(11),
+    HighInsects(12),
+    Katydids(13),
+    Wind(14)
 }

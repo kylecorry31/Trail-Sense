@@ -1,22 +1,24 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
-import com.kylecorry.andromeda.sound.stream.AudioStream
-import com.kylecorry.andromeda.sound.stream.SineWaveAudioStream
-import com.kylecorry.andromeda.sound.stream.SumAudioStream
+import kotlin.math.PI
+import kotlin.math.sin
 
-class FanNoiseAudioStream(seed: Int = 0) : AudioStream {
+class FanNoiseAudioStream(seed: Int = 0) : SampleStream {
     private val brownNoise = BrownNoiseAudioStream(seed)
-    private val hum = SineWaveAudioStream(100.0, numHarmonics = 2)
-    private val combined = SumAudioStream(
-        0.85f to brownNoise,
-        0.15f to hum
-    )
+    private var time = 0.0
 
-    override suspend fun next(sampleRate: Int): Float {
-        return combined.next(sampleRate)
+    override fun next(sampleRate: Int): Float {
+        val hum = hum(time)
+        time += 1 / sampleRate.toDouble()
+        return 0.85f * brownNoise.next(sampleRate) + 0.15f * hum
     }
 
-    override suspend fun reset() {
-        return combined.reset()
+    private fun hum(seconds: Double): Float {
+        val phase = 2 * PI * HUM_HZ * seconds
+        return ((sin(phase) + sin(2 * phase) / 2 + sin(3 * phase) / 4) / 1.75).toFloat()
+    }
+
+    private companion object {
+        const val HUM_HZ = 100.0
     }
 }

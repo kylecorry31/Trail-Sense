@@ -289,6 +289,35 @@ def parse_focused_package(dumpsys_window: str) -> str:
     return m.group(1) if m else ""
 
 
+def parse_thread_usage(dump: str) -> dict:
+    """Parses `cat /proc/PID/task/*/stat /proc/PID/task/*/status` output into {tid: (name, cpu_ticks, voluntary_switches)}."""
+    ticks = {}
+    for match in re.finditer(r"(?m)^(\d+) \((.*)\) \S (.*)$", dump):
+        fields = match.group(3).split()
+        ticks[match.group(1)] = (match.group(2), int(fields[10]) + int(fields[11]))
+    switches = dict(re.findall(r"(?ms)^Pid:\s+(\d+)$.*?^voluntary_ctxt_switches:\s+(\d+)$", dump))
+    return {tid: (name, cpu, int(switches.get(tid, 0))) for tid, (name, cpu) in ticks.items()}
+
+
+def parse_audio_tracks(dumpsys_flinger: str, pid: str) -> list:
+    tracks = []
+    output, output_flags = "", ""
+    for line in dumpsys_flinger.splitlines():
+        thread = re.match(r"Output thread \S+ name (\S+?),", line)
+        if thread:
+            output, output_flags = thread.group(1), ""
+        stream = re.search(r"AudioStreamOut: \S+ flags \S+ \((.*)\)", line)
+        if stream:
+            output_flags = stream.group(1)
+        row = re.match(rf"\s+(?:\S+\s+)?(?:\d+\s+)?(yes|no)\s+{pid}/\s*(.*)$", line)
+        if row:
+            fields = row.group(2).split()
+            tracks.append({"output": output, "output_flags": output_flags, "active": row.group(1) == "yes",
+                           "sample_rate": int(fields[7]), "buffer_frames": int(fields[18]),
+                           "underruns": int(fields[21])})
+    return tracks
+
+
 def flatten_layout(data) -> list:
     """Element nodes from every non-system window of `android layout` output."""
     nodes = []

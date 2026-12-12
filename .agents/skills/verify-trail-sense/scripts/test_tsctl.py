@@ -7,6 +7,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import cli  # noqa: E402
+import core  # noqa: E402
 from core import (  # noqa: E402
     BASE_PACKAGE, PROTECTED_PACKAGE, Failed, expired, Policy, Refused, UsageError, apply_pref_edits, check_dry_run,
     classify, decide, flatten_layout, parse_flash_units, parse_focused_package, parse_installed_info, parse_prefs,
@@ -208,6 +209,21 @@ class RetentionTest(unittest.TestCase):
 
 
 class ParserTest(unittest.TestCase):
+    def test_parse_thread_usage(self):
+        dump = ("12 (Default Disp (1)) S 1 1 0 0 -1 0 0 0 0 0 7 3 0 0\n"
+                "Name:\tDefault\nPid:\t12\nvoluntary_ctxt_switches:\t40\nnonvoluntary_ctxt_switches:\t2\n")
+        self.assertEqual(core.parse_thread_usage(dump), {"12": ("Default Disp (1)", 10, 40)})
+
+    def test_parse_audio_tracks(self):
+        dump = ("Output thread 0x1, name AudioOut_D, tid 1, type 0 (MIXER):\n"
+                "  AudioStreamOut: 0x2 flags 0x8 (AUDIO_OUTPUT_FLAG_DEEP_BUFFER)\n"
+                "             55    yes   36/  10219      65      15 A  0x000 00000001 00000001  44100  3   1  2  "
+                "-inf     0     0     0         -inf       true 0003BCA6   4012    2012 A         1        0\n"
+                "   12-12 11:14:48.885 AT::add (0x1) 55 no 36/ 10219 65\n")
+        self.assertEqual(core.parse_audio_tracks(dump, "36"), [{
+            "output": "AudioOut_D", "output_flags": "AUDIO_OUTPUT_FLAG_DEEP_BUFFER", "active": True,
+            "sample_rate": 44100, "buffer_frames": 4012, "underruns": 1}])
+
     def test_tool_ids_skip_quick_actions_and_resolve_names(self):
         ids = parse_tool_ids("const val BEACONS = 7L\nconst val BUBBLE_LEVEL = 12L\nconst val QUICK_ACTION_FOO = 9L")
         self.assertEqual(ids, {"beacons": 7, "bubble-level": 12})

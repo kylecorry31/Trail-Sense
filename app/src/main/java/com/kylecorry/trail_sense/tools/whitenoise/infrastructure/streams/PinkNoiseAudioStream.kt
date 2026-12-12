@@ -1,21 +1,17 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
-import com.kylecorry.andromeda.sound.stream.AudioStream
-
-class PinkNoiseAudioStream : AudioStream {
-    private val whiteNoise = WhiteNoiseAudioStream()
+class PinkNoiseAudioStream(seed: Int = 0) : SampleStream {
+    private val noise = FastNoise(seed)
     private var counter = 0L
     private val rows = DoubleArray(16)
     private var runningSum = 0.0
 
-
-    override suspend fun next(sampleRate: Int): Float {
+    override fun next(sampleRate: Int): Float {
         counter++
         var lastBit = counter
         for (j in rows.indices) {
             if (lastBit and 1L != 0L) {
-                var newValue = whiteNoise.next(sampleRate).toDouble()
-                newValue = newValue.coerceIn(-1.0, 1.0)
+                val newValue = (noise.next() * ROW_AMPLITUDE).toDouble()
                 runningSum += newValue - rows[j]
                 rows[j] = newValue
             }
@@ -25,10 +21,8 @@ class PinkNoiseAudioStream : AudioStream {
         return pink.toFloat()
     }
 
-    override suspend fun reset() {
-        whiteNoise.reset()
-        counter = 0L
-        rows.fill(0.0)
-        runningSum = 0.0
+    private companion object {
+        // WHY: Gives uniform noise the loudness of Gaussian noise clipped to -1..1, which is much slower
+        const val ROW_AMPLITUDE = 1.244f
     }
 }
