@@ -1094,15 +1094,11 @@
     <string name="estimate_method">Metoda szacowania</string>
     <string name="tide_clock">Zegar pływów</string>
     <string name="lunitidal_interval">Odstep księżycowo-przypływowy</string>
-    <string name="lunitidal_interval_auto">Odstęp księżycowo-przypływowy (Automatyczny)</string>
-    <string name="lunitidal_interval_local">Odstęp ksieżycowo-przypływowy (Lokalny)</string>
-    <string name="lunitidal_interval_utc">Odstęp księżycowo przypływowy (UCK/GMT)</string>
     <string name="survival_guide">Podręcznik Przetrwania</string>
     <string name="water">Woda</string>
     <string name="shelter">Schronienie</string>
     <string name="overview">Przegląd</string>
     <string name="crafting">Rzemieślnicze</string>
-    <string name="field_required">%s (wymagane)</string>
     <string name="reduce_photo_resolution">Zmniejsz rozdzielczość obrazu</string>
     <string name="survival_guide_empty_desc">Szukaj zagadnień dotyczących przetrwania, np; nawodnienie, medycyna, pożywienie, pogoda, schronienie oraz techniki nawigacyjne.</string>
     <string name="survival_guide_disclaimer">Przewodnik udostępniony wyłącznie w celach informacyjnych, ani autor, wydawca czy współtwórcy nie gwarantują jego dokładności czy przydatności do jakiegokolwiek celu. Korzystając z przewodnika, przyjmujesz do wiadomości, że aktywności na świeżym powietrzu wiążą się z ryzykiem, działasz na własną odpowiedzialność oraz zgadzasz się zwolnić z odpowiedzialności oraz zabezpieczyć autora, wydawcę czy współtwórców przed roszczeniami lub szkodami wynikającymi z korzystania z przewodnika. Zawsze konsultuj się ze specjalistami, aby uzyskać porady dotyczące sytuacji, ponieważ przewodnik nie zastąpi fachowej wiedzy. Ponadto należy wziąć pod uwagę, że lokalne przepisy oraz regulacje prawne mogą mieć wpływ na stosowanie opisanych technik zgodnie z prawem, a przestrzeganie obowiązujących praw jest odpowiedzialnościa użytkownika.</string>

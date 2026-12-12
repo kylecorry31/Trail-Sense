@@ -1122,10 +1122,6 @@
     <string name="crafting">手工</string>
     <string name="water">水</string>
     <string name="shelter">扎营</string>
-    <string name="lunitidal_interval_utc">月潮间隔（UTC/格林尼治）</string>
-    <string name="lunitidal_interval_local">月潮间隔（本地）</string>
-    <string name="lunitidal_interval_auto">月潮间隔（自动）</string>
-    <string name="field_required">%s （必填）</string>
     <string name="reduce_photo_resolution">降低照片分辨率</string>
     <string name="on_import">导入时</string>
     <string name="reduce_pdf_resolution">降低 PDF 分辨率</string>

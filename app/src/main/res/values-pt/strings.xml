@@ -1158,16 +1158,12 @@
     <string name="estimate_method">Método de estimativa</string>
     <string name="tide_clock">Relógio de marés</string>
     <string name="lunitidal_interval">Intervalo lunar</string>
-    <string name="lunitidal_interval_auto">Intervalo lunar (auto)</string>
-    <string name="lunitidal_interval_local">Intervalo lunar (local)</string>
-    <string name="lunitidal_interval_utc">Intervalo lunar (UTC/GMT)</string>
     <string name="survival_guide">Guia de Sobrevivência</string>
     <string name="water">Água</string>
     <string name="shelter">Abrigo e vestuário</string>
     <string name="overview">Resumo</string>
     <string name="crafting">Planejamento</string>
     <string name="survival_guide_disclaimer">Este guia é fornecido apenas para fins informativos e nem o autor, a editora ou qualquer colaborador garante a sua precisão ou adequação para qualquer finalidade. Ao usar este guia, reconhece que as atividades ao ar livre envolvem riscos e o faz pela sua própria conta e risco, concordando em isentar e indenizar o autor, o editor e quaisquer colaboradores de quaisquer reivindicações ou danos decorrentes do uso deste guia. Sempre consulte profissionais para obter orientação específica para a sua situação, pois este guia não substitui a orientação profissional. Além disso, esteja ciente de que as leis e os regulamentos locais podem afetar o uso legal das técnicas aqui descritas e a conformidade é a sua responsabilidade.</string>
-    <string name="field_required">%s (obrigatório)</string>
     <string name="reduce_photo_resolution">Reduza a resolução da foto</string>
     <string name="survival_guide_empty_desc">Faça pesquisa por tópicos de sobrevivência como água, assistência médica, alimentação, clima, abrigo ou técnicas de navegação.</string>
     <string name="on_import">Ao importar</string>

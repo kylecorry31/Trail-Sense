@@ -1049,8 +1049,6 @@
     <string name="turn_back_instructions">Käänny takaisinpäin klo %1$s (%2$s) ollaksesi takaisin klo %3$s</string>
     <string name="turn_back_notification_title">On aika kääntyä takaisinpäin</string>
     <string name="quick_actions_are_unavailable">Pikatoiminnot eivät ole käytettävissä</string>
-    <string name="lunitidal_interval_auto">Lunitidaalinen vuoroväli (automaattinen)</string>
-    <string name="lunitidal_interval_local">Lunitidaalinen vuoroväli (paikallinen)</string>
     <string name="enter_the_current_pressure">Syötä nykyinen ilmanpaine</string>
     <string name="survival_guide">Selviytymisopas</string>
     <string name="water">Vesi</string>
@@ -1087,7 +1085,6 @@
     <string name="lunitidal_interval">Lunitidaalinen vuoroväli</string>
     <string name="projection_linear">Lineaarinen</string>
     <string name="select_from_gallery">Valitse galleriasta</string>
-    <string name="field_required">%s (pakollinen)</string>
     <string name="ar_calibration_disclaimer">Varmista ennen jokaista Parannetun todellisuuden käyttökertaa, että aurinko ja kuu ovat kohdillaan. Jos eivät, paina kompassikuvaa näytön vasemassa yläkulmassa ja seuraa ohjeita kalibroidaksesi työkalun.</string>
     <string name="turn_back_alerts">Takaisinkääntymisen ilmoitukset</string>
     <string name="turn_back_alert_set">Takaisinkääntymismuistutus asetettu</string>
@@ -1098,7 +1095,6 @@
     <string name="tool_quick_action_summary">Paina pitkään alaosan navigaatiota tai näytä työkaluosiossa.</string>
     <string name="no_items_found">Kohteita ei havaittu</string>
     <string name="import_packing_list">Tuo pakkauslista</string>
-    <string name="lunitidal_interval_utc">Lunitidaalinen vuoroväli (UTC/Greenwich)</string>
     <string name="sunset">Auringonlasku</string>
     <string name="sunrise">Auringonnousu</string>
     <string name="reduce_photo_resolution">Vähennä kuvan tarkkuutta</string>

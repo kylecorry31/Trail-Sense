@@ -65,17 +65,14 @@ class ToolTidesTest : ToolTestBase(Tools.TIDES, boston) {
 
         clickListItemMenu(string(R.string.edit))
 
-        hasText(R.id.create_tide_title, string(R.string.tide_table))
+        hasText(R.id.create_tide_title, string(R.string.tide))
 
         hasText(R.id.tide_name) { it.startsWith("Tide 1") }
 
-        click(R.id.estimate_algorithm_spinner)
-        click(string(R.string.lunitidal_interval_auto))
-        clickOk()
+        selectMethod(R.string.lunitidal_interval)
+        isChecked(R.id.lunitidal_interval_automatic)
 
-        hasText(R.id.estimate_algorithm_spinner, string(R.string.lunitidal_interval_auto))
-
-        clickRightToolbarButton(R.id.create_tide_title)
+        click(R.id.toolbar_action_button)
 
         hasText(R.id.tide_list_title, string(R.string.tides))
         hasText("Tide 1")
@@ -146,15 +143,16 @@ class ToolTidesTest : ToolTestBase(Tools.TIDES, boston) {
     private fun canCreateTide() {
         click(R.id.add_btn)
 
-        hasText(R.id.create_tide_title, string(R.string.tide_table))
-        input(R.id.tide_name, "Tide 1")
-        isChecked(R.id.tide_frequency_semidiurnal)
-        input(R.id.utm, "42, -72")
+        hasText(R.id.create_tide_title, string(R.string.tide))
+        hasText(R.id.estimate_algorithm_spinner, string(R.string.tide_model_auto))
 
-        click(R.id.estimate_algorithm_spinner)
-        isChecked(string(R.string.tide_clock))
-        hasText(string(R.string.lunitidal_interval_auto))
-        clickOk()
+        click(R.id.toolbar_action_button)
+        hasText(string(R.string.required_field_error))
+
+        selectMethod(R.string.tide_clock)
+        input(R.id.tide_name, "Tide 1")
+        input(R.id.utm, "42, -72")
+        isChecked(R.id.tide_frequency_semidiurnal)
 
         scrollToEnd(R.id.scroll_view)
 
@@ -178,16 +176,23 @@ class ToolTidesTest : ToolTestBase(Tools.TIDES, boston) {
 
         click(R.id.add_tide_entry)
 
-        hasText(R.id.tide_type, string(R.string.high_tide_letter), index = 1)
+        hasText(R.id.tide_type, string(R.string.low_tide_letter), index = 1)
         click(R.id.delete, index = 1)
 
         isNotVisible(R.id.tide_type, index = 1)
 
-        clickRightToolbarButton(R.id.create_tide_title)
+        click(R.id.toolbar_action_button)
 
         hasText(R.id.tide_list_title, string(R.string.tides))
         hasText("Tide 1")
         hasText("1 tide", exact = true)
+    }
+
+    private fun selectMethod(method: Int) {
+        click(R.id.estimate_algorithm_spinner)
+        click(string(method))
+        clickOk()
+        hasText(R.id.estimate_algorithm_spinner, string(method))
     }
 
     private fun canViewTide() {

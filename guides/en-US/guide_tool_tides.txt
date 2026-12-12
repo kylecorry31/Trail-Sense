@@ -1,55 +1,27 @@
-Use the Tides tool to keep track of the tides at a specific location.
+Use the Tides tool to predict the high and low tides at a specific location.
 
-**Warning:** Tide predictions are estimates, and you shouldn't rely on them exclusively. Whenever possible, use an official tide table, and enter its data into Trail Sense for accuracy.
+**Warning:** Tide predictions are estimates, so don't rely on them exclusively. Whenever possible, use an official tide table, and enter its times into Trail Sense for accuracy.
 
-## Create a tide table
-Before you go to a coastal area, find an official tide table for accurate times and water heights. See the Find official tide tables section. Then enter it in Trail Sense:
-
-1. Tap the tides button in the top-right corner of the screen.
-2. Tap the **+** button in the bottom-right corner.
-3. Optional: Enter a name and location for the tide.
-4. Set the tide frequency, which is the number of high tides that usually occur in a day. Most places have 2, which is called semidiurnal.
-5. Scroll down to the tide table section.
-6. Tap **H** for high tide or **L** for low tide to switch between them.
-7. Tap **Time not set (required)**, select the date, tap **OK**, select the time, and tap **OK**.
-8. Optional: Tap the **-** in the **Height** column, and enter the height of the tide.
-9. To add another tide, tap the **+** button in the top-left corner of the table.
-10. Optional: To choose how Trail Sense estimates tides, tap the **Estimate method** dropdown. See the Estimation methods section.
-11. Tap the checkmark in the top-right corner to save the tide table. The checkmark appears after you set the time of at least one tide.
-
-To delete a tide from the table, tap the **X** icon on the right side of the tide.
-
-For the best accuracy, enter all the tides for each relevant day. The tide chart shows which tides you entered and which are estimated.
-
-### Estimation methods
-Trail Sense can estimate tides with the following methods:
-
-- **Tide clock**: Assumes a fixed tidal cycle. It requires at least one known tide.
-- **Lunitidal interval (auto)**: Uses the moon's position to estimate tides. It might be more accurate in some locations. It calculates the lunitidal interval automatically and requires at least one known tide.
-- **Lunitidal interval (local)**: Uses the moon's position and a lunitidal interval that you enter in hours and minutes for your location. It requires a location but not a tide table.
-- **Lunitidal interval (UTC/Greenwich)**: Uses the moon's position and a lunitidal interval that you enter in hours and minutes for UTC/Greenwich. It requires neither a location nor a tide table.
-- **Tide model (auto)**: Estimates the tide near the location you entered or, if you didn't enter one, near you. For most locations, the tides are accurate to within an hour.
-
-## View a tide table
-By default, the Tides tool shows the tide closest to your location when you open it. To show the last tide you viewed instead, change **Settings > Tides > Show closest tide**.
+## View a tide
+When you open the Tides tool, it shows the tide you last selected. If you haven't selected one, it shows the nearby tide.
 
 To view a different tide, do the following:
 
-1. Tap the tides button in the top-right corner of the screen. A list of the tide tables you created opens.
+1. Tap the tides button in the top-right corner of the screen. A list of your tides opens.
 2. Tap the tide.
 
+To show the closest tide when you open the tool instead, enable **Settings > Tides > Show closest tide**. Trail Sense then shows your closest tide within 50 km (~30 miles), or the nearby tide if you don't have one that close.
+
 ### View the nearby tide
-The nearby tide shows the tide near your location from an offline tide model. For most locations, the tide is accurate to within an hour, but use official tide tables whenever possible. The model might be inaccurate in some areas, especially areas with complicated geography.
+The **Nearby** tide estimates the tide at your location from the tide model built into the app, so it works offline and needs no setup. You can't edit, hide, or delete it.
 
-The nearby tide shows estimated tide heights above mean lower low water, the same reference level that NOAA tide tables use. For most locations, the height is accurate to within 1 foot (30 cm).
-
-If you aren't close to a tide you entered, the nearby tide is shown by default. You can't edit or delete the nearby tide table.
+For most locations, the tides are accurate to within an hour and the heights to within 1 foot (30 cm). The model might be inaccurate in some areas, especially areas with complicated geography. Heights are above mean lower low water, the same reference level that NOAA tide tables use.
 
 ## Read the tide chart
 The tide chart shows the tides for the selected day. The X-axis is time, and the Y-axis is tide height. A dot marks the current time. The screen has the following parts:
 
 - **Top of the screen**: The current tide level and, if available, the tide height. A down arrow means the tide is falling, and an up arrow means the tide is rising.
-- **Bottom of the screen**: A tide table for the selected day. It shows the tide height if you entered it. Otherwise, the height is estimated from the tides you entered, or from the tide model for the nearby tide and tides that use the tide model. Estimated tides might not be entirely accurate.
+- **Bottom of the screen**: The high and low tides for the selected day. A tide that uses only the tide model shows an estimated height for each one. Other tides show a height only for the times you entered with a height, and mark tides you didn't enter as **Estimated**.
 
 Today is selected by default. To select another day, do one of the following:
 
@@ -57,65 +29,102 @@ Today is selected by default. To select another day, do one of the following:
 - Tap the arrows to move to the next or previous date.
 - Long-press the calendar icon to jump back to today.
 
-## Edit a tide table
-To edit a tide table, do the following:
+## Create a tide
+Create a tide to save the predictions for a place. With the tide model, you only need a location. To use the other estimation methods, or to improve accuracy, enter times from an official tide table.
+
+To create a tide, do the following:
 
 1. Tap the tides button in the top-right corner of the screen.
-2. Tap the menu button on the right side of the tide you want to edit.
-3. Select **Edit**.
-4. Edit the table on the screen that opens. It is the same screen you use to create a tide table.
-5. Tap the checkmark in the top-right corner to save your changes.
+2. Tap the **+** button in the bottom-right corner.
+3. Optional: Tap **Estimate method**, select a method, and tap **OK**. The default is **Tide model**.
+4. Optional: Enter a name for the tide.
+5. Enter the fields that the method requires. See the Estimation methods section.
+6. Optional: Add official tide times. See the Add official tide times section.
+7. Tap **Save** in the top-right corner.
 
-## Delete a tide table
-To delete a tide table, do the following:
+Required fields are marked with an asterisk, and they change with the estimation method. If one is missing when you tap **Save**, Trail Sense shows which one.
+
+To close the screen without saving, tap the **X** button in the top-left corner. If you made changes, tap **Leave**.
+
+### Estimation methods
+Trail Sense can estimate tides with the following methods:
+
+- **Tide model**: Estimates the tide near the location you enter, without a tide table. It requires a location.
+- **Tide clock**: Repeats a fixed tidal cycle from your tide times. It requires at least one tide.
+- **Lunitidal interval**: Uses the moon's position, which might be more accurate in some locations. It requires the fields for the interval source you choose.
+
+For **Tide clock**, set the **Frequency**, which is the typical number of high tides in a day. Most places have 2, which is called **Semidiurnal**. Places with 1 are **Diurnal**.
+
+For **Lunitidal interval**, choose one of the following interval sources:
+
+- **Automatic**: Trail Sense calculates the interval from your tide times. It requires at least one high tide.
+- **Local**: You enter the interval for your location. It requires the interval and a location.
+- **UTC**: You enter the interval for UTC/Greenwich. It requires the interval.
+
+To enter a negative interval, tap the **+** button beside the interval.
+
+### Add official tide times
+Tide times are the high and low tides from an official tide table. See the Find official tide tables section.
+
+To add tide times while you create or edit a tide, do the following:
+
+1. If the tide times aren't shown, tap **Add official tide times (optional)**.
+2. Tap **H** or **L** to switch between high tide and low tide.
+3. Tap **Time not set**, select the date, tap **OK**, select the time, and tap **OK**.
+4. Optional: Tap **-** in the **Height** column, enter the height of the tide, and tap **OK**.
+5. To add another tide, tap the **+** button in the top-left corner of the table, and repeat steps 2 to 4.
+
+To delete a tide time, tap the **X** button on the right side of its row. To restore it, tap **Undo**.
+
+For the best accuracy, enter all the tides for each day that you need. Trail Sense estimates the tides for other times with the estimation method.
+
+## Edit a tide
+To edit a tide, do the following:
 
 1. Tap the tides button in the top-right corner of the screen.
-2. Tap the menu button on the right side of the tide you want to delete.
-3. Select **Delete**.
+2. Tap the menu button on the tide's row, and select **Edit**.
+3. Make your changes.
+4. Tap **Save** in the top-right corner.
+
+## Delete a tide
+To delete a tide, do the following:
+
+1. Tap the tides button in the top-right corner of the screen.
+2. Tap the menu button on the tide's row, and select **Delete**.
+3. Tap **OK**.
 
 ## Show or hide a tide on the map
-By default, tides that have a location appear on the Tides map layer. To hide or show a tide, do the following:
+By default, tides that have a location appear on the Tides map layer. To show or hide a tide, do the following:
 
 1. Tap the tides button in the top-right corner of the screen.
-2. Tap the menu button on the right side of the tide you want to hide or show.
-3. Select **Hide** or **Show**.
+2. Tap the menu button on the tide's row, and select **Show** or **Hide**.
+
+For the layer's options, such as showing modeled tides on the coastline, see the Tides section of the Map Layers guide.
 
 ## Estimate tides without a tide table
-If you don't have a tide table, you can estimate the tides with the Tides tool. This is only an estimate, so use an officially published tide table when possible.
+If you don't have an official tide table, do one of the following:
 
-If you know whether the tide is currently high or low, do the following:
+- For your location, view the nearby tide.
+- For another place, create a tide with the **Tide model** method.
 
-1. Create a tide table with a single entry that uses the current time and tide level. See the Create a tide table section.
-2. Save the tide table.
+If the tide model is inaccurate where you are and you can see that the tide is high or low, do the following:
 
-The Tides tool estimates the tidal cycle from that entry. Use this only for short-term predictions, because the accuracy decreases the farther you are from the reference tide.
+1. Start creating a tide, and select the **Tide clock** method. See the Create a tide section.
+2. Add one tide time that matches what you see now, with the current date and time. See the Add official tide times section.
+3. Tap **Save** in the top-right corner.
+
+The accuracy of this estimate decreases the farther you are from the time you entered.
 
 ## Find official tide tables
-To find an official tide table, search the Internet for tides at your location. The following sites are recommended by the community.
+To find an official tide table, search the Internet for tides at your location. The community recommends the following sites:
 
-### Worldwide
-- [tides4fishing](https://tides4fishing.com/)
-- [tide-forecast.com](https://www.tide-forecast.com/)
-- [SHOM](https://maree.shom.fr/)
-
-### Australia
-- [Bureau of Meteorology: Tidal Predictions](https://www.bom.gov.au/australia/tides/)
-
-### Germany
-- [BSH](https://gezeiten.bsh.de/)
-
-### Netherlands
-- [Rijkswaterstaat](https://www.rijkswaterstaat.nl/water/waterdata-en-waterberichtgeving/waterdata/getij)
-
-### UK
-- [UK Hydrographic Office: EasyTide](https://easytide.admiralty.co.uk/)
-
-### UK + Ireland
-- [NTSLF Tides](https://ntslf.org/tides/predictions)
-
-### USA
-- [NOAA Tides & Currents](https://tidesandcurrents.noaa.gov/tide_predictions.html)
-- [Tides.net](https://tides.net/)
+- **Worldwide**: [tides4fishing](https://tides4fishing.com/), [tide-forecast.com](https://www.tide-forecast.com/), and [SHOM](https://maree.shom.fr/).
+- **Australia**: [Bureau of Meteorology: Tidal Predictions](https://www.bom.gov.au/australia/tides/).
+- **Germany**: [BSH](https://gezeiten.bsh.de/).
+- **Netherlands**: [Rijkswaterstaat](https://www.rijkswaterstaat.nl/water/waterdata-en-waterberichtgeving/waterdata/getij).
+- **UK**: [UK Hydrographic Office: EasyTide](https://easytide.admiralty.co.uk/).
+- **UK and Ireland**: [NTSLF Tides](https://ntslf.org/tides/predictions).
+- **USA**: [NOAA Tides & Currents](https://tidesandcurrents.noaa.gov/tide_predictions.html) and [Tides.net](https://tides.net/).
 
 ## Widgets
 You can place the following widgets on your device's home screen or view them in the app:

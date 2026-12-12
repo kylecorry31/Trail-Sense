@@ -1111,8 +1111,6 @@
     <string name="sunrise_alert_channel_title">日出警報</string>
     <string name="no_items_found">找不到項目</string>
     <string name="survival_guide">生存指南</string>
-    <string name="lunitidal_interval_auto">月潮間隔（自動）</string>
-    <string name="lunitidal_interval_local">月潮間隔（本地）</string>
     <string name="water">水</string>
     <string name="crafting">製作</string>
     <string name="overview">概覽</string>
@@ -1127,9 +1125,7 @@
     <string name="theme_system_black">系統（黑色）</string>
     <string name="on_import">匯入時</string>
     <string name="reduce_pdf_resolution">降低 PDF 解析度</string>
-    <string name="lunitidal_interval_utc">月潮間隔（UTC／格林威治）</string>
     <string name="shelter">庇護所和服裝</string>
-    <string name="field_required">%s（必填）</string>
     <string name="no_directory_selected">未選擇目錄</string>
     <string name="select_backup_directory">選擇備份目錄</string>
     <string name="automatic_backup_invalid_directory">無效的目錄</string>

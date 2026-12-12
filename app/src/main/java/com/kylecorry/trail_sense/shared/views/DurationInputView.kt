@@ -41,6 +41,12 @@ class DurationInputView(context: Context?, attrs: AttributeSet?) : LinearLayout(
             inputHolder.hint = value
         }
 
+    var error: CharSequence?
+        get() = inputHolder.error
+        set(value) {
+            inputHolder.error = value
+        }
+
     var showSeconds: Boolean = true
         set(value) {
             if (!value && field) {

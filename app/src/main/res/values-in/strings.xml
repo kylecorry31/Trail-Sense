@@ -1152,16 +1152,12 @@
     <string name="estimate_method">Metode estimasi</string>
     <string name="tide_clock">Jam pasang surut</string>
     <string name="lunitidal_interval">Interval lunitidal</string>
-    <string name="lunitidal_interval_auto">Interval lunitidal (otomatis)</string>
-    <string name="lunitidal_interval_local">Interval lunitidal (lokal)</string>
-    <string name="lunitidal_interval_utc">Interval lunitidal (UTC/Greenwich)</string>
     <string name="survival_guide">Panduan Bertahan Hidup</string>
     <string name="water">Air</string>
     <string name="shelter">Tempat berlindung</string>
     <string name="overview">Ikhtisar</string>
     <string name="crafting">Kerajinan</string>
     <string name="survival_guide_disclaimer">Panduan ini hanya menyediakan informasi edukatif umum. Panduan ini bukan pelatihan profesional, saran medis, diagnosis, atau perawatan, serta tidak menggantikan layanan darurat, tenaga kesehatan yang berkualifikasi, panduan setempat, atau petunjuk produk/produsen. Dalam keadaan darurat, hubungi layanan darurat sesegera mungkin, ikuti petunjuk mereka, dan jangan menunda mencari bantuan untuk berkonsultasi dengan panduan ini. Jangan mengandalkan panduan ini, Trail Sense, atau ponsel Anda sebagai satu-satunya rencana keselamatan atau sarana komunikasi. Kondisi, risiko, hukum, dan praktik yang direkomendasikan berbeda-beda menurut lokasi dan situasi; verifikasi informasi sebelum bertindak dan gunakan pertimbangan Anda sendiri.</string>
-    <string name="field_required">%s (wajib)</string>
     <string name="reduce_photo_resolution">Kurangi resolusi foto</string>
     <string name="survival_guide_empty_desc">Cari topik bertahan hidup seperti air, medis, makanan, cuaca, tempat berlindung, atau teknik navigasi.</string>
     <string name="on_import">Saat impor</string>

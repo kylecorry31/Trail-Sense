@@ -1078,16 +1078,12 @@
     <string name="estimate_method">Método de estimación</string>
     <string name="tide_clock">reloxo das mareas</string>
     <string name="lunitidal_interval">Intervalo Lúa–preamar</string>
-    <string name="lunitidal_interval_auto">Intervalo Lúa–preamar (automático)</string>
-    <string name="lunitidal_interval_local">Intervalo Lúa–preamar (local)</string>
-    <string name="lunitidal_interval_utc">Intervalo Lúa–preamar (UTC/Greenwich)</string>
     <string name="survival_guide">Guía de supervivencia</string>
     <string name="water">Auga</string>
     <string name="shelter">Refuxio</string>
     <string name="overview">Resumo</string>
     <string name="crafting">Fabricación</string>
     <string name="survival_guide_disclaimer">Esta guía ofrécese só con fins informativos e nin o autor, nin o editor, nin ningún dos colaboradores garante a súa precisión ou idoneidade para ningún propósito. Ao usar esta guía, recoñeces que as actividades ao aire libre implican riscos e o fas baixo o teu propio risco, aceptando eximir de responsabilidade e indemnizar o autor, o editor e calquera colaborador por calquera reclamación ou dano derivado do uso desta guía. Consulta sempre profesionais para obter asesoramento específico para a túa situación, xa que esta guía non substitúe a orientación profesional. Ademais, ten en conta cas leis e regulamentos locais poden afectar o uso legal das técnicas aquí descritas e o seu cumprimento é a túa responsabilidade.</string>
-    <string name="field_required">%s (obrigatorio)</string>
     <string name="reduce_photo_resolution">Reducir a resolución da foto</string>
     <string name="survival_guide_empty_desc">Procura temas de supervivencia como auga, menciña, comida, clima, refuxio ou técnicas de navegación.</string>
     <string name="on_import">Ao importar</string>

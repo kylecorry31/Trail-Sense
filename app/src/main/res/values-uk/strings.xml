@@ -1120,7 +1120,6 @@
     <string name="local_talk">Місцева розмова</string>
     <string name="no_recorded_cell_signal_nearby">Поблизу немає зафіксованого сигналу стільникового зв\'язку</string>
     <string name="navigate_to_nearest_cell_signal">Навігація до найближчого сигналу стільникового зв\'язку</string>
-    <string name="lunitidal_interval_utc">Місячний інтервал (UTC/Ґрінвіч)</string>
     <string name="ar_calibration_instructions_hint">Щоб відкалібрувати засіб доповненої реальності, торкніться піктограми у верхньому лівому кутку екрана і дотримуйтесь указівок, що з\'являться.</string>
     <string name="grid">Сітка</string>
     <string name="mirror_camera">Віддзеркалити камеру</string>
@@ -1141,7 +1140,6 @@
     <string name="pref_flashlight_control_screen_with_volume_title">Регулювання яскравості екранного ліхтарика за допомогою кнопок гучності</string>
     <string name="theme_system_black">Системна (чорна)</string>
     <string name="pref_start_camera_in_3d_view_title">Використовувати камеру для 3D-перегляду</string>
-    <string name="lunitidal_interval_auto">Місячні інтервали (авто)</string>
     <string name="overview">Огляд</string>
     <string name="estimate_method">Спосіб оцінки</string>
     <string name="tide_clock">Годинник приливів</string>
@@ -1164,9 +1162,7 @@
     <string name="no_items_found">Елементи не знайдено</string>
     <string name="import_packing_list">Імпорт списку пакування</string>
     <string name="barometer_offset">Зсув барометра</string>
-    <string name="lunitidal_interval_local">Місячні інтервали (місцеві)</string>
     <string name="survival_guide">Посібник з виживання</string>
-    <string name="field_required">%s (необхідно)</string>
     <string name="water">Вода</string>
     <string name="shelter">Притулок та одяг</string>
     <string name="reduce_photo_resolution">Зменшити роздільність світлини</string>

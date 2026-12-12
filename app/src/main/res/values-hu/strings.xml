@@ -1084,7 +1084,6 @@
     <string name="shelter">Menedék és ruházat</string>
     <string name="overview">Áttekintés</string>
     <string name="crafting">Barkácsolás</string>
-    <string name="field_required">%s (kötelező)</string>
     <string name="astronomy_altitude">Magasság</string>
     <string name="pref_flashlight_control_screen_with_volume_title">Kijelző zseblámpa fényerejének állítása a hangerőgombokkal</string>
     <string name="compass_dynamic_colors">Iránytű dinamikus színekben</string>

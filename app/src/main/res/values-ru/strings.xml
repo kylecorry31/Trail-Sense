@@ -1224,7 +1224,6 @@
     <string name="widget_pref_title">Виджеты в приложении</string>
     <string name="survival_guide">Руководство по выживанию</string>
     <string name="water">Вода</string>
-    <string name="field_required">%s (требуется)</string>
     <string name="on_import">Что импортированно</string>
     <string name="communication">Связь</string>
     <string name="arachnid">Арахнид</string>

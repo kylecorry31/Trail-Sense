@@ -1,432 +1,560 @@
 package com.kylecorry.trail_sense.tools.tides.ui
 
-import android.os.Bundle
-import android.view.LayoutInflater
+import android.content.res.ColorStateList
+import android.graphics.Rect
 import android.view.View
-import android.view.ViewGroup
-import androidx.activity.OnBackPressedCallback
+import android.widget.ImageButton
+import android.widget.TextView
 import androidx.core.text.bold
 import androidx.core.text.buildSpannedString
 import androidx.core.view.isVisible
-import androidx.navigation.fragment.findNavController
-import com.kylecorry.luna.time.CoroutineTimer
-import com.kylecorry.trail_sense.shared.extensions.flatten
-import com.kylecorry.andromeda.fragments.BoundFragment
+import androidx.core.widget.TextViewCompat
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.color.MaterialColors
+import com.kylecorry.andromeda.core.system.Resources
+import com.kylecorry.andromeda.core.ui.setCompoundDrawables
+import com.kylecorry.andromeda.core.ui.useService
 import com.kylecorry.andromeda.fragments.inBackground
+import com.kylecorry.andromeda.fragments.useArgument
+import com.kylecorry.andromeda.fragments.useBackgroundMemo
 import com.kylecorry.andromeda.list.ListView
-import com.kylecorry.sol.science.oceanography.Tide
+import com.kylecorry.luna.concurrency.onIO
+import com.kylecorry.luna.concurrency.onMain
 import com.kylecorry.sol.time.Time.toZonedDateTime
 import com.kylecorry.sol.units.Distance
+import com.kylecorry.sol.units.DistanceUnits
 import com.kylecorry.trail_sense.R
-import com.kylecorry.trail_sense.databinding.FragmentCreateTideBinding
 import com.kylecorry.trail_sense.databinding.ListItemTideEntryBinding
 import com.kylecorry.trail_sense.shared.CustomUiUtils
 import com.kylecorry.trail_sense.shared.DistanceUtils
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.UserPreferences
-import com.kylecorry.trail_sense.shared.extensions.promptIfUnsavedChanges
+import com.kylecorry.trail_sense.shared.extensions.TrailSenseReactiveFragment
+import com.kylecorry.trail_sense.shared.extensions.flatten
+import com.kylecorry.trail_sense.shared.extensions.useCoordinateInputView
+import com.kylecorry.trail_sense.shared.extensions.useNavController
+import com.kylecorry.trail_sense.shared.extensions.useUnsavedChangesPrompt
+import com.kylecorry.trail_sense.shared.views.CoordinateInputView
+import com.kylecorry.trail_sense.shared.views.DurationInputView
+import com.kylecorry.trail_sense.shared.views.MaterialSpinnerView
+import com.kylecorry.trail_sense.shared.views.TextInputView
+import com.kylecorry.trail_sense.shared.views.Toolbar
 import com.kylecorry.trail_sense.tools.guide.infrastructure.UserGuideUtils
+import com.kylecorry.trail_sense.tools.tides.domain.LunitidalIntervalSource
+import com.kylecorry.trail_sense.tools.tides.domain.TideForm
+import com.kylecorry.trail_sense.tools.tides.domain.TideFormEntry
+import com.kylecorry.trail_sense.tools.tides.domain.TideFormField
+import com.kylecorry.trail_sense.tools.tides.domain.TideFrequencyClassifier
+import com.kylecorry.trail_sense.tools.tides.domain.TideMethod
 import com.kylecorry.trail_sense.tools.tides.domain.TideTable
-import com.kylecorry.trail_sense.tools.tides.domain.TideTableIsDirtySpecification
-import com.kylecorry.trail_sense.tools.tides.domain.waterlevel.TideEstimator
+import com.kylecorry.trail_sense.tools.tides.infrastructure.model.TideModel
 import com.kylecorry.trail_sense.tools.tides.infrastructure.persistence.TideTableRepo
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import java.time.Duration
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.ZonedDateTime
 
-class CreateTideFragment : BoundFragment<FragmentCreateTideBinding>() {
+private typealias UpdateForm = ((TideForm) -> TideForm) -> Unit
 
-    private val formatService by lazy { FormatService.getInstance(requireContext()) }
-    private var editingId: Long = 0
-    private var editingTide: TideTable? = null
+class CreateTideFragment : TrailSenseReactiveFragment(R.layout.fragment_create_tide) {
 
-    private lateinit var tideTimesList: ListView<TideEntry>
-    private var tides = mutableListOf<TideEntry>()
+    private val methods = listOf(TideMethod.TideModel, TideMethod.TideClock, TideMethod.LunitidalInterval)
 
-    private val tideRepo by lazy { TideTableRepo.getInstance(requireContext()) }
-    private val prefs by lazy { UserPreferences(requireContext()) }
-    private val units by lazy { prefs.baseDistanceUnits }
+    private val intervalSourceButtons = mapOf(
+        LunitidalIntervalSource.Automatic to R.id.lunitidal_interval_automatic,
+        LunitidalIntervalSource.Local to R.id.lunitidal_interval_local,
+        LunitidalIntervalSource.Utc to R.id.lunitidal_interval_utc
+    )
 
-    private var backCallback: OnBackPressedCallback? = null
+    override fun update() {
+        val prefs = useService<UserPreferences>()
+        val context = useAndroidContext()
+        val tideRepo = useMemo(context) { TideTableRepo.getInstance(context) }
+        val units = useMemo(prefs) { prefs.baseDistanceUnits }
+        val tideId = useArgument<Long>("edit_tide_id") ?: 0L
 
-    private val intervalometer = CoroutineTimer {
-        binding.createTideTitle.rightButton.isVisible = formIsValid()
-    }
+        val formRef = useRef(TideForm())
+        val (form, setForm) = useState(formRef.current)
+        val updateForm: UpdateForm = useMemo {
+            { change: (TideForm) -> TideForm ->
+                formRef.current = change(formRef.current)
+                setForm(formRef.current)
+            }
+        }
+        val (initialForm, setInitialForm) = useState<TideForm?>(null)
+        val (submitAttempts, setSubmitAttempts) = useState(0)
 
-    private var estimateType by state(EstimateType.Clock)
-
-    private val estimateTypeNameMap by lazy {
-        mapOf(
-            EstimateType.Clock to getString(R.string.tide_clock),
-            EstimateType.LunitidalIntervalAuto to getString(R.string.lunitidal_interval_auto),
-            EstimateType.LunitidalIntervalManualLocal to getString(R.string.lunitidal_interval_local),
-            EstimateType.LunitidalIntervalManualUTC to getString(R.string.lunitidal_interval_utc),
-            EstimateType.TideModel to getString(R.string.tide_model_auto)
-        )
-    }
-
-    private val estimateTypeDescriptionMap by lazy {
-        mapOf(
-            EstimateType.Clock to getString(R.string.tide_estimation_description_tide_clock),
-            EstimateType.LunitidalIntervalAuto to getString(R.string.tide_estimation_description_lunitidal_interval_auto),
-            EstimateType.LunitidalIntervalManualLocal to getString(R.string.tide_estimation_description_lunitidal_interval_local),
-            EstimateType.LunitidalIntervalManualUTC to getString(R.string.tide_estimation_description_lunitidal_interval_utc),
-            EstimateType.TideModel to getString(R.string.tide_estimation_description_tide_model)
-        )
-    }
-
-    private val estimateTypes by lazy {
-        listOf(
-            EstimateType.Clock,
-            EstimateType.LunitidalIntervalAuto,
-            EstimateType.LunitidalIntervalManualLocal,
-            EstimateType.LunitidalIntervalManualUTC,
-            EstimateType.TideModel
-        )
-    }
-
-    override fun generateBinding(
-        layoutInflater: LayoutInflater,
-        container: ViewGroup?
-    ): FragmentCreateTideBinding {
-        return FragmentCreateTideBinding.inflate(layoutInflater, container, false)
-    }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        editingId = arguments?.getLong("edit_tide_id") ?: 0L
-    }
-
-    override fun onResume() {
-        super.onResume()
-        intervalometer.interval(20)
-    }
-
-    override fun onPause() {
-        intervalometer.stop()
-        super.onPause()
-    }
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-
-        binding.createTideTitle.leftButton.flatten()
-        binding.createTideTitle.leftButton.setOnClickListener {
-            UserGuideUtils.showGuide(this, R.raw.guide_tool_tides)
+        val savedTide = useBackgroundMemo(tideRepo, tideId) {
+            SavedTide(if (tideId == 0L) null else onIO { tideRepo.getTideTable(tideId) })
         }
 
-        binding.estimateAlgorithmSpinner.setHint(getString(R.string.estimate_method))
-        binding.estimateAlgorithmSpinner.setItems(
-            estimateTypes.map { estimateTypeNameMap[it] ?: "" },
-        )
-        binding.estimateAlgorithmSpinner.setDescriptions(
-            estimateTypes.map { estimateTypeDescriptionMap[it] ?: "" }
-        )
-        binding.estimateAlgorithmSpinner.setSelection(0)
+        val missing = if (submitAttempts > 0) form.getMissingFields() else emptyList()
 
-        binding.estimateAlgorithmSpinner.setOnItemSelectedListener { position ->
-            estimateType = if (position == null) {
-                EstimateType.Clock
+        useToolbar()
+        useInputListeners(updateForm)
+        useSavedTide(savedTide, units, updateForm, setInitialForm)
+        useMethodFields(form, missing)
+        useTideTimes(form, TideFormField.TideTimes in missing, updateForm, formRef::current)
+        useSaveButton(savedTide, form, tideRepo) {
+            setSubmitAttempts(submitAttempts + 1)
+        }
+        useScrollToError(submitAttempts, missing)
+        useUnsavedChangesPrompt(initialForm != null && initialForm != form)
+    }
+
+    private fun useToolbar() {
+        val toolbarView = useView<Toolbar>(R.id.create_tide_title)
+
+        useEffect(toolbarView) {
+            toolbarView.leftButton.flatten()
+            toolbarView.leftButton.contentDescription = getString(android.R.string.cancel)
+            toolbarView.leftButton.setOnClickListener {
+                requireActivity().onBackPressedDispatcher.onBackPressed()
+            }
+            toolbarView.rightButton.flatten()
+            toolbarView.rightButton.contentDescription = getString(R.string.tool_user_guide_title)
+            toolbarView.rightButton.setOnClickListener {
+                UserGuideUtils.showGuide(this, R.raw.guide_tool_tides)
+            }
+        }
+    }
+
+    private fun useInputListeners(updateForm: UpdateForm) {
+        val methodView = useView<MaterialSpinnerView>(R.id.estimate_algorithm_spinner)
+        val intervalSourceView = useView<MaterialButtonToggleGroup>(R.id.lunitidal_interval_source)
+        val intervalView = useView<DurationInputView>(R.id.lunitidal_interval_duration)
+        val nameView = useView<TextInputView>(R.id.tide_name)
+        val locationView = useCoordinateInputView(R.id.tide_location, lifecycleHookTrigger)
+        val frequencyView = useView<MaterialButtonToggleGroup>(R.id.tide_frequency)
+        val diurnalView = useView<MaterialButton>(R.id.tide_frequency_diurnal)
+        val semidiurnalView = useView<MaterialButton>(R.id.tide_frequency_semidiurnal)
+
+        useEffect(methodView) {
+            methodView.setHint(getString(R.string.estimate_method))
+            methodView.setItems(methods.map { getMethodName(it) })
+            methodView.setDescriptions(methods.map { getMethodDescription(it) })
+            methodView.setOnItemSelectedListener { position ->
+                updateForm { it.copy(method = methods[position ?: 0]) }
+            }
+        }
+
+        useEffect(intervalSourceView) {
+            intervalSourceView.addOnButtonCheckedListener { _, checkedId, isChecked ->
+                if (isChecked) {
+                    updateForm { it.copy(intervalSource = getIntervalSource(checkedId)) }
+                }
+            }
+        }
+
+        useEffect(intervalView) {
+            intervalView.showSeconds = false
+            intervalView.allowNegative = true
+            intervalView.hint = getString(R.string.required_field_label, getString(R.string.lunitidal_interval))
+            intervalView.setOnDurationChangeListener { duration ->
+                updateForm { it.copy(interval = duration ?: Duration.ZERO) }
+            }
+        }
+
+        useEffect(nameView) {
+            nameView.setOnTextChangeListener { text ->
+                updateForm { it.copy(name = getTideName(text)) }
+            }
+        }
+
+        useEffect(locationView) {
+            locationView.setOnCoordinateChangeListener { location ->
+                updateForm { it.copy(location = location) }
+            }
+        }
+
+        useEffect(diurnalView, semidiurnalView) {
+            diurnalView.text = getFrequencyLabel(1, R.string.tide_diurnal)
+            semidiurnalView.text = getFrequencyLabel(2, R.string.tide_semidiurnal)
+        }
+
+        useEffect(frequencyView) {
+            frequencyView.addOnButtonCheckedListener { _, checkedId, isChecked ->
+                if (isChecked) {
+                    updateForm { it.copy(isSemidiurnal = checkedId == R.id.tide_frequency_semidiurnal) }
+                }
+            }
+        }
+    }
+
+    private fun useSavedTide(
+        savedTide: SavedTide?,
+        units: DistanceUnits,
+        updateForm: UpdateForm,
+        setInitialForm: (TideForm) -> Unit
+    ) {
+        val methodView = useView<MaterialSpinnerView>(R.id.estimate_algorithm_spinner)
+        val intervalSourceView = useView<MaterialButtonToggleGroup>(R.id.lunitidal_interval_source)
+        val intervalView = useView<DurationInputView>(R.id.lunitidal_interval_duration)
+        val nameView = useView<TextInputView>(R.id.tide_name)
+        val locationView = useView<CoordinateInputView>(R.id.tide_location)
+        val frequencyView = useView<MaterialButtonToggleGroup>(R.id.tide_frequency)
+
+        useEffect(
+            savedTide,
+            methodView,
+            intervalSourceView,
+            intervalView,
+            nameView,
+            locationView,
+            frequencyView
+        ) {
+            val table = (savedTide ?: return@useEffect).table
+            val saved = table?.let { TideForm.from(it, units) }
+            val filled = saved ?: TideForm(entries = listOf(TideFormEntry(true, null, null)))
+
+            if (saved != null) {
+                nameView.text = saved.name
+                locationView.coordinate = saved.location
+            }
+            intervalSourceView.check(intervalSourceButtons.getValue(filled.intervalSource))
+            frequencyView.check(
+                if (filled.isSemidiurnal) R.id.tide_frequency_semidiurnal else R.id.tide_frequency_diurnal
+            )
+            intervalView.updateDuration(filled.interval)
+            methodView.setSelection(methods.indexOf(filled.method))
+
+            // WHY: The location field rounds the coordinate, so compare against what it holds
+            val shown = filled.copy(name = getTideName(nameView.text), location = locationView.coordinate)
+            updateForm { shown }
+            setInitialForm(shown)
+        }
+    }
+
+    private fun useMethodFields(form: TideForm, missing: List<TideFormField>) {
+        val intervalGroupView = useView<View>(R.id.lunitidal_interval_group)
+        val intervalDescriptionView = useView<TextView>(R.id.lunitidal_interval_source_description)
+        val intervalView = useView<DurationInputView>(R.id.lunitidal_interval_duration)
+        val locationView = useView<CoordinateInputView>(R.id.tide_location)
+        val frequencyGroupView = useView<View>(R.id.tide_frequency_group)
+        val isIntervalMissing = TideFormField.Interval in missing
+        val isLocationMissing = TideFormField.Location in missing
+
+        useEffect(intervalGroupView, form.method) {
+            intervalGroupView.isVisible = form.method == TideMethod.LunitidalInterval
+        }
+
+        useEffect(intervalDescriptionView, form.intervalSource) {
+            intervalDescriptionView.text = getIntervalSourceDescription(form.intervalSource)
+        }
+
+        useEffect(intervalView, form.requiresInterval, isIntervalMissing) {
+            intervalView.isVisible = form.requiresInterval
+            intervalView.error = getRequiredError(isIntervalMissing)
+        }
+
+        useEffect(locationView, form.requiresLocation, isLocationMissing) {
+            locationView.required = form.requiresLocation
+            locationView.error = getRequiredError(isLocationMissing)
+        }
+
+        useEffect(frequencyGroupView, form.method) {
+            frequencyGroupView.isVisible = form.method == TideMethod.TideClock
+        }
+    }
+
+    private fun useTideTimes(
+        form: TideForm,
+        isMissing: Boolean,
+        updateForm: UpdateForm,
+        getForm: () -> TideForm
+    ) {
+        val showTideTimesView = useView<View>(R.id.show_tide_times)
+        val groupView = useView<View>(R.id.tide_times_group)
+        val titleView = useView<TextView>(R.id.tide_times_title)
+        val descriptionView = useView<TextView>(R.id.tide_times_description)
+        val addTideView = useView<ImageButton>(R.id.add_tide_entry)
+        val listView = useView<RecyclerView>(R.id.tide_times)
+
+        val prefs = useService<UserPreferences>()
+        val formatService = useService<FormatService>()
+        val shouldScrollToNewEntry = useRef(false)
+        val (isExpanded, setExpanded) = useState(false)
+        val isShown = form.requiresTideTimes || form.hasTideTimes || isExpanded
+
+        val list = useMemo(listView, prefs, formatService) {
+            createTideTimesList(listView, prefs, formatService, { getForm().entries }) { change ->
+                updateForm { it.copy(entries = change(it.entries)) }
+            }
+        }
+
+        useEffect(showTideTimesView) {
+            showTideTimesView.setOnClickListener {
+                setExpanded(true)
+            }
+        }
+
+        useEffect(addTideView) {
+            addTideView.setOnClickListener {
+                shouldScrollToNewEntry.current = true
+                updateForm {
+                    val isHigh = it.entries.lastOrNull()?.isHigh?.not() ?: true
+                    it.copy(entries = it.entries + TideFormEntry(isHigh, null, null))
+                }
+            }
+        }
+
+        useEffect(showTideTimesView, groupView, isShown) {
+            showTideTimesView.isVisible = !isShown
+            groupView.isVisible = isShown
+        }
+
+        useEffect(titleView, form.requiresTideTimes) {
+            val title = getString(R.string.tide_times)
+            titleView.text = if (form.requiresTideTimes) {
+                getString(R.string.required_field_label, title)
             } else {
-                estimateTypes[position]
+                title
             }
         }
-        binding.lunitidalIntervalDuration.showSeconds = false
-        binding.lunitidalIntervalDuration.allowNegative = true
-        binding.lunitidalIntervalDuration.hint = getString(R.string.lunitidal_interval)
 
-        binding.tideFrequencyDiurnal.text = buildSpannedString {
-            bold {
-                append("1")
-            }
-            append("    ")
-            append(getString(R.string.tide_diurnal))
+        useEffect(descriptionView, form.requiresTideTimes, form.requiresHighTide, isMissing) {
+            updateTideTimesDescription(descriptionView, form, isMissing)
         }
 
-        binding.tideFrequencySemidiurnal.text = buildSpannedString {
-            bold {
-                append("2")
+        useEffect(list, form.entries) {
+            list.setData(form.entries)
+            if (shouldScrollToNewEntry.current) {
+                shouldScrollToNewEntry.current = false
+                list.scrollToPosition(form.entries.lastIndex)
             }
-            append("    ")
-            append(getString(R.string.tide_semidiurnal))
+        }
+    }
+
+    private fun useSaveButton(
+        savedTide: SavedTide?,
+        form: TideForm,
+        tideRepo: TideTableRepo,
+        onInvalid: () -> Unit
+    ) {
+        val toolbarView = useView<Toolbar>(R.id.create_tide_title)
+        val navController = useNavController()
+
+        useEffect(toolbarView, navController, tideRepo, savedTide, form, onInvalid) {
+            toolbarView.actionButton.setOnClickListener {
+                if (form.getMissingFields().isNotEmpty()) {
+                    onInvalid()
+                    return@setOnClickListener
+                }
+                val table = (savedTide ?: return@setOnClickListener).table
+                toolbarView.actionButton.isEnabled = false
+                inBackground {
+                    val isModelSemidiurnal = isModelSemidiurnal(form)
+                    onIO {
+                        tideRepo.addTideTable(
+                            form.toTideTable(table?.id ?: 0L, table?.isVisible ?: true, isModelSemidiurnal)
+                        )
+                    }
+
+                    onMain {
+                        navController.navigateUp()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun useScrollToError(submitAttempts: Int, missing: List<TideFormField>) {
+        val intervalView = useView<View>(R.id.lunitidal_interval_duration)
+        val locationView = useView<View>(R.id.tide_location)
+        val tideTimesView = useView<View>(R.id.tide_times_group)
+
+        // WHY: Called after the hooks that show the errors, so they are laid out before scrolling
+        useEffect(submitAttempts) {
+            when (missing.firstOrNull()) {
+                TideFormField.Interval -> scrollTo(intervalView)
+                TideFormField.Location -> scrollTo(locationView)
+                TideFormField.TideTimes -> scrollTo(tideTimesView)
+                null -> {}
+            }
+        }
+    }
+
+    private fun createTideTimesList(
+        listView: RecyclerView,
+        prefs: UserPreferences,
+        formatService: FormatService,
+        getEntries: () -> List<TideFormEntry>,
+        updateEntries: ((List<TideFormEntry>) -> List<TideFormEntry>) -> Unit
+    ): ListView<TideFormEntry> {
+        fun replace(old: TideFormEntry, new: TideFormEntry) {
+            if (old != new) {
+                updateEntries { entries -> entries.map { if (it === old) new else it } }
+            }
         }
 
-        binding.tideFrequency.check(R.id.tide_frequency_semidiurnal)
-
-        tideTimesList = ListView(binding.tideTimes, R.layout.list_item_tide_entry) { view, tide ->
+        val list = ListView<TideFormEntry>(listView, R.layout.list_item_tide_entry) { view, tide ->
             val itemBinding = ListItemTideEntryBinding.bind(view)
 
-            itemBinding.tideType.text =
-                if (tide.isHigh) getString(R.string.high_tide_letter) else getString(
-                    R.string.low_tide_letter
-                )
-
+            itemBinding.tideType.text = getTideTypeLetter(tide.isHigh)
             itemBinding.tideType.setOnClickListener {
-                tide.isHigh = !tide.isHigh
-                itemBinding.tideType.text =
-                    if (tide.isHigh) getString(R.string.high_tide_letter) else getString(
-                        R.string.low_tide_letter
-                    )
+                replace(tide, tide.copy(isHigh = !tide.isHigh))
             }
 
             itemBinding.delete.setOnClickListener {
-                tides.remove(tide)
-                tideTimesList.setData(tides)
+                updateEntries { entries -> entries.filterNot { it === tide } }
                 CustomUiUtils.snackbar(
                     this,
                     getString(R.string.tide_deleted),
                     action = getString(R.string.undo)
                 ) {
-                    tides.add(tide)
-                    tideTimesList.setData(tides)
+                    updateEntries { it + tide }
                 }
             }
 
-            itemBinding.tideTime.text = if (isTideTableRequired()) {
-                getString(R.string.field_required, getString(R.string.time_not_set))
-            } else {
-                getString(R.string.time_not_set)
-            }
-
-            tide.time?.let {
-                itemBinding.tideTime.text = formatService.formatDateTime(
-                    it,
-                    false,
-                    abbreviateMonth = true
-                )
-            }
+            itemBinding.tideTime.text = tide.time?.let { formatTime(formatService, it) }
+                ?: getString(R.string.time_not_set)
 
             itemBinding.tideTime.setOnClickListener {
                 CustomUiUtils.pickDatetime(
                     requireContext(),
                     prefs.use24HourTime,
-                    tide.time?.toLocalDateTime() ?: LocalDateTime.now()
+                    tide.time?.toLocalDateTime() ?: getDefaultTime(getEntries(), tide)
                 ) {
                     if (it != null) {
-                        tide.time = it.toZonedDateTime()
-                        itemBinding.tideTime.text = formatService.formatDateTime(
-                            it.toZonedDateTime(),
-                            false,
-                            abbreviateMonth = true
-                        )
+                        replace(tide, tide.copy(time = it.toZonedDateTime()))
                     }
                 }
             }
 
-            val initialHeight = tide.height
-            itemBinding.tideHeight.text = if (initialHeight == null) {
-                getString(R.string.dash)
-            } else {
-                formatService.formatDistance(initialHeight, 2)
-            }
-
+            itemBinding.tideHeight.text = formatHeight(formatService, tide.height)
             itemBinding.tideHeight.setOnClickListener {
-                val units = formatService.sortDistanceUnits(DistanceUtils.humanDistanceUnits)
+                val heightUnits = formatService.sortDistanceUnits(DistanceUtils.humanDistanceUnits)
                 CustomUiUtils.pickDistance(
                     requireContext(),
-                    units,
+                    heightUnits,
                     tide.height,
                     getString(R.string.height)
                 ) { distance, cancelled ->
                     if (!cancelled) {
-                        tide.height = distance
-                        itemBinding.tideHeight.text = if (distance == null) {
-                            getString(R.string.dash)
-                        } else {
-                            formatService.formatDistance(distance, 2)
-                        }
+                        replace(tide, tide.copy(height = distance))
                     }
                 }
             }
         }
 
-        tideTimesList.addLineSeparator()
-
-        tides.clear()
-        if (editingId != 0L) {
-            inBackground {
-                withContext(Dispatchers.IO) {
-                    editingTide = tideRepo.getTideTable(editingId)
-                }
-                withContext(Dispatchers.Main) {
-                    if (editingTide != null) {
-                        fillExistingTideValues(editingTide!!)
-                    } else {
-                        editingId = 0L
-                    }
-                }
-            }
-        } else {
-            tides.add(TideEntry(true, null, null))
-            tideTimesList.setData(tides)
-        }
-
-        binding.addTideEntry.setOnClickListener {
-            tides.add(TideEntry(true, null, null))
-            tideTimesList.setData(tides)
-            tideTimesList.scrollToPosition(tides.lastIndex)
-        }
-
-        binding.createTideTitle.rightButton.setOnClickListener {
-            val tide = getTide()
-            if (tide != null) {
-                inBackground {
-                    withContext(Dispatchers.IO) {
-                        tideRepo.addTideTable(tide)
-                    }
-
-                    withContext(Dispatchers.Main) {
-                        backCallback?.remove()
-                        findNavController().navigateUp()
-                    }
-                }
-            }
-        }
-
-        backCallback = promptIfUnsavedChanges(this::hasChanges)
-
+        list.addLineSeparator()
+        return list
     }
 
-    private fun isTideTableRequired(): Boolean {
-        return estimateType == EstimateType.Clock || estimateType == EstimateType.LunitidalIntervalAuto
-    }
-
-
-    private fun fillExistingTideValues(tide: TideTable) {
-        binding.tideName.text = tide.name
-        binding.tideLocation.coordinate = tide.location
-        binding.tideFrequency.check(if (tide.isSemidiurnal) R.id.tide_frequency_semidiurnal else R.id.tide_frequency_diurnal)
-        tides.addAll(tide.tides.map {
-            val h = it.height
-            TideEntry(
-                it.isHigh,
-                it.time,
-                if (h != null) Distance.meters(h).convertTo(units) else null
-            )
-        })
-        tideTimesList.setData(tides)
-
-        val estimateType = when {
-            tide.estimator == TideEstimator.Clock -> EstimateType.Clock
-            tide.estimator == TideEstimator.LunitidalInterval -> {
-                if (tide.lunitidalInterval == null) {
-                    EstimateType.LunitidalIntervalAuto
-                } else {
-                    if (tide.lunitidalIntervalIsUtc) {
-                        EstimateType.LunitidalIntervalManualUTC
-                    } else {
-                        EstimateType.LunitidalIntervalManualLocal
-                    }
-                }
-            }
-
-            tide.estimator == TideEstimator.TideModel -> EstimateType.TideModel
-            else -> EstimateType.Clock
-        }
-        val estimateIndex = estimateTypes.indexOf(estimateType)
-        binding.estimateAlgorithmSpinner.setSelection(if (estimateIndex == -1) 0 else estimateIndex)
-        binding.lunitidalIntervalDuration.updateDuration(tide.lunitidalInterval)
-    }
-
-    private fun formIsValid(): Boolean {
-        return getTide() != null
-    }
-
-    private fun getEstimateAlgorithm(): TideEstimator {
-        val estimateType = estimateTypes[binding.estimateAlgorithmSpinner.selectedItemPosition]
-        return when (estimateType) {
-            EstimateType.Clock -> TideEstimator.Clock
-            EstimateType.LunitidalIntervalAuto -> TideEstimator.LunitidalInterval
-            EstimateType.LunitidalIntervalManualLocal -> TideEstimator.LunitidalInterval
-            EstimateType.LunitidalIntervalManualUTC -> TideEstimator.LunitidalInterval
-            EstimateType.TideModel -> TideEstimator.TideModel
-        }
-    }
-
-    private fun getTide(): TideTable? {
-        val tides = tides.mapNotNull {
-            val time = it.time ?: return@mapNotNull null
-            Tide(
-                time,
-                it.isHigh,
-                it.height?.meters()?.value
-            )
-        }
-
-        val estimateAlgorithm = getEstimateAlgorithm()
-
-        if (editingId != 0L && editingTide == null) {
-            return null
-        }
-
-        val lunitidalInterval =
-            if (estimateType == EstimateType.LunitidalIntervalManualLocal || estimateType == EstimateType.LunitidalIntervalManualUTC) {
-                binding.lunitidalIntervalDuration.duration
+    private fun updateTideTimesDescription(view: TextView, form: TideForm, isMissing: Boolean) {
+        view.isVisible = form.requiresTideTimes
+        val description = getString(
+            if (form.requiresHighTide) {
+                R.string.tide_times_high_required_description
             } else {
-                null
+                R.string.tide_times_required_description
             }
+        )
+        val color = MaterialColors.getColor(
+            view,
+            if (isMissing) {
+                androidx.appcompat.R.attr.colorError
+            } else {
+                com.google.android.material.R.attr.colorOnSurfaceVariant
+            }
+        )
+        view.text = description
+        view.contentDescription = if (isMissing) getString(R.string.error_description, description) else null
+        view.setTextColor(color)
+        view.setCompoundDrawables(
+            Resources.dp(requireContext(), 16f).toInt(),
+            left = if (isMissing) R.drawable.ic_alert else null
+        )
+        TextViewCompat.setCompoundDrawableTintList(view, ColorStateList.valueOf(color))
+    }
 
-        val lunitidalIntervalIsUtc = estimateType == EstimateType.LunitidalIntervalManualUTC
-        val location = binding.tideLocation.coordinate
-
-        if (
-            (tides.isEmpty() && estimateAlgorithm == TideEstimator.Clock) ||
-            (estimateType == EstimateType.LunitidalIntervalManualUTC && lunitidalInterval == null) ||
-            (estimateType == EstimateType.LunitidalIntervalManualLocal && (lunitidalInterval == null || location == null)) ||
-            (tides.isEmpty() && estimateType == EstimateType.LunitidalIntervalAuto)
-        ) {
-            return null
+    private suspend fun isModelSemidiurnal(form: TideForm): Boolean {
+        val location = form.location
+        if (form.method != TideMethod.TideModel || location == null) {
+            return true
         }
+        val harmonics = TideModel.getHarmonics(location)?.harmonics ?: return true
+        return TideFrequencyClassifier.isSemidiurnal(harmonics)
+    }
 
-        val rawName = binding.tideName.text?.toString()
-        val name = if (rawName.isNullOrBlank()) null else rawName
+    private fun scrollTo(view: View) {
+        view.post {
+            view.requestRectangleOnScreen(Rect(0, 0, view.width, view.height))
+        }
+    }
 
-        val isSemidiurnal = binding.tideFrequency.checkedButtonId == R.id.tide_frequency_semidiurnal
+    private fun getDefaultTime(entries: List<TideFormEntry>, tide: TideFormEntry): LocalDateTime {
+        val previousTime = entries.takeWhile { it !== tide }.lastOrNull { it.time != null }?.time
+            ?: return LocalDateTime.now()
+        return LocalDateTime.of(previousTime.toLocalDate(), LocalTime.now())
+    }
 
-        return TideTable(
-            editingId,
-            tides,
-            name,
-            location,
-            isSemidiurnal = isSemidiurnal,
-            isVisible = editingTide?.isVisible ?: true,
-            estimator = estimateAlgorithm,
-            lunitidalInterval = lunitidalInterval,
-            lunitidalIntervalIsUtc = lunitidalIntervalIsUtc
+    private fun getTideName(text: CharSequence?): String? {
+        return text?.toString()?.takeIf { it.isNotBlank() }
+    }
+
+    private fun getRequiredError(isMissing: Boolean): String? {
+        return if (isMissing) getString(R.string.required_field_error) else null
+    }
+
+    private fun getIntervalSource(buttonId: Int): LunitidalIntervalSource {
+        return intervalSourceButtons.entries.firstOrNull { it.value == buttonId }?.key
+            ?: LunitidalIntervalSource.Automatic
+    }
+
+    private fun formatTime(formatService: FormatService, time: ZonedDateTime): String {
+        return formatService.formatDateTime(time, false, abbreviateMonth = true)
+    }
+
+    private fun formatHeight(formatService: FormatService, height: Distance?): String {
+        return if (height == null) getString(R.string.dash) else formatService.formatDistance(height, 2)
+    }
+
+    private fun getTideTypeLetter(isHigh: Boolean): String {
+        return getString(if (isHigh) R.string.high_tide_letter else R.string.low_tide_letter)
+    }
+
+    private fun getFrequencyLabel(tidesPerDay: Int, name: Int): CharSequence {
+        return buildSpannedString {
+            bold {
+                append(tidesPerDay.toString())
+            }
+            append("    ")
+            append(getString(name))
+        }
+    }
+
+    private fun getMethodName(method: TideMethod): String {
+        return getString(
+            when (method) {
+                TideMethod.TideModel -> R.string.tide_model_auto
+                TideMethod.TideClock -> R.string.tide_clock
+                TideMethod.LunitidalInterval -> R.string.lunitidal_interval
+            }
         )
     }
 
-    private fun hasChanges(): Boolean {
-        val specification = TideTableIsDirtySpecification(editingTide)
-        return specification.isSatisfiedBy(getTide())
+    private fun getMethodDescription(method: TideMethod): String {
+        return getString(
+            when (method) {
+                TideMethod.TideModel -> R.string.tide_estimation_description_tide_model
+                TideMethod.TideClock -> R.string.tide_estimation_description_tide_clock
+                TideMethod.LunitidalInterval -> R.string.tide_estimation_description_lunitidal_interval
+            }
+        )
     }
 
-    override fun onUpdate() {
-        super.onUpdate()
-        binding.lunitidalIntervalDuration.isVisible =
-            estimateType == EstimateType.LunitidalIntervalManualLocal || estimateType == EstimateType.LunitidalIntervalManualUTC
-        binding.tideLocation.required = estimateType == EstimateType.LunitidalIntervalManualLocal
-
-        useEffect(estimateType) {
-            tideTimesList.setData(tides)
-        }
-
+    private fun getIntervalSourceDescription(source: LunitidalIntervalSource): String {
+        return getString(
+            when (source) {
+                LunitidalIntervalSource.Automatic -> R.string.tide_estimation_description_lunitidal_interval_auto
+                LunitidalIntervalSource.Local -> R.string.tide_estimation_description_lunitidal_interval_local
+                LunitidalIntervalSource.Utc -> R.string.tide_estimation_description_lunitidal_interval_utc
+            }
+        )
     }
 
-
-    private data class TideEntry(
-        var isHigh: Boolean,
-        var time: ZonedDateTime?,
-        var height: Distance?
-    )
-
-    private enum class EstimateType {
-        Clock,
-        LunitidalIntervalAuto,
-        LunitidalIntervalManualLocal,
-        LunitidalIntervalManualUTC,
-        TideModel
-    }
-
+    private data class SavedTide(val table: TideTable?)
 }

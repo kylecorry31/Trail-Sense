@@ -1158,10 +1158,6 @@
     <string name="water">Voda</string>
     <string name="shelter">Přístřeší a oblečení</string>
     <string name="overview">Přehled</string>
-    <string name="lunitidal_interval_utc">Lunitidální interval (UTC/Greenwich)</string>
-    <string name="lunitidal_interval_auto">Lunitidální interval (automaticky)</string>
-    <string name="lunitidal_interval_local">Lunitidální interval (místní)</string>
-    <string name="field_required">%s (vyžadováno)</string>
     <string name="on_import">Při importu</string>
     <string name="reduce_photo_resolution">Snížit rozlišení fotky</string>
     <string name="reduce_pdf_resolution">Snížit rozlišení PDF</string>

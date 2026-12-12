@@ -1116,7 +1116,6 @@
     <string name="cloud_scanner">Scanner Nuvole</string>
     <string name="turn_back_instructions">Dietro front alle %1$s (%2$s) per tornare alle %3$s</string>
     <string name="turn_back_alerts">Avviso di dietro front</string>
-    <string name="lunitidal_interval_utc">Intervallo lunare (UTC/Greenwich)</string>
     <string name="imperial_tablespoons">Cucchiai imperiali</string>
     <string name="automatic_backup_invalid_directory">Cartella non valida</string>
     <string name="on_import">Nell\'importazione</string>
@@ -1130,8 +1129,6 @@
     <string name="import_packing_list">Importa lista zaino</string>
     <string name="tide_clock">Orologio delle maree</string>
     <string name="lunitidal_interval">Intervallo lunare</string>
-    <string name="lunitidal_interval_auto">Intervallo lunare (auto)</string>
-    <string name="lunitidal_interval_local">Intervallo lunare (locale)</string>
     <string name="water">Acqua</string>
     <string name="pref_enable_analog_title">Orologio analogico</string>
     <string name="millimeters_format">%s mm</string>
@@ -1158,7 +1155,6 @@
     <string name="shelter">Riparo e abbigliamento</string>
     <string name="overview">Panoramica</string>
     <string name="crafting">Artigianato</string>
-    <string name="field_required">%s (richiesto)</string>
     <string name="reduce_photo_resolution">Riduci risoluzione foto</string>
     <string name="reduce_pdf_resolution">Rossiccio risoluzione PDF</string>
     <string name="us_teaspoons">Cucchiaini USA</string>

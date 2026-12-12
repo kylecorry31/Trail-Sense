@@ -1093,10 +1093,6 @@
     <string name="water">Agua</string>
     <string name="overview">Resumen</string>
     <string name="shelter">Refugio y ropa</string>
-    <string name="lunitidal_interval_utc">Intervalo lunitidal (UTC/Greenwich)</string>
-    <string name="lunitidal_interval_auto">Intervalo lunitidal (automático)</string>
-    <string name="lunitidal_interval_local">Intervalo lunitidal (local)</string>
-    <string name="field_required">%s (obligatorio)</string>
     <string name="reduce_pdf_resolution">Reducir resolución del PDF</string>
     <string name="reduce_photo_resolution">Reducir resolución de la foto</string>
     <string name="on_import">Sobre la importación</string>

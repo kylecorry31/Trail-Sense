@@ -1023,7 +1023,6 @@
     <string name="barometer_offset">היסט ברומטרי</string>
     <string name="no_items_found">לא נמצאו פריטים</string>
     <string name="import_packing_list">ייבוא רשימת אריזה</string>
-    <string name="field_required">%s (נדרש)</string>
     <string name="imperial_tablespoons">כפות אימפריאליות</string>
     <string name="select_backup_directory">בחירת תיקיית גיבוי</string>
     <string name="no_directory_selected">לא נבחרה תיקיית גיבוי</string>
@@ -1208,9 +1207,6 @@
     <string name="turn_back_alert_set">התראת חזרה לאחור הוגדרה</string>
     <string name="local_messaging">מסרים מקומיים</string>
     <string name="quick_actions">פעולות מהירות</string>
-    <string name="lunitidal_interval_auto">מרווח לוניטידלי (אוטומטי)</string>
-    <string name="lunitidal_interval_local">מרווח לוניטידלי (מקומי)</string>
-    <string name="lunitidal_interval_utc">מרווח לוניטידלי (UTC/גריניץ\')</string>
     <string name="survival_guide">מדריך הישרדות</string>
     <string name="unit_caliber">קליבר</string>
     <string name="tide">גאות ושפל</string>

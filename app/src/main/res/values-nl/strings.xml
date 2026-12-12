@@ -1136,10 +1136,6 @@
     <string name="water">Water</string>
     <string name="crafting">Handwerk</string>
     <string name="shelter">Schuilplaats en kleding</string>
-    <string name="lunitidal_interval_utc">Lunaire getijdeninterval (UTC/Greenwich)</string>
-    <string name="lunitidal_interval_auto">Lunaire getijdeninterval (auto)</string>
-    <string name="lunitidal_interval_local">Lunaire getijdeninterval (lokaal)</string>
-    <string name="field_required">%s (vereist)</string>
     <string name="reduce_pdf_resolution">PDF-resolutie verlagen</string>
     <string name="reduce_photo_resolution">Fotoresolutie verlagen</string>
     <string name="on_import">Bij importeren</string>

@@ -1227,14 +1227,10 @@
     <string name="pref_flashlight_control_screen_with_volume_title">Contrôler la luminosité de la lampe torche de l\'écran à l\'aide des boutons de volume</string>
     <string name="tide_clock">Horloge à marée</string>
     <string name="lunitidal_interval">Intervalle lunatiforme</string>
-    <string name="lunitidal_interval_auto">Intervalle lunatif (auto)</string>
-    <string name="lunitidal_interval_local">Intervalle lunatiforme (local)</string>
-    <string name="lunitidal_interval_utc">Intervalle lunatifère (UTC/Greenwich)</string>
     <string name="shelter">Refuge</string>
     <string name="overview">Aperçu</string>
     <string name="crafting">Artisanat</string>
     <string name="survival_guide_disclaimer">Ce guide fournit uniquement des informations éducatives d\'ordre général. Il ne constitue ni une formation professionnelle, ni un avis médical, un diagnostic ou un traitement, et ne remplace pas les services d\'urgence, les professionnels de santé qualifiés, les directives locales ou les instructions du fabricant. En cas d\'urgence, contactez les services de secours dans les plus brefs délais, suivez leurs instructions et ne retardez pas l\'appel aux secours pour consulter ce guide. Ne vous fiez pas uniquement à ce guide, à Trail Sense ou à votre téléphone pour assurer votre sécurité ou communiquer. Les conditions, les risques, la réglementation et les pratiques recommandées varient selon le lieu et la situation ; vérifiez les informations avant d\'agir et faites preuve de discernement.</string>
-    <string name="field_required">%s (obligatoire)</string>
     <string name="reduce_photo_resolution">Réduire la résolution des photos</string>
     <string name="survival_guide_empty_desc">Recherchez des sujets liés à la survie, tels que l\'eau, les soins médicaux, la nourriture, la météo, les abris ou les techniques d\'orientation.</string>
     <string name="on_import">À l\'importation</string>

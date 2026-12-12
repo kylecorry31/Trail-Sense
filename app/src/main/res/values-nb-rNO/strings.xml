@@ -1060,7 +1060,6 @@
     <string name="tool_turn_back">Vend tilbake</string>
     <string name="estimate_method">Beregningsmetode</string>
     <string name="water">Vann</string>
-    <string name="field_required">%s (kreves)</string>
     <string name="tool_signal_finder">Signalfinner</string>
     <string name="speed">Hastighet</string>
     <string name="climate_temperature_amount">Temperatur: %s</string>

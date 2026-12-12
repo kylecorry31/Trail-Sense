@@ -69,7 +69,7 @@ class TideTableListItemMapper(
     }
 
     private fun getDescription(tide: TideTable): String {
-        if (!tide.isEditable) {
+        if (tide.usesHarmonics) {
             return context.getString(R.string.tide_model_auto)
         }
 

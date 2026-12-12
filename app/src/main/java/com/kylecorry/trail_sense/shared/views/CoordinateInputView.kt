@@ -56,12 +56,18 @@ class CoordinateInputView(context: Context?, attrs: AttributeSet? = null) :
         }
     private var _coordinate: Coordinate? = null
 
+    var error: CharSequence?
+        get() = locationEditHolder.error
+        set(value) {
+            locationEditHolder.error = value
+        }
+
     var required: Boolean = false
         set(value) {
             field = value
             if (value) {
                 locationEditHolder.hint =
-                    context.getString(R.string.field_required, context.getString(R.string.location))
+                    context.getString(R.string.required_field_label, context.getString(R.string.location))
             } else {
                 locationEditHolder.hint = context.getString(R.string.location)
             }

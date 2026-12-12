@@ -1644,9 +1644,9 @@
     <string name="estimate_method">Estimate method</string>
     <string name="tide_clock">Tide clock</string>
     <string name="lunitidal_interval">Lunitidal interval</string>
-    <string name="lunitidal_interval_auto">Lunitidal interval (auto)</string>
-    <string name="lunitidal_interval_local">Lunitidal interval (local)</string>
-    <string name="lunitidal_interval_utc">Lunitidal interval (UTC/Greenwich)</string>
+    <string name="lunitidal_interval_source_automatic">Automatic</string>
+    <string name="lunitidal_interval_source_local">Local</string>
+    <string name="lunitidal_interval_source_utc">UTC</string>
     <string name="survival_guide">Survival Guide</string>
     <string name="water">Water</string>
     <string name="shelter">Shelter</string>
@@ -1654,7 +1654,7 @@
     <string name="references">References</string>
     <string name="crafting">Crafting</string>
     <string name="survival_guide_disclaimer">This guide provides general educational information only. It is not professional training, medical advice, diagnosis, or treatment, and it does not replace emergency services, qualified healthcare providers, local guidance, or product/manufacturer instructions. In an emergency, contact emergency services as soon as possible, follow their instructions, and do not delay seeking help to consult this guide. Do not rely on this guide, Trail Sense, or your phone as your only safety plan or means of communication. Conditions, risks, laws, and recommended practices vary by location and situation; verify information before acting and use your own judgment.</string>
-    <string name="field_required">%s (required)</string>
+    <string name="required_field_label" translatable="false">%s*</string>
     <string name="reduce_photo_resolution">Reduce photo resolution</string>
     <string name="survival_guide_empty_desc">Search for survival topics like water, medical, food, weather, shelter, or navigation techniques.</string>
     <!--Occurs when the data/photo/file is imported. Shown as a summary in settings.-->
@@ -1688,12 +1688,22 @@
     <string name="pressure_chart">Pressure chart</string>
     <string name="tide_chart">Tide chart</string>
     <string name="nearby_beacons">Nearby beacons</string>
-    <string name="tide_model_auto">Tide model (auto)</string>
+    <string name="tide_model_auto">Tide model</string>
     <string name="tide_estimation_description_tide_clock">Uses the clock to estimate tides. Requires at least one known tide.</string>
-    <string name="tide_estimation_description_lunitidal_interval_auto">Uses the moon\'s position to estimate tides. Requires at least one known tide.</string>
-    <string name="tide_estimation_description_lunitidal_interval_local">Uses the moon\'s position to estimate tides. Requires the local lunitidal interval and the location.</string>
-    <string name="tide_estimation_description_lunitidal_interval_utc">Uses the moon\'s position to estimate tides. Requires the UTC lunitidal interval.</string>
-    <string name="tide_estimation_description_tide_model">Uses a built-in tide model to estimate tides for the entered location or your location if none is entered.</string>
+    <string name="tide_estimation_description_lunitidal_interval_auto">Calculated from your tide times. Requires at least one high tide.</string>
+    <string name="tide_estimation_description_lunitidal_interval_local">Requires the local lunitidal interval and the location.</string>
+    <string name="tide_estimation_description_lunitidal_interval_utc">Requires the UTC/Greenwich lunitidal interval.</string>
+    <string name="tide_estimation_description_tide_model">Estimates tides for a location. No tide table needed.</string>
+    <string name="tide_estimation_description_lunitidal_interval">Uses the moon\'s position to estimate tides.</string>
+    <string name="add_official_tide_times">Add official tide times (optional)</string>
+    <string name="tide_times">Tide times</string>
+    <string name="tide_times_required_description">Add at least one tide.</string>
+    <string name="tide_times_high_required_description">Add at least one high tide.</string>
+    <string name="required_field_error">Required</string>
+    <string name="required_fields_note">* Required</string>
+    <string name="add_tide">Add tide</string>
+    <string name="delete_tide">Delete tide</string>
+    <string name="error_description">Error: %s</string>
     <string name="star">Star</string>
     <string name="pref_show_ar_stars" translatable="false">pref_show_ar_stars</string>
     <string name="pref_show_ar_astronomy_below_horizon" translatable="false">pref_show_ar_astronomy_below_horizon</string>

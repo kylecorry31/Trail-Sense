@@ -1113,10 +1113,6 @@
     <string name="water">Su</string>
     <string name="overview">Genel görünüm</string>
     <string name="shelter">Barınma ve giyim</string>
-    <string name="lunitidal_interval_utc">Ay gelgit aralığı (UTC/Greenwich)</string>
-    <string name="lunitidal_interval_auto">Ay gelgit aralığı (otomatik)</string>
-    <string name="lunitidal_interval_local">Ay gelgit aralığı (yerel)</string>
-    <string name="field_required">%s (gerekli)</string>
     <string name="no_directory_selected">Hiçbir dizin seçilmedi</string>
     <string name="sun_moon_chart">Güneş ve ay çizelgesi</string>
     <string name="unit_millimeters">Milimetre</string>

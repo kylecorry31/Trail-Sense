@@ -6,6 +6,8 @@
     <declare-styleable name="Toolbar">
         <attr name="leftButtonIcon" format="reference" />
         <attr name="rightButtonIcon" format="reference" />
+        <attr name="actionText" format="string" />
+        <attr name="alignTitleStart" format="boolean" />
         <attr name="title" format="string" />
         <attr name="subtitle" format="string" />
         <attr name="showSubtitle" format="boolean" />

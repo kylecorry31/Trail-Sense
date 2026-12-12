@@ -2,6 +2,7 @@ package com.kylecorry.trail_sense.shared.views
 
 import android.content.Context
 import android.util.AttributeSet
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.MarginLayoutParams
 import android.widget.FrameLayout
@@ -9,6 +10,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.isVisible
 import com.google.android.material.button.MaterialButton
+import com.kylecorry.andromeda.core.system.Resources
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.extensions.flatten
 
@@ -16,14 +18,17 @@ class Toolbar(context: Context, attrs: AttributeSet?) : FrameLayout(context, att
 
     val leftButton: MaterialButton
     val rightButton: MaterialButton
+    val actionButton: MaterialButton
     val title: TextView
     val subtitle: TextView
     private val textContainer: LinearLayout
+    private val isTitleStartAligned: Boolean
 
     init {
         inflate(context, R.layout.view_toolbar, this)
         leftButton = findViewById(R.id.toolbar_left_button)
         rightButton = findViewById(R.id.toolbar_right_button)
+        actionButton = findViewById(R.id.toolbar_action_button)
         title = findViewById(R.id.toolbar_title)
         subtitle = findViewById(R.id.toolbar_subtitle)
         textContainer = findViewById(R.id.toolbar_text_container)
@@ -47,6 +52,16 @@ class Toolbar(context: Context, attrs: AttributeSet?) : FrameLayout(context, att
             rightButton.setIconResource(rightIcon)
         }
 
+        a.getString(R.styleable.Toolbar_actionText)?.let {
+            actionButton.isVisible = true
+            actionButton.text = it
+        }
+
+        isTitleStartAligned = a.getBoolean(R.styleable.Toolbar_alignTitleStart, false)
+        if (isTitleStartAligned) {
+            textContainer.gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        }
+
         val flattenQuickActions =
             a.getBoolean(R.styleable.Toolbar_flattenButtons, false)
         if (flattenQuickActions) {
@@ -60,17 +75,16 @@ class Toolbar(context: Context, attrs: AttributeSet?) : FrameLayout(context, att
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
 
-        val actionSpace = maxOf(
-            getActionSpace(leftButton),
-            getActionSpace(rightButton)
-        )
-        if (textContainer.paddingStart != actionSpace ||
-            textContainer.paddingEnd != actionSpace
-        ) {
+        val startSpace = getActionSpace(leftButton)
+        val endSpace = getActionSpace(rightButton) + getActionSpace(actionButton)
+        val centeredSpace = maxOf(startSpace, endSpace)
+        val paddingStart = if (isTitleStartAligned) startSpace + Resources.dp(context, 8f).toInt() else centeredSpace
+        val paddingEnd = if (isTitleStartAligned) endSpace else centeredSpace
+        if (textContainer.paddingStart != paddingStart || textContainer.paddingEnd != paddingEnd) {
             textContainer.setPaddingRelative(
-                actionSpace,
+                paddingStart,
                 textContainer.paddingTop,
-                actionSpace,
+                paddingEnd,
                 textContainer.paddingBottom
             )
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)

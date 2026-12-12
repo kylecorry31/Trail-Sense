@@ -307,9 +307,6 @@
     <string name="estimate_method">மதிப்பீட்டு முறை</string>
     <string name="tide_clock">அலை கடிகாரம்</string>
     <string name="lunitidal_interval">லுனிடிடல் இடைவெளி</string>
-    <string name="lunitidal_interval_auto">லினிடிடல் இடைவெளி (கார்)</string>
-    <string name="lunitidal_interval_local">லுனிடிடல் இடைவெளி (உள்ளூர்)</string>
-    <string name="lunitidal_interval_utc">லுனிடிடல் இடைவெளி (UTC / கிரீன்விச்)</string>
     <string name="survival_guide">உயிர்வாழும் வழிகாட்டி</string>
     <string name="water">நீர்</string>
     <string name="shelter">தங்குமிடம் மற்றும் ஆடை</string>
@@ -516,7 +513,6 @@
     <string name="grid">வலைவாய்</string>
     <string name="tool_quick_action_summary">கீழே உள்ள வழிசெலுத்தலை நீண்ட நேரம் அழுத்தவும் அல்லது கருவிகள் தாவலில் பார்க்கவும்.</string>
     <string name="widget_pref_title">பயன்பாட்டு விட்செட்டுகள்</string>
-    <string name="field_required">%s (தேவை)</string>
     <string name="on_import">இறக்குமதியில்</string>
     <string name="reduce_pdf_resolution">PDF தீர்மானத்தை குறைக்கவும்</string>
     <string name="us_teaspoons">அமெரிக்க டீச்பூன்</string>

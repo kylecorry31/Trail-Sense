@@ -10,13 +10,15 @@
         android:id="@+id/create_tide_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        app:actionText="@string/save"
+        app:alignTitleStart="true"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:leftButtonIcon="@drawable/ic_help"
-        app:rightButtonIcon="@drawable/ic_check"
+        app:leftButtonIcon="@drawable/ic_cancel"
+        app:rightButtonIcon="@drawable/ic_help"
         app:showSubtitle="false"
-        app:title="@string/tide_table" />
+        app:title="@string/tide" />
 
     <ScrollView
         android:id="@+id/scroll_view"
@@ -34,49 +36,77 @@
             android:layout_marginEnd="16dp"
             android:orientation="vertical">
 
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:text="@string/required_fields_note"
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
+
+            <com.kylecorry.trail_sense.shared.views.MaterialSpinnerView
+                android:id="@+id/estimate_algorithm_spinner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <LinearLayout
+                android:id="@+id/lunitidal_interval_group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical">
+
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/lunitidal_interval_source"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/lunitidal_interval_automatic"
+                        style="?attr/materialButtonOutlinedStyle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/lunitidal_interval_source_automatic" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/lunitidal_interval_local"
+                        style="?attr/materialButtonOutlinedStyle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/lunitidal_interval_source_local" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/lunitidal_interval_utc"
+                        style="?attr/materialButtonOutlinedStyle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/lunitidal_interval_source_utc" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                <TextView
+                    android:id="@+id/lunitidal_interval_source_description"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
+
+                <com.kylecorry.trail_sense.shared.views.DurationInputView
+                    android:id="@+id/lunitidal_interval_duration"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" />
+            </LinearLayout>
+
             <com.kylecorry.trail_sense.shared.views.TextInputView
                 android:id="@+id/tide_name"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/name" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="@string/frequency"
-                android:textAppearance="@style/TextAppearance.Material3.LabelLarge" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="@string/tide_frequency_description"
-                android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
-
-            <com.google.android.material.button.MaterialButtonToggleGroup
-                android:id="@+id/tide_frequency"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                app:singleSelection="true">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/tide_frequency_diurnal"
-                    style="?attr/materialButtonOutlinedStyle"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    tools:text="1 Diurnal" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/tide_frequency_semidiurnal"
-                    style="?attr/materialButtonOutlinedStyle"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    tools:text="2 Semidiurnal" />
-            </com.google.android.material.button.MaterialButtonToggleGroup>
+                android:hint="@string/name" />
 
             <com.kylecorry.trail_sense.shared.views.CoordinateInputView
                 android:id="@+id/tide_location"
@@ -84,63 +114,129 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp" />
 
-            <com.kylecorry.trail_sense.shared.views.MaterialSpinnerView
-                android:id="@+id/estimate_algorithm_spinner"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp" />
-
-            <com.kylecorry.trail_sense.shared.views.DurationInputView
-                android:id="@+id/lunitidal_interval_duration"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp" />
-
             <LinearLayout
+                android:id="@+id/tide_frequency_group"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="center"
-                android:orientation="horizontal">
-
-                <ImageButton
-                    android:id="@+id/add_tide_entry"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:background="@drawable/rounded_rectangle"
-                    android:backgroundTint="?attr/colorPrimary"
-                    app:srcCompat="@drawable/ic_add"
-                    app:tint="?attr/colorOnPrimary" />
+                android:layout_marginTop="16dp"
+                android:orientation="vertical">
 
                 <TextView
-                    android:id="@+id/tide_time"
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="2"
-                    android:padding="16dp"
-                    android:text="@string/time" />
+                    android:text="@string/frequency"
+                    android:textAppearance="@style/TextAppearance.Material3.LabelLarge" />
 
                 <TextView
-                    android:id="@+id/tide_height"
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:padding="16dp"
-                    android:text="@string/height" />
+                    android:layout_marginTop="2dp"
+                    android:text="@string/tide_frequency_description"
+                    android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
 
-                <View
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:layout_marginStart="8dp" />
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/tide_frequency"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
 
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/tide_frequency_diurnal"
+                        style="?attr/materialButtonOutlinedStyle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        tools:text="1 Diurnal" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/tide_frequency_semidiurnal"
+                        style="?attr/materialButtonOutlinedStyle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        tools:text="2 Semidiurnal" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
             </LinearLayout>
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/show_tide_times"
+                style="?attr/borderlessButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/add_official_tide_times"
+                app:icon="@drawable/ic_add" />
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/tide_times"
+            <LinearLayout
+                android:id="@+id/tide_times_group"
                 android:layout_width="match_parent"
-                android:layout_height="200dp" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tide_times_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Material3.LabelLarge" />
+
+                <TextView
+                    android:id="@+id/tide_times_description"
+                    android:drawablePadding="4dp"
+                    android:gravity="center_vertical"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <ImageButton
+                        android:id="@+id/add_tide_entry"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:background="@drawable/rounded_rectangle"
+                        android:backgroundTint="?attr/colorPrimary"
+                        android:contentDescription="@string/add_tide"
+                        app:srcCompat="@drawable/ic_add"
+                        app:tint="?attr/colorOnPrimary" />
+
+                    <TextView
+                        android:id="@+id/tide_time"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="2"
+                        android:padding="16dp"
+                        android:text="@string/time" />
+
+                    <TextView
+                        android:id="@+id/tide_height"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:padding="16dp"
+                        android:text="@string/height" />
+
+                    <View
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_marginStart="8dp" />
+
+                </LinearLayout>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/tide_times"
+                    android:layout_width="match_parent"
+                    android:layout_height="200dp" />
+            </LinearLayout>
 
         </LinearLayout>
     </ScrollView>
