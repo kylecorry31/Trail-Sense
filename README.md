@@ -99,7 +99,7 @@ Please change the following if you are using this as the base for your app:
 - App name
 - Package name
 - Support email
-- App icon (optional)
+- App icon
 
 ## FAQ
 The FAQ can be found [on the website](https://kylecorry.com/Trail-Sense/faq.html)
@@ -116,3 +116,9 @@ The FAQ can be found [on the website](https://kylecorry.com/Trail-Sense/faq.html
 
 - **[MIT license](LICENSE)**
 - **[Survival Guide License](SURVIVAL_GUIDE_LICENSE.md)**
+
+## Trademark
+
+Trail Sense™ is a trademark of Kyle Corry. A U.S. trademark registration application is pending ([Serial No. 99944281](https://tsdr.uspto.gov/#caseNumber=99944281&caseSearchType=US_APPLICATION&caseType=DEFAULT&searchType=statusSearch)).
+
+You're free to refer to Trail Sense by name and to share unmodified copies as Trail Sense. If you distribute your own fork, please give it a different name so people can tell it apart from the official app (see [Copying](#copying)).
