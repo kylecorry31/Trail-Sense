@@ -227,9 +227,7 @@ private fun SimpleConvertScreen(
     )
 
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
+        modifier = Modifier.fillMaxWidth()
     ) {
         Spacer(modifier = Modifier.height(37.5.dp))
 
