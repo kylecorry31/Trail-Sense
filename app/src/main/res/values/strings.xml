@@ -57,7 +57,7 @@
     <string name="increase">+</string>
     <string name="elevation_diff_format">%1$s%2$s</string>
     <string name="replace_elevations">Replace elevations</string>
-    <string name="replace_elevations_confirmation">Replace all path elevations using the digital elevation model?</string>
+    <string name="replace_elevations_confirmation">Replace all elevations in this path using the digital elevation model?</string>
     <string name="degree_format">%.0f°</string>
     <string name="degree">%s°</string>
     <string name="precise_percent_format">%s%%</string>
@@ -417,6 +417,7 @@
     <string name="inventory_empty_text">No items</string>
     <string name="email" translatable="false">trailsense@protonmail.com</string>
     <string name="distance_from">From</string>
+    <!--Used to convert from one unit to another and in map scales, ex. 1 cm to 1 km. Not a travel destination.-->
     <string name="distance_to">To</string>
     <string name="unit_meters">Meters</string>
     <string name="unit_kilometers">Kilometers</string>
@@ -480,7 +481,7 @@
     <string name="battery_health_overheat">Overheat</string>
     <string name="battery_health_over_voltage">Over voltage</string>
     <string name="battery_health">Health: %s</string>
-    <!--%1$s is the percent of time spent in deep sleep over the last %2$s (e.g. "last 6h"), not how long deep sleep lasted-->
+    <!--%1$s is the percent of time spent in deep sleep over the last %2$s (e.g. "last 6h"), not how long deep sleep lasted. Deep sleep is the low power state of the phone, not a battery saver mode or an amount of energy saved.-->
     <string name="battery_deep_sleep">Deep sleep: %1$s (last %2$s)</string>
     <string name="power">Power</string>
     <string name="tool_category_angles">Angles</string>
@@ -633,6 +634,7 @@
     <string name="pref_gps_power_usage" translatable="false">pref_gps_power_usage</string>
     <string name="pref_backtrack_gps_power_usage" translatable="false">pref_backtrack_gps_power_usage</string>
     <string name="pref_gps_power_usage_title">GPS power usage</string>
+    <!--Backtrack is the name of the feature. Use the same name as the backtrack string.-->
     <string name="pref_backtrack_gps_power_usage_title">Backtrack GPS power usage</string>
     <string name="gps_power_usage_low">Battery saving</string>
     <string name="gps_power_usage_balanced">Balanced</string>
@@ -881,7 +883,7 @@
     <string name="milligrams">Milligrams</string>
     <!--Weight unit grains-->
     <string name="grains">Grains</string>
-    <!--Weight unit stone-->
+    <!--The weight unit stone (14 pounds), not a rock.-->
     <string name="stone">Stone</string>
     <string name="pounds_format">%s lb</string>
     <string name="ounces_weight_format">%s oz</string>
@@ -904,6 +906,7 @@
     <string name="packed_amount">Packed amount</string>
     <string name="desired_amount">Desired amount</string>
     <string name="clear_amounts">Clear amounts</string>
+    <!--Amounts are the number of items packed in a packing list.-->
     <string name="packed_amounts_cleared">Packed amounts cleared</string>
     <string name="electronics">Electronics</string>
     <string name="documents">Documents</string>
@@ -1265,7 +1268,7 @@
     <string name="weather_in_hour_range">in %1$d to %2$d hours</string>
     <string name="weather_time_range">%1$s – %2$s</string>
     <string name="weather_forecast">Forecast</string>
-    <!--The weather monitor is the background process that records barometer readings to forecast the weather. It is not a physical device.-->
+    <!--The weather monitor is the background process that records barometer readings to forecast the weather. It is not a physical device. Use the same name as the weather_monitor string.-->
     <string name="weather_monitor_off_banner">Weather monitor is off. The forecast won\'t update in the background.</string>
     <string name="turn_on">Turn on</string>
     <!--%s is a duration of recorded pressure readings, ex. 6h. Reads as, Based on 6h of readings.-->
@@ -1353,6 +1356,7 @@
     <string name="print">Print</string>
     <string name="autofill_source">Autofill source</string>
     <string name="map_calibration">Map calibration</string>
+    <!--The quoted button names are the finish_calibration and save_draft strings. Use the same translations as those strings.-->
     <string name="map_calibration_instructions">Choose two points that you can identify both on this map and in the real world. For each point, tap its exact position on the map, then enter its real-world coordinates.\n\nGood points are far apart and easy to recognize, such as a trailhead, parking lot, sign, landmark, map grid intersection, or trail junction.\n\nIf both points are valid, tap "Finish calibration". If you only have one point or want to finish later, tap "Save draft".</string>
     <string name="map_calibration_error_same_pixel">Select two different points on the map.</string>
     <string name="map_calibration_error_same_image_axis">Select two map points that are not directly beside or above each other.</string>

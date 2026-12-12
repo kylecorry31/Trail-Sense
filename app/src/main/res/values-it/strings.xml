@@ -1621,12 +1621,10 @@
     <string name="delete_image_prompt">Cancella l\'immagine?</string>
     <string name="image_index">Immagine %1$d/%2$d</string>
     <string name="replace_elevations">Sostituisci le quote</string>
-    <string name="replace_elevations_confirmation">Sostituire tutte le quote dei percorsi utilizzando il modello digitale di elevazione?</string>
     <string name="recording">Registrazione</string>
     <string name="pref_extend_tools_under_status_bar_title">Espandi strumenti sotto la barra di stato</string>
     <string name="pref_extend_tools_under_status_bar_summary">Permetti che strumenti come mappa e fotocamera occupino lo schermo dietro la barra di stato</string>
     <string name="pref_release_notes_title">Note di rilascio</string>
-    <string name="battery_deep_sleep">Risparmio energetico: %1$s (ultime %2$s)</string>
     <string name="pref_backtrack_min_distance_title">Distanza minima tra i punti</string>
     <string name="pref_backtrack_min_distance_summary">I punti più vicini di così rispetto al punto precedente non vengono registrati. Impostare il valore su 0 per registrare tutti i punti.</string>
     <string name="pref_gps_accuracy_requirement_title">Filtro di precisione</string>

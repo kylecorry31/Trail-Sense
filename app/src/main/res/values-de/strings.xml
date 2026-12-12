@@ -970,7 +970,6 @@
     <string name="pref_keep_map_facing_up_summary">Die Karte zeigt immer nach oben und nicht zum wahren Norden.</string>
     <string name="until_sunrise">Bis Sonnenaufgang</string>
     <string name="until_sunset">Bis Sonnenuntergang</string>
-    <string name="map_calibration_instructions">Wähle einen bekannten Punkt aus, und gebe seine echten Koordinaten ein. Sie können mit einem Klick auf \"Fertig\" speichern.\n \nGute Punkte sind weit auseinander und einfach zu erkennen, wie der Wanderwegstartpunkt, ein Parkplatz, Landmarke, Kartengitterkreuzung oder Wegkreuzung Kartengitterkreuzung oder Wegkreuzung.\n\nWenn beide Punkte gültig sind, tippe auf Kalibrierung abschließen. Wenn du nur ein Punkt hast oder später beenden möchtest, tippe auf Entwurf speichern.</string>
     <string name="astronomy_rise">Aufgang</string>
     <string name="compass_source_mag_gyro">Magnetometer + Gyro</string>
     <string name="data_source">Quelle: %s</string>
