@@ -10,6 +10,7 @@ androidXCoreRemoteViews = "1.1.0"
 androidXExifinterfaceVersion = "1.4.2"
 andromedaVersion = "25.2.1"
 cameraxVersion = "1.6.2"
+composeBom = "2026.05.01"
 coreKtx = "1.19.1"
 appcompat = "1.8.0"
 constraintlayout = "2.2.2"
@@ -85,6 +86,9 @@ andromeda-geojson = { module = "com.github.kylecorry31.andromeda:geojson", versi
 camera-view = { module = "androidx.camera:camera-view", version.ref = "cameraxVersion" }
 camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "cameraxVersion" }
 camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "cameraxVersion" }
+compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
+compose-material3 = { module = "androidx.compose.material3:material3" }
+compose-ui = { module = "androidx.compose.ui:ui" }
 core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
 constraintlayout = { module = "androidx.constraintlayout:constraintlayout", version.ref = "constraintlayout" }
@@ -122,4 +126,5 @@ work-testing = { module = "androidx.work:work-testing", version.ref = "workRunti
 android-application = { id = "com.android.application", version.ref = "androidApplication" }
 detekt = { id = "dev.detekt", version.ref = "detekt" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlinParcelize" }
 kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlinParcelize" }
