@@ -48,9 +48,9 @@ import com.kylecorry.trail_sense.tools.tides.domain.TideFormEntry
 import com.kylecorry.trail_sense.tools.tides.domain.TideFormField
 import com.kylecorry.trail_sense.tools.tides.domain.TideFrequencyClassifier
 import com.kylecorry.trail_sense.tools.tides.domain.TideMethod
-import com.kylecorry.trail_sense.tools.tides.domain.TideTable
+import com.kylecorry.trail_sense.tools.tides.domain.TideSource
 import com.kylecorry.trail_sense.tools.tides.infrastructure.model.TideModel
-import com.kylecorry.trail_sense.tools.tides.infrastructure.persistence.TideTableRepo
+import com.kylecorry.trail_sense.tools.tides.infrastructure.persistence.TideSourceRepo
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -71,7 +71,7 @@ class CreateTideFragment : TrailSenseReactiveFragment(R.layout.fragment_create_t
     override fun update() {
         val prefs = useService<UserPreferences>()
         val context = useAndroidContext()
-        val tideRepo = useMemo(context) { TideTableRepo.getInstance(context) }
+        val tideRepo = useMemo(context) { TideSourceRepo.getInstance(context) }
         val units = useMemo(prefs) { prefs.baseDistanceUnits }
         val tideId = useArgument<Long>("edit_tide_id") ?: 0L
 
@@ -87,7 +87,7 @@ class CreateTideFragment : TrailSenseReactiveFragment(R.layout.fragment_create_t
         val (submitAttempts, setSubmitAttempts) = useState(0)
 
         val savedTide = useBackgroundMemo(tideRepo, tideId) {
-            SavedTide(if (tideId == 0L) null else onIO { tideRepo.getTideTable(tideId) })
+            SavedTide(if (tideId == 0L) null else onIO { tideRepo.getTideSource(tideId) })
         }
 
         val missing = if (submitAttempts > 0) form.getMissingFields() else emptyList()
@@ -205,8 +205,8 @@ class CreateTideFragment : TrailSenseReactiveFragment(R.layout.fragment_create_t
             locationView,
             frequencyView
         ) {
-            val table = (savedTide ?: return@useEffect).table
-            val saved = table?.let { TideForm.from(it, units) }
+            val source = (savedTide ?: return@useEffect).source
+            val saved = source?.let { TideForm.from(it, units) }
             val filled = saved ?: TideForm(entries = listOf(TideFormEntry(true, null, null)))
 
             if (saved != null) {
@@ -330,7 +330,7 @@ class CreateTideFragment : TrailSenseReactiveFragment(R.layout.fragment_create_t
     private fun useSaveButton(
         savedTide: SavedTide?,
         form: TideForm,
-        tideRepo: TideTableRepo,
+        tideRepo: TideSourceRepo,
         onInvalid: () -> Unit
     ) {
         val toolbarView = useView<Toolbar>(R.id.create_tide_title)
@@ -342,13 +342,13 @@ class CreateTideFragment : TrailSenseReactiveFragment(R.layout.fragment_create_t
                     onInvalid()
                     return@setOnClickListener
                 }
-                val table = (savedTide ?: return@setOnClickListener).table
+                val source = (savedTide ?: return@setOnClickListener).source
                 toolbarView.actionButton.isEnabled = false
                 inBackground {
                     val isModelSemidiurnal = isModelSemidiurnal(form)
                     onIO {
-                        tideRepo.addTideTable(
-                            form.toTideTable(table?.id ?: 0L, table?.isVisible ?: true, isModelSemidiurnal)
+                        tideRepo.addTideSource(
+                            form.toTideSource(source?.id ?: 0L, source?.isVisible ?: true, isModelSemidiurnal)
                         )
                     }
 
@@ -556,5 +556,5 @@ class CreateTideFragment : TrailSenseReactiveFragment(R.layout.fragment_create_t
         )
     }
 
-    private data class SavedTide(val table: TideTable?)
+    private data class SavedTide(val source: TideSource?)
 }

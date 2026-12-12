@@ -6,13 +6,13 @@ import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.shared.sensors.LocationSubsystem
 import com.kylecorry.trail_sense.tools.tides.domain.TideDetails
 import com.kylecorry.trail_sense.tools.tides.domain.TideLocationKey
-import com.kylecorry.trail_sense.tools.tides.domain.TideService
-import com.kylecorry.trail_sense.tools.tides.domain.TideTable
-import com.kylecorry.trail_sense.tools.tides.domain.commands.CurrentTideCommand
-import com.kylecorry.trail_sense.tools.tides.domain.commands.DailyTideCommand
-import com.kylecorry.trail_sense.tools.tides.domain.loading.TideLoaderFactory
-import com.kylecorry.trail_sense.tools.tides.domain.waterlevel.TideEstimator
-import com.kylecorry.trail_sense.tools.tides.ui.DailyTideData
+import com.kylecorry.trail_sense.tools.tides.infrastructure.TideService
+import com.kylecorry.trail_sense.tools.tides.domain.TideSource
+import com.kylecorry.trail_sense.tools.tides.infrastructure.commands.CurrentTideCommand
+import com.kylecorry.trail_sense.tools.tides.infrastructure.commands.DailyTideCommand
+import com.kylecorry.trail_sense.tools.tides.infrastructure.commands.LoadTideSourceCommand
+import com.kylecorry.trail_sense.tools.tides.domain.TideEstimator
+import com.kylecorry.trail_sense.tools.tides.domain.DailyTideData
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.LocalDate
@@ -20,30 +20,30 @@ import java.time.LocalDate
 class TidesSubsystem private constructor(private val context: Context) {
 
     private val tideService = TideService(context)
-    private val tideLoaderFactory = TideLoaderFactory()
+    private val loadTideSourceCommand = LoadTideSourceCommand(context)
 
-    private var lastTable: TideTable? = null
+    private var lastSource: TideSource? = null
     private var lastLocation: Coordinate? = null
     private var lastDate: LocalDate? = null
     private var lastDailyTide: DailyTideData? = null
     private val mutex = Mutex()
 
     suspend fun getNearestTide(location: Coordinate? = null): TideDetails? {
-        val table = getTideTable(location) ?: return null
+        val source = getTideSource(location) ?: return null
         // WHY: Automatic nearby tides resolve their location on the fly rather than storing it in the model
-        val resolvedLocation = if (table.isAutomaticNearbyTide) {
+        val resolvedLocation = if (source.isAutomaticNearbyTide) {
             TideLocationKey.of(location ?: LocationSubsystem.getInstance(context).location)
         } else {
             null
         }
-        val tide = CurrentTideCommand(tideService).execute(table)
+        val tide = CurrentTideCommand(tideService).execute(source)
         val times = mutex.withLock {
-            if (isDailyStillValid(table, resolvedLocation)) {
+            if (isDailyStillValid(source, resolvedLocation)) {
                 lastDailyTide!!
             } else {
-                val newDaily = DailyTideCommand(tideService).execute(table, LocalDate.now())
+                val newDaily = DailyTideCommand(tideService).execute(source, LocalDate.now())
                 lastDailyTide = newDaily
-                lastTable = table
+                lastSource = source
                 lastLocation = resolvedLocation
                 lastDate = LocalDate.now()
                 newDaily
@@ -54,33 +54,30 @@ class TidesSubsystem private constructor(private val context: Context) {
             return null
         }
 
-        return TideDetails(table, tide, times)
+        return TideDetails(source, tide, times)
     }
 
-    private suspend fun getTideTable(location: Coordinate?): TideTable? {
-        val loader = tideLoaderFactory.getTideLoader(context, false, location)
-        val table = loader.getTideTable() ?: return null
+    private suspend fun getTideSource(location: Coordinate?): TideSource? {
+        val source = loadTideSourceCommand.execute(useLast = false, locationOverride = location) ?: return null
 
-        if (table.isEditable || location == null) {
-            return table
+        if (source.isEditable || location == null) {
+            return source
         }
 
-        return TideTable(
+        return TideSource(
             -1,
             emptyList(),
-            null,
-            estimator = TideEstimator.TideModel,
             isEditable = false,
-            location = location
+            estimator = TideEstimator.Model(location)
         )
     }
 
-    private fun isDailyStillValid(table: TideTable, location: Coordinate?): Boolean {
+    private fun isDailyStillValid(source: TideSource, location: Coordinate?): Boolean {
         if (lastDate == null || lastDailyTide == null) {
             return false
         }
 
-        if (table != lastTable || location != lastLocation) {
+        if (source != lastSource || location != lastLocation) {
             return false
         }
 

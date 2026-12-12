@@ -47,7 +47,7 @@ class TideChartToolWidgetView : ChartToolWidgetViewBase() {
 
             val text = Views.text(
                 context,
-                if (tide == null) context.getString(R.string.no_tides) else tide.table.name
+                if (tide == null) context.getString(R.string.no_tides) else tide.source.name
             ) as TextView
             text.setTextColor(Resources.androidTextColorPrimary(context))
             text.textAlignment = View.TEXT_ALIGNMENT_CENTER

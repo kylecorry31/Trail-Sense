@@ -30,7 +30,7 @@ class TidesToolWidgetView : SimpleToolWidgetView() {
 
         views.setTextViewText(
             TITLE_TEXTVIEW,
-            if (tide == null) context.getString(R.string.no_tides) else tide.table.name
+            if (tide == null) context.getString(R.string.no_tides) else tide.source.name
         )
         if (tide != null) {
             views.setTextViewCompoundDrawables(

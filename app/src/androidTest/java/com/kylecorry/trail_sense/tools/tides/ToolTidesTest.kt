@@ -54,7 +54,7 @@ class ToolTidesTest : ToolTestBase(Tools.TIDES, boston) {
     fun canEditATideTable() {
         assumeFalse(isStagingBuild)
         relaunchTool {
-            TestData.addTideTable(
+            TestData.addTideSource(
                 "Tide 1",
                 Coordinate(42.0, -72.0),
                 listOf(Tide(ZonedDateTime.now(), true, 0.3048f))
@@ -101,7 +101,7 @@ class ToolTidesTest : ToolTestBase(Tools.TIDES, boston) {
             Triple("2024-06-22T22:15:00Z", false, 0.376f)
         )
         relaunchTool {
-            TestData.addTideTable(
+            TestData.addTideSource(
                 "Boston",
                 boston,
                 published.map { Tide(Instant.parse(it.first).atZone(ZoneOffset.UTC), it.second, it.third) }

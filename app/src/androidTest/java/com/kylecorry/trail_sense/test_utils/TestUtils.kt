@@ -415,7 +415,9 @@ object TestUtils {
                 )
         }
 
+        // WHY: Gboard can open as a floating keypad over the OK button, which then receives the tap
         waitFor {
+            closeKeyboard()
             viewWithText(android.R.string.ok).click()
         }
 
@@ -429,7 +431,10 @@ object TestUtils {
                     )
                 }.isSuccess
                 if (isOpen) {
-                    runCatching { viewWithText(android.R.string.ok).click() }
+                    runCatching {
+                        closeKeyboard()
+                        viewWithText(android.R.string.ok).click()
+                    }
                     throw IllegalStateException("Date picker is still open")
                 }
             }

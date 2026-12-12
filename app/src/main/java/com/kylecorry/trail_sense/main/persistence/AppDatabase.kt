@@ -58,15 +58,15 @@ import com.kylecorry.trail_sense.tools.paths.infrastructure.persistence.Waypoint
 import com.kylecorry.trail_sense.tools.pedometer.infrastructure.persistence.StepCountBucketEntity
 import com.kylecorry.trail_sense.tools.pedometer.infrastructure.persistence.StepTrackerDao
 import com.kylecorry.trail_sense.tools.pedometer.infrastructure.persistence.StepTrackingPeriodEntity
-import com.kylecorry.trail_sense.tools.tides.infrastructure.persistence.TideTableDao
-import com.kylecorry.trail_sense.tools.tides.infrastructure.persistence.TideTableEntity
-import com.kylecorry.trail_sense.tools.tides.infrastructure.persistence.TideTableRowEntity
+import com.kylecorry.trail_sense.tools.tides.infrastructure.persistence.TideSourceDao
+import com.kylecorry.trail_sense.tools.tides.infrastructure.persistence.TideSourceEntity
+import com.kylecorry.trail_sense.tools.tides.infrastructure.persistence.TideSourceRowEntity
 import com.kylecorry.trail_sense.tools.weather.infrastructure.persistence.PressureReadingDao
 import com.kylecorry.trail_sense.tools.weather.infrastructure.persistence.PressureReadingEntity
 
 @Suppress("LocalVariableName")
 @Database(
-    entities = [PackItemEntity::class, Note::class, WaypointEntity::class, PressureReadingEntity::class, BeaconEntity::class, BeaconGroupEntity::class, PhotoMapEntity::class, BatteryReadingEntity::class, PackEntity::class, CloudReadingEntity::class, PathEntity::class, TideTableEntity::class, TideTableRowEntity::class, PathGroupEntity::class, LightningStrikeEntity::class, MapGroupEntity::class, FieldGuidePageEntity::class, FieldGuideSightingEntity::class, DigitalElevationModelEntity::class, NavigationBearingEntity::class, CachedTileEntity::class, PluginEntity::class, PluginRegistrationEntity::class, TrailMapEntity::class, StepTrackingPeriodEntity::class, StepCountBucketEntity::class],
+    entities = [PackItemEntity::class, Note::class, WaypointEntity::class, PressureReadingEntity::class, BeaconEntity::class, BeaconGroupEntity::class, PhotoMapEntity::class, BatteryReadingEntity::class, PackEntity::class, CloudReadingEntity::class, PathEntity::class, TideSourceEntity::class, TideSourceRowEntity::class, PathGroupEntity::class, LightningStrikeEntity::class, MapGroupEntity::class, FieldGuidePageEntity::class, FieldGuideSightingEntity::class, DigitalElevationModelEntity::class, NavigationBearingEntity::class, CachedTileEntity::class, PluginEntity::class, PluginRegistrationEntity::class, TrailMapEntity::class, StepTrackingPeriodEntity::class, StepCountBucketEntity::class],
     version = 62,
     exportSchema = false
 )
@@ -75,7 +75,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun packItemDao(): PackItemDao
     abstract fun packDao(): PackDao
     abstract fun waypointDao(): WaypointDao
-    abstract fun tideTableDao(): TideTableDao
+    abstract fun tideSourceDao(): TideSourceDao
     abstract fun pressureDao(): PressureReadingDao
     abstract fun beaconDao(): BeaconDao
     abstract fun beaconGroupDao(): BeaconGroupDao

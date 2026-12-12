@@ -3,7 +3,6 @@ package com.kylecorry.trail_sense.tools.tides.domain
 import com.kylecorry.sol.science.oceanography.Tide
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.DistanceUnits
-import com.kylecorry.trail_sense.tools.tides.domain.waterlevel.TideEstimator
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
@@ -21,38 +20,31 @@ internal class TideFormTest {
     }
 
     @ParameterizedTest
-    @MethodSource("savedTables")
-    fun toTideTable(
-        form: TideForm,
-        estimator: TideEstimator,
-        interval: Duration?,
-        isUtc: Boolean,
-        isSemidiurnal: Boolean
-    ) {
-        val table = form.toTideTable(1, isVisible = false, isModelSemidiurnal = false)
+    @MethodSource("savedSources")
+    fun toTideSource(form: TideForm, expected: TideEstimator) {
+        val source = form.toTideSource(1, isVisible = false, isModelSemidiurnal = false)
 
-        assertEquals(estimator, table.estimator)
-        assertEquals(interval, table.lunitidalInterval)
-        assertEquals(isUtc, table.lunitidalIntervalIsUtc)
-        assertEquals(isSemidiurnal, table.isSemidiurnal)
+        assertEquals(expected, source.estimator)
     }
 
     @Test
-    fun toTideTableSkipsEntriesWithoutATime() {
+    fun toTideSourceSkipsEntriesWithoutATime() {
         val form = TideForm(entries = listOf(high, untimed, low))
 
-        val table = form.toTideTable(1, isVisible = true, isModelSemidiurnal = true)
+        val source = form.toTideSource(1, isVisible = true, isModelSemidiurnal = true)
 
-        assertEquals(listOf(Tide(time, true, null), Tide(time, false, null)), table.tides)
+        assertEquals(listOf(Tide(time, true, null), Tide(time, false, null)), source.tides)
     }
 
     @ParameterizedTest
-    @MethodSource("loadedTables")
-    fun from(table: TideTable, method: TideMethod, source: LunitidalIntervalSource) {
-        val form = TideForm.from(table, DistanceUnits.Meters)
+    @MethodSource("loadedSources")
+    fun from(estimator: TideEstimator, method: TideMethod, intervalSource: LunitidalIntervalSource) {
+        val source = TideSource(1, listOf(Tide(time, true, 1f)), estimator = estimator)
+
+        val form = TideForm.from(source, DistanceUnits.Meters)
 
         assertEquals(method, form.method)
-        assertEquals(source, form.intervalSource)
+        assertEquals(intervalSource, form.intervalSource)
     }
 
     companion object {
@@ -85,41 +77,43 @@ internal class TideFormTest {
         )
 
         @JvmStatic
-        fun savedTables() = listOf(
-            Arguments.of(model.copy(interval = interval), TideEstimator.TideModel, null, false, false),
-            Arguments.of(clock.copy(interval = interval), TideEstimator.Clock, null, false, true),
-            Arguments.of(clock.copy(isSemidiurnal = false), TideEstimator.Clock, null, false, false),
+        fun savedSources() = listOf(
+            Arguments.of(
+                model.copy(interval = interval, location = location),
+                TideEstimator.Model(location, isSemidiurnal = false)
+            ),
+            Arguments.of(clock.copy(interval = interval), TideEstimator.Clock()),
+            Arguments.of(clock.copy(isSemidiurnal = false), TideEstimator.Clock(isSemidiurnal = false)),
             Arguments.of(
                 automatic.copy(interval = interval, isSemidiurnal = false),
-                TideEstimator.LunitidalInterval,
-                null,
-                false,
-                true
+                TideEstimator.LunitidalAutomatic()
             ),
-            Arguments.of(local.copy(interval = interval), TideEstimator.LunitidalInterval, interval, false, true),
-            Arguments.of(utc.copy(interval = interval), TideEstimator.LunitidalInterval, interval, true, true)
+            Arguments.of(
+                local.copy(interval = interval, location = location),
+                TideEstimator.LunitidalLocal(interval, location)
+            ),
+            Arguments.of(utc.copy(interval = interval), TideEstimator.LunitidalUtc(interval))
         )
 
         @JvmStatic
-        fun loadedTables(): List<Arguments> {
-            val table = TideTable(1, listOf(Tide(time, true, 1f)), estimator = TideEstimator.LunitidalInterval)
-            val automaticSource = LunitidalIntervalSource.Automatic
-            return listOf(
-                Arguments.of(table.copy(estimator = TideEstimator.TideModel), TideMethod.TideModel, automaticSource),
-                Arguments.of(table.copy(estimator = TideEstimator.Clock), TideMethod.TideClock, automaticSource),
-                Arguments.of(table, TideMethod.LunitidalInterval, automaticSource),
-                Arguments.of(table.copy(isSemidiurnal = false), TideMethod.TideClock, automaticSource),
-                Arguments.of(
-                    table.copy(tides = emptyList(), isSemidiurnal = false, lunitidalInterval = interval),
-                    TideMethod.LunitidalInterval,
-                    LunitidalIntervalSource.Local
-                ),
-                Arguments.of(
-                    table.copy(lunitidalInterval = interval, lunitidalIntervalIsUtc = true),
-                    TideMethod.LunitidalInterval,
-                    LunitidalIntervalSource.Utc
-                )
+        fun loadedSources() = listOf(
+            Arguments.of(TideEstimator.Model(), TideMethod.TideModel, LunitidalIntervalSource.Automatic),
+            Arguments.of(TideEstimator.Clock(), TideMethod.TideClock, LunitidalIntervalSource.Automatic),
+            Arguments.of(
+                TideEstimator.LunitidalAutomatic(),
+                TideMethod.LunitidalInterval,
+                LunitidalIntervalSource.Automatic
+            ),
+            Arguments.of(
+                TideEstimator.LunitidalLocal(interval, location),
+                TideMethod.LunitidalInterval,
+                LunitidalIntervalSource.Local
+            ),
+            Arguments.of(
+                TideEstimator.LunitidalUtc(interval),
+                TideMethod.LunitidalInterval,
+                LunitidalIntervalSource.Utc
             )
-        }
+        )
     }
 }

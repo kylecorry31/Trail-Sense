@@ -16,8 +16,6 @@
     <ID>ComplexCondition:PhotoMapEntity.kt:PhotoMapEntity$percentX1 != null &amp;&amp; percentY1 != null &amp;&amp; longitude1 != null &amp;&amp; latitude1 != null</ID>
     <ID>ComplexCondition:PhotoMapEntity.kt:PhotoMapEntity$percentX2 != null &amp;&amp; percentY2 != null &amp;&amp; longitude2 != null &amp;&amp; latitude2 != null</ID>
     <ID>ComplexCondition:PixelInterpolators.kt:BilinearInterpolator$x1y1 == null || x1y2 == null || x2y1 == null || x2y2 == null || x1y1.isNaN() || x1y2.isNaN() || x2y1.isNaN() || x2y2.isNaN()</ID>
-    <ID>ComplexCondition:TideService.kt:TideService$(nextIsHigh &amp;&amp; closeToNextTide) || (nextIsLow &amp;&amp; farFromNextTide)</ID>
-    <ID>ComplexCondition:TideService.kt:TideService$(nextIsLow &amp;&amp; closeToNextTide) || (nextIsHigh &amp;&amp; farFromNextTide)</ID>
     <ID>ConstructorParameterNaming:DEMElevation.kt:DEMElevation$private val _elevation: Float</ID>
     <ID>ConstructorParameterNaming:DigitalElevationModelLoader.kt:DigitalElevationModelFile$val latitude_end: Double</ID>
     <ID>ConstructorParameterNaming:DigitalElevationModelLoader.kt:DigitalElevationModelFile$val latitude_start: Double</ID>
@@ -84,7 +82,6 @@
     <ID>RethrowCaughtException:MapExportService.kt:MapExportService$throw e</ID>
     <ID>ReturnCount:PorterStemmer.kt:PorterStemmer$private fun step1b: String</ID>
     <ID>ReturnCount:SensorService.kt:SensorService$fun getAltimeter: IAltimeter</ID>
-    <ID>ReturnCount:TideTableWaterLevelCalculator.kt:TideTableWaterLevelCalculator$private suspend fun getGapCalculator2: IWaterLevelCalculator</ID>
     <ID>SwallowedException:CachedTileCleanupWorker.kt:CachedTileCleanupWorker$e: Exception</ID>
     <ID>SwallowedException:Extensions.kt:e: Exception</ID>
     <ID>SwallowedException:FieldGuidePageListItemMapper.kt:FieldGuidePageListItemMapper$e: Exception</ID>
@@ -136,7 +133,6 @@
     <ID>TooManyFunctions:IWaypointRepo.kt:IWaypointRepo</ID>
     <ID>TooManyFunctions:OfflineMapService.kt:OfflineMapService</ID>
     <ID>TooManyFunctions:PermissionUtils.kt:com.kylecorry.trail_sense.shared.permissions.PermissionUtils.kt</ID>
-    <ID>TooManyFunctions:TideTableDao.kt:TideTableDao</ID>
     <ID>TooManyFunctions:ToolDiagnosticFactory.kt:ToolDiagnosticFactory</ID>
     <ID>TooManyFunctions:Tools.kt:Tools</ID>
     <ID>TooManyFunctions:WaypointDao.kt:WaypointDao</ID>

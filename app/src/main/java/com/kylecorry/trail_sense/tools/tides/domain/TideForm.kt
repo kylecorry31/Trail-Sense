@@ -4,7 +4,6 @@ import com.kylecorry.sol.science.oceanography.Tide
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.Distance
 import com.kylecorry.sol.units.DistanceUnits
-import com.kylecorry.trail_sense.tools.tides.domain.waterlevel.TideEstimator
 import java.time.Duration
 import java.time.ZonedDateTime
 
@@ -62,56 +61,55 @@ data class TideForm(
 
     /**
      * @param isModelSemidiurnal only used by the tide model, which does not ask for the frequency
+     * @throws IllegalArgumentException if a local lunitidal interval has no location
      */
-    fun toTideTable(id: Long, isVisible: Boolean, isModelSemidiurnal: Boolean): TideTable {
-        return TideTable(
+    fun toTideSource(id: Long, isVisible: Boolean, isModelSemidiurnal: Boolean): TideSource {
+        return TideSource(
             id,
             entries.mapNotNull { entry ->
                 entry.time?.let { Tide(it, entry.isHigh, entry.height?.meters()?.value) }
             },
             name,
-            location,
-            isSemidiurnal = when (method) {
-                TideMethod.TideModel -> isModelSemidiurnal
-                TideMethod.TideClock -> isSemidiurnal
-                TideMethod.LunitidalInterval -> true
-            },
-            isVisible = isVisible,
-            estimator = when (method) {
-                TideMethod.TideModel -> TideEstimator.TideModel
-                TideMethod.TideClock -> TideEstimator.Clock
-                TideMethod.LunitidalInterval -> TideEstimator.LunitidalInterval
-            },
-            lunitidalInterval = interval.takeIf { requiresInterval },
-            lunitidalIntervalIsUtc = isLunitidal && intervalSource == LunitidalIntervalSource.Utc
+            isVisible,
+            estimator = getEstimator(isModelSemidiurnal)
         )
     }
 
-    companion object {
-        fun from(table: TideTable, heightUnits: DistanceUnits): TideForm {
-            // WHY: Diurnal lunitidal tides with tide times have always been calculated using the tide clock
-            val method = when (table.estimator) {
-                TideEstimator.TideModel -> TideMethod.TideModel
-                TideEstimator.Clock -> TideMethod.TideClock
-                TideEstimator.LunitidalInterval -> if (!table.isSemidiurnal && table.tides.isNotEmpty()) {
-                    TideMethod.TideClock
-                } else {
-                    TideMethod.LunitidalInterval
-                }
+    private fun getEstimator(isModelSemidiurnal: Boolean): TideEstimator {
+        return when (method) {
+            TideMethod.TideModel -> TideEstimator.Model(location, isModelSemidiurnal)
+            TideMethod.TideClock -> TideEstimator.Clock(location, isSemidiurnal)
+            TideMethod.LunitidalInterval -> when (intervalSource) {
+                LunitidalIntervalSource.Automatic -> TideEstimator.LunitidalAutomatic(location)
+                LunitidalIntervalSource.Local -> TideEstimator.LunitidalLocal(interval, requireNotNull(location))
+                LunitidalIntervalSource.Utc -> TideEstimator.LunitidalUtc(interval, location)
             }
-            val intervalSource = when {
-                table.lunitidalInterval == null -> LunitidalIntervalSource.Automatic
-                table.lunitidalIntervalIsUtc -> LunitidalIntervalSource.Utc
-                else -> LunitidalIntervalSource.Local
+        }
+    }
+
+    companion object {
+        fun from(source: TideSource, heightUnits: DistanceUnits): TideForm {
+            val estimator = source.estimator
+            val method = when (estimator) {
+                is TideEstimator.Model -> TideMethod.TideModel
+                is TideEstimator.Clock -> TideMethod.TideClock
+                is TideEstimator.LunitidalAutomatic,
+                is TideEstimator.LunitidalLocal,
+                is TideEstimator.LunitidalUtc -> TideMethod.LunitidalInterval
+            }
+            val (intervalSource, interval) = when (estimator) {
+                is TideEstimator.LunitidalLocal -> LunitidalIntervalSource.Local to estimator.interval
+                is TideEstimator.LunitidalUtc -> LunitidalIntervalSource.Utc to estimator.interval
+                else -> LunitidalIntervalSource.Automatic to Duration.ZERO
             }
             return TideForm(
                 method,
                 intervalSource,
-                table.lunitidalInterval ?: Duration.ZERO,
-                table.name,
-                table.location,
-                table.isSemidiurnal,
-                table.tides.map { tide ->
+                interval,
+                source.name,
+                source.location,
+                estimator.isSemidiurnal,
+                source.tides.map { tide ->
                     val height = tide.height?.let { Distance.meters(it).convertTo(heightUnits) }
                     TideFormEntry(tide.isHigh, tide.time, height)
                 }

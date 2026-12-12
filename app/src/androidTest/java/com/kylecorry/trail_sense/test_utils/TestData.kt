@@ -45,8 +45,9 @@ import com.kylecorry.trail_sense.tools.paths.domain.PathMetadata
 import com.kylecorry.trail_sense.tools.paths.domain.PathPoint
 import com.kylecorry.trail_sense.tools.paths.domain.PathStyle
 import com.kylecorry.trail_sense.tools.paths.infrastructure.persistence.PathService
-import com.kylecorry.trail_sense.tools.tides.domain.TideTable
-import com.kylecorry.trail_sense.tools.tides.infrastructure.persistence.TideTableRepo
+import com.kylecorry.trail_sense.tools.tides.domain.TideEstimator
+import com.kylecorry.trail_sense.tools.tides.domain.TideSource
+import com.kylecorry.trail_sense.tools.tides.infrastructure.persistence.TideSourceRepo
 import com.kylecorry.sol.science.oceanography.Tide
 import com.kylecorry.trail_sense.tools.weather.domain.RawWeatherObservation
 import com.kylecorry.trail_sense.tools.weather.infrastructure.persistence.WeatherRepo
@@ -234,9 +235,9 @@ object TestData {
         CloudRepo.getInstance(context).add(Reading(CloudObservation(0, genus), time))
     }
 
-    fun addTideTable(name: String, location: Coordinate, tides: List<Tide>): Long = runBlocking {
-        TideTableRepo.getInstance(context).addTideTable(
-            TideTable(0, tides, name, location)
+    fun addTideSource(name: String, location: Coordinate, tides: List<Tide>): Long = runBlocking {
+        TideSourceRepo.getInstance(context).addTideSource(
+            TideSource(0, tides, name, estimator = TideEstimator.Clock(location))
         )
     }
 

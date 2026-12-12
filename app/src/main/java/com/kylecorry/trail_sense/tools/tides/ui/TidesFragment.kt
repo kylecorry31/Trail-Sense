@@ -22,11 +22,11 @@ import com.kylecorry.trail_sense.shared.extensions.useResumeEffect
 import com.kylecorry.trail_sense.shared.sensors.LocationSubsystem
 import com.kylecorry.trail_sense.shared.views.DatePickerView
 import com.kylecorry.trail_sense.shared.views.Toolbar
-import com.kylecorry.trail_sense.tools.tides.domain.TideService
-import com.kylecorry.trail_sense.tools.tides.domain.TideTable
-import com.kylecorry.trail_sense.tools.tides.domain.commands.CurrentTideCommand
-import com.kylecorry.trail_sense.tools.tides.domain.commands.DailyTideCommand
-import com.kylecorry.trail_sense.tools.tides.domain.commands.LoadTideTableCommand
+import com.kylecorry.trail_sense.tools.tides.infrastructure.TideService
+import com.kylecorry.trail_sense.tools.tides.domain.TideSource
+import com.kylecorry.trail_sense.tools.tides.infrastructure.commands.CurrentTideCommand
+import com.kylecorry.trail_sense.tools.tides.infrastructure.commands.DailyTideCommand
+import com.kylecorry.trail_sense.tools.tides.infrastructure.commands.LoadTideSourceCommand
 import com.kylecorry.trail_sense.tools.tides.ui.mappers.TideListItemMapper
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -39,17 +39,17 @@ class TidesFragment : TrailSenseReactiveFragment(R.layout.fragment_tool_tide, IN
 
     private fun updateTideList(
         tides: List<Tide>,
-        table: TideTable?,
+        source: TideSource?,
         mapper: TideListItemMapper,
         tideList: AndromedaListView
     ) {
-        if (table?.usesHarmonics == true) {
+        if (source?.usesHarmonics == true) {
             tideList.setItems(tides, mapper)
             return
         }
 
         val updatedTides = tides.map {
-            val matchingTide = table?.tides?.firstOrNull { t ->
+            val matchingTide = source?.tides?.firstOrNull { t ->
                 Duration.between(t.time, it.time).abs() < Duration.ofMinutes(2)
             }
 
@@ -73,48 +73,48 @@ class TidesFragment : TrailSenseReactiveFragment(R.layout.fragment_tool_tide, IN
         val tideService = useMemo(context) { TideService(context) }
         val currentTideCommand = useMemo(tideService) { CurrentTideCommand(tideService) }
         val dailyTideCommand = useMemo(tideService) { DailyTideCommand(tideService) }
-        val loadTideCommand = useMemo(context) { LoadTideTableCommand(context) }
+        val loadTideCommand = useMemo(context) { LoadTideSourceCommand(context) }
         val chart = useMemo(chartView) { TideChart(chartView) }
         val (displayDate, setDisplayDate) = useState(LocalDate.now())
-        val (table, setTable) = useState<TideTable?>(null)
-        val (loadState, setLoadState) = useState<TideTableLoadState>(TideTableLoadState.NotRequested)
-        val loadTideTable = useBackgroundCallback(
+        val (source, setTable) = useState<TideSource?>(null)
+        val (loadState, setLoadState) = useState<TideSourceLoadState>(TideSourceLoadState.NotRequested)
+        val loadTideSource = useBackgroundCallback(
             loadTideCommand,
             context,
             setLoadState
         ) {
-            val updatedTable = loadTideCommand.execute()
+            val updatedSource = loadTideCommand.execute()
             val locationSubsystem = LocationSubsystem.getInstance(context)
-            if (updatedTable?.isAutomaticNearbyTide == true &&
+            if (updatedSource?.isAutomaticNearbyTide == true &&
                 locationSubsystem.locationAge > Duration.ofMinutes(30)
             ) {
                 locationSubsystem.updateLocation()
             }
             currentCoroutineContext().ensureActive()
-            setLoadState(TideTableLoadState.Loaded(updatedTable))
+            setLoadState(TideSourceLoadState.Loaded(updatedSource))
         }
-        val isLoading = loadState !is TideTableLoadState.Loaded
+        val isLoading = loadState !is TideSourceLoadState.Loaded
         val daily = useBackgroundMemo(
-            table,
+            source,
             displayDate,
             dailyTideCommand,
             lifecycleHookTrigger.onResume(),
             cancelWhenRerun = true
         ) {
-            table?.let { dailyTideCommand.execute(it, displayDate) }
+            source?.let { dailyTideCommand.execute(it, displayDate) }
         }
         val current = useBackgroundMemo(
-            table,
+            source,
             displayDate,
             currentTideCommand,
             lifecycleHookTrigger.onResume(),
             frequency(Duration.ofMinutes(1)),
             cancelWhenRerun = true
         ) {
-            table?.let { currentTideCommand.execute(it) }
+            source?.let { currentTideCommand.execute(it) }
         }
-        val mapper = useMemo(context, table) {
-            TideListItemMapper(context) { table?.usesHarmonics == true }
+        val mapper = useMemo(context, source) {
+            TideListItemMapper(context) { source?.usesHarmonics == true }
         }
 
         useEffect(rightButton, setTable) {
@@ -129,15 +129,15 @@ class TidesFragment : TrailSenseReactiveFragment(R.layout.fragment_tool_tide, IN
         }
 
         useEffect(tideList, loadState) {
-            if (loadState is TideTableLoadState.Loading) {
+            if (loadState is TideSourceLoadState.Loading) {
                 tideList.setItems(emptyList())
             }
         }
 
         useEffect(loadState, setTable) {
-            val result = loadState as? TideTableLoadState.Loaded ?: return@useEffect
-            setTable(result.table)
-            if (result.table == null) {
+            val result = loadState as? TideSourceLoadState.Loaded ?: return@useEffect
+            setTable(result.source)
+            if (result.source == null) {
                 Alerts.dialog(
                     requireContext(),
                     getString(R.string.no_tides),
@@ -158,15 +158,15 @@ class TidesFragment : TrailSenseReactiveFragment(R.layout.fragment_tool_tide, IN
 
         useResumeEffect(
             setDisplayDate,
-            table,
+            source,
             setLoadState,
-            loadTideTable
+            loadTideSource
         ) {
-            if (table == null) {
+            if (source == null) {
                 setDisplayDate(LocalDate.now())
                 ShowTideDisclaimerCommand(this) {
-                    setLoadState(TideTableLoadState.Loading)
-                    loadTideTable()
+                    setLoadState(TideSourceLoadState.Loading)
+                    loadTideSource()
                 }.execute()
             }
         }
@@ -202,13 +202,13 @@ class TidesFragment : TrailSenseReactiveFragment(R.layout.fragment_tool_tide, IN
             daily,
             displayDate,
             chart,
-            table,
+            source,
             mapper,
             lifecycleHookTrigger.onResume()
         ) {
             val daily = daily ?: return@useEffect
             chart.plot(daily.waterLevels, daily.waterLevelRange)
-            updateTideList(daily.tides, table, mapper, tideList)
+            updateTideList(daily.tides, source, mapper, tideList)
         }
 
         useEffect(chart, daily, displayDate, lifecycleHookTrigger.onResume()) {
@@ -223,20 +223,21 @@ class TidesFragment : TrailSenseReactiveFragment(R.layout.fragment_tool_tide, IN
             }
         }
 
-        useEffect(tideTitle, table, formatService, lifecycleHookTrigger.onResume()) {
-            val table = table ?: return@useEffect
-            tideTitle.subtitle.text = table.name
-                ?: if (table.location != null) formatService.formatLocation(table.location) else getString(
+        useEffect(tideTitle, source, formatService, lifecycleHookTrigger.onResume()) {
+            val source = source ?: return@useEffect
+            val location = source.location
+            tideTitle.subtitle.text = source.name
+                ?: if (location != null) formatService.formatLocation(location) else getString(
                     android.R.string.untitled
                 )
         }
 
     }
 
-    private sealed class TideTableLoadState {
-        object NotRequested : TideTableLoadState()
-        object Loading : TideTableLoadState()
-        data class Loaded(val table: TideTable?) : TideTableLoadState()
+    private sealed class TideSourceLoadState {
+        object NotRequested : TideSourceLoadState()
+        object Loading : TideSourceLoadState()
+        data class Loaded(val source: TideSource?) : TideSourceLoadState()
     }
 
 }

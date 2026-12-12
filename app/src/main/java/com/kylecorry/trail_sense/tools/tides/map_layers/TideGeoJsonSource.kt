@@ -16,12 +16,12 @@ import com.kylecorry.trail_sense.shared.map_layers.ui.layers.geojson.sources.Geo
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.getPreferences
 import com.kylecorry.trail_sense.tools.beacons.domain.BeaconIcon
 import com.kylecorry.trail_sense.tools.map.infrastructure.LandModel
-import com.kylecorry.trail_sense.tools.tides.domain.TideService
-import com.kylecorry.trail_sense.tools.tides.domain.TideTable
-import com.kylecorry.trail_sense.tools.tides.domain.commands.CurrentTidePhaseCommand
-import com.kylecorry.trail_sense.tools.tides.domain.commands.CurrentTideTypeCommand
-import com.kylecorry.trail_sense.tools.tides.domain.commands.LoadAllTideTablesCommand
-import com.kylecorry.trail_sense.tools.tides.domain.waterlevel.TideEstimator
+import com.kylecorry.trail_sense.tools.tides.infrastructure.TideService
+import com.kylecorry.trail_sense.tools.tides.domain.TideSource
+import com.kylecorry.trail_sense.tools.tides.infrastructure.commands.CurrentTidePhaseCommand
+import com.kylecorry.trail_sense.tools.tides.infrastructure.commands.CurrentTideTypeCommand
+import com.kylecorry.trail_sense.tools.tides.infrastructure.commands.LoadAllTideSourcesCommand
+import com.kylecorry.trail_sense.tools.tides.domain.TideEstimator
 
 import java.time.Instant
 
@@ -44,7 +44,7 @@ class TideGeoJsonSource : GeoJsonSource {
         val time = Instant.ofEpochMilli(params.getLong(MapLayerParams.PARAM_TIME))
         val context = DependencyRegistry.get<Context>()
         val tideService = TideService(context)
-        val tables = LoadAllTideTablesCommand(context).execute() + getNearbyTideTables(
+        val sources = LoadAllTideSourcesCommand(context).execute() + getNearbyTideSources(
             bounds,
             zoom,
             showModeledTides
@@ -52,13 +52,13 @@ class TideGeoJsonSource : GeoJsonSource {
         val currentTideCommand = CurrentTideTypeCommand(tideService)
         val tidePhaseCommand = CurrentTidePhaseCommand(tideService)
         val tides =
-            tables.filter { it.location != null && it.isVisible }
+            sources.filter { it.location != null && it.isVisible }
 
-        val features = Parallel.map(tides) { table ->
-            val location = table.location ?: return@map null
+        val features = Parallel.map(tides) { source ->
+            val location = source.location ?: return@map null
 
             val phase = if (showPhase) {
-                tidePhaseCommand.execute(table, time) ?: return@map null
+                tidePhaseCommand.execute(source, time) ?: return@map null
             } else {
                 null
             }
@@ -66,7 +66,7 @@ class TideGeoJsonSource : GeoJsonSource {
             val icon = if (showPhase) {
                 BeaconIcon.Arrow
             } else {
-                when (currentTideCommand.execute(table, time)) {
+                when (currentTideCommand.execute(source, time)) {
                     TideType.High -> BeaconIcon.TideHigh
                     TideType.Low -> BeaconIcon.TideLow
                     null -> BeaconIcon.TideHalf
@@ -89,11 +89,11 @@ class TideGeoJsonSource : GeoJsonSource {
         return GeoJsonFeatureCollection(features.filterNotNull())
     }
 
-    private suspend fun getNearbyTideTables(
+    private suspend fun getNearbyTideSources(
         bounds: CoordinateBounds,
         zoom: Int,
         showModeledTides: Boolean
-    ): List<TideTable> {
+    ): List<TideSource> {
         if (!showModeledTides) {
             return emptyList()
         }
@@ -104,14 +104,11 @@ class TideGeoJsonSource : GeoJsonSource {
 
         val coastal = LandModel.getCoastalLocations(bounds)
         return coastal.map {
-            TideTable(
+            TideSource(
                 -2,
                 emptyList(),
-                null,
-                estimator = TideEstimator.TideModel,
                 isEditable = false,
-                isRelativeToMllw = false,
-                location = it
+                estimator = TideEstimator.Model(it, isRelativeToMllw = false)
             )
         }
     }
