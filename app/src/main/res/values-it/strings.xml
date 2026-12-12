@@ -454,7 +454,7 @@
     <string name="battery_capacity_format">%s mAh</string>
     <string name="current_format">%s mA</string>
     <string name="pref_privacy_policy_title">Informativa sulla privacy</string>
-    <string name="magnetic_field_format_precise">%s uT</string>
+    <string name="magnetic_field_format_precise">%s µT</string>
     <string name="waypoint_time_format">%1$s, %2$s</string>
     <string name="battery_power_ac">AC</string>
     <string name="battery_power_wireless">Senza fili</string>
@@ -1620,4 +1620,24 @@
     <string name="set_as_default_photo">Imposta come predefinito</string>
     <string name="delete_image_prompt">Cancella l\'immagine?</string>
     <string name="image_index">Immagine %1$d/%2$d</string>
+    <string name="replace_elevations">Sostituisci le quote</string>
+    <string name="replace_elevations_confirmation">Sostituire tutte le quote dei percorsi utilizzando il modello digitale di elevazione?</string>
+    <string name="recording">Registrazione</string>
+    <string name="pref_extend_tools_under_status_bar_title">Espandi strumenti sotto la barra di stato</string>
+    <string name="pref_extend_tools_under_status_bar_summary">Permetti che strumenti come mappa e fotocamera occupino lo schermo dietro la barra di stato</string>
+    <string name="pref_release_notes_title">Note di rilascio</string>
+    <string name="battery_deep_sleep">Risparmio energetico: %1$s (ultime %2$s)</string>
+    <string name="pref_backtrack_min_distance_title">Distanza minima tra i punti</string>
+    <string name="pref_backtrack_min_distance_summary">I punti più vicini di così rispetto al punto precedente non vengono registrati. Impostare il valore su 0 per registrare tutti i punti.</string>
+    <string name="pref_gps_accuracy_requirement_title">Filtro di precisione</string>
+    <string name="gps_accuracy_filter_summary">Precisione %1$s, attendere fino a %2$s</string>
+    <string name="gps_accuracy_target">Accuratezza: %1$s</string>
+    <string name="gps_accuracy_wait">Attesa massima: %1$s</string>
+    <string name="pref_gps_power_usage_title">Consumo energetico GPS</string>
+    <string name="pref_backtrack_gps_power_usage_title">Consumo energetico del Backtrack GPS</string>
+    <string name="gps_power_usage_low">Risparmio batteria</string>
+    <string name="gps_power_usage_balanced">Bilanciato</string>
+    <string name="gps_power_usage_high">Elevata precisione</string>
+    <string name="gps_power_usage_inherit">Usa le impostazioni GPS</string>
+    <string name="pref_backtrack_keep_awake_summary">Quando la frequenza è inferiore a 15 minuti</string>
 </resources>

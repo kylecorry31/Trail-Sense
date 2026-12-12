@@ -494,7 +494,7 @@
     <string name="clock_sync_notification">Clock sync - %s</string>
     <string name="clock_sync_instructions">Set the time to %s when the notification arrives</string>
     <string name="clock_sync_time_settings">Open time settings?</string>
-    <string name="magnetic_field_format_precise">%s uT</string>
+    <string name="magnetic_field_format_precise">%s µT</string>
     <string name="threshold">Threshold</string>
     <string name="tool_metal_detector_title">Metal Detector</string>
     <string name="metal_detector_disclaimer">Only detects magnetic metals (ex. iron)</string>
