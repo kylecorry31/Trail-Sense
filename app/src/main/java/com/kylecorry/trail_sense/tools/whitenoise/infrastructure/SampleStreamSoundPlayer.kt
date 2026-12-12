@@ -9,6 +9,7 @@ import com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams.SampleS
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private const val SAMPLE_RATE = 44100
 
@@ -16,12 +17,17 @@ private const val SAMPLE_RATE = 44100
  * output, and a large buffer also lets the CPU wake less often */
 private const val BUFFER_FRAMES = SAMPLE_RATE
 
+/**
+ * @param onFailure called on the main thread if playback ends without being turned off
+ */
 class SampleStreamSoundPlayer(
     private val stream: SampleStream,
+    private val onFailure: () -> Unit = {},
     private val track: AudioTrack = createTrack(stream.channelCount)
 ) : SoundPlayer(track) {
 
     private val scope = CoroutineScope(Dispatchers.IO)
+    private var isStopped = false
 
     override fun on() {
         if (isOn()) {
@@ -39,7 +45,18 @@ class SampleStreamSoundPlayer(
         write()
     }
 
+    override fun off() {
+        isStopped = true
+        super.off()
+    }
+
+    override fun fadeOff(releaseWhenOff: Boolean) {
+        isStopped = true
+        super.fadeOff(releaseWhenOff)
+    }
+
     private fun write() {
+        isStopped = false
         scope.launch {
             tryOrLog {
                 val buffer = ShortArray(track.bufferSizeInFrames * stream.channelCount)
@@ -51,6 +68,12 @@ class SampleStreamSoundPlayer(
                     if (track.write(buffer, 0, buffer.size) < 0) {
                         break
                     }
+                }
+            }
+            withContext(Dispatchers.Main) {
+                if (!isStopped) {
+                    release()
+                    onFailure()
                 }
             }
         }

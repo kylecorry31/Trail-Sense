@@ -25,6 +25,7 @@ import java.time.Instant
 class WhiteNoiseService : AndromedaService() {
 
     private var soundPlayer: ISoundPlayer? = null
+    private var lastFailure: Instant? = null
     private val cache by lazy { PreferencesSubsystem.getInstance(this).preferences }
 
     private val offTimer = CoroutineTimer {
@@ -43,10 +44,31 @@ class WhiteNoiseService : AndromedaService() {
                 offTimer.once(Duration.between(Instant.now(), stopAt))
             }
 
-            soundPlayer?.fadeOff(true)
-            soundPlayer = createSoundPlayer()
-            soundPlayer?.fadeOn()
+            playSelectedSounds()
             START_STICKY
+        }
+    }
+
+    private fun playSelectedSounds() {
+        soundPlayer?.fadeOff(true)
+        soundPlayer = createSoundPlayer()
+        soundPlayer?.fadeOn()
+    }
+
+    private fun onPlaybackFailed() {
+        val now = Instant.now()
+        val failedRecently = lastFailure?.let { Duration.between(it, now) < FAILURE_WINDOW } == true
+        lastFailure = now
+        getAppService<Logger>().warn(TAG, "Playback failed (failed recently: $failedRecently)")
+        if (failedRecently) {
+            stopSelf()
+            return
+        }
+        try {
+            playSelectedSounds()
+        } catch (e: UnsupportedOperationException) {
+            getAppService<Logger>().warn(TAG, "Unable to restart playback", e)
+            stopSelf()
         }
     }
 
@@ -59,7 +81,7 @@ class WhiteNoiseService : AndromedaService() {
         )
         mix = stream
         mixedSounds = sounds
-        return SampleStreamSoundPlayer(stream)
+        return SampleStreamSoundPlayer(stream, ::onPlaybackFailed)
     }
 
     override fun getForegroundInfo(): ForegroundInfo {
@@ -91,6 +113,7 @@ class WhiteNoiseService : AndromedaService() {
     companion object {
         const val NOTIFICATION_ID = 9874333
         private const val TAG = "WhiteNoiseService"
+        private val FAILURE_WINDOW = Duration.ofSeconds(10)
         const val NOTIFICATION_CHANNEL_ID = "white_noise"
         const val CACHE_KEY_OFF_TIME = "cache_white_noise_off_at"
 
