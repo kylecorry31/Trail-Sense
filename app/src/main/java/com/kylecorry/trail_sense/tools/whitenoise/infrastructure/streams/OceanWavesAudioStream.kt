@@ -1,7 +1,7 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
+import com.kylecorry.sol.math.interpolation.Interpolation
 import kotlin.math.exp
-import kotlin.math.pow
 import kotlin.math.sqrt
 import kotlin.random.Random
 
@@ -41,19 +41,19 @@ class OceanWavesAudioStream(seed: Int = 0) : StereoSampleStream() {
 
         secondsUntilNextWave -= seconds
         if (secondsUntilNextWave <= 0f) {
-            val gap = 8f + random.nextFloat() * 2f
-            start(-random.nextFloat() * 4f, 1.15f + random.nextFloat() * 0.35f)
+            val gap = random.nextBetween(8f, 10f)
+            start(random.nextBetween(0f, -4f), random.nextBetween(1.15f, 1.5f))
             secondsUntilNextWave = gap
-            secondsUntilSmallWave = gap * (0.4f + random.nextFloat() * 0.2f)
+            secondsUntilSmallWave = gap * random.nextBetween(0.4f, 0.6f)
         }
         // WHY: Smaller waves often arrive between the big ones
         val wasWaiting = secondsUntilSmallWave > 0f
         secondsUntilSmallWave -= seconds
         if (wasWaiting && secondsUntilSmallWave <= 0f) {
-            start(-9f - random.nextFloat() * 6f, 0.7f + random.nextFloat() * 0.4f)
+            start(random.nextBetween(-9f, -15f), random.nextBetween(0.7f, 1.1f))
         }
 
-        var power = 10f.pow((-20f + 4f * floorLevel.next(seconds)) / 10f)
+        var power = decibelsToPower(Interpolation.lerp(floorLevel.next(seconds), -20f, -16f))
         for (wave in waves) {
             if (wave.isActive) {
                 power += wave.update(seconds)
@@ -63,7 +63,7 @@ class OceanWavesAudioStream(seed: Int = 0) : StereoSampleStream() {
     }
 
     private fun start(decibels: Float, width: Float) {
-        waves.firstOrNull { !it.isActive }?.start(10f.pow(decibels / 10f), width)
+        waves.firstOrNull { !it.isActive }?.start(decibelsToPower(decibels), width)
     }
 
     private class Side(seed: Int) {

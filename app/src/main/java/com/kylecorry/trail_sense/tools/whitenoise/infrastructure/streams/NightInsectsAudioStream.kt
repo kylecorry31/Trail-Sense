@@ -1,6 +1,5 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
-import kotlin.math.pow
 import kotlin.math.sqrt
 import kotlin.random.Random
 
@@ -36,8 +35,7 @@ class NightInsectsAudioStream(private val setting: Setting, seed: Int = 0) :
             if (index >= SPECTRUM.size - 1 || frequency !in setting.frequencies) {
                 continue
             }
-            val decibels = SPECTRUM[index] + (SPECTRUM[index + 1] - SPECTRUM[index]) * (position - index)
-            val power = 10f.pow(decibels / 10f)
+            val power = decibelsToPower(SPECTRUM.interpolate(position))
             amplitudes[bin] = sqrt(power)
             total += power
         }

@@ -1,8 +1,12 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
+import com.kylecorry.sol.math.interpolation.Interpolation
+import com.kylecorry.sol.math.statistics.Statistics
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.exp
+import kotlin.math.floor
+import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -12,6 +16,41 @@ import kotlin.random.Random
 class Pan(position: Float) {
     val left = cos(position * PI.toFloat() / 2f)
     val right = sin(position * PI.toFloat() / 2f)
+}
+
+/**
+ * @return the value at a position between indexes, where the values past either end are 0
+ */
+fun FloatArray.interpolate(position: Float): Float {
+    val below = floor(position).toInt()
+    return Interpolation.lerp(position - below, getOrElse(below) { 0f }, getOrElse(below + 1) { 0f })
+}
+
+/**
+ * @return a smooth rise and fall, from 1 when the offset is 0 to 0 when it is half of the width or more
+ */
+fun cosineBump(offset: Float, width: Float): Float {
+    val position = offset / width
+    return if (position > -0.5f && position < 0.5f) cos(PI.toFloat() * position) else 0f
+}
+
+fun decibelsToAmplitude(decibels: Float): Float {
+    return 10f.pow(decibels / 20f)
+}
+
+fun decibelsToPower(decibels: Float): Float {
+    return 10f.pow(decibels / 10f)
+}
+
+fun Random.nextBetween(from: Float, to: Float): Float {
+    return Interpolation.lerp(nextFloat(), from, to)
+}
+
+/**
+ * @param percentiles evenly spaced percentiles of the values to imitate, from lowest to highest
+ */
+fun Random.nextFromPercentiles(percentiles: List<Float>): Float {
+    return Statistics.quantile(percentiles, nextFloat())
 }
 
 /**
@@ -96,10 +135,10 @@ class SmoothRandom(private val random: Random, private val minSeconds: Float, pr
             to = random.nextFloat()
         }
         val blend = 0.5f - 0.5f * cos(PI.toFloat() * elapsed / duration)
-        return from + (to - from) * blend
+        return Interpolation.lerp(blend, from, to)
     }
 
     private fun nextDuration(): Float {
-        return minSeconds + random.nextFloat() * (maxSeconds - minSeconds)
+        return random.nextBetween(minSeconds, maxSeconds)
     }
 }

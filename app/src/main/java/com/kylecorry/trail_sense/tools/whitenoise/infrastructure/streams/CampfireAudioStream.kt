@@ -1,5 +1,6 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
+import com.kylecorry.sol.math.interpolation.Interpolation
 import kotlin.math.exp
 import kotlin.math.pow
 import kotlin.random.Random
@@ -50,7 +51,7 @@ class CampfireAudioStream(seed: Int = 0) : StereoSampleStream() {
             // WHY: Cubing makes most crackles faint with only an occasional full snap
             val size = random.nextFloat().pow(3)
             val bang = if (random.nextFloat() < BANG_CHANCE) BANG_DECIBELS else 0f
-            val level = -30f + 30f * size + bang
+            val level = Interpolation.lerp(size, -30f, 0f) + bang
             start(sampleRate, level, 0.0012f + 0.0022f * size)
             if (random.nextFloat() < size) {
                 ticksLeftInCluster = 1 + random.nextInt(3)
@@ -61,14 +62,14 @@ class CampfireAudioStream(seed: Int = 0) : StereoSampleStream() {
         // WHY: A splitting log snaps and then settles with a few smaller ticks
         if (ticksLeftInCluster > 0 && secondsUntilTick <= 0f) {
             ticksLeftInCluster--
-            start(sampleRate, clusterLevel - 8f - random.nextFloat() * 12f, 0.001f)
-            secondsUntilTick = 0.01f + random.nextFloat() * 0.07f
+            start(sampleRate, clusterLevel - random.nextBetween(8f, 20f), 0.001f)
+            secondsUntilTick = random.nextBetween(0.01f, 0.08f)
         }
     }
 
     private fun start(sampleRate: Int, decibels: Float, ringSeconds: Float) {
         crackles.firstOrNull { !it.isActive }
-            ?.start(random, sampleRate, 10f.pow(decibels / 20f), ringSeconds)
+            ?.start(random, sampleRate, decibelsToAmplitude(decibels), ringSeconds)
     }
 
     /* WHY: A fire crackles almost without pause. These ticks are too small and too many to be heard one
@@ -131,10 +132,10 @@ class CampfireAudioStream(seed: Int = 0) : StereoSampleStream() {
             tail = level * TAIL
             snapDecay = exp(-1f / (sampleRate * 0.00012f))
             tailDecay = exp(-1f / (sampleRate * ringSeconds * 1.3f))
-            topCoefficient = LowPass.coefficient(11000f + random.nextFloat() * 9000f, sampleRate)
-            bottomCoefficient = LowPass.coefficient(300f + random.nextFloat() * 1100f, sampleRate)
+            topCoefficient = LowPass.coefficient(random.nextBetween(11000f, 20000f), sampleRate)
+            bottomCoefficient = LowPass.coefficient(random.nextBetween(300f, 1400f), sampleRate)
             framesLeft = (sampleRate * ringSeconds * 9f).toInt()
-            pan = Pan(0.3f + 0.4f * random.nextFloat())
+            pan = Pan(random.nextBetween(0.3f, 0.7f))
         }
 
         fun next(white: Float): Float {

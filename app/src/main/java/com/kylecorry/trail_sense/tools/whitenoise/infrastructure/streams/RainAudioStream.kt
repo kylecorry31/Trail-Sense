@@ -81,9 +81,9 @@ class RainAudioStream(seed: Int = 0) : StereoSampleStream() {
             isActive = true
             phase = 0f
             attack = 0f
-            step = (600f + random.nextFloat() * 1400f) / sampleRate
+            step = random.nextBetween(600f, 2000f) / sampleRate
             amplitude = 0.015f + 0.05f * random.nextFloat() * random.nextFloat()
-            decay = exp(-1f / (sampleRate * (0.004f + 0.008f * random.nextFloat())))
+            decay = exp(-1f / (sampleRate * random.nextBetween(0.004f, 0.012f)))
             pan = Pan(random.nextFloat())
         }
 

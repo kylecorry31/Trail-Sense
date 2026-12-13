@@ -1,8 +1,8 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
+import com.kylecorry.sol.math.interpolation.Interpolation
 import kotlin.math.exp
 import kotlin.math.ln
-import kotlin.math.pow
 import kotlin.math.sqrt
 import kotlin.random.Random
 
@@ -35,14 +35,14 @@ class ThunderAudioStream(seed: Int = 0) : SpectralSampleStream(seed + 1) {
 
     private fun startThunder() {
         age = 0f
-        length = 32f + random.nextFloat() * 10f
-        val strength = 0.75f + random.nextFloat() * 0.25f
+        length = random.nextBetween(32f, 42f)
+        val strength = random.nextBetween(0.75f, 1f)
         setSurge(0, 0f, strength, INTRO_SECONDS, 2.5f)
         var time = INTRO_SECONDS
         for (i in 1 until SURGES) {
-            time += 2f + random.nextFloat() * 5f
-            val surge = strength * (0.35f + 0.6f * random.nextFloat())
-            setSurge(i, time, surge, 0.15f + random.nextFloat() * 0.35f, 1f + random.nextFloat() * 2f)
+            time += random.nextBetween(2f, 7f)
+            val surge = strength * random.nextBetween(0.35f, 0.95f)
+            setSurge(i, time, surge, random.nextBetween(0.15f, 0.5f), random.nextBetween(1f, 3f))
         }
     }
 
@@ -101,10 +101,10 @@ class ThunderAudioStream(seed: Int = 0) : SpectralSampleStream(seed + 1) {
             while (band < CENTERS.size - 2 && frequency > CENTERS[band + 1]) {
                 band++
             }
-            val blend = ((frequency - CENTERS[band]) / (CENTERS[band + 1] - CENTERS[band])).coerceIn(0f, 1f)
-            val level = bandAmplitudes[band] + (bandAmplitudes[band + 1] - bandAmplitudes[band]) * blend
+            val blend = Interpolation.norm(frequency, CENTERS[band], CENTERS[band + 1], true)
+            val level = Interpolation.lerp(blend, bandAmplitudes[band], bandAmplitudes[band + 1])
             // WHY: Each band level is its total, which is spread over more bins the wider the band is
-            val amplitude = level * VOLUME / sqrt(WIDTHS[band] + (WIDTHS[band + 1] - WIDTHS[band]) * blend)
+            val amplitude = level * VOLUME / sqrt(Interpolation.lerp(blend, WIDTHS[band], WIDTHS[band + 1]))
             addFrequency(k, amplitude)
             k++
         }

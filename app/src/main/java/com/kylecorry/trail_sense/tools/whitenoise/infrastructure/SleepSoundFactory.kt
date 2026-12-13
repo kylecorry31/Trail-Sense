@@ -69,7 +69,7 @@ class SleepSoundFactory {
             SleepSound.Thunder -> 1.3f
             SleepSound.LowInsects -> 1f
             SleepSound.HighInsects -> 0.9f
-            SleepSound.Katydids -> 1.25f
+            SleepSound.Katydids -> 0.45f
             SleepSound.Wind -> 1.15f
         }
     }

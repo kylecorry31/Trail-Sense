@@ -1,5 +1,6 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
+import com.kylecorry.sol.math.interpolation.Interpolation
 import kotlin.math.PI
 import kotlin.math.pow
 import kotlin.math.sin
@@ -39,15 +40,15 @@ class CricketsAudioStream(seed: Int = 0) : StereoSampleStream() {
     }
 
     private fun startCycle(sampleRate: Int) {
-        val seconds = CYCLE_SECONDS * (0.98f + 0.04f * random.nextFloat())
+        val seconds = CYCLE_SECONDS * random.nextBetween(0.98f, 1.02f)
         frame = 0
         cycleFrames = (seconds * sampleRate).toInt()
-        nearVolume = 0.75f + 0.25f * swell.next(seconds)
+        nearVolume = Interpolation.lerp(swell.next(seconds), 0.75f, 1f)
 
         secondsIntoVisit += seconds
         if (secondsIntoVisit >= visitSeconds) {
             secondsIntoVisit = 0f
-            visitSeconds = 20f + 20f * random.nextFloat()
+            visitSeconds = random.nextBetween(20f, 40f)
             visitor = (visitor + 1 + random.nextInt(far.size - 1)) % far.size
         }
         val arrival = sin(PI.toFloat() * secondsIntoVisit / visitSeconds)

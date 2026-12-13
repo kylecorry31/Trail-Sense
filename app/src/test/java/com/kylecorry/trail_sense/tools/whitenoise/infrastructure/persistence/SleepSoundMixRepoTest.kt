@@ -30,7 +30,10 @@ internal class SleepSoundMixRepoTest {
             mixes.map { it.name }
         )
         assertEquals(0.5f, mixes[1].volumes[SleepSound.Campfire])
-        assertEquals(0.25f, mixes[1].volumes[SleepSound.Crickets])
+        listOf(mixes[1], mixes[2]).forEach {
+            assertEquals(0.25f, it.volumes[SleepSound.Crickets])
+            assertEquals(0.25f, it.volumes[SleepSound.Katydids])
+        }
     }
 
     @Test

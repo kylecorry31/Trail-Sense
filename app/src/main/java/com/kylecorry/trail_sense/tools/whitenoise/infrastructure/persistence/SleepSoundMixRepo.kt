@@ -96,18 +96,14 @@ class SleepSoundMixRepo internal constructor(
     }
 
     private fun getStarterMixes(): List<SleepSoundMix> {
-        val insects = listOf(
-            SleepSound.Crickets,
-            SleepSound.Katydids,
-            SleepSound.LowInsects,
-            SleepSound.HighInsects
-        )
+        val chirpingInsects = listOf(SleepSound.Crickets, SleepSound.Katydids).atVolume(0.25f)
+        val droningInsects = listOf(SleepSound.LowInsects, SleepSound.HighInsects)
         return listOf(
             R.string.sleep_mix_thunderstorm to
                     listOf(SleepSound.Rain, SleepSound.Thunder, SleepSound.Wind).atVolume(0.5f),
             R.string.sleep_mix_campsite to
-                    mapOf(SleepSound.Campfire to 0.5f) + insects.atVolume(0.25f),
-            R.string.sleep_mix_summer_night to insects.atVolume(0.5f)
+                    mapOf(SleepSound.Campfire to 0.5f) + chirpingInsects + droningInsects.atVolume(0.25f),
+            R.string.sleep_mix_summer_night to chirpingInsects + droningInsects.atVolume(0.5f)
         ).mapIndexed { index, (name, volumes) ->
             SleepSoundMix(index + 1L, getString(name), volumes)
         }

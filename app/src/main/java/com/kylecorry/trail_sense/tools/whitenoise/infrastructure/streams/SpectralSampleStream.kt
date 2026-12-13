@@ -1,29 +1,35 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
 import kotlin.math.PI
+import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.sin
 
 /**
  * Builds noise with a chosen spectrum out of overlapping blocks of random phases
+ *
+ * @param size the frames in a block, which must be a power of 2. Smaller blocks allow faster changes in
+ * volume, but coarser control over frequency
  */
-abstract class SpectralSampleStream(noiseSeed: Int) : StereoSampleStream() {
+abstract class SpectralSampleStream(noiseSeed: Int, private val size: Int = SIZE) : StereoSampleStream() {
 
     protected val noise = FastNoise(noiseSeed)
 
-    private val real = FloatArray(SIZE)
-    private val imaginary = FloatArray(SIZE)
-    private val window = FloatArray(SIZE) { sin(PI * (it + 0.5) / SIZE).toFloat() }
-    private val twiddleReal = FloatArray(SIZE / 2) { cos(2 * PI * it / SIZE).toFloat() }
-    private val twiddleImaginary = FloatArray(SIZE / 2) { sin(2 * PI * it / SIZE).toFloat() }
-    private val leftBlock = FloatArray(HOP)
-    private val rightBlock = FloatArray(HOP)
-    private val leftTail = FloatArray(HOP)
-    private val rightTail = FloatArray(HOP)
-    private var frame = HOP
+    protected val hop = size / 2
+
+    private val real = FloatArray(size)
+    private val imaginary = FloatArray(size)
+    private val window = FloatArray(size) { sin(PI * (it + 0.5) / size).toFloat() }
+    private val twiddleReal = FloatArray(size / 2) { cos(2 * PI * it / size).toFloat() }
+    private val twiddleImaginary = FloatArray(size / 2) { sin(2 * PI * it / size).toFloat() }
+    private val leftBlock = FloatArray(hop)
+    private val rightBlock = FloatArray(hop)
+    private val leftTail = FloatArray(hop)
+    private val rightTail = FloatArray(hop)
+    private var frame = hop
 
     final override fun nextFrame(sampleRate: Int) {
-        if (frame == HOP) {
+        if (frame == hop) {
             synthesize(sampleRate)
             frame = 0
         }
@@ -33,16 +39,54 @@ abstract class SpectralSampleStream(noiseSeed: Int) : StereoSampleStream() {
     }
 
     /**
+     * @return the next frame of one channel, for noise which is heard from a single direction
+     */
+    fun nextMono(sampleRate: Int): Float {
+        val sample = next(sampleRate)
+        next(sampleRate)
+        return sample
+    }
+
+    /**
      * Called once per block, to add the frequencies which make up the next block
      */
     protected abstract fun fillSpectrum(sampleRate: Int)
 
     /**
-     * @param bin from 1 to BINS - 1, where bin k is the frequency k * sampleRate / SIZE
+     * @param bin from 1 to size / 2 - 1, where bin k is the frequency k * sampleRate / size
      */
     protected fun addFrequency(bin: Int, amplitude: Float) {
         addBin(bin, amplitude)
-        addBin(SIZE - bin, amplitude)
+        addBin(size - bin, amplitude)
+    }
+
+    /**
+     * Adds evenly spaced bands of noise, blending from each band into the next so there are no steps
+     *
+     * @param amplitudes the amplitude of each band, from the lowest frequency
+     * @param lowestCenter the center of the first band, in hertz
+     * @param spacing the hertz between the centers of the bands
+     */
+    protected fun addBands(
+        sampleRate: Int,
+        amplitudes: FloatArray,
+        lowestCenter: Float,
+        spacing: Float,
+        gain: Float
+    ) {
+        val binWidth = sampleRate / size.toFloat()
+        var bin = ceil((lowestCenter - spacing) / binWidth).toInt().coerceAtLeast(1)
+        while (bin < size / 2) {
+            val position = (bin * binWidth - lowestCenter) / spacing
+            if (position >= amplitudes.size) {
+                break
+            }
+            val amplitude = amplitudes.interpolate(position)
+            if (amplitude > 0f) {
+                addFrequency(bin, amplitude * gain)
+            }
+            bin++
+        }
     }
 
     private fun addBin(bin: Int, amplitude: Float) {
@@ -58,18 +102,18 @@ abstract class SpectralSampleStream(noiseSeed: Int) : StereoSampleStream() {
         imaginary.fill(0f)
         fillSpectrum(sampleRate)
         transform()
-        for (i in 0 until HOP) {
+        for (i in 0 until hop) {
             leftBlock[i] = leftTail[i] + real[i] * window[i]
             rightBlock[i] = rightTail[i] + imaginary[i] * window[i]
-            leftTail[i] = real[i + HOP] * window[i + HOP]
-            rightTail[i] = imaginary[i + HOP] * window[i + HOP]
+            leftTail[i] = real[i + hop] * window[i + hop]
+            rightTail[i] = imaginary[i + hop] * window[i + hop]
         }
     }
 
     private fun transform() {
         var j = 0
-        for (i in 1 until SIZE) {
-            var bit = SIZE shr 1
+        for (i in 1 until size) {
+            var bit = size shr 1
             while (j and bit != 0) {
                 j = j xor bit
                 bit = bit shr 1
@@ -82,10 +126,10 @@ abstract class SpectralSampleStream(noiseSeed: Int) : StereoSampleStream() {
         }
 
         var length = 2
-        while (length <= SIZE) {
+        while (length <= size) {
             val half = length / 2
-            val step = SIZE / length
-            for (start in 0 until SIZE step length) {
+            val step = size / length
+            for (start in 0 until size step length) {
                 for (i in 0 until half) {
                     val cos = twiddleReal[i * step]
                     val sin = twiddleImaginary[i * step]
