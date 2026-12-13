@@ -1,7 +1,10 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
 import kotlin.math.PI
+import kotlin.math.ln
+import kotlin.math.max
 import kotlin.math.sin
+import kotlin.random.Random
 
 class WhiteNoiseSource(seed: Int) {
     private var state = seed * 747796405 + 1
@@ -135,5 +138,34 @@ class ToneBurst {
 
     private companion object {
         const val AVERAGE_SWELL = 0.64f
+    }
+}
+
+/**
+ * Short sharp hits at random moments, such as drops landing close by
+ *
+ * @param level the middle strength of a hit
+ * @param spreadDecibels how far above or below that strength a hit can be
+ * @param seconds the time for a hit to fall to about a third
+ */
+class Clicks(
+    private val noise: WhiteNoiseSource,
+    private val random: Random,
+    private val timesPerSecond: Float,
+    private val level: Float,
+    private val spreadDecibels: Float,
+    private val seconds: Float
+) {
+    private val fade = DecayEnvelope()
+    private var samplesUntilHit = 0
+
+    fun next(sampleRate: Int): Float {
+        if (samplesUntilHit == 0) {
+            fade.start(max(fade.level, level * random.nextGain(spreadDecibels)), seconds, sampleRate)
+            // WHY: Waits of this shape make hits land independently of each other, as drops do
+            samplesUntilHit = 1 + (-ln(1f - random.nextFloat()) * sampleRate / timesPerSecond).toInt()
+        }
+        samplesUntilHit--
+        return noise.next() * fade.next()
     }
 }

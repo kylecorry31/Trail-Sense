@@ -66,7 +66,7 @@ class SleepSoundFactory {
             SleepSound.OceanWaves -> 0.8f
             SleepSound.Fan -> 1.4f
             SleepSound.Campfire -> 1.8f
-            SleepSound.Rain -> 1.4f
+            SleepSound.Rain -> 0.74f
             SleepSound.Thunder -> 1.3f
             SleepSound.LowInsects -> 1f
             SleepSound.HighInsects -> 0.9f

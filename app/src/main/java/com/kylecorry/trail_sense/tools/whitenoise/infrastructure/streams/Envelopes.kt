@@ -62,27 +62,6 @@ class AttackDecayEnvelope {
 }
 
 /**
- * Rises from silence to full level, which keeps the start of a sound from clicking
- */
-class AttackRamp {
-    private var level = 0f
-    private var step = 0f
-
-    fun start(seconds: Float, sampleRate: Int) {
-        level = 0f
-        step = 1f / (seconds * sampleRate)
-    }
-
-    /**
-     * @return the level of this frame
-     */
-    fun next(): Float {
-        level = (level + step).coerceAtMost(1f)
-        return level
-    }
-}
-
-/**
  * Follows straight lines between points, such as the traced loudness or pitch of a recorded sound
  *
  * @param times when each point happens, from earliest to latest

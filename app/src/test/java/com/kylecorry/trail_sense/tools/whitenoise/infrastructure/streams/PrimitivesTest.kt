@@ -87,16 +87,6 @@ class PrimitivesTest {
     }
 
     @Test
-    fun attackRampsUpToFullLevel() {
-        val attack = AttackRamp()
-        attack.start(0.004f, 1000)
-
-        val levels = FloatArray(6) { attack.next() }
-
-        assertArrayEquals(floatArrayOf(0.25f, 0.5f, 0.75f, 1f, 1f, 1f), levels, 0.001f)
-    }
-
-    @Test
     fun blendKeepsThePower() {
         val blend = PowerBlend(sharedPower = 0.36f)
 
@@ -201,6 +191,17 @@ class PrimitivesTest {
         assertEquals(noise[0], values[0], 0.0001f)
         assertEquals(noise[1] + 0.5f * values[0], values[1], 0.0001f)
         assertEquals(noise[2] + 0.5f * values[1] + 0.25f * values[0], values[2], 0.0001f)
+    }
+
+    @Test
+    fun clicksAreShortAndNearTheirLevel() {
+        val clicks = Clicks(WhiteNoiseSource(1), Random(1), 20f, 0.5f, 0f, 0.001f)
+
+        val samples = FloatArray(44100) { clicks.next(44100) }
+
+        val loud = samples.count { abs(it) > 0.05f }
+        assertTrue(loud in 200..2000)
+        assertTrue(samples.all { abs(it) <= 0.5f })
     }
 
     private class TestVoice : Voice() {
