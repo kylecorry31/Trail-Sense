@@ -885,9 +885,7 @@
     <string name="source">Forrás</string>
     <string name="now_value">Jelenleg: %s</string>
     <string name="for_historic_temperatures">Történelmi hőmérsékletekhez</string>
-    <string name="size">Méret</string>
     <string name="pref_include_leading_zero_title">Vezető nulla hozzáadása az időhöz</string>
-    <string name="center">Közép</string>
     <string name="pref_keep_map_facing_up_summary">A térkép a képernyő tetejéhez igazodik a Valós Észak helyett.</string>
     <string name="last_lightning_strike_at">Utolsó villámcsapás %s-kor</string>
     <string name="rate">Gyakoriság</string>
@@ -927,7 +925,6 @@
     <string name="weather_thunderstorm">Zivatar</string>
     <string name="backtrack_no_permission">A visszakövetés helyhozzáférést igényel</string>
     <string name="autofill_source">Forrás automatikus kitöltése</string>
-    <string name="create_blank_map">Üres térkép létrehozása</string>
     <string name="gps_accuracy_tip">Biztosítsd, hogy az ég nincs takarásban és menj távol magas épületektől és fáktól.</string>
     <string name="crop_map_instructions_long">Húzd a négyzet sarkait a térkép sarkaihoz a körvonalazáshoz. A körülvágás csökkenti a térkép felbontását.</string>
     <string name="map_auto_rotated">A térkép elforgatása kalibrálással igazított</string>
@@ -949,7 +946,6 @@
     <string name="battery_usage_allowed">Akkumulátorhasználat megengedett</string>
     <string name="map_calibration_instructions">Érints meg egy ismert helyet a térképen, majd add meg a valós koordinátákat. A kalibrálást a „Kész” gombra kattintva mentheted el. \n \nJó kalibrációs pontok például a parkolók, a jelzőtáblák, a tereptárgyak vagy az ösvények mentén található elágazások.</string>
     <string name="offline_maps_summary">Használ fotót térképként</string>
-    <string name="blank">Üres</string>
     <string name="illumination">Megvilágítottság</string>
     <string name="pref_backfill_temperatures_description">Minden rögzített hőmérséklet helyett a kalibrált történelmi hőmérséklet lesz megadva.</string>
     <string name="battery_settings_limit_accuracy">Az akkumulátorra vonatkozó korlátozások csökkenthetik a pontosságot</string>

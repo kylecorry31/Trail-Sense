@@ -970,10 +970,6 @@
     <string name="last_lightning_strike_at">Sambaran terakhir pukul %s</string>
     <string name="historic_temperatures">Suhu historis</string>
     <string name="historic_temperatures_full_disclaimer" tools:ignore="PluralsCandidate">Suhu didasarkan pada rata-rata %d tahun data historis dan mungkin tidak mencerminkan kondisi cuaca saat ini.</string>
-    <string name="blank">Kosong</string>
-    <string name="center">Tengah</string>
-    <string name="size">Ukuran</string>
-    <string name="create_blank_map">Buat peta kosong</string>
     <string name="create_path">Buat jalur</string>
     <string name="map_is_not_calibrated">Peta belum dikalibrasi</string>
     <string name="loading">Memuat</string>

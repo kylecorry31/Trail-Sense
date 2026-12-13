@@ -873,9 +873,7 @@
     <string name="tool_climate">Clima</string>
     <string name="weather_alert_cold_description">Prepararsi a basse temperature. Prendere precauzioni extra contro l\'ipotermia e l\'assideramento.</string>
     <string name="peak_time">Picco</string>
-    <string name="create_blank_map">Crea mappa vuota</string>
     <string name="solar_eclipse">Eclissi solare</string>
-    <string name="size">Dimensione</string>
     <string name="compass_source_mag_gyro">Magnetometro + Giroscopio</string>
     <string name="battery_usage_allowed">Utilizzo della batteria consentito</string>
     <string name="allow_ignore_battery_restrictions">Consenti a %s di ignorare le restrizioni sull\'utilizzo della batteria</string>
@@ -993,8 +991,6 @@
     <string name="weather_alert_hot_description">Prepararsi ad alte temperature. Prendere precauzioni extra contro esaurimenti da calore e colpi di calore.</string>
     <string name="pref_backfill_temperatures_title">Aggiorna le temperature registrate</string>
     <string name="at_time">Alle %s</string>
-    <string name="blank">Vuoto</string>
-    <string name="center">Centra</string>
     <string name="daylight_duration">%s luce diurna</string>
     <string name="i_agree">Accetto</string>
     <string name="pref_backfill_temperatures_description">Tutte le temperature registrate saranno sostituite con le temperature storiche calibrate.</string>

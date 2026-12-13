@@ -951,8 +951,6 @@
     <string name="hot">Ζεστό</string>
     <string name="next_24_hours">Επόμενες 24 ώρες</string>
     <string name="weather_thunderstorm">Καταιγίδα</string>
-    <string name="create_blank_map">Δημιουργία κενού χάρτη</string>
-    <string name="size">Μέγεθος</string>
     <string name="loading">Φόρτωση</string>
     <string name="i_agree">Συμφωνώ</string>
     <string name="rotation_amount">Περιστροφή: %s</string>
@@ -973,7 +971,6 @@
     <string name="pref_show_map_previews_title">Εμφάνιση προεπισκόπησης χάρτη</string>
     <string name="smoothing">Ομαλοποίηση</string>
     <string name="historic_temperatures">Ιστορικές θερμοκρασίες</string>
-    <string name="blank">Κενό</string>
     <string name="pref_backfill_temperatures_title">Ανανέωση καταγεγραμμένων θερμοκρασιών</string>
     <string name="rate">Ρυθμός</string>
     <string name="reset_calibration">Επαναφορά βαθμονόμησης</string>
@@ -981,7 +978,6 @@
     <string name="tool_temperature_estimation_title">Εκτίμηση Θερμοκρασίας</string>
     <string name="pressure_system">Σύστημα πίεσης</string>
     <string name="weather_clear">Καθαρός</string>
-    <string name="center">Κέντρο</string>
     <string name="sunrise_alert_notification_title">Ο ήλιος θα ανατείλει σύντομα</string>
     <string name="sunrise_alert_notification_text">Ο ήλιος θα ανατείλει στις %s</string>
     <string name="sunrise_alerts">Ειδοποιήσεις ανατολής</string>

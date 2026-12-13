@@ -945,8 +945,6 @@
         <item quantity="many">%d карт</item>
         <item quantity="other">%d карт</item>
     </plurals>
-    <string name="size">Размер</string>
-    <string name="create_blank_map">Создать пустую карту</string>
     <string name="photo_maps">Фотографии карт</string>
     <string name="illumination">Освещение</string>
     <string name="compass_source_legacy_android">Старый (Android)</string>
@@ -1003,7 +1001,6 @@
     <string name="gps_elevation_accuracy">Точность высоты GPS</string>
     <string name="map_auto_rotated">Вращение карты с калибровкой</string>
     <string name="astronomy_altitude">Высота над уровнем моря</string>
-    <string name="center">Центр</string>
     <string name="create_path">Создать путь</string>
     <string name="loading">Загрузка</string>
     <string name="print">Печать</string>
@@ -1050,7 +1047,6 @@
     <string name="augmented_reality">Дополненная реальность</string>
     <string name="augmented_reality_description">Вид на близлежащие ориентиры и солнце / луну с вашей камеры</string>
     <string name="use_path_elevation">Использовать воспроизведение пути</string>
-    <string name="blank">Пустой</string>
     <string name="direction_not_set">Направление не установлено</string>
     <string name="select_from_gallery">Выберите из галереи</string>
     <string name="magnetometer_gyro_custom">Магнитометр + Гироскоп (Свои настройки)</string>

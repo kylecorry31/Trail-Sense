@@ -808,9 +808,6 @@
     <string name="at_time">kl. %s</string>
     <string name="last_lightning_strike_at">Seneste lyn kl. %s</string>
     <string name="historic_temperatures">Historiske temperaturer</string>
-    <string name="blank">Blank</string>
-    <string name="center">Center</string>
-    <string name="size">Størrelse</string>
     <plurals name="tides_entered_count">
         <item quantity="one">%d tidevand</item>
         <item quantity="other">%d tidevand</item>
@@ -907,7 +904,6 @@
     <string name="tool_climate">Klima</string>
     <string name="weather_alert_hot_description">Forbered dig på høje temperaturer. Tag ekstra forholdsregler mod varmeudmattelse og hedeslag.</string>
     <string name="historic_temperatures_full_disclaimer">Temperaturer baseres på %d års gennemsnit af historiske data og afspejler muligvis ikke de aktuelle vejrforhold.</string>
-    <string name="create_blank_map">Opret Tomt Kort</string>
     <plurals name="paths_imported">
         <item quantity="one">%d sti importeret</item>
         <item quantity="other">%d stier importeret</item>

@@ -828,8 +828,6 @@
     <string name="tide_diurnal">יומי</string>
     <string name="weather_alert_storm_description">היכונו לרוחות חזקות ולמשקעים כבדים.</string>
     <string name="updating">עדכון</string>
-    <string name="size">גודל</string>
-    <string name="create_blank_map">יצירת מפה ריקה</string>
     <string name="map_calibration">כיול מפה</string>
     <string name="weather_alert_hot_description">היכונו לטמפרטורות חמות. נקוט אמצעי זהירות נוספים נגד תשישות חום ומכת חום.</string>
     <string name="weather_alert_cold_description">היכונו לטמפרטורות קרות. יש לנקוט אמצעי זהירות נוספים נגד היפותרמיה וכוויות קור.</string>
@@ -842,7 +840,6 @@
     <string name="sensor_summary">מצפן, GPS, מד גובה, ברומטר וכו\'.</string>
     <string name="cold">קַר</string>
     <string name="pref_backfill_temperatures_description">כל הטמפרטורות המתועדות יוחלפו בטמפרטורה ההיסטורית המכוילת.</string>
-    <string name="center">מרכז</string>
     <string name="weather_clear">בהיר</string>
     <string name="now">כעת</string>
     <string name="source">מקור</string>
@@ -861,7 +858,6 @@
     <string name="smoothing">החלקה</string>
     <string name="tool_climate_summary">צפיה בטמפרטורות היסטוריות</string>
     <string name="historic_temperature_years" tools:ignore="PluralsCandidate">היסטורי (%d שנים)</string>
-    <string name="blank">ריק</string>
     <string name="map_is_not_calibrated">המפה אינה מכויילת</string>
     <string name="unable_to_find_next_astronomy">לא ניתן למצוא את %s הבא</string>
     <string name="autofill_source">מקור מילוי אוטומטי</string>

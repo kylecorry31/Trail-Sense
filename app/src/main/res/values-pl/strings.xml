@@ -787,7 +787,6 @@
     <string name="weather_wind">Wiatr</string>
     <string name="learn_more">Dodatkowe informacje</string>
     <string name="samples">Próbki</string>
-    <string name="size">Rozmiar</string>
     <plurals name="map_group_summary">
         <item quantity="one">%d mapa</item>
         <item quantity="few">%d mapy</item>
@@ -879,8 +878,6 @@
     <string name="until_sunset">do zachodu słońca</string>
     <string name="exact_alarm_permission_denied">Odmówiono uprawnień dostępu do alarmów i przypomnień, powiadomienia mogą być niedokładne. Możesz to zmienić w ustawieniach.</string>
     <string name="daylight_duration">%s światła dziennego</string>
-    <string name="center">Środek</string>
-    <string name="create_blank_map">Utwórz pustą mapę</string>
     <string name="solar_eclipses">Zaćmienia słońca</string>
     <string name="high_tide_letter">P</string>
     <string name="weather_clear">Bezchmurno</string>
@@ -965,7 +962,6 @@
     <string name="low_pressure_system_description">Kojarzony ze złą pogodą, zachmurzonym niebem oraz cieplejszymi temperaturami.</string>
     <string name="cloud_stratus_forecast" tools:ignore="PluralsCandidate">Mogą wskazywać na dobrą pogodę w ciągu najbliższych %d godzin, jeśli jest mgliście, w przeciwnym razie mogą wskazywać na nadchodzące opady.</string>
     <string name="then_weather">następnie %s</string>
-    <string name="blank">Pusta</string>
     <string name="compass_source_legacy_ts">Starsze (Trail Sense)</string>
     <string name="compass_source_legacy_android">Starsze (Android)</string>
     <string name="true_north_description">Wskaż na geograficzny biegun północny używając deklinacji magnetycznej dla bierzącej lokalizacji. Zgodne z większością map.</string>

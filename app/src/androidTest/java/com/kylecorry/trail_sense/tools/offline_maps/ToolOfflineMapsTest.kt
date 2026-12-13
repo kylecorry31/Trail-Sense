@@ -69,7 +69,7 @@ class ToolOfflineMapsTest : ToolTestBase(Tools.OFFLINE_MAPS, location) {
     }
 
     @Test
-    fun canCreateABlankMapInAGroup() {
+    fun canCreateAMapInAGroup() {
         clickOk()
 
         click(R.id.add_btn)
@@ -82,9 +82,9 @@ class ToolOfflineMapsTest : ToolTestBase(Tools.OFFLINE_MAPS, location) {
         click("Test Group")
         hasText(string(R.string.no_maps))
 
-        canCreateBlankMap("Blank Map")
+        canCreateMapFromCamera()
 
-        hasTitlesInOrder("Blank Map")
+        hasTitlesInOrder("Test Map")
         back()
         hasTitlesInOrder("Test Group")
         hasText("1 map")
@@ -583,18 +583,6 @@ class ToolOfflineMapsTest : ToolTestBase(Tools.OFFLINE_MAPS, location) {
         click("Finish calibration")
 
         hasText("Test Map")
-        back()
-    }
-
-    private fun canCreateBlankMap(name: String) {
-        click(R.id.add_btn)
-        click(string(R.string.blank))
-
-        clickOk()
-        input(string(R.string.name), name, index = 1)
-        clickOk()
-
-        hasText(R.id.map_title, name)
         back()
     }
 

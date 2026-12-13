@@ -988,10 +988,6 @@
 \n
 \nPour autoriser cela, cliquez sur \'%2$s\' et activez le paramètre permettant d\'autoriser les alarmes et les rappels.</string>
     <string name="offline_maps_summary">Utiliser une photo comme carte</string>
-    <string name="blank">Vide</string>
-    <string name="create_blank_map">Créer une carte vierge</string>
-    <string name="center">Point central</string>
-    <string name="size">Dimension</string>
     <string name="solar_eclipses">Éclipses solaires</string>
     <string name="end_time">Terminer</string>
     <string name="delete_map_group_message">%s et toutes ses cartes seront supprimées.</string>

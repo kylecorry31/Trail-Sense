@@ -903,9 +903,7 @@
     <string name="ascent">Opstijging</string>
     <string name="cloud_precipitation_forecast_hour_range">Kan duiden op neerslag in de komende %1$d tot %2$d uur.</string>
     <string name="altocumulus_forecast">Kan duiden op neerslag of onweer in de komende %d uren.</string>
-    <string name="size">Omvang</string>
     <string name="pref_include_leading_zero_title">Voorloopnul aan tijd toevoegen</string>
-    <string name="center">Centrum</string>
     <string name="pref_keep_map_facing_up_summary">De kaart zal uitlijnen met de bovenkant van het scherm, in plaats van het ware noorden.</string>
     <string name="last_lightning_strike_at">Laatste blikseminslag om %s</string>
     <string name="now_value">Nu: %s</string>
@@ -954,7 +952,6 @@
     <string name="weather_thunderstorm">Onweersbui</string>
     <string name="backtrack_no_permission">Terugweg heeft locatietoestemming nodig om te functioneren</string>
     <string name="autofill_source">Bron automatisch invullen</string>
-    <string name="create_blank_map">Lege kaart maken</string>
     <string name="gps_accuracy_tip">Zorg ervoor dat je vrij zicht hebt op de hemel, en blijf weg bij bomen en hoge gebouwen.</string>
     <string name="triangulate_self_location_1_instructions">Kies een bekende locatie waar je zicht op hebt en neem de richting op vanaf waar jij bent ten opzichte van die locatie.</string>
     <string name="restoring_loading_message">Herstellen…</string>
@@ -987,7 +984,6 @@
     <string name="map_calibration_instructions">Kies twee punten die je zowel op deze kaart als in de echte wereld kunt identificeren. Tik voor ieder punt de exacte positie op de kaart, voer vervolgens de werkelijke coördinaten in. \n \nGoede kalibratiepunten liggen ver uit elkaar en zijn gemakkelijk te herkennen, zoals een wandelpad, een parkeerplaats, een bord, een oriëntatiepunt, een snijpunt van het kaartraster of een kruispunt van een pad.\n\nAls beide punten geldig zijn, tik op Kalibratie voltooien. Als je maar één punt hebt of later wilt eindigen, tik op Concept opslaan.</string>
     <string name="offline_maps_summary">Gebruik een foto als kaart</string>
     <string name="zero_shutter_lag">Geen sluitervertraging</string>
-    <string name="blank">Leeg</string>
     <string name="illumination">Verlichting</string>
     <string name="pref_backfill_temperatures_description">Alle opgenomen temperaturen worden vervangen door de gekalibreerde historische temperatuur.</string>
     <string name="triangulate_destination_location_2_instructions">Beweeg tenminste %s van de eerste locatie en neem je locatie en richting van de bestemming opnieuw op.</string>

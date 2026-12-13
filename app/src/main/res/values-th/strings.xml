@@ -200,7 +200,6 @@
     <string name="on">เปิด</string>
     <string name="elevation_history_length">ระยะเวลาประวัติความสูง</string>
     <string name="export_path_error">ส่งออกเส้นทางไม่ได้</string>
-    <string name="blank">ว่าง</string>
     <string name="grant_permission">อนุญาตสิทธิ์%s</string>
     <string name="background_location_permission">ตำแหน่ง (อนุญาตตลอดเวลา)</string>
     <string name="warning">คำเตือน</string>

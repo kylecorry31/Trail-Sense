@@ -858,7 +858,6 @@
         <item quantity="other">%d kart</item>
     </plurals>
     <string name="delete_map_group_message">%s og alle tilhørende kart blir slettet.</string>
-    <string name="blank">Blankt</string>
     <string name="coordinate_format_osgb">OSGB</string>
     <string name="activity_recognition">Aktivitetsgjenkjennelse</string>
     <string name="background_location_permission">Posisjon (tillat hele tiden)</string>
@@ -882,9 +881,6 @@
 \n- Bruk telefonen som lommelykt
 \n
 \n- Og mye mer!</string>
-    <string name="size">Størrelse</string>
-    <string name="center">Senter</string>
-    <string name="create_blank_map">Opprett tomt kart</string>
     <string name="unblock_notification_channel">Fjern blokkering av %s-merknad for Trail Sense</string>
     <string name="battery_restricted_resolution">Sett Trail Sense som «Ikke optimalisert»</string>
     <string name="loading">Laster inn</string>

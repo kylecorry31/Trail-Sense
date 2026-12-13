@@ -389,7 +389,6 @@
     <string name="season_spring">春天</string>
     <string name="current_speed">目前速度</string>
     <string name="done">完成</string>
-    <string name="size">尺寸</string>
     <string name="screen_flashlight_full_name">螢幕手電筒</string>
     <string name="dialog_leave">離開</string>
     <string name="backtrack_disabled_low_power_toast">省電模式下已停用足跡回溯</string>
@@ -462,7 +461,6 @@
     <string name="change_map_projection">變更投影</string>
     <string name="map_projection_equidistant">等距離</string>
     <string name="distance_unset">距離未設定</string>
-    <string name="create_blank_map">建立空白地圖</string>
     <string name="map_is_not_calibrated">地圖未校正</string>
     <string name="permission_alarms_and_reminders">鬧鐘和提醒</string>
     <string name="lowest_point_elevation">最低點</string>
@@ -696,8 +694,6 @@
     <string name="saved">已儲存</string>
     <string name="high_tide_letter">H</string>
     <string name="historic_temperatures">歷史氣溫</string>
-    <string name="blank">空白</string>
-    <string name="center">中心</string>
     <string name="pref_show_map_previews_title">顯示地圖預覽</string>
     <string name="rotation_amount">旋轉：%s</string>
     <string name="destination">目的地</string>

@@ -1336,11 +1336,6 @@
     <string name="historic_temperatures_full_disclaimer" tools:ignore="PluralsCandidate">Temperatures are based on a %d year average of historical data and may not reflect the current weather conditions.</string>
     <string name="pref_historic_temperatures_disclaimer_shown" translatable="false">pref_historic_temperatures_disclaimer_shown</string>
     <string name="pref_map_sort" translatable="false">pref_map_sort</string>
-    <string name="blank">Blank</string>
-    <!--    Center point-->
-    <string name="center">Center</string>
-    <string name="size">Size</string>
-    <string name="create_blank_map">Create blank map</string>
     <string name="create_path">Create path</string>
     <string name="create_path_on_map">Draw on map</string>
     <string name="path_edit_hint">Tap to add a point. Drag a point to move it. Hold a point to select it.</string>

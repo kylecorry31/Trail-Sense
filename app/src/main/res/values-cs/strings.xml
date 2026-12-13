@@ -982,11 +982,7 @@
         <item quantity="other">%d mapy</item>
     </plurals>
     <string name="updating">Aktualizování</string>
-    <string name="center">Střed</string>
-    <string name="size">Velikost</string>
-    <string name="create_blank_map">Vytvořit prázdnou mapu</string>
     <string name="create_path">Vytvořit cestu</string>
-    <string name="blank">Prázdná</string>
     <string name="accelerometer">Akcelerometr</string>
     <string name="compass_source_legacy_android">Zastaralý (Android)</string>
     <string name="map_file">Soubor (JPG, PNG, PDF)</string>

@@ -55,7 +55,6 @@ import com.kylecorry.trail_sense.tools.offline_maps.ui.commands.RenameMapCommand
 import com.kylecorry.trail_sense.tools.offline_maps.ui.commands.ResizeMapCommand
 import com.kylecorry.trail_sense.tools.offline_maps.ui.commands.ShowMapsDisclaimerCommand
 import com.kylecorry.trail_sense.tools.offline_maps.ui.commands.ToggleVisibilityMapCommand
-import com.kylecorry.trail_sense.tools.offline_maps.ui.commands.create.CreateBlankMapCommand
 import com.kylecorry.trail_sense.tools.offline_maps.ui.commands.create.CreateMapFromCameraCommand
 import com.kylecorry.trail_sense.tools.offline_maps.ui.commands.create.CreateMapFromFileCommand
 import com.kylecorry.trail_sense.tools.offline_maps.ui.commands.create.CreateMapFromUriCommand
@@ -386,12 +385,6 @@ class OfflineMapListFragment : BoundFragment<FragmentOfflineMapListBinding>() {
 
                 R.id.action_create_map_group -> {
                     createMapGroup()
-                }
-
-                R.id.action_create_blank_map -> {
-                    createMap(
-                        CreateBlankMapCommand(requireContext())
-                    )
                 }
             }
             true

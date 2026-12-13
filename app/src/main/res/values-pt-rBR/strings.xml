@@ -929,13 +929,11 @@
     <string name="create_path">Criar percurso</string>
     <string name="map_is_not_calibrated">O mapa não está calibrado</string>
     <string name="map_calibration">Calibração do mapa</string>
-    <string name="blank">Vazio</string>
     <string name="gps_location_accuracy">Precisão da localização de GPS</string>
     <string name="astronomy_altitude">Altitude</string>
     <string name="gps_elevation_accuracy">Precisão da altitude do GPS</string>
     <string name="gps_satellites">Satélites de GPS</string>
     <string name="at_time">às %s</string>
-    <string name="center">Centro</string>
     <string name="scanning_image">Analisando imagem</string>
     <string name="no_qr_code_detected">Nenhum código QR detectado</string>
     <string name="pref_tiles_battery_log">Log da bateria</string>
@@ -943,8 +941,6 @@
     <string name="pref_enable_analog_title">Relógio analógico</string>
     <string name="last_lightning_strike_at">Último raio às %s</string>
     <string name="historic_temperatures_full_disclaimer" tools:ignore="PluralsCandidate">Temperaturas são baseadas em uma média de %d ano(s) de dados históricos e pode não refletir as condições do clima atuais.</string>
-    <string name="size">Tamanho</string>
-    <string name="create_blank_map">Criar mapa vazio</string>
     <string name="autofill_source">Fonte de preenchimento automático</string>
     <string name="season">Estação</string>
     <string name="learn_more">Saiba mais</string>

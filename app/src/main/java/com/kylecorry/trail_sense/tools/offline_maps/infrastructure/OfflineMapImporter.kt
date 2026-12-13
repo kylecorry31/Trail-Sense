@@ -69,12 +69,9 @@ internal class OfflineMapImporter(
                 ),
                 PhotoMapGeoreference(
                     Size(imageSize.width.toFloat(), imageSize.height.toFloat()),
-                    rotation = rotation.toFloat(),
-                    isWarpingCompleted = request.photoMapCalibration != null,
-                    calibrationPoints = request.photoMapCalibration.orEmpty()
+                    rotation = rotation.toFloat()
                 ),
                 parentId = request.parentId,
-                visible = request.visible,
                 createdOn = Instant.now()
             )
         )
@@ -144,7 +141,6 @@ internal class OfflineMapImporter(
             }
         }
 
-        val requestedCalibration = request.photoMapCalibration
         return Result.Ok(
             PhotoMap(
                 0,
@@ -157,11 +153,10 @@ internal class OfflineMapImporter(
                     Size(imageSize.width.toFloat(), imageSize.height.toFloat()),
                     pdfSize?.let { Size(it.width.toFloat(), it.height.toFloat()) },
                     projectionType = projection,
-                    isWarpingCompleted = requestedCalibration != null || calibrationPoints.isNotEmpty(),
-                    calibrationPoints = requestedCalibration ?: calibrationPoints
+                    isWarpingCompleted = calibrationPoints.isNotEmpty(),
+                    calibrationPoints = calibrationPoints
                 ),
                 parentId = request.parentId,
-                visible = request.visible,
                 createdOn = Instant.now()
             )
         )
@@ -215,7 +210,7 @@ internal class OfflineMapImporter(
                 Instant.now(),
                 info.bounds,
                 info.attribution,
-                visible = request.visible,
+                visible = true,
                 parentId = request.parentId
             )
         )

@@ -952,15 +952,11 @@
         <item quantity="many">%d мап</item>
         <item quantity="other">%d мап</item>
     </plurals>
-    <string name="blank">Пусто</string>
     <string name="historic_temperature_years">Історична (%d рік)</string>
     <string name="historic_temperatures">Історичні температури</string>
     <string name="pref_include_leading_zero_title">Додавати до часу нуль</string>
     <string name="create_path">Створити шлях</string>
     <string name="coordinate_format_osgb">OSGB</string>
-    <string name="center">Центр</string>
-    <string name="size">Розмір</string>
-    <string name="create_blank_map">Створити порожню мапу</string>
     <string name="solar_eclipses">Сонячні затемнення</string>
     <string name="solar_eclipse">Сонячне затемнення</string>
     <string name="start_time">Початок</string>

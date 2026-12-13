@@ -38,6 +38,7 @@ import com.kylecorry.trail_sense.tools.packs.domain.PackItem
 import com.kylecorry.trail_sense.tools.packs.infrastructure.PackRepo
 import com.kylecorry.trail_sense.tools.offline_maps.domain.CreateOfflineMapRequest
 import com.kylecorry.trail_sense.tools.offline_maps.domain.OfflineMapService
+import com.kylecorry.trail_sense.tools.offline_maps.domain.photo_maps.PhotoMap
 import com.kylecorry.trail_sense.tools.offline_maps.domain.photo_maps.calibration.MapCalibrationPoint
 import com.kylecorry.trail_sense.tools.paths.domain.Path
 import com.kylecorry.trail_sense.tools.paths.domain.PathGroup
@@ -98,8 +99,7 @@ object TestData {
     fun addPhotoMap(
         name: String,
         center: Coordinate,
-        groupId: Long? = null,
-        visible: Boolean = true
+        groupId: Long? = null
     ): Long = runBlocking {
         val files = FileSubsystem.getInstance(context)
         val file = files.createTemp(".webp")
@@ -112,8 +112,10 @@ object TestData {
             MapCalibrationPoint(center, PercentCoordinate(0.5f, 0.5f)),
             MapCalibrationPoint(topLeft, PercentCoordinate(0f, 0f)),
         )
-        val request = CreateOfflineMapRequest(file.toUri(), name, groupId, calibration, visible)
-        getAppService<OfflineMapService>().createMap(request).getOrNull()!!.map.id
+        val service = getAppService<OfflineMapService>()
+        val request = CreateOfflineMapRequest(file.toUri(), name, groupId)
+        val map = service.createMap(request).getOrNull()!!.map as PhotoMap
+        service.calibrate(service.warp(map, null)!!, calibration).id
     }
 
     fun addMapGroup(name: String, parentId: Long? = null): Long = runBlocking {

@@ -1021,10 +1021,6 @@
     <string name="at_time">%s இல்</string>
     <string name="last_lightning_strike_at">%s இல் கடைசி வேலைநிறுத்தம்</string>
     <string name="historic_temperatures_full_disclaimer" tools:ignore="PluralsCandidate">வெப்பநிலை வரலாற்றுத் தரவின் %d ஆண்டு சராசரியை அடிப்படையாகக் கொண்டது மற்றும் தற்போதைய வானிலை நிலைமைகளை பிரதிபலிக்காது.</string>
-    <string name="blank">வெற்று</string>
-    <string name="center">நடுவண்</string>
-    <string name="size">அளவு</string>
-    <string name="create_blank_map">வெற்று வரைபடத்தை உருவாக்கவும்</string>
     <string name="create_path">பாதையை உருவாக்கவும்</string>
     <string name="map_is_not_calibrated">வரைபடம் அளவீடு செய்யப்படவில்லை</string>
     <string name="loading">ஏற்றுகிறது</string>

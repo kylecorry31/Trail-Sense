@@ -917,10 +917,6 @@
     <string name="solar_eclipses">Pomračenja Sunca</string>
     <string name="solar_eclipse">Pomračenje Sunca</string>
     <string name="weather_alert_hot_description">Pripremite se za visoke temperature. Poduzmite dodatne mjere predostrožnosti protiv toplotnog iscrpljivanja i toplotnog udara.</string>
-    <string name="create_blank_map">Kreirajte praznu kartu</string>
-    <string name="blank">Prazno</string>
-    <string name="center">Centar</string>
-    <string name="size">Veličina</string>
     <string name="loading">Učitavanje</string>
     <string name="photo_maps">Fotografije Kartih</string>
     <string name="pref_backfill_temperatures_description">Sve zabilježene temperature će je biti zamijenjene kalibriranom historijskom temperaturom.</string>

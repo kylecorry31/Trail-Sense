@@ -925,14 +925,10 @@
         <item quantity="one">%d Karte</item>
         <item quantity="other">%d Karten</item>
     </plurals>
-    <string name="blank">Leer</string>
     <string name="weather_thunderstorm">Gewitter</string>
     <string name="historic_temperature_years">Historisch (%d Jahre)</string>
     <string name="historic_temperatures">Historische Temperaturen</string>
     <string name="historic_temperatures_full_disclaimer">Die Temperaturen basieren auf einem %d-Jahresdurchschnitt aus Vergangenheitswerten, daher spiegeln sie womöglich nicht die aktuellen Wetterbedingungen wider.</string>
-    <string name="center">Zentrum</string>
-    <string name="size">Größe</string>
-    <string name="create_blank_map">Erzeuge leere Karte</string>
     <string name="updating">Aktualisieren</string>
     <string name="at_time">um %s</string>
     <string name="weather_alert_storm_description">Bereite dich auf starken Wind und Niederschlag vor.</string>

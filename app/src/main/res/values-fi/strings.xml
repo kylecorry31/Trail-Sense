@@ -183,7 +183,6 @@
     <string name="sun_does_not_rise">ei nouse</string>
     <string name="sun_does_not_set">ei laskeudu</string>
     <string name="charging_wireless">Ladataan (%s)</string>
-    <string name="size">Koko</string>
     <string name="merge">Yhdistä</string>
     <string name="duration_of_charge">Latausaika</string>
     <string name="preview">Esikatselu</string>
@@ -192,7 +191,6 @@
     <string name="compass_unavailable">Kompassi ei ole käytettävissä</string>
     <string name="clinometer_measure_distance_instructions">Etäisyyden mittaaminen kohteeseen, joka on %s korkea: \n \n1. Kohdista klinometri kohteen pohjaan \n2. Napauta näyttöä ja pidä sitä painettuna \n3. Kohdista klinometri uudelleen kohteen huippuun \n4. Vapauta lukitaksesi ja nähdäksesi etäisyyden kohteeseen</string>
     <string name="power">Teho</string>
-    <string name="center">Keskipiste</string>
     <string name="pref_keep_map_facing_up_summary">Kartta kohdistetaan näytön yläreunaan todellisen pohjoisen sijaan.</string>
     <string name="tool_lightning_description">Mittaa etäisyys salamaniskusta</string>
     <string name="moon">Kuu</string>
@@ -463,7 +461,6 @@
     <string name="longest">Pisin</string>
     <string name="autofill_source">Automaattisen täytön lähde</string>
     <string name="altimeter_cache">Korkeusmittarin välimuisti</string>
-    <string name="create_blank_map">Luo tyhjä kartta</string>
     <string name="gps_accuracy_tip">Varmista, että sinulla on esteetön näkymä taivaalle ja siirry poispäin korkeista rakennuksista sekä puista.</string>
     <string name="stratus_desc">Sumupilvet (Stratus) ovat matalalla olevia pilviä, jotka peittävät taivaan. Esineet eivät luo varjoja, ja saattaa olla sumuista.</string>
     <string name="new_text">Uusi</string>
@@ -644,7 +641,6 @@
         <item quantity="other">%d reittipistettä poistetaan</item>
     </plurals>
     <string name="search">Hae</string>
-    <string name="blank">Tyhjä</string>
     <string name="notification_channel_clock_sync">Kellon synkronointi</string>
     <string name="coordinate_input_invalid_location">Epäkelpo sijainti</string>
     <string name="last_duration">Viimeinen %s</string>

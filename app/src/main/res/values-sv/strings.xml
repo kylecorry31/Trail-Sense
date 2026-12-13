@@ -967,10 +967,6 @@
     <string name="last_lightning_strike_at">Senaste blixten kl. %s</string>
     <string name="historic_temperatures">Historiska temperaturer</string>
     <string name="historic_temperatures_full_disclaimer" tools:ignore="PluralsCandidate">Temperaturerna baseras på ett %d-årsmedelvärde av historiska data och kanske inte återspeglar de aktuella väderförhållandena.</string>
-    <string name="blank">Tom</string>
-    <string name="center">Centrera</string>
-    <string name="size">Storlek</string>
-    <string name="create_blank_map">Skapa tom karta</string>
     <string name="create_path">Skapa spår</string>
     <string name="map_is_not_calibrated">Kartan är inte kalibrerad</string>
     <string name="draft">Utkast</string>
