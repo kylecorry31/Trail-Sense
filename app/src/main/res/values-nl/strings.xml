@@ -441,7 +441,7 @@
     <string name="hygiene">Hygiëne</string>
     <string name="documents">Documenten</string>
     <string name="electronics">Elektronica</string>
-    <string name="clear_amounts">Wis aantallen</string>
+    <string name="clear_amounts">Aantallen wissen</string>
     <string name="desired_amount">Gewenst aantal</string>
     <string name="packed_amount">Verpakte hoeveelheid</string>
     <string name="time">Tijd</string>
@@ -1688,7 +1688,7 @@
     <string name="weather_cloudy">Bewolkt</string>
     <string name="weather_monitor_off_banner">Weervoorspelling staat uit. De verwachting wordt niet bijgewerkt op de achtergrond.</string>
     <string name="weather_readings_out_of_date">Geen drukmetingen in de laatste %s. De verwachting wordt bijgewerkt na de volgende meting.</string>
-    <string name="packed_amounts_cleared">Ingepakte bedragen gewist</string>
+    <string name="packed_amounts_cleared">Ingepakte aantallen gewist</string>
     <string name="weather_likelihood_arrival">%1$s %2$s</string>
     <string name="lunitidal_interval_source_automatic">Automatisch</string>
     <string name="lunitidal_interval_source_local">Lokaal</string>
@@ -1720,4 +1720,6 @@
     <string name="sleep_mix_update">Bijwerken %s</string>
     <string name="sleep_mix_delete">Combinatie verwijderen</string>
     <string name="sleep_mix_thunderstorm">Onweersbui</string>
+    <string name="sleep_mix_campsite">Kampeerterrein</string>
+    <string name="sleep_mix_summer_night">Zomernacht</string>
 </resources>
