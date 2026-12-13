@@ -65,7 +65,6 @@ import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.R as MaterialR
 import com.kylecorry.trail_sense.R
 
@@ -81,21 +80,6 @@ abstract class SimpleConvertFragment<T>(private val defaultFrom: T, private val 
     ): View {
         return ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
-                override fun onViewAttachedToWindow(v: View) {
-                    var currentParent = v.parent
-                    while (currentParent is ViewGroup) {
-                        if (currentParent is RecyclerView) {
-                            currentParent.isFocusable = false
-                            currentParent.isFocusableInTouchMode = false
-                            break
-                        }
-                        currentParent = currentParent.parent
-                    }
-                }
-
-                override fun onViewDetachedFromWindow(v: View) = Unit
-            })
             setContent {
                 TrailSenseConvertTheme { textColorPrimary, textColorSecondary ->
                     SimpleConvertScreen(
@@ -113,6 +97,19 @@ abstract class SimpleConvertFragment<T>(private val defaultFrom: T, private val 
                         }
                     )
                 }
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val root = view ?: return
+        root.post {
+            root.requestLayout()
+            var current = root.parent
+            while (current is View) {
+                current.requestLayout()
+                current = current.parent
             }
         }
     }
