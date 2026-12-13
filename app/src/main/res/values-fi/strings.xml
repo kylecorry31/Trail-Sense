@@ -1297,7 +1297,6 @@
     <string name="sleep_sound_pink_noise">Vaaleanpunaista kohinaa</string>
     <string name="sleep_sound_brown_noise">Brownin kohinaa</string>
     <string name="sleep_sound_crickets">Sirkkoja</string>
-    <string name="sleep_sound_crickets_no_chirping">Sirkkoja (ei sirkutusta)</string>
     <string name="sleep_sound_ocean_waves">Meren aaltoja</string>
     <string name="sleep_sound_fan">Tuuletin</string>
     <string name="color_grayscale">Harmaasävy</string>

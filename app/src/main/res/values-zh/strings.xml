@@ -1351,7 +1351,6 @@
     <string name="sleep_sound_pink_noise">粉红噪声</string>
     <string name="sleep_sound_brown_noise">褐色噪声</string>
     <string name="sleep_sound_crickets">蟋蟀声</string>
-    <string name="sleep_sound_crickets_no_chirping">蟋蟀音（无唧唧声）</string>
     <string name="sleep_sound_ocean_waves">海浪声</string>
     <string name="sleep_sound_fan">风扇声</string>
     <string name="hillshade">山背阴处</string>
@@ -1654,8 +1653,6 @@
     <string name="weather_likelihood_possible">可能</string>
     <string name="weather_likelihood_likely">较有可能</string>
     <string name="weather_likelihood_arrival">%1$s %2$s</string>
-    <string name="pressure_6_hours">6 小时</string>
-    <string name="weather_hour_range">%1$d 到 %2$d 小时</string>
     <string name="weather_monitor_off_banner">天气监测程序关闭。不会在后台更新预报。</string>
     <string name="turn_on">打开</string>
     <string name="weather_updated_time_ago">%s 前更新</string>
@@ -1671,11 +1668,8 @@
     <string name="pressure_rising_fast">快速上升</string>
     <string name="climate_wind_amount">风：来自 %2$s 的 %1$s</string>
     <string name="climate_cloud_cover_amount">云层覆盖：%s</string>
-    <string name="show_more">显示更多</string>
-    <string name="show_less">显示较少</string>
     <string name="weather_readings_out_of_date">过去 %s 没有气压读数。预测将在下个读数后更新。</string>
     <string name="weather_partly_cloudy">局部多云</string>
-    <string name="weather_mostly_cloudy">大部多云</string>
     <string name="weather_time_range">%1$s – %2$s</string>
     <string name="weather_forecast">预测</string>
     <string name="tonights_forecast">今夜预测</string>

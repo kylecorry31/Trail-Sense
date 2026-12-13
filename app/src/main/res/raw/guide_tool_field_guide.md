@@ -13,12 +13,6 @@ To show common names, scientific names, or both, set **Settings > Field Guide > 
 ## Search for a page
 To search for pages by name, notes, or tags, use the search bar. The results update as you type.
 
-## Use built-in pages
-Trail Sense includes built-in pages for common plants, animals, mushrooms, and rocks that are useful for wilderness survival. You can't edit or delete built-in pages, but you can hide them. To manage built-in pages, do one of the following:
-
-- To hide a built-in page, tap the menu button on its row, select **Hide**, and confirm.
-- To unhide a page or choose which built-in pages are shown, open **Settings > Field Guide > Built-in pages**.
-
 ## Create a page
 To create a page, do the following:
 
@@ -37,7 +31,7 @@ To add images to a page, do the following:
 To delete an image, tap the menu button on the image, select **Delete**, and confirm. To set an image as the default, tap the menu button on the image, and select **Set as default**. This option isn't shown for the first image, which is already the default. The default image is the first image of the page. It is shown in the page list and on the Sightings map layer.
 
 ## Edit a page
-You can edit only the pages you created. To edit a page, do the following:
+To edit a page, do the following:
 
 1. Tap the menu button on the page's row.
 2. Select **Edit**.
@@ -45,8 +39,6 @@ You can edit only the pages you created. To edit a page, do the following:
 4. Tap the checkmark button in the top-right corner.
 
 ## Delete a page
-You can delete only the pages you created.
-
 To delete a page, do the following:
 
 1. Tap the menu button on the page's row.

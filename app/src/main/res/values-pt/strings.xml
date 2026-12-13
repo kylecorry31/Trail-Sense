@@ -1425,7 +1425,6 @@
     <string name="sleep_sound_pink_noise">Ruído rosa</string>
     <string name="sleep_sound_brown_noise">Ruído castanho</string>
     <string name="sleep_sound_crickets">Grilos</string>
-    <string name="sleep_sound_crickets_no_chirping">Grilos (sem chilrear)</string>
     <string name="sleep_sound_ocean_waves">Ondas do mar</string>
     <string name="sleep_sound_fan">Ventilador</string>
     <string name="hillshade">Sombreamento</string>

@@ -1314,7 +1314,6 @@
     <string name="sleep_sound_pink_noise">Фликкер-шум (розовый шум)</string>
     <string name="sleep_sound_brown_noise">Красный шум (броуновский шум)</string>
     <string name="sleep_sound_crickets">Сверчки</string>
-    <string name="sleep_sound_crickets_no_chirping">Сверчки (без чириканья)</string>
     <string name="sleep_sound_ocean_waves">Океанические волны</string>
     <string name="sleep_sound_fan">Вентилятор</string>
 </resources>

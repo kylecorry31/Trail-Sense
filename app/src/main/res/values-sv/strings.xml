@@ -1394,7 +1394,6 @@
     <string name="sleep_sound_pink_noise">Rosa brus</string>
     <string name="sleep_sound_brown_noise">Brunt brus</string>
     <string name="sleep_sound_crickets">Syrsor</string>
-    <string name="sleep_sound_crickets_no_chirping">Syrsor (utan spel)</string>
     <string name="sleep_sound_ocean_waves">Havsvågor</string>
     <string name="sleep_sound_fan">Fläkt</string>
     <string name="hillshade">Terrängskuggning</string>
