@@ -5,6 +5,8 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import kotlin.math.abs
+import kotlin.random.Random
 
 class PrimitivesTest {
 
@@ -116,6 +118,65 @@ class PrimitivesTest {
 
         assertEquals(3f, smoother.next(4f))
         assertEquals(3.5f, smoother.next(4f))
+    }
+
+    @Test
+    fun breakpointEnvelopeFollowsItsPoints() {
+        val envelope = BreakpointEnvelope(floatArrayOf(1f, 2f, 4f), floatArrayOf(10f, 20f, 0f))
+
+        assertEquals(0f, envelope.value(0.5f))
+        assertEquals(15f, envelope.value(1.5f))
+        assertEquals(10f, envelope.value(3f))
+        assertEquals(0f, envelope.value(5f))
+
+        envelope.restart()
+        assertEquals(15f, envelope.value(1.5f))
+    }
+
+    @Test
+    fun tracedToneIsOnlyHeardBetweenItsPoints() {
+        val tone = TracedTone(floatArrayOf(0f, 1f), floatArrayOf(0.5f, 0.5f), floatArrayOf(100f, 200f))
+        tone.scale(0, 2f)
+        tone.scale(1, 2f)
+
+        tone.next(0.5f, 44100)
+        assertEquals(1f, tone.level)
+        assertEquals(150f, tone.hertz)
+
+        assertEquals(0f, tone.next(1.5f, 44100))
+        assertEquals(0f, tone.level)
+    }
+
+    @Test
+    fun toneBurstEndsAfterItsTime() {
+        val burst = ToneBurst()
+        assertEquals(0f, burst.next(1000))
+
+        burst.start(0.01f, 1f, 100f)
+        val heard = List(20) { burst.next(1000) }
+
+        assertTrue(heard.take(10).any { it != 0f })
+        assertTrue(heard.drop(11).all { it == 0f })
+    }
+
+    @Test
+    fun toneTailFadesAfterItsInputStops() {
+        val tail = ToneTail(
+            Random(1),
+            hertz = 100f,
+            fadeDecibelsPerSecond = 60f,
+            feedPerSecond = 10f,
+            flutterDecibels = 0f,
+            flutterSeconds = 0.1f
+        )
+        repeat(1000) { tail.next(1f, 1000) }
+
+        val early = (0 until 100).maxOf { abs(tail.next(0f, 1000)) }
+        repeat(900) { tail.next(0f, 1000) }
+        val late = (0 until 100).maxOf { abs(tail.next(0f, 1000)) }
+
+        assertTrue(early > 0.1f)
+        assertEquals(0.001f, late / early, 0.0002f)
     }
 
     private class TestVoice : Voice() {

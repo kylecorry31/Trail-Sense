@@ -86,6 +86,10 @@ falls on a raised-cosine ramp**, `floor + (1 - floor) * cos^power`, with its own
 - Failed for the katydid, so don't start there: resonant filters, clicks, pitch bend, ringing tones, and
   replaying fitted sine atoms. Start by looking at what one pulse is in the spectrogram.
 
+A **tonal** call (a thin, steady line in the spectrogram, like a cricket) sounds wrong as noise bands.
+Trace the loudness and pitch of each pulse instead and play it with a sine (`TracedTone`), then add back
+what the sine lacks, one layer at a time: the lingering tail, the hiss, faint sounds between calls.
+
 `fit` and `synth` only fit sounds made of pulses. For a continuous sound (rain, wind, fan), compare with
 `spectrogram` and `bands --continuous`; this path has not been tried on a real sound yet.
 
@@ -106,8 +110,10 @@ the character a lot.
 ## 4. Port to the app
 
 Streams live in `tools/whitenoise/infrastructure/streams/`. `KatydidAudioStream` and `KatydidCall` are
-the worked example.
+the worked example for a noisy call, `CricketsAudioStream` and `CricketChirp` for a tonal one.
 
+- Credit every recording the sound was measured or tuned against in the `Sleep sounds` entry of
+  `settings/licenses/Licenses.kt`, and check its license first. Don't use a non-commercial one.
 - **Check Sol before writing math**: `Interpolation.lerp`/`norm`/`map`, `Arithmetic.square`/`clamp`,
   `Statistics.quantile`. Its source is usually checked out at `../sol`.
 - `SpectralSampleStream(seed, size)` with `addBands(...)` turns band amplitudes into noise (size 256 is
@@ -116,15 +122,16 @@ the worked example.
 
   | File | Blocks |
   | --- | --- |
-  | `Sources.kt` | `WhiteNoiseSource`, `SineOscillator`, `SineTable` (`bump` for per-sample pulse shapes) |
+  | `Sources.kt` | `WhiteNoiseSource`, `SineOscillator`, `SineTable` (`bump` for per-sample pulse shapes), `TracedTone` (a tonal call traced from a recording), `ToneBurst` (a distant peep) |
   | `Filters.kt` | `LowPass`, `HighPass`, `BandPass`, `ResonantFilter` (whistle, whoosh) |
-  | `Envelopes.kt` | `DecayEnvelope` (ring of a strike), `AttackRamp` (soft start), `AttackDecayEnvelope` (rumble) |
+  | `Envelopes.kt` | `DecayEnvelope` (ring of a strike), `AttackRamp` (soft start), `AttackDecayEnvelope` (rumble), `BreakpointEnvelope` (straight lines between points) |
+  | `ToneTail.kt` | `ToneTail` (a tone which lingers and fades) |
   | `Modulators.kt` | `SmoothRandom` (slow wander), `Smoother`, `Flutter` |
   | `Timing.kt` | `ControlClock.onStep`, `Countdown` |
   | `VoicePool.kt` | reused short sounds (drops, crackles, waves) |
   | `StereoSampleStream` | `setPanned`, `addPanned`, `silence` |
   | `SpectralSampleStream` | `addBands` (even), `addUnevenBands`, `binFrequency` |
-  | `SynthUtils.kt` | `PowerBlend` (shared and own noise per ear), `softLimit`, `cosineBump`, `interpolate`, `scaleToPower`, decibels, `Random.nextBetween`, `nextEvent`, `nextMostlySmall`, `nextFromPercentiles` |
+  | `SynthUtils.kt` | `PowerBlend` (shared and own noise per ear), `softLimit`, `cosineBump`, `interpolate`, `scaleToPower`, decibels, `Random.nextBetween`, `nextGain`, `nextEvent`, `nextMostlySmall`, `nextFromPercentiles` |
 - Fold equalizer gains into each band's level: `level *= 10^(dB/20)`. No runtime filter is needed.
 - Take the variation (pulses per call, gap, pulse levels, silences) from `events`. Within one call the gap
   was steady (about 5%); drawing every gap from the spread across calls made calls sound slow.

@@ -109,3 +109,10 @@ class PowerBlend(sharedPower: Float) {
         return shared * sharedGain + own * ownGain
     }
 }
+
+/**
+ * @return an amplitude gain which is up to this many decibels louder or quieter
+ */
+fun Random.nextGain(decibels: Float): Float {
+    return decibelsToAmplitude(nextBetween(-decibels, decibels))
+}

@@ -1,5 +1,6 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
+import com.kylecorry.sol.math.interpolation.Interpolation
 import kotlin.math.exp
 
 /**
@@ -75,5 +76,34 @@ class AttackRamp {
     fun next(): Float {
         level = (level + step).coerceAtMost(1f)
         return level
+    }
+}
+
+/**
+ * Follows straight lines between points, such as the traced loudness or pitch of a recorded sound
+ *
+ * @param times when each point happens, from earliest to latest
+ * @param values the value at each point, which may be changed between restarts
+ */
+class BreakpointEnvelope(private val times: FloatArray, private val values: FloatArray) {
+    private var point = 0
+
+    fun restart() {
+        point = 0
+    }
+
+    /**
+     * @param time must not move backwards until restart
+     * @return the value at this time, or 0 before the first point and from the last point on
+     */
+    fun value(time: Float): Float {
+        while (point < times.lastIndex && time >= times[point + 1]) {
+            point++
+        }
+        if (time < times[0] || point == times.lastIndex) {
+            return 0f
+        }
+        val progress = (time - times[point]) / (times[point + 1] - times[point])
+        return Interpolation.lerp(progress, values[point], values[point + 1])
     }
 }
