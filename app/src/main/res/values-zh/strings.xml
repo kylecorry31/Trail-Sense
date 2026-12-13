@@ -1702,4 +1702,5 @@
     <string name="sleep_mix_thunderstorm">雷雨</string>
     <string name="sleep_mix_campsite">露营地</string>
     <string name="sleep_mix_summer_night">夏夜</string>
+    <string name="sleep_sound_stream">水流</string>
 </resources>
