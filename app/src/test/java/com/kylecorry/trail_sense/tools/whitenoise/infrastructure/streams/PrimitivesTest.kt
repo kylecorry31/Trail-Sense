@@ -190,6 +190,19 @@ class PrimitivesTest {
         assertTrue(averageStep(0.96f) < averageStep(0.5f) / 2)
     }
 
+    @Test
+    fun autoregressionRingsDownFromEarlierValues() {
+        val autoregression = Autoregression(WhiteNoiseSource(1), floatArrayOf(0.5f, 0.25f), 1f)
+        val silent = Autoregression(WhiteNoiseSource(1), floatArrayOf(0f, 0f), 1f)
+        val noise = List(3) { silent.next() }
+
+        val values = List(3) { autoregression.next() }
+
+        assertEquals(noise[0], values[0], 0.0001f)
+        assertEquals(noise[1] + 0.5f * values[0], values[1], 0.0001f)
+        assertEquals(noise[2] + 0.5f * values[1] + 0.25f * values[0], values[2], 0.0001f)
+    }
+
     private class TestVoice : Voice() {
         fun play() {
             isActive = true

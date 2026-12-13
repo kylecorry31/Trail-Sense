@@ -65,3 +65,25 @@ class Flutter(private val noise: WhiteNoiseSource, private val memory: Float = 0
         return value
     }
 }
+
+/**
+ * Wanders around 0, where each value follows from the few before it
+ *
+ * @param weights how much of each earlier value carries into the next, the latest first
+ * @param scale how much fresh noise, with a standard deviation of 1, each value gets
+ */
+class Autoregression(private val noise: WhiteNoiseSource, private val weights: FloatArray, private val scale: Float) {
+    private val history = FloatArray(weights.size)
+
+    fun next(): Float {
+        var value = (noise.next() + noise.next() + noise.next()) * scale
+        for (i in weights.indices) {
+            value += weights[i] * history[i]
+        }
+        for (i in history.lastIndex downTo 1) {
+            history[i] = history[i - 1]
+        }
+        history[0] = value
+        return value
+    }
+}

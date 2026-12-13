@@ -15,6 +15,7 @@ To choose your sleep sounds, use the Sounds dropdown. You can select more than o
 - High insects
 - Ocean waves
 - Rain
+- Stream
 - Thunder
 - Wind
 - Campfire

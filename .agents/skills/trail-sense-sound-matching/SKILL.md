@@ -95,6 +95,13 @@ follows the recording over time, so the user can approve the sound itself. Then 
 surges plus a level, fade, and flutter per band, randomize the surges, and have them judge new rolls.
 `ThunderAudioStream` is the worked example.
 
+For **running water**, don't draw bubbles: single tones sounded like whining, and noise bursts like stock
+wet effects. What worked was copying the texture (`StreamAudioStream`): split the recording into bands
+spaced for the ear, measure how widely and quickly each band's loudness moves and which bands move
+together, and drive noise in the same bands with random lines that do the same. First correct a whole clip
+offline until it measures like the recording and get the user to approve that sound, then build the live
+version toward it.
+
 `fit` and `synth` only fit sounds made of pulses. For a continuous sound (rain, wind, fan), compare with
 `spectrogram` and `bands --continuous`; this path has not been tried on a real sound yet.
 
@@ -131,7 +138,7 @@ the worked example for a noisy call, `CricketsAudioStream` and `CricketChirp` fo
   | `Filters.kt` | `LowPass`, `HighPass`, `BandPass`, `ResonantFilter` (whistle, whoosh) |
   | `Envelopes.kt` | `DecayEnvelope` (ring of a strike), `AttackRamp` (soft start), `AttackDecayEnvelope` (rumble), `BreakpointEnvelope` (straight lines between points) |
   | `ToneTail.kt` | `ToneTail` (a tone which lingers and fades) |
-  | `Modulators.kt` | `SmoothRandom` (slow wander), `Smoother`, `Flutter` |
+  | `Modulators.kt` | `SmoothRandom` (slow wander), `Smoother`, `Flutter`, `Autoregression` (wander at a measured speed) |
   | `Timing.kt` | `ControlClock.onStep`, `Countdown` |
   | `VoicePool.kt` | reused short sounds (drops, crackles, waves) |
   | `StereoSampleStream` | `setPanned`, `addPanned`, `silence` |

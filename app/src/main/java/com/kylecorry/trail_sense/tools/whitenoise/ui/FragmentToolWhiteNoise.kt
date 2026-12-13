@@ -61,6 +61,7 @@ class FragmentToolWhiteNoise :
                 SleepSound.HighInsects to getString(R.string.sleep_sound_high_insects),
                 SleepSound.OceanWaves to getString(R.string.sleep_sound_ocean_waves),
                 SleepSound.Rain to getString(R.string.sleep_sound_rain),
+                SleepSound.Stream to getString(R.string.sleep_sound_stream),
                 SleepSound.Thunder to getString(R.string.sleep_sound_thunder),
                 SleepSound.Wind to getString(R.string.sleep_sound_wind),
                 SleepSound.Campfire to getString(R.string.sleep_sound_campfire),

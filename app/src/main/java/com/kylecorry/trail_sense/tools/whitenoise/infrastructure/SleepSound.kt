@@ -15,5 +15,6 @@ enum class SleepSound(override val id: Long) : Identifiable {
     LowInsects(11),
     HighInsects(12),
     Katydids(13),
-    Wind(14)
+    Wind(14),
+    Stream(15)
 }

@@ -11,6 +11,7 @@ import com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams.OceanWa
 import com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams.PinkNoiseAudioStream
 import com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams.RainAudioStream
 import com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams.SampleStream
+import com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams.StreamAudioStream
 import com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams.ThunderAudioStream
 import com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams.WhiteNoiseAudioStream
 import com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams.WindAudioStream
@@ -71,6 +72,7 @@ class SleepSoundFactory {
             SleepSound.HighInsects -> 0.9f
             SleepSound.Katydids -> 0.45f
             SleepSound.Wind -> 1.15f
+            SleepSound.Stream -> 0.85f
         }
     }
 
@@ -89,6 +91,7 @@ class SleepSoundFactory {
             SleepSound.HighInsects -> NightInsectsAudioStream(NightInsectsAudioStream.Setting.High, seed)
             SleepSound.Katydids -> KatydidAudioStream(seed)
             SleepSound.Wind -> WindAudioStream(seed)
+            SleepSound.Stream -> StreamAudioStream(seed)
         }
     }
 

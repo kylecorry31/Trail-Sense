@@ -1944,6 +1944,7 @@
     <string name="sleep_sound_high_insects">High insects</string>
     <string name="sleep_sound_katydids">Katydids</string>
     <string name="sleep_sound_wind">Wind</string>
+    <string name="sleep_sound_stream">Stream</string>
     <string name="sleep_mix">Mix</string>
     <string name="sleep_mix_custom">Custom</string>
     <string name="sleep_mix_new">New mix</string>
