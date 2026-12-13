@@ -1,7 +1,7 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
 class PinkNoiseAudioStream(seed: Int = 0) : SampleStream {
-    private val noise = FastNoise(seed)
+    private val noise = WhiteNoiseSource(seed)
     private var counter = 0L
     private val rows = DoubleArray(16)
     private var runningSum = 0.0

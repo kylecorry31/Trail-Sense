@@ -1,6 +1,5 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
-import com.kylecorry.sol.math.interpolation.Interpolation
 import kotlin.math.PI
 import kotlin.math.pow
 import kotlin.math.sin
@@ -31,20 +30,23 @@ class CricketsAudioStream(seed: Int = 0) : StereoSampleStream() {
             startCycle(sampleRate)
         }
         val visiting = far[visitor]
-        val nearSample = near.next(frame, nearVolume, sampleRate)
-        val farSample = visiting.next(frame, visitorVolume, sampleRate)
+        setPanned(near.next(frame, nearVolume, sampleRate), near.pan)
+        addPanned(visiting.next(frame, visitorVolume, sampleRate), visiting.pan)
         frame++
-
-        left = nearSample * near.pan.left + farSample * visiting.pan.left
-        right = nearSample * near.pan.right + farSample * visiting.pan.right
     }
 
     private fun startCycle(sampleRate: Int) {
         val seconds = CYCLE_SECONDS * random.nextBetween(0.98f, 1.02f)
         frame = 0
         cycleFrames = (seconds * sampleRate).toInt()
-        nearVolume = Interpolation.lerp(swell.next(seconds), 0.75f, 1f)
+        nearVolume = swell.next(seconds, 0.75f, 1f)
+        updateVisitor(seconds)
+    }
 
+    /**
+     * One of the far crickets at a time gets louder and then fades away again
+     */
+    private fun updateVisitor(seconds: Float) {
         secondsIntoVisit += seconds
         if (secondsIntoVisit >= visitSeconds) {
             secondsIntoVisit = 0f
@@ -70,16 +72,17 @@ class CricketsAudioStream(seed: Int = 0) : StereoSampleStream() {
             if (tone.isEmpty()) {
                 tone = createTone(sampleRate)
             }
-            var sample = 0f
-            val periodFrames = (PULSE_PERIOD_SECONDS * sampleRate).toInt()
-            val chirpFrame = cycleFrame - (delaySeconds * sampleRate).toInt()
-            val inPulse = chirpFrame % periodFrames
-            if (chirpFrame >= 0 && chirpFrame < PULSES * periodFrames && inPulse < tone.size) {
-                val envelope = SineTable.sine(inPulse / tone.size.toFloat() * 0.5f)
-                sample = tone[toneIndex] * envelope * volume * LEVEL
-            }
+            val sample = tone[toneIndex] * getChirpEnvelope(cycleFrame, sampleRate) * volume * LEVEL
             toneIndex = (toneIndex + 1) % tone.size
             return sample
+        }
+
+        private fun getChirpEnvelope(cycleFrame: Int, sampleRate: Int): Float {
+            val periodFrames = (PULSE_PERIOD_SECONDS * sampleRate).toInt()
+            val chirpFrame = cycleFrame - (delaySeconds * sampleRate).toInt()
+            val pulseFrame = chirpFrame % periodFrames
+            val isInPulse = chirpFrame >= 0 && chirpFrame < PULSES * periodFrames && pulseFrame < tone.size
+            return if (isInPulse) SineTable.bump(pulseFrame / tone.size.toFloat()) else 0f
         }
 
         // WHY: Closely spaced tones beat against each other like a cricket's wings, which one tone can't

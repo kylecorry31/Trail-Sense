@@ -1,24 +1,23 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
-import kotlin.math.PI
-import kotlin.math.sin
-
 class FanNoiseAudioStream(seed: Int = 0) : SampleStream {
     private val brownNoise = BrownNoiseAudioStream(seed)
-    private var time = 0.0
+    private val hum = SineOscillator(HUM_HERTZ)
+    private val secondHarmonic = SineOscillator(2 * HUM_HERTZ)
+    private val thirdHarmonic = SineOscillator(3 * HUM_HERTZ)
 
     override fun next(sampleRate: Int): Float {
-        val hum = hum(time)
-        time += 1 / sampleRate.toDouble()
-        return 0.85f * brownNoise.next(sampleRate) + 0.15f * hum
+        return 0.85f * brownNoise.next(sampleRate) + 0.15f * motor(sampleRate)
     }
 
-    private fun hum(seconds: Double): Float {
-        val phase = 2 * PI * HUM_HZ * seconds
-        return ((sin(phase) + sin(2 * phase) / 2 + sin(3 * phase) / 4) / 1.75).toFloat()
+    private fun motor(sampleRate: Int): Float {
+        val harmonics = hum.next(sampleRate) +
+                secondHarmonic.next(sampleRate) / 2 +
+                thirdHarmonic.next(sampleRate) / 4
+        return harmonics / 1.75f
     }
 
     private companion object {
-        const val HUM_HZ = 100.0
+        const val HUM_HERTZ = 100f
     }
 }

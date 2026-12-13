@@ -1,14 +1,10 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
-import kotlin.math.abs
-import kotlin.math.sign
-import kotlin.math.tanh
-
 class MixedSampleStream(layers: List<Pair<SampleStream, Float>>) : SampleStream {
 
     private val streams = layers.map { it.first }.toTypedArray()
-    private val gains = layers.map { it.second }.toFloatArray()
-    private val targetGains = gains.copyOf()
+    private val gains = layers.map { Smoother(GAIN_SMOOTHING, it.second) }.toTypedArray()
+    private val targetGains = layers.map { it.second }.toFloatArray()
 
     override val channelCount = streams.maxOf { it.channelCount }
 
@@ -33,26 +29,18 @@ class MixedSampleStream(layers: List<Pair<SampleStream, Float>>) : SampleStream 
         for (i in streams.indices) {
             val stream = streams[i]
             // WHY: Jumping straight to a new volume makes an audible click
-            gains[i] += (targetGains[i] - gains[i]) * GAIN_SMOOTHING
-            val sample = stream.next(sampleRate) * gains[i]
+            val gain = gains[i].next(targetGains[i])
+            val sample = stream.next(sampleRate) * gain
             left += sample
-            right += if (stream.channelCount == 2) stream.next(sampleRate) * gains[i] else sample
+            right += if (stream.channelCount == 2) stream.next(sampleRate) * gain else sample
         }
 
         if (channelCount == 2) {
             isRight = true
-            rightSample = limit(right)
-        }
-        return limit(left)
-    }
-
-    private fun limit(sample: Float): Float {
-        val level = abs(sample)
-        if (level <= KNEE) {
-            return sample
+            rightSample = softLimit(right, KNEE)
         }
         // WHY: Sounds that are loud at the same moment would otherwise clip harshly
-        return sign(sample) * (KNEE + (1f - KNEE) * tanh((level - KNEE) / (1f - KNEE)))
+        return softLimit(left, KNEE)
     }
 
     companion object {

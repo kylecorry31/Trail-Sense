@@ -1,8 +1,6 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
 import com.kylecorry.sol.math.interpolation.Interpolation
-import kotlin.math.exp
-import kotlin.math.ln
 import kotlin.math.sqrt
 import kotlin.random.Random
 
@@ -10,13 +8,10 @@ class ThunderAudioStream(seed: Int = 0) : SpectralSampleStream(seed + 1) {
 
     private val random = Random(seed + 10)
     private val bandAmplitudes = FloatArray(CENTERS.size)
-    private val flutter = FloatArray(CENTERS.size)
-    private var sharedFlutter = 0f
-
-    private val surgeTimes = FloatArray(SURGES)
-    private val surgeStrengths = FloatArray(SURGES)
-    private val surgeRises = FloatArray(SURGES)
-    private val surgeDecays = FloatArray(SURGES)
+    private val sharedFlutter = Flutter(noise)
+    private val bandFlutter = Array(CENTERS.size) { Flutter(noise) }
+    private val surges = Array(SURGES) { AttackDecayEnvelope() }
+    private val flutterBlend = PowerBlend(sharedPower = 0.4225f)
 
     private var age = 0f
     private var length = 0f
@@ -37,36 +32,19 @@ class ThunderAudioStream(seed: Int = 0) : SpectralSampleStream(seed + 1) {
         age = 0f
         length = random.nextBetween(32f, 42f)
         val strength = random.nextBetween(0.75f, 1f)
-        setSurge(0, 0f, strength, INTRO_SECONDS, 2.5f)
+        surges[0].set(0f, strength, INTRO_SECONDS, 2.5f)
         var time = INTRO_SECONDS
         for (i in 1 until SURGES) {
             time += random.nextBetween(2f, 7f)
             val surge = strength * random.nextBetween(0.35f, 0.95f)
-            setSurge(i, time, surge, random.nextBetween(0.15f, 0.5f), random.nextBetween(1f, 3f))
+            surges[i].set(time, surge, random.nextBetween(0.15f, 0.5f), random.nextBetween(1f, 3f))
         }
-    }
-
-    private fun setSurge(index: Int, time: Float, strength: Float, rise: Float, decay: Float) {
-        surgeTimes[index] = time
-        surgeStrengths[index] = strength
-        surgeRises[index] = rise
-        surgeDecays[index] = decay
     }
 
     private fun swell(): Float {
         var total = 0f
-        for (i in 0 until SURGES) {
-            val time = age - surgeTimes[i]
-            if (time <= 0f) {
-                continue
-            }
-            val level = if (time < surgeRises[i]) {
-                val rise = time / surgeRises[i]
-                rise * rise
-            } else {
-                exp(-(time - surgeRises[i]) / surgeDecays[i])
-            }
-            total += surgeStrengths[i] * level
+        for (surge in surges) {
+            total += surge.level(age)
         }
         val start = (age / INTRO_SECONDS).coerceAtMost(1f)
         val end = ((length - age) / FADE_OUT_SECONDS).coerceIn(0f, 1f)
@@ -80,39 +58,26 @@ class ThunderAudioStream(seed: Int = 0) : SpectralSampleStream(seed + 1) {
             return
         }
 
+        updateBandAmplitudes()
+        addUnevenBands(sampleRate, CENTERS, TOP_HZ) { band, blend ->
+            val level = Interpolation.lerp(blend, bandAmplitudes[band], bandAmplitudes[band + 1])
+            // WHY: Each band level is its total, which is spread over more bins the wider the band is
+            level * VOLUME / sqrt(Interpolation.lerp(blend, WIDTHS[band], WIDTHS[band + 1]))
+        }
+    }
+
+    private fun updateBandAmplitudes() {
         val swell = swell()
         // WHY: The intro starts smooth, so that it doesn't sputter while it is still faint
         val roughness = (age / INTRO_SECONDS).coerceAtMost(1f)
         // WHY: Higher frequencies are absorbed on the way, so they die out first
         val fadeTime = (age - INTRO_SECONDS).coerceAtLeast(0f)
-        sharedFlutter = drift(sharedFlutter)
+        val shared = sharedFlutter.next()
         for (band in CENTERS.indices) {
-            flutter[band] = drift(flutter[band])
-            val wander = (SHARED * sharedFlutter + OWN * flutter[band]) * FLUTTER[band] * roughness
+            val wander = flutterBlend.mix(shared, bandFlutter[band].next()) * FLUTTER[band] * roughness
             val decibels = PEAKS[band] - FADES[band] * fadeTime + wander
-            bandAmplitudes[band] = swell * exp(decibels * DECIBELS_TO_NEPERS)
+            bandAmplitudes[band] = swell * decibelsToAmplitude(decibels)
         }
-
-        val binHz = sampleRate / SIZE.toFloat()
-        var band = 0
-        var k = 2
-        while (k * binHz < TOP_HZ) {
-            val frequency = k * binHz
-            while (band < CENTERS.size - 2 && frequency > CENTERS[band + 1]) {
-                band++
-            }
-            val blend = Interpolation.norm(frequency, CENTERS[band], CENTERS[band + 1], true)
-            val level = Interpolation.lerp(blend, bandAmplitudes[band], bandAmplitudes[band + 1])
-            // WHY: Each band level is its total, which is spread over more bins the wider the band is
-            val amplitude = level * VOLUME / sqrt(Interpolation.lerp(blend, WIDTHS[band], WIDTHS[band + 1]))
-            addFrequency(k, amplitude)
-            k++
-        }
-    }
-
-    private fun drift(value: Float): Float {
-        val step = noise.next() + noise.next() + noise.next()
-        return MEMORY * value + FRESH * step
     }
 
     companion object {
@@ -125,11 +90,6 @@ class ThunderAudioStream(seed: Int = 0) : SpectralSampleStream(seed + 1) {
         private const val FIRST_DELAY_BLOCKS = 43
         private const val MINIMUM_GAP_BLOCKS = 650
         private const val EXTRA_GAP_BLOCKS = 860
-        private const val MEMORY = 0.72f
-        private const val FRESH = 0.694f
-        private const val SHARED = 0.65f
-        private const val OWN = 0.76f
-        private val DECIBELS_TO_NEPERS = ln(10f) / 20f
 
         private val CENTERS = floatArrayOf(
             54f, 75f, 97f, 118f, 140f, 183f, 247f, 323f, 430f, 581f, 786f, 1065f, 1432f, 1927f

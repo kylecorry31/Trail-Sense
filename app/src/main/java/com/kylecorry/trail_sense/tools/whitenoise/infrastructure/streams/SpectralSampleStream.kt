@@ -1,5 +1,6 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
+import com.kylecorry.sol.math.interpolation.Interpolation
 import kotlin.math.PI
 import kotlin.math.ceil
 import kotlin.math.cos
@@ -13,7 +14,7 @@ import kotlin.math.sin
  */
 abstract class SpectralSampleStream(noiseSeed: Int, private val size: Int = SIZE) : StereoSampleStream() {
 
-    protected val noise = FastNoise(noiseSeed)
+    protected val noise = WhiteNoiseSource(noiseSeed)
 
     protected val hop = size / 2
 
@@ -87,6 +88,35 @@ abstract class SpectralSampleStream(noiseSeed: Int, private val size: Int = SIZE
             }
             bin++
         }
+    }
+
+    /**
+     * Adds noise from bands of different widths, visiting each frequency below the limit
+     *
+     * @param centers the center of each band, in hertz, from lowest to highest
+     * @param amplitude gets the amplitude of a frequency which is the blend of the way from band to band + 1
+     */
+    protected inline fun addUnevenBands(
+        sampleRate: Int,
+        centers: FloatArray,
+        topHertz: Float,
+        amplitude: (band: Int, blend: Float) -> Float
+    ) {
+        var band = 0
+        var bin = 2
+        while (binFrequency(bin, sampleRate) < topHertz) {
+            val frequency = binFrequency(bin, sampleRate)
+            while (band < centers.size - 2 && frequency > centers[band + 1]) {
+                band++
+            }
+            val blend = Interpolation.norm(frequency, centers[band], centers[band + 1], true)
+            addFrequency(bin, amplitude(band, blend))
+            bin++
+        }
+    }
+
+    protected fun binFrequency(bin: Int, sampleRate: Int): Float {
+        return bin * (sampleRate / size.toFloat())
     }
 
     private fun addBin(bin: Int, amplitude: Float) {

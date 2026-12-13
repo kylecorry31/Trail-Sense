@@ -1,6 +1,5 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
-import kotlin.math.sqrt
 import kotlin.random.Random
 
 class NightInsectsAudioStream(private val setting: Setting, seed: Int = 0) :
@@ -18,32 +17,25 @@ class NightInsectsAudioStream(private val setting: Setting, seed: Int = 0) :
     override fun fillSpectrum(sampleRate: Int) {
         val spectrum = amplitudes ?: createAmplitudes(sampleRate).also { amplitudes = it }
         val seconds = HOP / sampleRate.toFloat()
-        val low = 0.85f + 0.3f * lowSwell.next(seconds)
-        val high = 0.85f + 0.3f * highSwell.next(seconds)
+        val low = lowSwell.next(seconds, 0.85f, 1.15f)
+        val high = highSwell.next(seconds, 0.85f, 1.15f)
         for (bin in 1 until BINS) {
             addFrequency(bin, spectrum[bin] * (if (bin < SPLIT_BIN) low else high))
         }
     }
 
     private fun createAmplitudes(sampleRate: Int): FloatArray {
-        val amplitudes = FloatArray(BINS)
-        var total = 0f
-        for (bin in 1 until BINS) {
-            val frequency = bin * sampleRate / SIZE.toFloat()
-            val position = (frequency / CELL_HZ - 0.5f).coerceAtLeast(0f)
-            val index = position.toInt()
-            if (index >= SPECTRUM.size - 1 || frequency !in setting.frequencies) {
-                continue
-            }
-            val power = decibelsToPower(SPECTRUM.interpolate(position))
-            amplitudes[bin] = sqrt(power)
-            total += power
-        }
-        val scale = sqrt(POWER / total)
-        for (bin in amplitudes.indices) {
-            amplitudes[bin] *= scale
-        }
+        val amplitudes = FloatArray(BINS) { getRecordedAmplitude(binFrequency(it, sampleRate)) }
+        amplitudes.scaleToPower(POWER)
         return amplitudes
+    }
+
+    private fun getRecordedAmplitude(frequency: Float): Float {
+        val position = (frequency / CELL_HZ - 0.5f).coerceAtLeast(0f)
+        if (position.toInt() >= SPECTRUM.size - 1 || frequency !in setting.frequencies) {
+            return 0f
+        }
+        return decibelsToAmplitude(SPECTRUM.interpolate(position))
     }
 
     companion object {

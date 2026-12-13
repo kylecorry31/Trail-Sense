@@ -1,101 +1,74 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
-import kotlin.math.exp
 import kotlin.random.Random
 
 class RainAudioStream(seed: Int = 0) : StereoSampleStream() {
 
     private val random = Random(seed)
-    private val leftSide = Side(seed + 1)
-    private val rightSide = Side(seed + 2)
+    private val leftSheet = Sheet(seed + 1)
+    private val rightSheet = Sheet(seed + 2)
     private val intensity = SmoothRandom(random, 6f, 15f)
-    private val drops = Array(MAX_DROPS) { Drop() }
+    private val drops = VoicePool(Array(MAX_DROPS) { Drop() })
     private val clock = ControlClock()
 
-    private var gain = 0f
-    private var bodyCoefficient = 0f
-    private var lowCoefficient = 0f
-    private var highCoefficient = 0f
+    private var sheetGain = 0f
 
     override fun nextFrame(sampleRate: Int) {
-        val seconds = clock.tick(sampleRate)
-        if (seconds > 0f) {
-            update(seconds, sampleRate)
-        }
+        clock.onStep(sampleRate) { update(it, sampleRate) }
 
-        var leftDrops = 0f
-        var rightDrops = 0f
-        for (drop in drops) {
-            if (drop.isActive) {
-                val sample = drop.next()
-                leftDrops += sample * drop.pan.left
-                rightDrops += sample * drop.pan.right
-            }
-        }
-
-        val leftRain = leftSide.next(bodyCoefficient, lowCoefficient, highCoefficient)
-        val rightRain = rightSide.next(bodyCoefficient, lowCoefficient, highCoefficient)
-        left = (leftRain * gain + leftDrops) * VOLUME
-        right = (rightRain * gain + rightDrops) * VOLUME
+        silence()
+        drops.forEachActive { addPanned(it.next(sampleRate), it.pan) }
+        left = (leftSheet.next(sampleRate) * sheetGain + left) * VOLUME
+        right = (rightSheet.next(sampleRate) * sheetGain + right) * VOLUME
     }
 
     private fun update(seconds: Float, sampleRate: Int) {
-        gain = 0.85f + 0.3f * intensity.next(seconds)
-        bodyCoefficient = LowPass.coefficient(500f, sampleRate)
-        lowCoefficient = LowPass.coefficient(900f, sampleRate)
-        highCoefficient = LowPass.coefficient(3500f, sampleRate)
-
-        if (random.nextFloat() < DROPS_PER_SECOND * seconds) {
-            drops.firstOrNull { !it.isActive }?.start(random, sampleRate)
+        sheetGain = intensity.next(seconds, 0.85f, 1.15f)
+        if (random.nextEvent(DROPS_PER_SECOND, seconds)) {
+            drops.startIdle { it.start(random, sampleRate) }
         }
     }
 
-    private class Side(seed: Int) {
-        private val noise = FastNoise(seed)
-        private val body1 = LowPass()
-        private val body2 = LowPass()
-        private val low = LowPass()
-        private val high1 = LowPass()
-        private val high2 = LowPass()
+    /**
+     * The steady wash of rain, too dense to hear single drops
+     */
+    private class Sheet(seed: Int) {
+        private val noise = WhiteNoiseSource(seed)
+        private val body = LowPass(500f, poles = 2)
+        private val patter = BandPass(900f, 3500f, highCutoffPoles = 2)
 
-        fun next(bodyCoefficient: Float, lowCoefficient: Float, highCoefficient: Float): Float {
+        fun next(sampleRate: Int): Float {
             val white = noise.next()
-            val body = body2.next(body1.next(white, bodyCoefficient), bodyCoefficient)
-            val patter = high2.next(high1.next(white - low.next(white, lowCoefficient), highCoefficient), highCoefficient)
-            return body * 0.9f + patter * 0.3f
+            return body.next(white, sampleRate) * 0.9f + patter.next(white, sampleRate) * 0.3f
         }
     }
 
-    private class Drop {
-        var isActive = false
-            private set
+    private class Drop : Voice() {
         var pan = Pan(0.5f)
             private set
-        private var phase = 0f
-        private var step = 0f
-        private var amplitude = 0f
-        private var attack = 0f
-        private var decay = 0f
+        private val tone = SineOscillator()
+        private val attack = AttackRamp()
+        private val fade = DecayEnvelope()
 
         fun start(random: Random, sampleRate: Int) {
             isActive = true
-            phase = 0f
-            attack = 0f
-            step = random.nextBetween(600f, 2000f) / sampleRate
-            amplitude = 0.015f + 0.05f * random.nextFloat() * random.nextFloat()
-            decay = exp(-1f / (sampleRate * random.nextBetween(0.004f, 0.012f)))
+            tone.start(random.nextBetween(600f, 2000f))
+            attack.start(ATTACK_SECONDS, sampleRate)
+            val amplitude = 0.015f + 0.05f * random.nextFloat() * random.nextFloat()
+            fade.start(amplitude, random.nextBetween(0.004f, 0.012f), sampleRate)
             pan = Pan(random.nextFloat())
         }
 
-        fun next(): Float {
-            attack = (attack + 0.02f).coerceAtMost(1f)
-            val sample = SineTable.sine(phase) * amplitude * attack
-            phase += step
-            amplitude *= decay
-            if (amplitude < 0.0005f) {
+        fun next(sampleRate: Int): Float {
+            val sample = tone.next(sampleRate) * fade.next() * attack.next()
+            if (fade.level < 0.0005f) {
                 isActive = false
             }
             return sample
+        }
+
+        companion object {
+            private const val ATTACK_SECONDS = 0.001134f
         }
     }
 

@@ -112,8 +112,19 @@ the worked example.
   `Statistics.quantile`. Its source is usually checked out at `../sol`.
 - `SpectralSampleStream(seed, size)` with `addBands(...)` turns band amplitudes into noise (size 256 is
   about 6 ms, short enough for a pulse attack); `nextMono` and `setPanned` place one source.
-- `SynthUtils.kt` has `cosineBump`, `interpolate`, the decibel conversions, `nextBetween`, and
-  `nextFromPercentiles`.
+- Build a stream from the shared blocks, so it reads as a description of the sound:
+
+  | File | Blocks |
+  | --- | --- |
+  | `Sources.kt` | `WhiteNoiseSource`, `SineOscillator`, `SineTable` (`bump` for per-sample pulse shapes) |
+  | `Filters.kt` | `LowPass`, `HighPass`, `BandPass`, `ResonantFilter` (whistle, whoosh) |
+  | `Envelopes.kt` | `DecayEnvelope` (ring of a strike), `AttackRamp` (soft start), `AttackDecayEnvelope` (rumble) |
+  | `Modulators.kt` | `SmoothRandom` (slow wander), `Smoother`, `Flutter` |
+  | `Timing.kt` | `ControlClock.onStep`, `Countdown` |
+  | `VoicePool.kt` | reused short sounds (drops, crackles, waves) |
+  | `StereoSampleStream` | `setPanned`, `addPanned`, `silence` |
+  | `SpectralSampleStream` | `addBands` (even), `addUnevenBands`, `binFrequency` |
+  | `SynthUtils.kt` | `PowerBlend` (shared and own noise per ear), `softLimit`, `cosineBump`, `interpolate`, `scaleToPower`, decibels, `Random.nextBetween`, `nextEvent`, `nextMostlySmall`, `nextFromPercentiles` |
 - Fold equalizer gains into each band's level: `level *= 10^(dB/20)`. No runtime filter is needed.
 - Take the variation (pulses per call, gap, pulse levels, silences) from `events`. Within one call the gap
   was steady (about 5%); drawing every gap from the spread across calls made calls sound slow.

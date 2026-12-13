@@ -1,7 +1,5 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
-import kotlin.math.PI
-import kotlin.math.sin
 import kotlin.random.Random
 
 class WindAudioStream(seed: Int = 0) : StereoSampleStream() {
@@ -12,24 +10,21 @@ class WindAudioStream(seed: Int = 0) : StereoSampleStream() {
     private val clock = ControlClock()
 
     override fun nextFrame(sampleRate: Int) {
-        val seconds = clock.tick(sampleRate)
-        if (seconds > 0f) {
+        clock.onStep(sampleRate) { seconds ->
             val strength = gust.next(seconds)
             leftSide.update(strength, seconds, sampleRate)
             rightSide.update(strength, seconds, sampleRate)
         }
-        left = leftSide.next()
-        right = rightSide.next()
+        left = leftSide.next(sampleRate)
+        right = rightSide.next(sampleRate)
     }
 
     private class Side(seed: Int) {
-        private val noise = FastNoise(seed)
+        private val noise = WhiteNoiseSource(seed)
         private val own = SmoothRandom(Random(seed), 1f, 3f)
-        private val whoosh = Resonance()
-        private val whistle = Resonance()
-        private val body1 = LowPass()
-        private val body2 = LowPass()
-        private var bodyCoefficient = 0f
+        private val whoosh = ResonantFilter(damping = 0.6f)
+        private val whistle = ResonantFilter(damping = 0.18f)
+        private val body = LowPass(180f, poles = 2)
         private var whooshGain = 0f
         private var whistleGain = 0f
         private var bodyGain = 0f
@@ -42,32 +37,13 @@ class WindAudioStream(seed: Int = 0) : StereoSampleStream() {
             whooshGain = (0.08f + squared) * WHOOSH
             whistleGain = squared * squared * WHISTLE
             bodyGain = (0.3f + 0.7f * strength) * BODY
-            bodyCoefficient = LowPass.coefficient(180f, sampleRate)
         }
 
-        fun next(): Float {
+        fun next(sampleRate: Int): Float {
             val white = noise.next()
-            val body = body2.next(body1.next(white, bodyCoefficient), bodyCoefficient)
-            return whoosh.next(white, WHOOSH_DAMPING) * whooshGain +
-                    whistle.next(white, WHISTLE_DAMPING) * whistleGain -
-                    body * bodyGain
-        }
-    }
-
-    private class Resonance {
-        private var coefficient = 0f
-        private var low = 0f
-        private var band = 0f
-
-        fun tune(frequency: Float, sampleRate: Int) {
-            coefficient = 2f * sin(PI.toFloat() * frequency / sampleRate)
-        }
-
-        fun next(input: Float, damping: Float): Float {
-            low += coefficient * band
-            val high = input - low - damping * band
-            band += coefficient * high
-            return band * damping
+            return whoosh.next(white) * whooshGain +
+                    whistle.next(white) * whistleGain -
+                    body.next(white, sampleRate) * bodyGain
         }
     }
 
@@ -75,7 +51,5 @@ class WindAudioStream(seed: Int = 0) : StereoSampleStream() {
         private const val WHOOSH = 1f
         private const val WHISTLE = 0.32f
         private const val BODY = 1f
-        private const val WHOOSH_DAMPING = 0.6f
-        private const val WHISTLE_DAMPING = 0.18f
     }
 }

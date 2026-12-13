@@ -21,7 +21,17 @@ abstract class StereoSampleStream : SampleStream {
     protected abstract fun nextFrame(sampleRate: Int)
 
     protected fun setPanned(sample: Float, pan: Pan) {
-        left = sample * pan.left
-        right = sample * pan.right
+        silence()
+        addPanned(sample, pan)
+    }
+
+    protected fun addPanned(sample: Float, pan: Pan) {
+        left += sample * pan.left
+        right += sample * pan.right
+    }
+
+    protected fun silence() {
+        left = 0f
+        right = 0f
     }
 }
