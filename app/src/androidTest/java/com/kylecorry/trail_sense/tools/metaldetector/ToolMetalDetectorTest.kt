@@ -25,12 +25,12 @@ class ToolMetalDetectorTest : ToolTestBase(Tools.METAL_DETECTOR) {
         assumeTrue(Tools.isToolAvailable(context, Tools.METAL_DETECTOR))
 
         // The field comes from the emulator's magnetometer, so only the format is checked
-        hasText(R.id.metal_detector_title, Regex("\\d+ uT"))
+        hasText(R.id.metal_detector_title, Regex("\\d+ µT"))
 
         isVisible(R.id.metal_chart)
 
         isVisible(R.id.threshold)
-        hasText(R.id.threshold_amount, "5.0 uT")
+        hasText(R.id.threshold_amount, "5.0 µT")
     }
 
     @Test
