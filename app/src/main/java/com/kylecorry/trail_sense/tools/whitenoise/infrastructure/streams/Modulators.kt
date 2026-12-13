@@ -3,6 +3,7 @@ package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 import com.kylecorry.sol.math.interpolation.Interpolation
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.sqrt
 import kotlin.random.Random
 
 /**
@@ -51,18 +52,16 @@ class Smoother(private val fractionPerStep: Float, private var value: Float = 0f
 
 /**
  * Flutters around 0 with a standard deviation of about 1, where each value stays close to the one before
+ *
+ * @param memory from 0 to 1, how much of each value carries into the next, so higher values change more slowly
  */
-class Flutter(private val noise: WhiteNoiseSource) {
+class Flutter(private val noise: WhiteNoiseSource, private val memory: Float = 0.72f) {
+    private val fresh = sqrt(1f - memory * memory)
     private var value = 0f
 
     fun next(): Float {
         val step = noise.next() + noise.next() + noise.next()
-        value = MEMORY * value + FRESH * step
+        value = memory * value + fresh * step
         return value
-    }
-
-    private companion object {
-        const val MEMORY = 0.72f
-        const val FRESH = 0.694f
     }
 }

@@ -90,6 +90,11 @@ A **tonal** call (a thin, steady line in the spectrogram, like a cricket) sounds
 Trace the loudness and pitch of each pulse instead and play it with a sine (`TracedTone`), then add back
 what the sine lacks, one layer at a time: the lingering tail, the hiss, faint sounds between calls.
 
+A **long swelling** sound (thunder) was matched without `fit`: first make noise whose level in each band
+follows the recording over time, so the user can approve the sound itself. Then describe that with a few
+surges plus a level, fade, and flutter per band, randomize the surges, and have them judge new rolls.
+`ThunderAudioStream` is the worked example.
+
 `fit` and `synth` only fit sounds made of pulses. For a continuous sound (rain, wind, fan), compare with
 `spectrogram` and `bands --continuous`; this path has not been tried on a real sound yet.
 

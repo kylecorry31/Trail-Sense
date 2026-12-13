@@ -179,6 +179,17 @@ class PrimitivesTest {
         assertEquals(0.001f, late / early, 0.0002f)
     }
 
+    @Test
+    fun flutterWithMoreMemoryChangesMoreSlowly() {
+        fun averageStep(memory: Float): Float {
+            val flutter = Flutter(WhiteNoiseSource(1), memory)
+            val values = List(10000) { flutter.next() }
+            return values.zipWithNext { before, after -> abs(after - before) }.average().toFloat()
+        }
+
+        assertTrue(averageStep(0.96f) < averageStep(0.5f) / 2)
+    }
+
     private class TestVoice : Voice() {
         fun play() {
             isActive = true

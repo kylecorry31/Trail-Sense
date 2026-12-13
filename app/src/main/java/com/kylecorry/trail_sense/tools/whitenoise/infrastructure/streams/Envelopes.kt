@@ -38,6 +38,9 @@ class AttackDecayEnvelope {
     private var attackSeconds = 0f
     private var decaySeconds = 0f
 
+    val peakTime: Float
+        get() = startTime + attackSeconds
+
     fun set(startTime: Float, peak: Float, attackSeconds: Float, decaySeconds: Float) {
         this.startTime = startTime
         this.peak = peak
