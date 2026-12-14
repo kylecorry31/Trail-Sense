@@ -2,6 +2,7 @@ package com.kylecorry.trail_sense.tools.convert.ui
 
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.Rect
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.LayoutInflater
@@ -43,7 +44,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -51,6 +51,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -230,7 +231,7 @@ private fun SimpleConvertScreen(
 
         OutlinedTextField(
             value = amountText,
-            onValueChange = { amountText = it },
+            onValueChange = { amountText = filterSignedDecimal(it) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Decimal,
@@ -313,6 +314,22 @@ private fun SimpleConvertScreen(
     }
 }
 
+private fun filterSignedDecimal(input: String): String {
+    val result = StringBuilder(input.length)
+    var hasDot = false
+    for (ch in input) {
+        when {
+            ch in '0'..'9' -> result.append(ch)
+            ch == '-' && result.isEmpty() -> result.append(ch)
+            ch == '.' && !hasDot -> {
+                hasDot = true
+                result.append(ch)
+            }
+        }
+    }
+    return result.toString()
+}
+
 @Composable
 private fun UnitDropdown(
     selectedIndex: Int,
@@ -324,7 +341,6 @@ private fun UnitDropdown(
 ) {
     var expanded by remember { mutableStateOf(false) }
     var anchorWidthPx by remember { mutableIntStateOf(0) }
-    var anchorTopPx by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
     val rootView = LocalView.current
 
@@ -339,9 +355,8 @@ private fun UnitDropdown(
                 .fillMaxWidth()
                 .onGloballyPositioned { coordinates ->
                     anchorWidthPx = coordinates.size.width
-                    anchorTopPx = coordinates.positionInWindow().y.toInt()
                 }
-                .clickable { expanded = true }
+                .clickable(role = Role.DropdownList) { expanded = true }
                 .drawBehind {
                     val arrowWidth = 10.dp.toPx()
                     val arrowHeight = 5.dp.toPx()
@@ -369,8 +384,12 @@ private fun UnitDropdown(
             val popupWidthDp = with(density) {
                 (anchorWidthPx.toDp() - 48.dp).coerceAtLeast(160.dp)
             }
+            val visibleFrame = remember { Rect() }
+            rootView.getWindowVisibleDisplayFrame(visibleFrame)
             val maxPopupHeightDp = with(density) {
-                (rootView.height - anchorTopPx).coerceAtLeast(0).toDp()
+                val frameHeight = visibleFrame.height().takeIf { it > 0 }
+                    ?: rootView.rootView.height
+                (frameHeight - 16.dp.roundToPx()).coerceAtLeast(200.dp.roundToPx()).toDp()
             }
             val scrollState = rememberScrollState()
             val positionProvider = remember {
@@ -381,7 +400,12 @@ private fun UnitDropdown(
                         layoutDirection: LayoutDirection,
                         popupContentSize: IntSize
                     ): IntOffset {
-                        return IntOffset(x = anchorBounds.left, y = anchorBounds.top)
+                        val y = if (anchorBounds.top + popupContentSize.height <= windowSize.height) {
+                            anchorBounds.top
+                        } else {
+                            (windowSize.height - popupContentSize.height).coerceAtLeast(0)
+                        }
+                        return IntOffset(x = anchorBounds.left, y = y)
                     }
                 }
             }
