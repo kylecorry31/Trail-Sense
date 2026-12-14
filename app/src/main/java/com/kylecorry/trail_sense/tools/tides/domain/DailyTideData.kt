@@ -7,5 +7,6 @@ import com.kylecorry.sol.units.Reading
 data class DailyTideData(
     val waterLevels: List<Reading<Float>>,
     val tides: List<Tide>,
-    val waterLevelRange: Range<Float>
+    val waterLevelRange: Range<Float>,
+    val hasPredictions: Boolean
 )

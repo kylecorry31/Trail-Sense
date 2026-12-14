@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="color">Колір</string>
-    <string name="calibrate_new_tide">Відкалібрувати новий приплив\?</string>
     <string name="backtrack_battery_warning">Невеликі інтервали (менш як 15 хвилин) можуть призвести до надмірного розряджання батареї</string>
     <string name="battery_warning">Попередження про розряджання акумулятора</string>
     <string name="arrow">Стрілка</string>
@@ -797,7 +796,6 @@
     <string name="tide_deleted">Приплив видалено</string>
     <string name="disclaimer_estimated_tide">Приблизний час припливів може бути неточним. Будь ласка, використовуйте офіційну таблицю припливів для точного часу.</string>
     <string name="estimated">Приблизно</string>
-    <string name="disclaimer_estimated_tide_title">Приблизний приплив</string>
     <plurals name="tides_entered_count">
         <item quantity="one">%d приплив</item>
         <item quantity="few">%d припливи</item>
@@ -877,12 +875,10 @@
     <string name="path">Шлях</string>
     <string name="point">Точка</string>
     <string name="tide_diurnal">Добовий</string>
-    <string name="tide_instructions">Використовуйте офіційну таблицю припливів і відпливів, щоб ввести контрольні припливи для тривалості вашої подорожі.</string>
     <string name="tide_semidiurnal">Напівдобовий</string>
     <string name="frequency">Частота</string>
     <string name="tide_frequency_description">Кількість припливів за добу. Більшість припливів є напівдобовими.</string>
     <string name="permission_alarms_and_reminders">Сповіщувачі та нагадування</string>
-    <string name="tide_user_guide_recommendation">Офіційні вебсайти таблиці припливів можна знайти в посібнику користувача.</string>
     <string name="change_resolution">Змінити роздільність</string>
     <string name="done">Готово</string>
     <string name="cloud_precipitation_forecast_hour_range">Можливі опади протягом наступних %1$d-%2$d годин.</string>

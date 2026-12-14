@@ -29,7 +29,7 @@ class TidesSubsystem private constructor(private val context: Context) {
     private val mutex = Mutex()
 
     suspend fun getNearestTide(location: Coordinate? = null): TideDetails? {
-        val source = getTideSource(location) ?: return null
+        val source = getTideSource(location)
         // WHY: Automatic nearby tides resolve their location on the fly rather than storing it in the model
         val resolvedLocation = if (source.isAutomaticNearbyTide) {
             TideLocationKey.of(location ?: LocationSubsystem.getInstance(context).location)
@@ -50,15 +50,15 @@ class TidesSubsystem private constructor(private val context: Context) {
             }
         }
 
-        if (times.waterLevels.all { it.value == 0f }) {
+        if (!times.hasPredictions) {
             return null
         }
 
         return TideDetails(source, tide, times)
     }
 
-    private suspend fun getTideSource(location: Coordinate?): TideSource? {
-        val source = loadTideSourceCommand.execute(useLast = false, locationOverride = location) ?: return null
+    private suspend fun getTideSource(location: Coordinate?): TideSource {
+        val source = loadTideSourceCommand.execute(useLast = false, locationOverride = location)
 
         if (source.isEditable || location == null) {
             return source

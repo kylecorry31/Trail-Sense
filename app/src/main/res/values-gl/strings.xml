@@ -497,7 +497,6 @@
     <string name="pref_default_path_color_title">Cor da ruta predeterminada</string>
     <string name="battery_warning">Aviso de descarga da batería</string>
     <string name="backtrack_battery_warning">Os intervalos curtos (menos de 15 minutos) poden provocar un consumo excesivo da batería</string>
-    <string name="calibrate_new_tide">Calibrar para unha nova marea?</string>
     <string name="color">Cor</string>
     <string name="icon">Icona</string>
     <string name="camera_permission_denied">Permiso de acceso á cámara denegado. Non se poden activar as funcións da cámara. Podes activalas na configuración.</string>
@@ -790,7 +789,6 @@
     <string name="low_tide_letter">B</string>
     <string name="tide_deleted">Marea eliminada</string>
     <string name="disclaimer_estimated_tide">As mareas estimadas poden non ser precisas. Use unha táboa oficial de mareas para coñecer as horas exactas.</string>
-    <string name="disclaimer_estimated_tide_title">Marea estimada</string>
     <string name="tool_temperature_estimation_title">Estimación da temperatura</string>
     <string name="tool_temperature_estimation_description">Predicir a temperatura a unha altitude diferente</string>
     <string name="pressure_tendency">Tendencia</string>
@@ -830,8 +828,6 @@
     <string name="point">Punto</string>
     <string name="point_added">Punto engadido á ruta</string>
     <string name="tide_diurnal">diúrna</string>
-    <string name="tide_instructions">Use unha táboa oficial de mareas para introducir as mareas de referencia para a duración da túa viaxe.</string>
-    <string name="tide_user_guide_recommendation">Os sitios web oficiais das táboas de mareas pódense atopar na guía do usuario.</string>
     <string name="tide_semidiurnal">Semidiúrna</string>
     <string name="frequency">Frecuencia</string>
     <string name="tide_frequency_description">O número de preamares por día. A maioría das mareas son semidiúrnas.</string>

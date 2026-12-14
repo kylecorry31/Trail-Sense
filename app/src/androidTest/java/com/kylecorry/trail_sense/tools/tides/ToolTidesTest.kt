@@ -34,8 +34,6 @@ class ToolTidesTest : ToolTestBase(Tools.TIDES, boston) {
 
     @Test
     fun canCreateAndViewATideTable() {
-        clickOk()
-
         hasText(string(R.string.navigation_nearby_category), waitForTime = GPS_WAIT_FOR_TIMEOUT)
         hasText(R.id.tide_title, Regex(".* \\(-?\\d+\\.\\d{2} ft\\)"))
         hasText(ListItem.description, Regex("-?\\d+\\.\\d{2} ft • ${string(R.string.estimated)}"))
@@ -60,7 +58,6 @@ class ToolTidesTest : ToolTestBase(Tools.TIDES, boston) {
                 listOf(Tide(ZonedDateTime.now(), true, 0.3048f))
             )
         }
-        clickOk()
         clickRightToolbarButton(R.id.tide_title)
 
         clickListItemMenu(string(R.string.edit))
@@ -107,10 +104,7 @@ class ToolTidesTest : ToolTestBase(Tools.TIDES, boston) {
                 published.map { Tide(Instant.parse(it.first).atZone(ZoneOffset.UTC), it.second, it.third) }
             )
         }
-        clickOk()
-
-        clickRightToolbarButton(R.id.tide_title)
-        click("Boston")
+        // The closest tide is shown by default
         hasText(R.id.tide_title, "Boston")
         click(R.id.date_btn)
         TestUtils.pickDate(2024, 6, 21)
@@ -183,9 +177,7 @@ class ToolTidesTest : ToolTestBase(Tools.TIDES, boston) {
 
         click(R.id.toolbar_action_button)
 
-        hasText(R.id.tide_list_title, string(R.string.tides))
-        hasText("Tide 1")
-        hasText("1 tide", exact = true)
+        hasText(R.id.tide_title, "Tide 1")
     }
 
     private fun selectMethod(method: Int) {
@@ -196,7 +188,6 @@ class ToolTidesTest : ToolTestBase(Tools.TIDES, boston) {
     }
 
     private fun canViewTide() {
-        click("Tide 1")
         hasText(R.id.tide_title, string(R.string.high_tide))
         hasText(R.id.tide_title, "Tide 1")
 
@@ -225,6 +216,7 @@ class ToolTidesTest : ToolTestBase(Tools.TIDES, boston) {
 
         hasText(R.id.tide_list_title, string(R.string.tides))
         hasText("Tide 1")
+        hasText("1 tide", exact = true)
     }
 
     companion object {

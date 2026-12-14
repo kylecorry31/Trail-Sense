@@ -484,7 +484,6 @@
     <string name="last_signal_beacon_name">Último sinal - %1$s (%2$s)</string>
     <string name="camera_permission_denied">Permissão da câmera negada, não foi possível ativar os recursos da câmera. Você pode ativá-los nas configurações.</string>
     <string name="color">Cor</string>
-    <string name="calibrate_new_tide">Calibrar para uma nova maré\?</string>
     <string name="backtrack_battery_warning">Pequenos intervalos (menos de 15 minutos) pode causar um consumo excessivo da bateria</string>
     <string name="arrow">Seta</string>
     <string name="dotted">Pontilhada</string>
@@ -803,7 +802,6 @@
     <string name="estimate_step_length">Estimar distância do passo</string>
     <string name="step_length_stand_still">Fique parado</string>
     <string name="disclaimer_estimated_tide">As marés previstas podem ser imprecisas. Por favor, use uma tabela oficial de marés para os horários exatos.</string>
-    <string name="disclaimer_estimated_tide_title">Maré prevista</string>
     <string name="estimated">Previsto</string>
     <string name="allow_ignore_battery_restrictions_instructions">A remoção das restrições de bateria do Trail Sense pode melhorar a precisão.\n\nNa maioria dos dispositivos, toque em \"%s\", depois mude para todos os aplicativos e desative a otimização da bateria para o Trail Sense.\n\nVisite [Don\'t kill my app] (https://dontkillmyapp.com/) para obter instruções específicas do dispositivo.</string>
     <string name="error">Erro</string>
@@ -825,10 +823,8 @@
     <string name="tide_diurnal">Diurno</string>
     <string name="point">Ponto</string>
     <string name="point_added">Ponto adicionado ao percurso</string>
-    <string name="tide_user_guide_recommendation">Os sites oficiais com tabela de marés podem ser encontrados em manual de instruções.</string>
     <string name="delete_path_group_message">%s e todos os seus percursos serão excluídos.</string>
     <string name="map_export_error">Não foi possível exportar o mapa para o arquivo escolhido</string>
-    <string name="tide_instructions">Use uma tabela oficial de marés para anotar marés de referência para o período da sua viagem.</string>
     <string name="change_resolution">Alteração da resolução</string>
     <string name="cloud_precipitation_forecast_hour_range">Pode indicar precipitação em %1$d a %2$d horas.</string>
     <string name="tide_frequency_description">O número de marés altas por dia. A maioria das marés são semi-diurnas.</string>

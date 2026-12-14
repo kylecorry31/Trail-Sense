@@ -112,7 +112,6 @@
     <string name="high_tide_letter">漲潮</string>
     <string name="low_tide_letter">退潮</string>
     <string name="tide_deleted">剷走咗個潮汐</string>
-    <string name="disclaimer_estimated_tide_title">斷估潮汐</string>
     <string name="tool_temperature_estimation_title">氣溫估算</string>
     <string name="pressure_tendency">趨勢</string>
     <string name="explore">探索</string>
@@ -356,7 +355,6 @@
     <string name="import_gpx">匯入 GPX</string>
     <string name="map_auto_calibrated">地圖已自動校正，請查驗準繩</string>
     <string name="actual_frequency_disclaimer">一啲機幕後執行設限，故實際頻率可能有異。</string>
-    <string name="calibrate_new_tide">係咪要校正去新嘅潮汐？</string>
     <string name="color">色水</string>
     <string name="icon">公仔</string>
     <string name="units">單位</string>
@@ -636,7 +634,6 @@
     <string name="map_is_not_calibrated">地圖未校正</string>
     <string name="print">列印</string>
     <string name="access_background_location_rationale">Trail Sense 會喺幕後用到位置資料，喺氣象監測入面用嚟做海平面氣壓校正，同埋挺日落警示更加之準。[查閱私隱政策](https://kylecorry.com/Trail-Sense/privacy_policy.html)</string>
-    <string name="tide_user_guide_recommendation">使用指南載有提供官方潮汐表嘅網站。</string>
     <string name="kilometers_per_hour_format">時速 %s 公里</string>
     <string name="miles_per_hour_format">時速 %s 英里</string>
     <string name="current_speed">目前速度</string>

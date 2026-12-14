@@ -1,11 +1,13 @@
 package com.kylecorry.trail_sense.tools.tides.domain
 
 import com.kylecorry.sol.science.oceanography.Tide
+import com.kylecorry.sol.science.oceanography.TideConstituent
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.Distance
 import com.kylecorry.sol.units.DistanceUnits
 import java.time.Duration
 import java.time.ZonedDateTime
+import kotlin.math.roundToLong
 
 enum class TideMethod {
     TideModel,
@@ -49,6 +51,24 @@ data class TideForm(
     val requiresTideTimes = method == TideMethod.TideClock || requiresHighTide
 
     val hasTideTimes = entries.any { it.time != null }
+
+    /**
+     * @param isModelSemidiurnal only used by the tide model, which does not ask for the frequency
+     * @return when the tide of this entry is likely to be, going by the closest entry with a time above it, or null if
+     * there is none
+     */
+    fun estimateTime(entry: TideFormEntry, isModelSemidiurnal: Boolean): ZonedDateTime? {
+        val previous = entries.takeWhile { it !== entry }.lastOrNull { it.time != null } ?: return null
+        val isTwiceDaily = when (method) {
+            TideMethod.TideModel -> isModelSemidiurnal
+            TideMethod.TideClock -> isSemidiurnal
+            TideMethod.LunitidalInterval -> true
+        }
+        val frequency = if (isTwiceDaily) TideConstituent.M2.speed else TideConstituent.M2.speed / 2
+        val halfCycles = if (previous.isHigh == entry.isHigh) 2 else 1
+        val minutes = halfCycles * 180 / frequency * 60
+        return previous.time?.plusMinutes(minutes.roundToLong())
+    }
 
     fun getMissingFields(): List<TideFormField> {
         val hasRequiredTide = entries.any { it.time != null && (it.isHigh || !requiresHighTide) }

@@ -416,7 +416,6 @@
     <string name="diamond">Diamant</string>
     <string name="cross">Croix</string>
     <string name="backtrack_battery_warning">Des intervalles courts (inférieurs à 15 minutes) peut causer une consommation excessive de la batterie</string>
-    <string name="calibrate_new_tide">Calibrer à une nouvelle marée \?</string>
     <string name="camera_permission_denied">Accès à la caméra refusé, peut être activé dans les paramètres.</string>
     <string name="activity_recognition_permission_denied">Accès aux activités physiques refusé, peut être activé dans les paramètres.</string>
     <string name="last_signal_beacon_name">Dernier signal – %1$s (%2$s)</string>
@@ -860,9 +859,7 @@
     <string name="note">Note</string>
     <string name="current_speed_pedometer">Vitesse actuelle (podomètre)</string>
     <string name="average_speed_backtrack">Vitesse moyenne (Repère)</string>
-    <string name="tide_user_guide_recommendation">Les sites Web officiels des tables de marée se trouvent dans le guide de l’utilisateur.</string>
     <string name="map_exported">Carte exportée</string>
-    <string name="tide_instructions">Utilisez un tableau des marées officiel pour entrer les marées de référence pour la durée de votre voyage.</string>
     <string name="frequency">Fréquence</string>
     <string name="tide_frequency_description">Le nombre de marées hautes par jour. La plupart des marées sont semi-diurnes.</string>
     <string name="high_pressure_system_description">Associé au beau temps, au ciel dégagé et aux températures plus fraîches.</string>
@@ -895,7 +892,6 @@
     <string name="beacon">Repère</string>
     <string name="night">Nuit</string>
     <string name="qr_text_too_long">Le texte est trop long, le QR code a été tronqué</string>
-    <string name="disclaimer_estimated_tide_title">Estimation de la marée</string>
     <string name="tool_temperature_estimation_title">Estimation de la température</string>
     <string name="disclaimer_estimated_tide">L\'estimation de la marée peut être imprécise. Merci d\'utiliser une table des marées officielle pour des horaires précis.</string>
     <string name="tool_temperature_estimation_description">Prévoir la température à une altitude différente, ainsi que la vitesse du vent et le taux d\'humidité</string>

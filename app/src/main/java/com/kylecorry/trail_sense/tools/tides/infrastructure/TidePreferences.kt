@@ -10,7 +10,7 @@ class TidePreferences(context: Context) : PreferenceRepo(context) {
     val showNearestTide by BooleanPreference(
         cache,
         context.getString(R.string.pref_show_nearest_tide),
-        false
+        true
     )
 
     var lastTide: Long?

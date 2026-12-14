@@ -449,7 +449,6 @@
     <string name="pref_default_path_style_title">Estilo de ruta predeterminado</string>
     <string name="pref_default_path_color_title">Color predeterminado rutas</string>
     <string name="battery_warning">Advertencia de descarga de batería</string>
-    <string name="calibrate_new_tide">¿Calibrar a una nueva marea\?</string>
     <string name="last_signal_beacon_name">Última señal móvil -%1$s (%2$s)</string>
     <string name="pref_show_last_signal_beacon_title">Última baliza con señal móvil</string>
     <string name="pref_show_last_signal_beacon_summary">Crea una baliza en la ubicación de la última señal móvil</string>
@@ -768,7 +767,6 @@
     <string name="weather_monitor_disabled_resolution">Habilita el seguimiento meteorológico en ajustes</string>
     <string name="estimated">Estimado</string>
     <string name="disclaimer_estimated_tide">Las mareas estimadas podrían no ser precisas. Use una tabla de mareas oficial para saber los tiempos exactos.</string>
-    <string name="disclaimer_estimated_tide_title">Marea estimada</string>
     <string name="temperature_history">Historial de temperatura - últimas %s</string>
     <string name="explore">Explorar</string>
     <string name="file">Archivo</string>
@@ -808,7 +806,6 @@
     <string name="point">Punto</string>
     <string name="map_export_error">No se puede exportar el mapa al archivo seleccionado</string>
     <string name="point_added">Punto añadido a ruta</string>
-    <string name="tide_user_guide_recommendation">Se pueden encontrar sitios web con tablas de mareas oriciales en el manual de usuario.</string>
     <string name="change_resolution">Cambiar resolución</string>
     <string name="tide_diurnal">Diurno</string>
     <plurals name="path_group_summary">
@@ -818,7 +815,6 @@
     </plurals>
     <string name="delete_path_group_message">%s y todas sus rutas se eliminarán.</string>
     <string name="path">Ruta</string>
-    <string name="tide_instructions">Usa una tabla de mareas oficial para introducir las mareas de referencia para la duración de tu viaje.</string>
     <string name="tide_frequency_description">El número de mareas altas al día. La mayoría de las mareas son semidiurnas.</string>
     <string name="tide_semidiurnal">Semidiurna</string>
     <string name="frequency">Frecuencia</string>

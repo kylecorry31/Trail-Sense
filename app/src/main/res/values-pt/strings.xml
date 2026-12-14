@@ -564,7 +564,6 @@
     <string name="last_signal_beacon_name">Último sinal - %1$s (%2$s)</string>
     <string name="camera_permission_denied">Permissão da câmara negada, não foi possível ativar os recursos da câmara. Tem de fornecer permissão nas configurações do telemóvel.</string>
     <string name="color">Cor</string>
-    <string name="calibrate_new_tide">Calibrar para uma nova maré\?</string>
     <string name="backtrack_battery_warning">Pequenos intervalos (menos de 15 minutos) podem causar um consumo excessivo da bateria</string>
     <string name="battery_warning">Aviso do consumo da bateria</string>
     <string name="arrow">Seta</string>
@@ -792,7 +791,6 @@
     <string name="high_tide_letter">A</string>
     <string name="low_tide_letter">B</string>
     <string name="disclaimer_estimated_tide">As marés previstas podem ser imprecisas. Use uma tabela oficial de marés para obter horários exatos.</string>
-    <string name="disclaimer_estimated_tide_title">Maré prevista</string>
     <string name="tool_temperature_estimation_title">Previsão de temperatura</string>
     <string name="explore">Explorar</string>
     <string name="tool_temperature_estimation_description">Prever a temperatura numa elevação diferente</string>
@@ -863,8 +861,6 @@
 \nNa maioria dos dispositivos, clique em \'%s\', depois mude para todas as aplicações, e desligue a otimização da bateria para o Trail Sense.
 \n
 \nVisite [Don\'t kill my app](https://dontkillmyapp.com/) para instruções específicas do seu dispositivo.</string>
-    <string name="tide_instructions">Use uma tabela oficial de marés para introduzir marés de referência para o período da sua viagem.</string>
-    <string name="tide_user_guide_recommendation">Os sites oficiais com tabelas de marés podem ser encontrados no Guia do utilizador.</string>
     <string name="tide_frequency_description">O número de marés altas por dia. A maioria das marés são semi-diurnas.</string>
     <string name="change_resolution">Alterar resolução</string>
     <string name="done">Feito</string>

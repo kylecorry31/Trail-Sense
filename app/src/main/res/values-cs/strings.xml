@@ -485,7 +485,6 @@
     <string name="diamond">Diamant</string>
     <string name="camera_permission_denied">Povolení používání fotoaparátu bylo zamítnuto, nelze zapnout funkce, které používající fotoaparát. Můžete je povolit v nastavení.</string>
     <string name="backtrack_battery_warning">Malé intervaly (do 15 minut) mohou způsobit nadměrné vybíjení baterie</string>
-    <string name="calibrate_new_tide">Kalibrovat na nový příliv/odliv\?</string>
     <string name="color">Barva</string>
     <string name="square">Čtverec</string>
     <string name="search">Hledat</string>
@@ -701,7 +700,6 @@
 \n4. Uvolněním prstu uzamknete hodnotu a zjistíte vzdálenost</string>
     <string name="compass_accuracy">Přesnost kompasu</string>
     <string name="compass_unavailable">Kompas není k dispozici</string>
-    <string name="disclaimer_estimated_tide_title">Odhadovaný příliv/odliv</string>
     <string name="distance_unset">Vzdálenost není nastavena</string>
     <string name="pref_cell_signal_refresh_cache_summary">Vynutí načítání nejnovější síly signálu</string>
     <string name="import_map">Importovat mapu</string>
@@ -873,8 +871,6 @@
         <item quantity="other">%d navigačních bod: odstraněno</item>
         <item quantity="many">%d navigačních bod: odstraněno</item>
     </plurals>
-    <string name="tide_instructions">Použijte oficiální tabulku přílivů a odlivů k zadání referenčních přílivů/odlivů pro délku vaší cesty.</string>
-    <string name="tide_user_guide_recommendation">Oficiální webové stránky tabulky přílivů a odlivů najdete v uživatelské příručce.</string>
     <string name="tide_semidiurnal">Polodenní</string>
     <string name="frequency">Frekvence</string>
     <string name="tide_frequency_description">Počet přílivů za den. Většina přílivů je polodenních.</string>

@@ -32,6 +32,7 @@ class TidePredictor(
     private val maxSearchIterations = 10
     private val filterPadding = Duration.ofHours(12)
     private val calculator = TideWaterLevelCalculatorFactory().create(source, harmonics)
+    private val hasPredictions = !source.usesHarmonics || harmonics.isNotEmpty()
 
     fun getTides(date: LocalDate, zone: ZoneId = ZoneId.systemDefault()): List<Tide> {
         val start = date.atStartOfDay().atZone(zone)
@@ -91,7 +92,7 @@ class TidePredictor(
             )
         }
 
-        return DailyTideData(levels, getTides(date), finalRange)
+        return DailyTideData(levels, getTides(date), finalRange, hasPredictions)
     }
 
     fun isWithinTideTimes(time: ZonedDateTime): Boolean {

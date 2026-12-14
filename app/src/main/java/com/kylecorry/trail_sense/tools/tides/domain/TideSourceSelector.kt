@@ -13,7 +13,7 @@ object TideSourceSelector {
         useLast: Boolean,
         showNearest: Boolean,
         location: Coordinate
-    ): TideSource? {
+    ): TideSource {
         val last = sources.firstOrNull { it.id == lastId }
         val preferred = last.takeIf { useLast }
         val nearest = if (showNearest || !useLast) getNearest(sources, location) else null
@@ -21,7 +21,7 @@ object TideSourceSelector {
             ?: nearest
             ?: sources.firstOrNull { it.isAutomaticNearbyTide }
             ?: last
-            ?: sources.firstOrNull()
+            ?: sources.first()
     }
 
     private fun getNearest(sources: List<TideSource>, location: Coordinate): TideSource? {

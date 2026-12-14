@@ -1,10 +1,16 @@
 package com.kylecorry.trail_sense.tools.tides.domain
 
+import com.kylecorry.sol.science.oceanography.TidalHarmonic
 import com.kylecorry.sol.science.oceanography.Tide
+import com.kylecorry.sol.science.oceanography.TideConstituent
+import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.Distance
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.Arguments
+import org.junit.jupiter.params.provider.MethodSource
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalTime
@@ -78,6 +84,14 @@ internal class TidePredictorTest {
         )
     }
 
+    @ParameterizedTest
+    @MethodSource("predictionSources")
+    fun getDailyTideDataHasPredictions(source: TideSource, harmonics: List<TidalHarmonic>, expected: Boolean) {
+        val data = TidePredictor(source, harmonics).getDailyTideData(LocalDate.of(2022, 1, 10))
+
+        assertEquals(expected, data.hasPredictions)
+    }
+
     @Test
     fun getPhase() {
         val source = TideSource(
@@ -139,6 +153,18 @@ internal class TidePredictorTest {
     }
 
     companion object {
+        @JvmStatic
+        fun predictionSources(): List<Arguments> {
+            val model = TideSource(0, emptyList(), estimator = TideEstimator.Model(Coordinate(1.0, 2.0)))
+            val harmonics = listOf(TidalHarmonic(TideConstituent.M2, 1f, 0f))
+            val table = listOf(Tide.high(time(10, 1, 42), 3.25f))
+            return listOf(
+                Arguments.of(model, emptyList<TidalHarmonic>(), false),
+                Arguments.of(model, harmonics, true),
+                Arguments.of(model.copy(tides = table), emptyList<TidalHarmonic>(), true)
+            )
+        }
+
         @JvmStatic
         fun provideTides(): Stream<List<Any>> {
 

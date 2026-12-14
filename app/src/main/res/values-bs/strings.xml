@@ -176,7 +176,6 @@
     <string name="screen_flashlight">Zaslon</string>
     <string name="pref_daily_weather_time_title">Svakodnevno vrijeme</string>
     <string name="time_not_set">Vrijeme nije određeno</string>
-    <string name="calibrate_new_tide">Kalibrirati na novu plimu\?</string>
     <string name="no_tides">Nema plime ili oseke</string>
     <string name="half_tide">Zatišje</string>
     <string name="low_tide">Oseka</string>
@@ -815,7 +814,6 @@
         <item quantity="few">%d putanje je uvezeno</item>
         <item quantity="other">%d putanja je uvezeno</item>
     </plurals>
-    <string name="tide_user_guide_recommendation">Službene web stranice tablice plime i oseke mogu se naći u korisničkom vodiču.</string>
     <string name="tide_frequency_description">Broj visokih plima po danu. Većina plime su semidiurnalne.</string>
     <string name="descent">Spuštanje</string>
     <string name="share_ellipsis">Podijelite…</string>
@@ -852,7 +850,6 @@
     <string name="gps_timeouts">GPS nema pristupa</string>
     <string name="qr_text_too_long">Tekst je predugačak, QR koda je skraćena</string>
     <string name="disclaimer_estimated_tide">Procijenjene plime mogu biti netačne. Za tačna vremena koristite službenu tabelu plime i oseke.</string>
-    <string name="disclaimer_estimated_tide_title">Procijenjena plima</string>
     <string name="tool_temperature_estimation_title">Procjena temperature</string>
     <string name="estimate_step_length">Procijenite daljinu koraka</string>
     <string name="step_length_stand_still">Stanite mirno</string>
@@ -895,7 +892,6 @@
     <string name="pressure_tendency">Sklonost pritiska</string>
     <string name="explore">Istražite</string>
     <string name="file">Datoteka</string>
-    <string name="tide_instructions">Koristite službenu tablicu plime i oseke da unesete referentne morske mijene za dužinu vašeg putovanja.</string>
     <plurals name="waypoints_deleted">
         <item quantity="one">%d putna tačka je izbrisana</item>
         <item quantity="few">%d putne tačke su izbrisane</item>

@@ -19,7 +19,7 @@ internal class TideSourceSelectorTest {
     ) {
         val selected = TideSourceSelector.select(sources, lastId, useLast, showNearest, Coordinate.zero)
 
-        assertEquals(expected, selected?.id)
+        assertEquals(expected, selected.id)
     }
 
     companion object {
@@ -56,8 +56,7 @@ internal class TideSourceSelectorTest {
             // Fallbacks without the built in tide
             Arguments.of(listOf(unlocated, far), 3L, false, false, 3L),
             Arguments.of(listOf(unlocated, source(5, TideEstimator.Clock())), 5L, false, false, 5L),
-            Arguments.of(listOf(unlocated), null, true, false, 4L),
-            Arguments.of(emptyList<TideSource>(), 1L, true, true, null)
+            Arguments.of(listOf(unlocated), null, true, false, 4L)
         )
     }
 }

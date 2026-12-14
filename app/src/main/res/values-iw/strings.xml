@@ -191,7 +191,6 @@
     <string name="estimated">משוער</string>
     <string name="tide_table">טבלת גאות ושפל</string>
     <string name="average_speed_backtrack">מהירות ממוצעת (מסלול חזרה)</string>
-    <string name="disclaimer_estimated_tide_title">גאות משוערת</string>
     <string name="tool_temperature_estimation_title">הערכת טמפרטורה</string>
     <string name="error">שגיאה</string>
     <string name="map_export_error">אין אפשרות לייצא מפה לקובץ הנבחר</string>
@@ -582,7 +581,6 @@
     <string name="cross">חצייה</string>
     <string name="activity_recognition_permission_denied">הרשאת פעילות גופנית נדחתה, לא ניתן להפעיל תכונות מד צעדים. באפשרותך להפוך אותו לזמין בהגדרות.</string>
     <string name="pref_default_path_style_title">סגנון נתיב המהווה ברירת מחדל</string>
-    <string name="calibrate_new_tide">לכייל לגאות חדשה\?</string>
     <string name="color">צבע</string>
     <string name="pref_show_last_signal_beacon_summary">יצירת משואה עבור מיקום אות התא האחרון</string>
     <string name="backtrack_battery_warning">מרווחים קטנים (מתחת ל-15 דקות) עלולים לגרום לריקון יתר של הסוללה</string>
@@ -867,7 +865,6 @@
     <string name="battery_settings_limit_accuracy">הגבלות סוללה עלולות לפגוע ברמת הדיוק</string>
     <string name="learn_more">ללמוד עוד</string>
     <string name="rotation_amount">סיבוב: %s</string>
-    <string name="tide_user_guide_recommendation">ניתן למצוא אתרי טבלת גאות ושפל רשמיים במדריך למשתמש.</string>
     <string name="clouds_clear">בהיר</string>
     <string name="tide_semidiurnal">חצי יומי</string>
     <string name="low_pressure_system_description">מזוהה עם מזג אוויר גרוע, שמים מעוננים וטמפרטורות חמות יותר.</string>
@@ -916,7 +913,6 @@
     <string name="updating_weather">מעדכן מזג אוויר</string>
     <string name="path_slope_flat">שטוח</string>
     <string name="compass_source_mag_gyro">מגנטומטר + ג\'ירו</string>
-    <string name="tide_instructions">שימוש בטבלת גאות ושפל רשמית כדי להזין את הגאות והשפל עבור אורך הטיול שלך.</string>
     <string name="accelerometer">מד תאוצה</string>
     <string name="data_source">מקור: %s</string>
     <string name="daylight_duration">%s אור יום</string>

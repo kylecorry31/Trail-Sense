@@ -755,7 +755,6 @@
     <string name="pref_default_beacon_color_title">Default beacon color</string>
     <string name="battery_warning">Battery drain warning</string>
     <string name="backtrack_battery_warning">Small intervals (under 15 minutes) may cause excess battery drain</string>
-    <string name="calibrate_new_tide">Calibrate to a new tide?</string>
     <string name="color">Color</string>
     <string name="icon">Icon</string>
     <string name="camera_permission_denied">Camera permission denied, unable to turn on camera features. You can enable it in settings.</string>
@@ -1139,7 +1138,6 @@
     <string name="low_tide_letter">L</string>
     <string name="tide_deleted">Tide deleted</string>
     <string name="disclaimer_estimated_tide">Estimated tides may be inaccurate. Please use an official tide table for the exact times.</string>
-    <string name="disclaimer_estimated_tide_title">Estimated tide</string>
     <string name="tool_temperature_estimation_title">Temperature Estimation</string>
     <string name="tool_temperature_estimation_description">Predict the temperature at a different elevation, wind speed, and humidity</string>
     <string name="pressure_tendency">Tendency</string>
@@ -1194,9 +1192,6 @@
     <string name="point">Point</string>
     <string name="point_added">Point added to path</string>
     <string name="tide_diurnal">Diurnal</string>
-    <string name="pref_tide_disclaimer_seen" translatable="false">pref_tide_disclaimer_seen</string>
-    <string name="tide_instructions">Use an official tide table to enter reference tides for the length of your trip.</string>
-    <string name="tide_user_guide_recommendation">Official tide table websites can be found in the user guide.</string>
     <string name="tide_semidiurnal">Semidiurnal</string>
     <string name="frequency">Frequency</string>
     <string name="tide_frequency_description">The number of high tides per day. Most tides are semidiurnal.</string>
@@ -1326,6 +1321,7 @@
     <string name="pref_backfill_temperatures_description">All recorded temperatures will be replaced with the calibrated historical temperature.</string>
     <string name="pref_backfill_temperatures" translatable="false">pref_backfill_temperatures</string>
     <string name="updating">Updating</string>
+    <string name="updating_location">Updating location</string>
     <!--  The time that something will occur at. Ex. Rain at 1:00  -->
     <string name="at_time">at %s</string>
     <!-- The time that the last lightning strike occurred at. Ex. Last strike at 1:00 -->

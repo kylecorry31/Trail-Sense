@@ -31,7 +31,7 @@ import com.kylecorry.trail_sense.tools.beacons.infrastructure.share.BeaconSender
 import com.kylecorry.trail_sense.tools.navigation.infrastructure.Navigator
 import com.kylecorry.trail_sense.tools.navigation.ui.NavigatorFragment
 import com.kylecorry.trail_sense.tools.tides.subsystem.TidesSubsystem
-import com.kylecorry.trail_sense.tools.tides.ui.TideFormatter
+import com.kylecorry.trail_sense.tools.tides.ui.TideFormatService
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import com.kylecorry.trail_sense.tools.weather.infrastructure.subsystem.WeatherSubsystem
 import com.kylecorry.trail_sense.tools.weather.ui.dialogs.ShowHighLowTemperatureDialogCommand
@@ -176,7 +176,7 @@ class BeaconDetailsFragment : TrailSenseReactiveFragment(R.layout.fragment_beaco
         val context = useAndroidContext()
         val tideView = useView<DataPointView>(R.id.beacon_tide)
         val tides = useMemo(context) { TidesSubsystem.getInstance(context) }
-        val tideFormatter = useMemo(context) { TideFormatter(context) }
+        val tideFormatter = useMemo(context) { TideFormatService(context) }
 
         val tide = useBackgroundMemo(tides, beacon) {
             beacon?.let { tides.getNearestTide(it.coordinate) }
@@ -185,7 +185,7 @@ class BeaconDetailsFragment : TrailSenseReactiveFragment(R.layout.fragment_beaco
         useEffect(tideView, tide, tideFormatter) {
             tideView.isVisible = tide != null
             if (tide != null) {
-                tideView.title = tideFormatter.getTideTypeName(tide.now.type)
+                tideView.title = tideFormatter.formatTideType(tide.now.type)
             }
             tideView.setImageResource(tideFormatter.getTideTypeImage(tide?.now?.type))
         }

@@ -487,7 +487,6 @@
     <string name="pref_default_path_style_title">Stile predefinito del percorso</string>
     <string name="pref_default_path_color_title">Colore predefinito del percorso</string>
     <string name="battery_warning">Avviso consumo batteria</string>
-    <string name="calibrate_new_tide">Calibrare su una nuova marea\?</string>
     <string name="last_signal_beacon_name">Ultimo segnale - %1$s (%2$s)</string>
     <string name="noon">Mezzogiorno</string>
     <string name="delete_path_group_message">%s e tutti i suoi percorsi verranno eliminati.</string>
@@ -615,7 +614,6 @@
     <string name="merge">Unire</string>
     <string name="view">Visualizza</string>
     <string name="estimated">Stimato</string>
-    <string name="disclaimer_estimated_tide_title">Marea stimata</string>
     <string name="hours_format">%s h</string>
     <string name="no_paths">Nessun percorso</string>
     <string name="disclaimer_estimated_tide">Le maree stimate potrebbero risultare inaccurate. Si prega di utilizzare una tavola delle maree ufficiale per avere tempistiche esatte.</string>
@@ -761,7 +759,6 @@
     <string name="start_time">Inizio</string>
     <string name="season_spring">Primavera</string>
     <string name="current_speed_pedometer">Velocità attuale (Pedometro)</string>
-    <string name="tide_instructions">Utilizzare sempre una tabella delle maree ufficiale per inserire le maree di riferimento per la durata del proprio viaggio.</string>
     <string name="now_value">Attuale: %s</string>
     <string name="lunar_eclipse">Eclissi lunare</string>
     <string name="astronomy_alerts">Avvisi astronomici</string>
@@ -936,7 +933,6 @@
     <string name="tide_diurnal">Diurna</string>
     <string name="map_export_error">Impossibile esportare la mappa al file scelto</string>
     <string name="point_added">Punto aggiunto al percorso</string>
-    <string name="tide_user_guide_recommendation">Siti con le tabelle delle maree ufficiali possono essere trovati nella guida utente.</string>
     <string name="frequency">Frequenza</string>
     <string name="updating_weather">Aggiornamento meteo</string>
     <string name="descent">Discesa</string>

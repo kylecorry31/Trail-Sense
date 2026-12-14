@@ -475,7 +475,6 @@
     <string name="app_disclaimer_message_title">Haftungsausschluss / Nutzungsbedingungen</string>
     <string name="disclaimer_message_title">Haftungsausschluss</string>
     <string name="solid">Durchgängig</string>
-    <string name="calibrate_new_tide">Für eine neue Gezeit kalibrieren\?</string>
     <string name="backtrack_battery_warning">Kleine Intervalle (unter 15 Minuten) könnten hohe Batterieentladung verursachen</string>
     <string name="battery_warning">Batterieentladungswarnung</string>
     <string name="dotted">Gepunktet</string>
@@ -809,7 +808,6 @@
     </plurals>
     <string name="humidity_history">Luftfeuchtigkeitsverlauf - letzte %s</string>
     <string name="temperature_history">Temperaturverlauf - letzte %s</string>
-    <string name="disclaimer_estimated_tide_title">Geschätzte Gezeit</string>
     <string name="tool_temperature_estimation_title">Temperaturschätzung</string>
     <string name="tool_temperature_estimation_description">Temperatur, Windgeschwindigkeit und Luftfeuchte in einer anderen Höhenlage schätzen</string>
     <string name="pressure_tendency">Tendenz</string>
@@ -858,8 +856,6 @@
     <string name="delete_path_group_message">%s und alle zugehörigen Pfade werden gelöscht.</string>
     <string name="path">Pfad</string>
     <string name="tide_diurnal">Täglich</string>
-    <string name="tide_user_guide_recommendation">Offizielle Webseiten mit Gezeitentabellen können im Handbuch gefunden werden.</string>
-    <string name="tide_instructions">Nutze eine offizielle Gezeitentabelle, um Referenzwerte für die Dauer deiner Reise einzugeben.</string>
     <string name="permission_alarms_and_reminders">Alarme und Erinnerungen</string>
     <string name="tide_semidiurnal">Halbtäglich</string>
     <string name="frequency">Frequenz</string>

@@ -3,7 +3,6 @@
     <string name="noon">Öğle vakti</string>
     <string name="pref_show_last_signal_beacon_summary">Son telefon sinyali konumu için işaret oluşturur</string>
     <string name="pref_show_last_signal_beacon_title">Son sinyal işareti</string>
-    <string name="calibrate_new_tide">Yeni gelgit için kalibre etmek istediğinizden emin misiniz\?</string>
     <string name="backtrack_battery_warning">Kısa aralıklar (15 dakikanın altında) aşırı pil tüketimine neden olabilir</string>
     <string name="battery_warning">Pil tüketimi uyarısı</string>
     <string name="arrow">Ok şekli</string>
@@ -751,7 +750,6 @@
     <string name="distance_alert_distance_reached">%s\'e ulaştınız</string>
     <string name="estimated">Tahmini</string>
     <string name="disclaimer_estimated_tide">Tahmini gelgitler yanlış olabilir. Lütfen kesin zamanlar için resmi bir gelgit tablosu kullanın.</string>
-    <string name="disclaimer_estimated_tide_title">Tahmini gelgit</string>
     <plurals name="tides_entered_count">
         <item quantity="one">%d gelgit</item>
         <item quantity="other">%d gelgit</item>
@@ -831,8 +829,6 @@
     <string name="path">Yol</string>
     <string name="point_added">Yola nokta eklendi</string>
     <string name="tide_diurnal">Günlük</string>
-    <string name="tide_instructions">Yolculuğunuzun uzunluğu için referans gelgitleri girmek üzere resmi bir gelgit tablosu kullanın.</string>
-    <string name="tide_user_guide_recommendation">Resmi gelgit tablosu web siteleri kullanım kılavuzunda bulunabilir.</string>
     <string name="tide_semidiurnal">Yarı günlük</string>
     <string name="frequency">Sıklık</string>
     <string name="tide_frequency_description">Günlük yüksek gelgit sayısı. Gelgitlerin çoğu yarı günlüktür.</string>

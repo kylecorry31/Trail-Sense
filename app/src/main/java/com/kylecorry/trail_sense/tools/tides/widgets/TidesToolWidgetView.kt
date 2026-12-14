@@ -5,7 +5,7 @@ import android.widget.RemoteViews
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.navigation.NavigationUtils
 import com.kylecorry.trail_sense.tools.tides.subsystem.TidesSubsystem
-import com.kylecorry.trail_sense.tools.tides.ui.TideFormatter
+import com.kylecorry.trail_sense.tools.tides.ui.TideFormatService
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import com.kylecorry.trail_sense.tools.tools.ui.widgets.SimpleToolWidgetView
 import com.kylecorry.trail_sense.tools.tools.widgets.WidgetHelper
@@ -18,7 +18,7 @@ class TidesToolWidgetView : SimpleToolWidgetView() {
         prefs: WidgetPreferences?
     ): RemoteViews {
         val views = getView(context, prefs)
-        val formatter = TideFormatter(context)
+        val formatter = TideFormatService(context)
         val tide = TidesSubsystem.getInstance(context).getNearestTide()
 
         WidgetHelper.setIcon(
@@ -43,7 +43,7 @@ class TidesToolWidgetView : SimpleToolWidgetView() {
         }
         views.setTextViewText(
             SUBTITLE_TEXTVIEW,
-            if (tide == null) null else formatter.getTideTypeName(tide.now.type) + "  "
+            if (tide == null) null else formatter.formatTideType(tide.now.type) + "  "
         )
         views.setOnClickPendingIntent(
             ROOT,

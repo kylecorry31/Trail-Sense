@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
+import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.MethodSource
 import java.time.Duration
 import java.time.ZonedDateTime
@@ -25,6 +26,25 @@ internal class TideFormTest {
         val source = form.toTideSource(1, isVisible = false, isModelSemidiurnal = false)
 
         assertEquals(expected, source.estimator)
+    }
+
+    @ParameterizedTest
+    @MethodSource("estimatedTimes")
+    fun estimateTime(form: TideForm, minutesAfter: Long?) {
+        assertEquals(
+            minutesAfter?.let { time.plusMinutes(it) },
+            form.estimateTime(form.entries.last(), isModelSemidiurnal = true)
+        )
+    }
+
+    @ParameterizedTest
+    @CsvSource("true, 373", "false, 745")
+    fun estimateTimeUsesTheTideModelsFrequency(isModelSemidiurnal: Boolean, minutesAfter: Long) {
+        val form = model.copy(entries = listOf(high, untimed.copy(isHigh = false)))
+
+        val estimate = form.estimateTime(form.entries.last(), isModelSemidiurnal)
+
+        assertEquals(time.plusMinutes(minutesAfter), estimate)
     }
 
     @Test
@@ -74,6 +94,20 @@ internal class TideFormTest {
             Arguments.of(local.copy(interval = interval, location = location), emptyList<TideFormField>()),
             Arguments.of(utc, listOf(TideFormField.Interval)),
             Arguments.of(utc.copy(interval = interval.negated()), emptyList<TideFormField>())
+        )
+
+        @JvmStatic
+        fun estimatedTimes() = listOf(
+            Arguments.of(clock.copy(entries = listOf(untimed)), null),
+            Arguments.of(clock.copy(entries = listOf(untimed, untimed.copy(isHigh = false))), null),
+            Arguments.of(clock.copy(entries = listOf(high, untimed.copy(isHigh = false))), 373L),
+            Arguments.of(clock.copy(entries = listOf(high, untimed.copy())), 745L),
+            Arguments.of(clock.copy(isSemidiurnal = false, entries = listOf(high, untimed.copy(isHigh = false))), 745L),
+            Arguments.of(
+                automatic.copy(isSemidiurnal = false, entries = listOf(high, untimed.copy(isHigh = false))),
+                373L
+            ),
+            Arguments.of(clock.copy(entries = listOf(high, untimed.copy(), untimed.copy(isHigh = false))), 373L)
         )
 
         @JvmStatic

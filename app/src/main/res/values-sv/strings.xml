@@ -590,7 +590,6 @@
     <string name="pref_default_beacon_color_title">Förvald färg för navigeringsmarkörer</string>
     <string name="battery_warning">Varning för batteriförbrukning</string>
     <string name="backtrack_battery_warning">Korta intervall (under 15 minuter) kan medföra hög batteriförbrukning</string>
-    <string name="calibrate_new_tide">Kalibrera mot ett nytt tidvatten?</string>
     <string name="color">Färg</string>
     <string name="icon">Ikon</string>
     <string name="camera_permission_denied">Kamerabehörighet nekades. Kamerafunktionerna kan inte aktiveras. Du kan ge behörighet i inställningarna.</string>
@@ -855,7 +854,6 @@
     <string name="low_tide_letter">L</string>
     <string name="tide_deleted">Tidvattnet har tagits bort</string>
     <string name="disclaimer_estimated_tide">Uppskattade tidvatten kan vara felaktiga. Använd en officiell tidvattentabell för exakta tider.</string>
-    <string name="disclaimer_estimated_tide_title">Uppskattat tidvatten</string>
     <string name="tool_temperature_estimation_title">Temperaturuppskattning</string>
     <string name="tool_temperature_estimation_description">Förutsäg temperaturen vid en annan höjd, vindhastighet och luftfuktighet</string>
     <string name="pressure_tendency">Tendens</string>
@@ -894,8 +892,6 @@
     <string name="point">Punkt</string>
     <string name="point_added">Punkten har lagts till i spåret</string>
     <string name="tide_diurnal">Dygnstidvatten</string>
-    <string name="tide_instructions">Använd en officiell tidvattentabell för att ange referensdata för tidvattnet under hela resan.</string>
-    <string name="tide_user_guide_recommendation">Länkar till officiella tidvattentabeller finns i användarhandboken.</string>
     <string name="tide_semidiurnal">Halvdygnstidvatten</string>
     <string name="frequency">Frekvens</string>
     <string name="tide_frequency_description">Antalet högvatten per dygn. De flesta tidvatten är halvdygnstidvatten.</string>

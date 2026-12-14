@@ -165,6 +165,25 @@ class PreferenceMigratorTest {
     }
 
     @Test
+    fun keepsTheClosestTideOffForReturningUsers() {
+        val cases = listOf(
+            Triple(true, null, false),
+            Triple(true, true, true),
+            Triple(true, false, false),
+            Triple(false, null, null)
+        )
+        for ((isReturningUser, stored, expected) in cases) {
+            val settings = InMemoryPreferences()
+            stored?.let { settings.putBoolean("pref_show_nearest_tide", it) }
+            AppState.isReturningUser = isReturningUser
+
+            PreferenceMigrator.migrations.first { it.fromVersion == 45 }.action(showNearestTideContext(), settings)
+
+            assertEquals(expected, settings.getBoolean("pref_show_nearest_tide"))
+        }
+    }
+
+    @Test
     fun runsEveryMigrationInOrderForANewInstall() {
         val ran = migrate()
 
@@ -317,6 +336,12 @@ class PreferenceMigratorTest {
     private fun pressureHistoryContext(): Context {
         return mock<Context>().also {
             whenever(it.getString(R.string.pref_pressure_history)).thenReturn("pressure_history")
+        }
+    }
+
+    private fun showNearestTideContext(): Context {
+        return mock<Context>().also {
+            whenever(it.getString(R.string.pref_show_nearest_tide)).thenReturn("pref_show_nearest_tide")
         }
     }
 

@@ -320,7 +320,6 @@
     <string name="tides">Pasang</string>
     <string name="no_tides">Tidak ada pasang surut</string>
     <string name="pref_weather_show_detailed_icon_title">Tampilkan ikon pemberitahuan berwarna</string>
-    <string name="calibrate_new_tide">Kalibrasi ke gelombang baru\?</string>
     <string name="cumulus">Cumulus</string>
     <string name="category_hydration">Hidrasi</string>
     <string name="category_clothing">Pakaian</string>
@@ -817,7 +816,6 @@
     <string name="beacon_created">Suar dibuat</string>
     <string name="tide_table">Tabel pasang surut</string>
     <string name="tide_deleted">Pasang surut dihapus</string>
-    <string name="disclaimer_estimated_tide_title">Perkiraan pasang surut</string>
     <string name="explore">Jelajahi</string>
     <string name="average_speed">Kecepatan rata-rata</string>
     <string name="average_speed_backtrack">Kecepatan rata-rata (Mundur)</string>
@@ -828,8 +826,6 @@
     <string name="file">Berkas</string>
     <string name="map_export_error">Tidak dapat mengekspor peta ke file yang dipilih</string>
     <string name="point">Titik</string>
-    <string name="tide_instructions">Gunakan tabel pasang surut resmi untuk memasukkan referensi pasang surut selama perjalanan Anda.</string>
-    <string name="tide_user_guide_recommendation">Situs resmi tabel pasang surut dapat ditemukan di panduan pengguna.</string>
     <string name="tide_semidiurnal">Setengah hari</string>
     <string name="lowest_point_elevation">Titik terendah</string>
     <string name="updating_weather">Membarui cuaca</string>

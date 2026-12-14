@@ -11,7 +11,7 @@ import com.kylecorry.trail_sense.tools.tides.infrastructure.persistence.TideSour
 
 class LoadTideSourceCommand(private val context: Context) {
 
-    suspend fun execute(useLast: Boolean = true, locationOverride: Coordinate? = null): TideSource? = onIO {
+    suspend fun execute(useLast: Boolean = true, locationOverride: Coordinate? = null): TideSource = onIO {
         val prefs = TidePreferences(context)
         val sources = TideSourceRepo.getInstance(context).getTideSources()
         val lastId = prefs.lastTide

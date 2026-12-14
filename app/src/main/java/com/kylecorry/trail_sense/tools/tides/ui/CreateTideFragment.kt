@@ -53,7 +53,6 @@ import com.kylecorry.trail_sense.tools.tides.infrastructure.model.TideModel
 import com.kylecorry.trail_sense.tools.tides.infrastructure.persistence.TideSourceRepo
 import java.time.Duration
 import java.time.LocalDateTime
-import java.time.LocalTime
 import java.time.ZonedDateTime
 
 private typealias UpdateForm = ((TideForm) -> TideForm) -> Unit
@@ -279,7 +278,7 @@ class CreateTideFragment : TrailSenseReactiveFragment(R.layout.fragment_create_t
         val isShown = form.requiresTideTimes || form.hasTideTimes || isExpanded
 
         val list = useMemo(listView, prefs, formatService) {
-            createTideTimesList(listView, prefs, formatService, { getForm().entries }) { change ->
+            createTideTimesList(listView, prefs, formatService, getForm) { change ->
                 updateForm { it.copy(entries = change(it.entries)) }
             }
         }
@@ -335,8 +334,9 @@ class CreateTideFragment : TrailSenseReactiveFragment(R.layout.fragment_create_t
     ) {
         val toolbarView = useView<Toolbar>(R.id.create_tide_title)
         val navController = useNavController()
+        val prefs = useService<UserPreferences>()
 
-        useEffect(toolbarView, navController, tideRepo, savedTide, form, onInvalid) {
+        useEffect(toolbarView, navController, prefs, tideRepo, savedTide, form, onInvalid) {
             toolbarView.actionButton.setOnClickListener {
                 if (form.getMissingFields().isNotEmpty()) {
                     onInvalid()
@@ -346,14 +346,19 @@ class CreateTideFragment : TrailSenseReactiveFragment(R.layout.fragment_create_t
                 toolbarView.actionButton.isEnabled = false
                 inBackground {
                     val isModelSemidiurnal = isModelSemidiurnal(form)
-                    onIO {
+                    val id = onIO {
                         tideRepo.addTideSource(
                             form.toTideSource(source?.id ?: 0L, source?.isVisible ?: true, isModelSemidiurnal)
                         )
                     }
 
                     onMain {
-                        navController.navigateUp()
+                        if (source == null) {
+                            prefs.tides.lastTide = id
+                            navController.popBackStack(R.id.tidesFragment, false)
+                        } else {
+                            navController.navigateUp()
+                        }
                     }
                 }
             }
@@ -380,7 +385,7 @@ class CreateTideFragment : TrailSenseReactiveFragment(R.layout.fragment_create_t
         listView: RecyclerView,
         prefs: UserPreferences,
         formatService: FormatService,
-        getEntries: () -> List<TideFormEntry>,
+        getForm: () -> TideForm,
         updateEntries: ((List<TideFormEntry>) -> List<TideFormEntry>) -> Unit
     ): ListView<TideFormEntry> {
         fun replace(old: TideFormEntry, new: TideFormEntry) {
@@ -412,13 +417,19 @@ class CreateTideFragment : TrailSenseReactiveFragment(R.layout.fragment_create_t
                 ?: getString(R.string.time_not_set)
 
             itemBinding.tideTime.setOnClickListener {
-                CustomUiUtils.pickDatetime(
-                    requireContext(),
-                    prefs.use24HourTime,
-                    tide.time?.toLocalDateTime() ?: getDefaultTime(getEntries(), tide)
-                ) {
-                    if (it != null) {
-                        replace(tide, tide.copy(time = it.toZonedDateTime()))
+                inBackground {
+                    val form = getForm()
+                    val default = tide.time ?: form.estimateTime(tide, isModelSemidiurnal(form))
+                    onMain {
+                        CustomUiUtils.pickDatetime(
+                            requireContext(),
+                            prefs.use24HourTime,
+                            default?.toLocalDateTime() ?: LocalDateTime.now()
+                        ) {
+                            if (it != null) {
+                                replace(tide, tide.copy(time = it.toZonedDateTime()))
+                            }
+                        }
                     }
                 }
             }
@@ -483,12 +494,6 @@ class CreateTideFragment : TrailSenseReactiveFragment(R.layout.fragment_create_t
         view.post {
             view.requestRectangleOnScreen(Rect(0, 0, view.width, view.height))
         }
-    }
-
-    private fun getDefaultTime(entries: List<TideFormEntry>, tide: TideFormEntry): LocalDateTime {
-        val previousTime = entries.takeWhile { it !== tide }.lastOrNull { it.time != null }?.time
-            ?: return LocalDateTime.now()
-        return LocalDateTime.of(previousTime.toLocalDate(), LocalTime.now())
     }
 
     private fun getTideName(text: CharSequence?): String? {

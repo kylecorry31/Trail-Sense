@@ -457,7 +457,6 @@
     <string name="pref_enable_analog_title">அனலாக் கடிகாரம்</string>
     <string name="bearing">தாங்கி</string>
     <string name="file">கோப்பு</string>
-    <string name="tide_instructions">உங்கள் பயணத்தின் நீளத்திற்கு குறிப்பு அலைகளை உள்ளிட அதிகாரப்பூர்வ அலை அட்டவணையைப் பயன்படுத்தவும்.</string>
     <string name="permission_alarms_and_reminders">அலாரங்கள் மற்றும் நினைவூட்டல்கள்</string>
     <string name="change_resolution">தீர்மானத்தை மாற்றவும்</string>
     <string name="done">முடிந்தது</string>
@@ -744,7 +743,6 @@
     <string name="pref_default_path_color_title">இயல்புநிலை பாதை நிறம்</string>
     <string name="battery_warning">பேட்டரி வடிகால் எச்சரிக்கை</string>
     <string name="backtrack_battery_warning">சிறிய இடைவெளிகள் (15 நிமிடங்களுக்குள்) அதிகப்படியான பேட்டரி வடிகால் ஏற்படலாம்</string>
-    <string name="calibrate_new_tide">புதிய அலைக்கு அளவீடு செய்யவா?</string>
     <string name="color">நிறம்</string>
     <string name="icon">படவுரு</string>
     <string name="last_signal_beacon_name">கடைசி சமிக்ஞை - %1$s ( %2$s)</string>
@@ -965,7 +963,6 @@
     <string name="low_tide_letter">எல்</string>
     <string name="tide_deleted">அலை நீக்கப்பட்டது</string>
     <string name="disclaimer_estimated_tide">மதிப்பிடப்பட்ட அலைகள் துல்லியமாக இருக்கலாம். சரியான நேரங்களுக்கு அதிகாரப்பூர்வ அலை அட்டவணையைப் பயன்படுத்தவும்.</string>
-    <string name="disclaimer_estimated_tide_title">மதிப்பிடப்பட்ட அலை</string>
     <string name="tool_temperature_estimation_title">வெப்பநிலை மதிப்பீடு</string>
     <string name="tool_temperature_estimation_description">வெப்பநிலையை வேறு உயரத்தில் கணிக்கவும்</string>
     <string name="explore">ஆராயுங்கள்</string>
@@ -992,7 +989,6 @@
     <string name="point">புள்ளியம்</string>
     <string name="point_added">புள்ளி பாதையில் சேர்க்கப்பட்டது</string>
     <string name="tide_diurnal">நாள்தோறும்</string>
-    <string name="tide_user_guide_recommendation">அதிகாரப்பூர்வ அலை அட்டவணை வலைத்தளங்களை பயனர் வழிகாட்டியில் காணலாம்.</string>
     <string name="tide_semidiurnal">அரைகுறை</string>
     <string name="frequency">மீடிறன், மீள்திறன், நிகழ்வெண், நிகழ்வு</string>
     <string name="tide_frequency_description">ஒரு நாளைக்கு அதிக அலைகளின் எண்ணிக்கை. பெரும்பாலான அலைகள் அரைகுறை.</string>

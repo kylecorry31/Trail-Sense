@@ -337,7 +337,6 @@
     <string name="path_exported">تم تصدير المسار</string>
     <string name="waypoint">نقطة الطريق</string>
     <string name="night">الليل</string>
-    <string name="disclaimer_estimated_tide_title">المد المقدر</string>
     <string name="pressure_tendency">الاتجاه</string>
     <string name="explore">استكشاف</string>
     <string name="remove_distance_alert">إزالة تنبيه المسافة (%s)؟</string>
@@ -375,7 +374,6 @@
     <string name="average_speed">السرعة المتوسطة</string>
     <string name="off">إيقاف</string>
     <string name="current_speed">السرعة الحالية</string>
-    <string name="tide_user_guide_recommendation">يمكن العثور على مواقع جداول المد والجزر الرسمية في دليل المستخدم.</string>
     <string name="destination">الوجهة</string>
     <string name="visible">مرئي</string>
     <string name="sos">إشارة استغاثة</string>
@@ -582,7 +580,6 @@
     <string name="preview">المعاينة</string>
     <string name="pref_start_on_boot_title">بدء عند التشغيل</string>
     <string name="third_quarter">الربع الأخير</string>
-    <string name="tide_instructions">استخدم جدول مد وجزر رسمي لإدخال المد والجزر المرجعية لطول رحلتك.</string>
     <string name="map_file">ملف (JPG، PNG، PDF)</string>
     <string name="point">نقطة</string>
     <plurals name="water_boil_timer_content">

@@ -6,7 +6,7 @@
         app:title="@string/tides">
 
         <SwitchPreferenceCompat
-            app:defaultValue="false"
+            app:defaultValue="true"
             app:iconSpaceReserved="false"
             app:key="@string/pref_show_nearest_tide"
             app:singleLineTitle="false"

@@ -256,7 +256,6 @@
     <string name="rotation_amount">Kierto: %s</string>
     <string name="tool_cliff_height_disclaimer">Käytä tätä työkalua vain kun se on turvallista, ja muista tarkistaa mitä kielekkeen alapuolella on loukkaantumisen välttämiseksi. Katso ohjeet käyttöoppaasta.</string>
     <string name="power_saving_mode_resolution">Poista virransäästötila käytöstä</string>
-    <string name="disclaimer_estimated_tide_title">Arvioitu vuorovesi</string>
     <string name="horizon">Horisontti</string>
     <string name="reset_distance_title">Nollataanko etäisyys\?</string>
     <string name="could_not_triangulate">Ei voitu kolmiomitata</string>
@@ -321,13 +320,11 @@
     <string name="on_map">Kartalla</string>
     <string name="pref_tiles_enabled_summary">Saattaa estää virransäästösovelluksia pysäyttämästä Trail Senseä kokonaan</string>
     <string name="no">Ei</string>
-    <string name="tide_instructions">Käytä virallista vuorovesitaulukkoa syöttääksesi vertailuvuorovedet matkasi ajalle.</string>
     <string name="saved_to_note">Tallennettu muistiinpanoon</string>
     <string name="tool_battery_title">Akku</string>
     <string name="estimate_step_length">Arvioi askeleen pituus</string>
     <string name="map_auto_calibrated">Kartta kalibroitu automaattisesti, tarkista sen tarkkuus</string>
     <string name="path_slope_moderate">Kohtalainen</string>
-    <string name="tide_user_guide_recommendation">Viralliset vuorovesitaulukkosivustot löytyvät käyttöoppaasta.</string>
     <string name="pref_auto_low_power_summary">Kun akku on vähissä</string>
     <string name="nimbostratus_forecast" tools:ignore="PluralsCandidate">Saattaa sataa seuraavan %d:n tunnin ajan.</string>
     <string name="paths">Polut</string>
@@ -565,7 +562,6 @@
     <string name="astronomy_altitude_peak">Huippukorkeus</string>
     <string name="tool_bubble_level_summary">Selvitä, ovatko pinnat tasaiset</string>
     <string name="import_btn">Tuo</string>
-    <string name="calibrate_new_tide">Kalibroidaanko uudelle vuorovedelle\?</string>
     <string name="gps_searching">Etsitään</string>
     <plurals name="map_group_summary">
         <item quantity="one">%d kartta</item>

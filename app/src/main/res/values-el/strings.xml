@@ -506,7 +506,6 @@
     <string name="milliseconds_format">%s ms</string>
     <string name="tool_bubble_level_summary">Εξακριβώστε εάν οι επιφάνειες είναι επίπεδες</string>
     <string name="import_btn">Εισαγωγή</string>
-    <string name="calibrate_new_tide">Βαθμονόμηση σε νέα παλίρροια;</string>
     <string name="gps_searching">Σε αναζήτηση</string>
     <string name="water_purification_step_3">Εκκινήστε το χρονόμετρο</string>
     <string name="gps_signal_lost">Χάθηκε το σήμα GPS</string>
@@ -873,7 +872,6 @@
     <string name="off">Ανενεργό</string>
     <string name="sensor_summary">Πυξίδα, GPS, αλτίμετρο, βαρόμετρο, κτλ.</string>
     <string name="sensor">Αισθητήρας</string>
-    <string name="disclaimer_estimated_tide_title">Πρόβλεψη παλίρροιας</string>
     <string name="tide_frequency_description">Αφορά τον αριθμό των πλημών που σημειώνονται σε μία ημέρα. Η πλειονότητα των παλιρροιών είναι ημιημερήσιου τύπου.</string>
     <string name="temperature_high_low">Υψηλή / Χαμηλή</string>
     <string name="accelerometer">Επιταχυνσιόμετρο</string>
@@ -914,8 +912,6 @@
     <string name="triangulate_destination_location_2_instructions">Μετακινηθείτε κατ\' ελάχιστον %s από την πρώτη σας τοποθεσία και καταγράψτε εκ νέου το γεωγραφικό σας στίγμα και την διόπτευση του προορισμού σας.</string>
     <string name="triangulate_destination_location_1_instructions">Καταγράψτε το γεωγραφικό σας στίγμα και την διόπτευση του προορισμού σας.</string>
     <string name="disclaimer_estimated_tide">Οι προβλεπόμενες παλίρροιες ενδέχεται να είναι ανακριβείς. Παρακαλώ χρησιμοποιείστε έναν επίσημο πίνακα παλιρροιών για τις ακριβείς ώρες.</string>
-    <string name="tide_instructions">Χρησιμοποιήστε έναν επίσημο πίνακα παλιρροιών για να εισαγάγετε τις παλίρροιες αναφοράς για το μήκος του ταξιδιού σας.</string>
-    <string name="tide_user_guide_recommendation">Για τις επίσημες ιστοσελίδες με τους πίνακες παλιρροιών μπορείτε να ανατρέξετε στο εγχειρίδιο χρήσης.</string>
     <string name="map_calibration_instructions">Επιλέξτε μία γνωστή τοποθεσία στο χάρτη και συμπληρώστε τις γεωγραφικές συντεταγμένες της. Μπορείτε να αποθηκεύσετε τη βαθμονόμηση με την επιλογή \"Ολοκληρώθηκε\". \n \nΜερικά καλά παραδείγματα τοποθεσιών για χρήση κατά τη βαθμονόμηση θα μπορούσαν να είναι ένας χώρος στάθμευσης οχημάτων, ενα σημείο σήμανσης, ένα ορόσημο, ή μία διασταύρωση στην πορεία μίας διαδρομής.</string>
     <string name="missing_sensor_message_1">Η συσκευή σας, %1$s, δεν υποστηρίζει αισθητήρα για χρήση ως %2$s. Δυστυχώς, αυτό σημαίνει πως κάποιες δυνατότητες από τη λειτουργία %3$s δεν θα είναι διαθέσιμες.</string>
     <string name="on">Ενεργό</string>

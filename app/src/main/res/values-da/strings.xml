@@ -272,7 +272,6 @@
     <string name="documents">Documenter</string>
     <string name="packing_lists">Pakkelister</string>
     <string name="delete_pack">Slet pakke\?</string>
-    <string name="disclaimer_estimated_tide_title">Estimeret tidevand</string>
     <string name="pref_sun_time_mode_title">Tider for solopgang/solnedgang</string>
     <string name="pref_show_sun_moon_compass_title">Vis sol/måne på kompas</string>
     <string name="pref_open_source_licenses_title">Licenser</string>
@@ -520,7 +519,6 @@
     <string name="beacons">Beacons</string>
     <string name="file">Fil</string>
     <string name="tide_diurnal">Dagligt</string>
-    <string name="tide_instructions">Brug en officiel tidevandstabel til at indtaste referencetidevand for varigheden af din tur.</string>
     <string name="path_slope_steep">Stejl</string>
     <string name="path_slope">Hældning</string>
     <string name="clouds_clear">Klart</string>
@@ -685,7 +683,6 @@
     <string name="importing_map">Importerer kort</string>
     <string name="import_gpx">Importer GPX</string>
     <string name="battery_warning">Advarsel om batteriafladning</string>
-    <string name="calibrate_new_tide">Kalibrer til et nyt tidevand\?</string>
     <string name="color">Farve</string>
     <string name="icon">Ikon</string>
     <string name="activity_recognition_permission_denied">Tilladelse til fysisk aktivitet nægtet, kan ikke aktivere skridttællerfunktion. Du kan aktivere det i indstillinger.</string>
@@ -778,7 +775,6 @@
 \nPå de fleste enheder skal du klikke på \'%s\', derefter skifte til alle apps og slå batterioptimering fra for Trail Sense.
 \n
 \nBesøg [Don\'t kill my app](https://dontkillmyapp.com/) for enhedsspecifikke instruktioner.</string>
-    <string name="tide_user_guide_recommendation">Hjemmesider med officielle tidevandstabeller kan findes i brugervejledningen.</string>
     <string name="tide_frequency_description">Antal højvande pr. dag. De fleste tidevand er halvdaglige.</string>
     <string name="change_resolution">Skift opløsning</string>
     <string name="ascent">Stigning</string>

@@ -472,7 +472,6 @@
     <string name="power">電源</string>
     <string name="cumulonimbus">積雨雲</string>
     <string name="location_not_set">位置未設定</string>
-    <string name="calibrate_new_tide">校正至新的潮汐？</string>
     <string name="icon">圖示</string>
     <string name="altostratus">高層雲</string>
     <string name="stratus">層雲</string>
@@ -921,8 +920,6 @@
     <string name="onboarding_user_guide">請參閱使用者指南，了解如何使用 Trail Sense 的各項功能。使用者指南位於「工具」分頁中。</string>
     <string name="autofill">自動填寫</string>
     <string name="point">點</string>
-    <string name="tide_instructions">使用官方潮汐表輸入你行程期間的參考潮汐。</string>
-    <string name="tide_user_guide_recommendation">可在使用者指南中找到官方潮汐表網站。</string>
     <string name="path_slope_steep">陡峭</string>
     <string name="historic">歷史性</string>
     <string name="fast_path_rendering">快速路線渲染</string>
@@ -963,7 +960,6 @@
     <string name="fused_altimeter_force_calibration">強制校正間距</string>
     <string name="no_recorded_cell_signal_nearby">鄰近沒有已記錄的手機訊號</string>
     <string name="get_gps_signal">出走至一處抬頭望向天空一覽無遺的地方。</string>
-    <string name="disclaimer_estimated_tide_title">預計潮汐</string>
     <string name="tool_temperature_estimation_title">溫度估算</string>
     <string name="map_perspective_instructions">勾劃地圖輪廓</string>
     <string name="supermoon">超級月亮</string>

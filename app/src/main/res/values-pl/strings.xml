@@ -408,7 +408,6 @@
     <string name="import_gpx">Importuj plik GPX</string>
     <string name="importing_map">Importowanie mapy</string>
     <string name="pref_odometer_reset_daily_title">Resetuj codziennie</string>
-    <string name="calibrate_new_tide">Skalibrować do nowego przypływu\?</string>
     <string name="backtrack_battery_warning">Niewielkie odstępy czasu (poniżej 15 minut) mogą powodować nadmierne użycie baterii</string>
     <string name="battery_warning">Ostrzeżenie o nadmiernym użyciu baterii</string>
     <string name="pref_weather_show_detailed_icon_title">Pokaż kolorową ikonę powiadomienia</string>
@@ -733,7 +732,6 @@
     <string name="distance_alert">Alert odległości</string>
     <string name="distance_alert_distance_reached">Osiągnięto %s</string>
     <string name="estimated">Szacowany</string>
-    <string name="disclaimer_estimated_tide_title">Szacowany pływ</string>
     <string name="reset_distance_title">Zresetować odległość\?</string>
     <string name="save">Zapisz</string>
     <string name="saved">Zapisano</string>
@@ -943,10 +941,8 @@
     <string name="beacons">Punkty nawigacyjne</string>
     <string name="tide_diurnal">Dzienny</string>
     <string name="exported">Wyeksportowano</string>
-    <string name="tide_user_guide_recommendation">Oficjalne strony z tabelami pływów są dostępne w Podręczniku Użytkownika.</string>
     <string name="tide_semidiurnal">Półdobowy</string>
     <string name="tide_frequency_description">Liczba przypływów dziennie. Większość pływów jest półdobowa.</string>
-    <string name="tide_instructions">Użyj oficjalnej tabeli pływów, aby wprowadzić pływy referencyjne do długości podróży.</string>
     <string name="ascent">Wzniesienie</string>
     <string name="descent">Opadanie</string>
     <string name="path_slope_flat">Płaskie</string>
