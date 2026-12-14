@@ -44,7 +44,7 @@ class ToolsQuickActionBinder(
     override fun bind() {
         binding.quickActions.removeAllViews()
 
-        val selected = prefs.toolQuickActions.sorted()
+        val selected = prefs.toolQuickActions
 
         binding.quickActions.isVisible = selected.isNotEmpty()
 

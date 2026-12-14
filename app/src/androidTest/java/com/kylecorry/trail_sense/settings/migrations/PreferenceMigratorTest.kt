@@ -652,6 +652,20 @@ class PreferenceMigratorTest {
         assertFalse(prefs.contains(key))
     }
 
+    @Test
+    fun migration44To45PreservesTheDisplayedQuickActionOrder() {
+        val key = context.getString(R.string.pref_tool_quick_actions)
+        migrate(44)
+        assertFalse(prefs.contains(key))
+
+        prefs.putIntArray(key, listOf(Tools.QUICK_ACTION_WHISTLE, Tools.QUICK_ACTION_RULER))
+        migrate(44)
+        assertEquals(
+            listOf(Tools.QUICK_ACTION_RULER, Tools.QUICK_ACTION_WHISTLE),
+            UserPreferences(context).toolQuickActions
+        )
+    }
+
     private fun migrate(fromVersion: Int) {
         val migration = PreferenceMigrator.migrations.first { it.fromVersion == fromVersion }
         migration.action(context, prefs)

@@ -49,7 +49,7 @@ class MainActivityQuickActionBinder(
         binding.quickActions.removeAllViews()
         binding.recommendedQuickActions.removeAllViews()
 
-        val selected = prefs.toolQuickActions.sorted()
+        val selected = prefs.toolQuickActions
 
         val navController = fragment.findNavController()
         val tools = Tools.getTools(fragment.requireContext())

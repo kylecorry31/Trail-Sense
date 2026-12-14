@@ -1,14 +1,20 @@
 package com.kylecorry.trail_sense.tools
 
+import android.view.ViewGroup
+import androidx.core.view.children
+import androidx.test.uiautomator.By
 import com.kylecorry.trail_sense.R
+import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.click
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.clickOk
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.clickQuickAction
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.doesNotHaveText
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.hasText
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.input
+import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isNotVisible
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isVisible
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.longClick
+import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollUntil
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.string
 import com.kylecorry.trail_sense.test_utils.TestUtils.back
 import com.kylecorry.trail_sense.test_utils.TestUtils.backIfPossible
@@ -16,7 +22,10 @@ import com.kylecorry.trail_sense.test_utils.TestUtils.closeQuickActions
 import com.kylecorry.trail_sense.test_utils.TestUtils.context
 import com.kylecorry.trail_sense.test_utils.TestUtils.openQuickActions
 import com.kylecorry.trail_sense.test_utils.ToolTestBase
+import com.kylecorry.trail_sense.test_utils.views.view
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
+import org.junit.Assert.assertEquals
+import org.junit.Assume.assumeFalse
 import org.junit.Test
 
 class ToolsTabTest : ToolTestBase(0L) {
@@ -62,6 +71,65 @@ class ToolsTabTest : ToolTestBase(0L) {
         openQuickActions()
         clickQuickAction(Tools.QUICK_ACTION_WHISTLE)
         closeQuickActions()
+    }
+
+    @Test
+    fun canReorderQuickActions() {
+        assumeFalse(isStagingBuild)
+        val prefs = UserPreferences(context)
+        relaunchTool {
+            prefs.toolQuickActions = listOf(
+                Tools.QUICK_ACTION_RULER,
+                Tools.QUICK_ACTION_WHISTLE,
+                Tools.QUICK_ACTION_LOW_POWER_MODE
+            )
+        }
+
+        click(R.id.settings_btn)
+        scrollUntil {
+            click({ view(By.text(string(R.string.tools)).hasAncestor(By.clickable(true))) })
+        }
+        click(string(R.string.quick_actions), exact = true)
+        click(R.id.move_down, index = 1)
+        hasText(R.id.action, string(R.string.tool_whistle_title), index = 2)
+        click(string(R.string.tool_ruler_title), exact = true)
+        scrollUntil { click(string(R.string.backtrack), exact = true) }
+        clickOk()
+        isNotVisible(R.id.quick_action_picker)
+
+        val expected = listOf(
+            Tools.QUICK_ACTION_LOW_POWER_MODE,
+            Tools.QUICK_ACTION_WHISTLE,
+            Tools.QUICK_ACTION_BACKTRACK
+        )
+        assertEquals(expected, prefs.toolQuickActions)
+
+        click(string(R.string.quick_actions), exact = true)
+        hasText(R.id.action, string(R.string.tool_whistle_title), index = 1)
+        click(R.id.move_up, index = 1)
+        hasText(R.id.action, string(R.string.tool_whistle_title), index = 0)
+        click(string(android.R.string.cancel))
+        isNotVisible(R.id.quick_action_picker)
+        assertEquals(expected, prefs.toolQuickActions)
+        back()
+        back()
+        isVisible(R.id.tools)
+
+        assertQuickActionOrder(R.id.fragment_holder, expected)
+        openQuickActions()
+        assertQuickActionOrder(R.id.quick_actions_sheet, expected)
+        closeQuickActions()
+    }
+
+    private fun assertQuickActionOrder(containerId: Int, expected: List<Int>) {
+        scenario.onActivity { activity ->
+            val container = activity.findViewById<ViewGroup>(containerId)
+            val actions = container.findViewById<ViewGroup>(R.id.quick_actions)
+            assertEquals(
+                expected.map { "quick_action_$it" },
+                actions.children.map { it.contentDescription.toString() }.toList()
+            )
+        }
     }
 
     @Test

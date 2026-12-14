@@ -1622,6 +1622,10 @@
     <string name="communication">Communication</string>
     <string name="local_talk">Local Talk</string>
     <string name="quick_actions">Quick actions</string>
+    <string name="selected_quick_actions">Selected</string>
+    <string name="available_quick_actions">Available</string>
+    <string name="move_quick_action_up">Move %s up</string>
+    <string name="move_quick_action_down">Move %s down</string>
     <string name="pref_bottom_navigation_tools" translatable="false">pref_bottom_navigation_tools</string>
     <string name="tool_quick_action_summary">Long press bottom navigation or view on tools tab.</string>
     <string name="widget_bottom_sheet_instructions">Long press bottom navigation or use the Widgets quick action.</string>

@@ -77,25 +77,7 @@ class ToolsSettingsFragment : AndromedaPreferenceFragment() {
 
     private fun bindQuickActionPreference() {
         onClick(findPreference(getString(R.string.pref_tool_quick_action_header_key))) {
-            val potentialActions = Tools.getQuickActions(requireContext())
-                .filterNot { it.id == Tools.QUICK_ACTION_NONE }
-
-            val selected = prefs.toolQuickActions
-
-            val selectedIndices = potentialActions.mapIndexedNotNull { index, action ->
-                if (selected.contains(action.id)) index else null
-            }
-
-            Pickers.items(
-                requireContext(),
-                getString(R.string.quick_actions),
-                potentialActions.map { it.name },
-                selectedIndices
-            ) {
-                if (it != null) {
-                    prefs.toolQuickActions = it.map { potentialActions[it].id }
-                }
-            }
+            QuickActionPickerDialog().show(childFragmentManager, "quick-actions")
         }
     }
 
