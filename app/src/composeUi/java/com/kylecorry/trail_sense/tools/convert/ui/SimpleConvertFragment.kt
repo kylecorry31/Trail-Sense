@@ -21,6 +21,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldBuffer
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -53,6 +57,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.IntOffset
@@ -208,7 +213,8 @@ private fun SimpleConvertScreen(
     textColorSecondary: Color,
     onConvert: (amountText: String, fromIndex: Int, toIndex: Int) -> String
 ) {
-    var amountText by rememberSaveable { mutableStateOf("") }
+    val amountState = rememberTextFieldState()
+    val amountText = amountState.text.toString()
     var fromIndex by rememberSaveable { mutableIntStateOf(initialFromIndex) }
     var toIndex by rememberSaveable { mutableIntStateOf(initialToIndex) }
 
@@ -230,9 +236,9 @@ private fun SimpleConvertScreen(
         Spacer(modifier = Modifier.height(37.5.dp))
 
         OutlinedTextField(
-            value = amountText,
-            onValueChange = { amountText = filterSignedDecimal(it) },
-            singleLine = true,
+            state = amountState,
+            inputTransformation = SignedDecimalInputTransformation,
+            lineLimits = TextFieldLineLimits.SingleLine,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Decimal,
                 imeAction = ImeAction.None
@@ -314,13 +320,93 @@ private fun SimpleConvertScreen(
     }
 }
 
-private fun filterSignedDecimal(input: String): String {
-    val result = StringBuilder(input.length)
+internal object SignedDecimalInputTransformation : InputTransformation {
+    override fun TextFieldBuffer.transformInput() {
+        val proposed = asCharSequence()
+        if (isValidSignedDecimal(proposed)) {
+            return
+        }
+
+        val original = originalText
+        val maxPrefix = originalSelection.min.coerceAtMost(minOf(original.length, proposed.length))
+        var prefixLen = 0
+        while (
+            prefixLen < maxPrefix &&
+            original[prefixLen] == proposed[prefixLen]
+        ) {
+            prefixLen++
+        }
+
+        val minOrigEnd = originalSelection.max.coerceIn(prefixLen, original.length)
+        var origEnd = original.length
+        var newEnd = proposed.length
+        while (
+            origEnd > minOrigEnd &&
+            newEnd > prefixLen &&
+            original[origEnd - 1] == proposed[newEnd - 1]
+        ) {
+            origEnd--
+            newEnd--
+        }
+
+        val inserted = proposed.subSequence(prefixLen, newEnd)
+        val sanitized = sanitizeInsertedSignedDecimal(
+            originalText = original,
+            replaceStart = prefixLen,
+            replaceEnd = origEnd,
+            inserted = inserted
+        )
+
+        if (prefixLen == origEnd && sanitized.isEmpty()) {
+            revertAllChanges()
+            return
+        }
+
+        replace(prefixLen, newEnd, sanitized)
+        selection = TextRange(prefixLen + sanitized.length)
+        if (!isValidSignedDecimal(asCharSequence())) {
+            revertAllChanges()
+        }
+    }
+}
+
+internal fun isValidSignedDecimal(text: CharSequence): Boolean {
     var hasDot = false
-    for (ch in input) {
+    for (i in text.indices) {
+        val ch = text[i]
+        when {
+            ch in '0'..'9' -> Unit
+            ch == '-' -> if (i != 0) return false
+            ch == '.' -> {
+                if (hasDot) return false
+                hasDot = true
+            }
+            else -> return false
+        }
+    }
+    return true
+}
+
+internal fun sanitizeInsertedSignedDecimal(
+    originalText: CharSequence,
+    replaceStart: Int,
+    replaceEnd: Int,
+    inserted: CharSequence
+): String {
+    val prefix = originalText.subSequence(0, replaceStart)
+    val suffix = originalText.subSequence(replaceEnd, originalText.length)
+
+    if (suffix.isNotEmpty() && suffix[0] == '-') {
+        return ""
+    }
+
+    var hasDot = prefix.contains('.') || suffix.contains('.')
+    val result = StringBuilder(inserted.length)
+    for (i in inserted.indices) {
+        val ch = inserted[i]
         when {
             ch in '0'..'9' -> result.append(ch)
-            ch == '-' && result.isEmpty() -> result.append(ch)
+            ch == '-' && prefix.isEmpty() && result.isEmpty() -> result.append(ch)
             ch == '.' && !hasDot -> {
                 hasDot = true
                 result.append(ch)

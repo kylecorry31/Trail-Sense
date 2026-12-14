@@ -67,6 +67,12 @@ android {
             java.directories.add(uiSrcDir)
             kotlin.directories.add(uiSrcDir)
         }
+        if (enableCompose) {
+            getByName("test") {
+                java.directories.add("src/composeUiTest/java")
+                kotlin.directories.add("src/composeUiTest/java")
+            }
+        }
     }
     buildTypes {
         // ------- RELEASES -------
