@@ -351,7 +351,9 @@ class WeatherFragment : TrailSenseReactiveFragment(R.layout.activity_weather) {
     ) {
         val displayReadings =
             readings.map { it.pressureReading() }.map { it.copy(value = it.value.convertTo(pressureUnits)) }
-        if (displayReadings.isNotEmpty()) {
+        if (displayReadings.isEmpty()) {
+            chart.clear()
+        } else {
             chart.plot(displayReadings)
         }
     }

@@ -62,7 +62,6 @@ class SleepSoundMixRepo internal constructor(
         }
     }
 
-    /** Makes the mix's sounds and volumes the ones which play */
     fun load(mix: SleepSoundMix) {
         selectedId = mix.id
         WhiteNoiseService.setSelectedSounds(prefs, mix.volumes.keys.toList())
@@ -71,7 +70,6 @@ class SleepSoundMixRepo internal constructor(
         }
     }
 
-    /** Starts over with pink noise and every sound volume back at its default */
     fun loadNew() {
         selectedId = null
         WhiteNoiseService.setSelectedSounds(prefs, listOf(SleepSound.PinkNoise))

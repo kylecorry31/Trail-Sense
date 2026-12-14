@@ -26,6 +26,8 @@ import com.kylecorry.trail_sense.tools.tides.infrastructure.commands.ToggleTideS
 import com.kylecorry.trail_sense.tools.tides.infrastructure.persistence.TideSourceRepo
 import com.kylecorry.trail_sense.tools.tides.ui.mappers.TideSourceAction
 import com.kylecorry.trail_sense.tools.tides.ui.mappers.TideSourceListItemMapper
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 class TideListFragment : TrailSenseReactiveFragment(R.layout.fragment_tide_list) {
 
@@ -68,7 +70,8 @@ class TideListFragment : TrailSenseReactiveFragment(R.layout.fragment_tide_list)
             tideTypeCommand,
             refreshKey,
             setTides,
-            lifecycleHookTrigger.onResume()
+            lifecycleHookTrigger.onResume(),
+            cancelWhenRerun = true
         ) {
             val location = sensors.lastKnownLocation
             var tides = tideRepo.getTideSources().sortedWith(compareBy({ it.isEditable }, { tide ->
@@ -79,6 +82,7 @@ class TideListFragment : TrailSenseReactiveFragment(R.layout.fragment_tide_list)
             tideTypeRunner.run(tides.mapIndexed { index, tide ->
                 {
                     val type = tideTypeCommand.execute(tide.first)
+                    currentCoroutineContext().ensureActive()
                     synchronized(tideLock) {
                         tides = tides.toMutableList().also {
                             it[index] = tide.first to type

@@ -7,6 +7,7 @@ import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.shared.data.AssetInputStreamable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.hypot
 
@@ -68,6 +69,10 @@ object LandModel {
         var distanceToNext = 0f
         for (i in ring.indices step 2) {
             val next = (i + 2) % ring.size
+            // WHY: Polygons are split at the antimeridian, so the edges along it are not coast
+            if (abs(ring[i]) == 180f && ring[next] == ring[i]) {
+                continue
+            }
             val deltaLongitude = ring[next] - ring[i]
             val deltaLatitude = ring[next + 1] - ring[i + 1]
             val longitudeScale = cos(Math.toRadians(ring[i + 1].toDouble())).toFloat()

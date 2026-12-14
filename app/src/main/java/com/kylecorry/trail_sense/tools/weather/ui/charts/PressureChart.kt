@@ -122,6 +122,14 @@ class PressureChart(
         chart.invalidate()
     }
 
+    fun clear() {
+        rawLine.data = emptyList()
+        line.data = emptyList()
+        highlight.data = emptyList()
+        selectionListener?.invoke(null, null)
+        chart.configureYAxis()
+    }
+
     companion object {
         const val MIN_RANGE = 40f
     }
