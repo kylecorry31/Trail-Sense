@@ -1160,6 +1160,13 @@ def cmd_ui_hold(ctx):
     return Out({"x": x, "y": y, "ms": ctx.args.ms}, f"ok long press at [{x},{y}] for {ctx.args.ms} ms")
 
 
+def cmd_ui_dragxy(ctx):
+    a = ctx.args
+    run(ctx.target.adb("shell", "input", "swipe", str(a.x1), str(a.y1), str(a.x2), str(a.y2), str(a.ms)))
+    return Out({"from": [a.x1, a.y1], "to": [a.x2, a.y2], "ms": a.ms},
+               f"ok drag [{a.x1},{a.y1}] -> [{a.x2},{a.y2}] over {a.ms} ms")
+
+
 def cmd_ui_type(ctx):
     a = ctx.args
     return android_input(ctx, "input text", *input_flags(a), *(["--submit"] if a.submit else []), a.text, a.selector)
@@ -1437,9 +1444,9 @@ def cmd_adb(ctx):
     rest = ctx.args.rest[1:] if ctx.args.rest[:1] == ["--"] else ctx.args.rest
     if not rest:
         raise UsageError("usage: tsctl adb -- <adb args>")
-    if ctx.mutate(ctx.target.adb(*rest), check=False) is None:
+    result = ctx.mutate(ctx.target.adb(*rest), check=False)
+    if result is None:
         return Out({"dry_run": True})
-    result = run(ctx.target.adb(*rest), check=False)
     out = text(result) + result.stderr.decode(errors="replace")
     return Out({"exit_code": result.returncode, "output": out}, out.rstrip(), result.returncode)
 
@@ -1667,6 +1674,10 @@ def build_parser():
     uh.add_argument("x", type=int)
     uh.add_argument("y", type=int)
     uh.add_argument("--ms", type=positive_int, default=800)
+    ud = leaf(ui, "dragxy", cmd_ui_dragxy, UI, "drag between coordinates, e.g. a widget resize handle (last resort)")
+    for name in ("x1", "y1", "x2", "y2"):
+        ud.add_argument(name, type=int)
+    ud.add_argument("--ms", type=positive_int, default=600)
     uk = leaf(ui, "key", cmd_ui_key, UI, "press back, home, enter, volume-up, ... or a keycode")
     uk.add_argument("key")
     ush = leaf(ui, "shot", cmd_ui_shot, UI, "screenshot to PATH")

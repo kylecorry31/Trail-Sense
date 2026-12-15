@@ -71,11 +71,12 @@ class MaterialMultiSpinnerView(context: Context, attrs: AttributeSet?) :
 
     fun setSelection(positions: List<Int>, notify: Boolean = true) {
         selectedItemPositions = positions
-        if (notify) {
-            listener?.invoke(positions)
-        }
         val names = positions.mapNotNull { items.getOrNull(it) }
         edittext.setText(names.joinToString(", "))
+        if (notify) {
+            // WHY: The listener can replace the selection, so it runs after the text is set
+            listener?.invoke(positions)
+        }
     }
 
     fun setHint(hint: String) {

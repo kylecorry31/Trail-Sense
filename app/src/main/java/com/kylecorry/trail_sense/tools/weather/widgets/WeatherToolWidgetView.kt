@@ -25,20 +25,21 @@ class WeatherToolWidgetView : SimpleToolWidgetView() {
         val prefs = UserPreferences(context)
         val forecast = weather.getWeather()
         val observation = forecast.current.observation
-        val primary = forecast.periods.firstOrNull()?.primaryCondition?.condition
+        val period = forecast.periods.firstOrNull()
+        val primary = period?.primaryCondition?.condition
 
         views.setTextViewText(TITLE_TEXTVIEW, context.getString(R.string.weather))
         views.setTextViewText(
             SUBTITLE_TEXTVIEW, if (observation != null) {
                 context.getString(
                     R.string.dot_separated_pair,
-                    weatherFormatter.formatWeather(primary),
+                    weatherFormatter.formatPrimaryWeather(period),
                     formatter.formatTemperature(
                         observation.temperature.convertTo(prefs.temperatureUnits)
                     )
                 )
             } else {
-                weatherFormatter.formatWeather(primary)
+                weatherFormatter.formatPrimaryWeather(period)
             }
         )
         WidgetHelper.setIcon(

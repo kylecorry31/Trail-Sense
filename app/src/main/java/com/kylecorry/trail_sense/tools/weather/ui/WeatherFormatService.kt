@@ -11,6 +11,7 @@ import com.kylecorry.trail_sense.tools.weather.domain.forecasting.ForecastLikeli
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.ForecastPeriod
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherAlertType
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherCondition
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherForecast
 import java.time.Duration
 import java.time.Instant
 import java.time.temporal.ChronoUnit
@@ -49,6 +50,18 @@ class WeatherFormatService(private val context: Context) {
         }
     }
 
+    fun formatNoForecast(): String {
+        return context.getString(R.string.weather_no_forecast)
+    }
+
+    /**
+     * @param period null when there is no forecast
+     */
+    fun formatPrimaryWeather(period: ForecastPeriod?): String {
+        period ?: return formatNoForecast()
+        return formatWeather(period.primaryCondition?.condition)
+    }
+
     fun formatLikelihood(likelihood: ForecastLikelihood?): String {
         return when (likelihood) {
             ForecastLikelihood.SlightChance -> context.getString(R.string.weather_likelihood_slight_chance)
@@ -77,6 +90,19 @@ class WeatherFormatService(private val context: Context) {
         return "${formatWeather(forecast.condition)} $likelihoodAndArrival".trim()
     }
 
+    /**
+     * @param period null when there is no forecast
+     */
+    fun formatForecastSummary(issuedAt: Instant, period: ForecastPeriod?): String {
+        period ?: return formatNoForecast()
+        val primary = period.primaryCondition
+        val primaryText = primary?.let { formatForecastCondition(it, issuedAt, period) } ?: formatWeather(null)
+        val secondaryText = period.secondaryCondition
+            ?.takeUnless { it.condition.isSky }
+            ?.let { formatForecastCondition(it, issuedAt, period).lowercase() }
+        return listOfNotNull(primaryText, secondaryText).joinToString(", ")
+    }
+
     fun formatWeatherArrival(issuedAt: Instant, period: ForecastPeriod): String {
         val start = Duration.between(issuedAt, period.validFrom).toHours().toInt()
         val end = Duration.between(issuedAt, period.validTo).toHours().toInt()
@@ -99,6 +125,16 @@ class WeatherFormatService(private val context: Context) {
     private fun formatNearestHour(time: Instant): String {
         val hour = time.toZonedDateTime().plusMinutes(30).truncatedTo(ChronoUnit.HOURS)
         return formatter.formatTime(hour, includeSeconds = false, includeMinutes = prefs.use24HourTime)
+    }
+
+    fun formatStormAlert(forecast: WeatherForecast): String {
+        val storm = forecast.alerts.firstOrNull { it.type == WeatherAlertType.Storm }
+        val probability = storm?.probability ?: return context.getString(R.string.notification_storm_alert_text)
+        return context.getString(
+            R.string.notification_storm_alert_text_details,
+            formatter.formatPercentage(probability * 100),
+            formatTimeRange(forecast.issuedAt, storm.validFrom, storm.validTo)
+        )
     }
 
     fun formatAlert(type: WeatherAlertType): String {

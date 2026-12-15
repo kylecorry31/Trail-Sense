@@ -84,6 +84,24 @@ internal class TidePredictorTest {
         )
     }
 
+    @Test
+    fun getTidesReturnsTheEnteredTimesExactly() {
+        val entered = listOf(
+            Tide(time(10, 7, 34), true, null),
+            Tide(time(10, 13, 47), false, 0.4f),
+            Tide(time(10, 19, 58), true, 3.1f),
+        )
+        val predictor = TidePredictor(TideSource(0, entered))
+
+        val tides = predictor.getTides(LocalDate.of(2022, 1, 10))
+
+        entered.forEach { enteredTide ->
+            val tide = tides.single { it.isHigh == enteredTide.isHigh && it.time == enteredTide.time }
+            assertNotNull(tide.height)
+            enteredTide.height?.let { assertEquals(it, tide.height!!, 0.0001f) }
+        }
+    }
+
     @ParameterizedTest
     @MethodSource("predictionSources")
     fun getDailyTideDataHasPredictions(source: TideSource, harmonics: List<TidalHarmonic>, expected: Boolean) {

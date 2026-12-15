@@ -81,7 +81,7 @@ class ForecastCardView(context: Context, attrs: AttributeSet?) : MaterialCardVie
         val primary = period?.primaryCondition
         val isStale = lastReading != null && Duration.between(lastReading, Instant.now()) > maxReadingAge
         icon.setImageResource(weatherFormatter.getWeatherImage(primary?.condition))
-        condition.text = weatherFormatter.formatWeather(primary?.condition)
+        condition.text = weatherFormatter.formatPrimaryWeather(period)
         arrival.text = when {
             primary == null && (history ?: Duration.ZERO) < MINIMUM_HISTORY -> context.getString(
                 R.string.weather_not_enough_history,

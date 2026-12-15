@@ -1,5 +1,6 @@
 package com.kylecorry.trail_sense.tools.whitenoise.ui
 
+import android.content.Context
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -36,6 +37,8 @@ import java.time.Instant
 
 class FragmentToolWhiteNoise :
     TrailSenseReactiveFragment(R.layout.fragment_tool_white_noise) {
+
+    private var isStoppedToApplySleepTimer = false
 
     override fun update() {
         val whiteNoiseButtonView = useView<TileButton>(R.id.white_noise_btn)
@@ -179,12 +182,12 @@ class FragmentToolWhiteNoise :
             sleepTimerPickerView.isVisible = sleepTimerSwitchView.isChecked
 
             sleepTimerSwitchView.setOnCheckedChangeListener { _, isChecked ->
-                WhiteNoiseService.stop(context)
+                stopToApplySleepTimer(context)
                 sleepTimerPickerView.isVisible = isChecked
             }
 
             sleepTimerPickerView.setOnDurationChangeListener {
-                WhiteNoiseService.stop(context)
+                stopToApplySleepTimer(context)
             }
         }
 
@@ -234,11 +237,15 @@ class FragmentToolWhiteNoise :
         }
 
         useToolEventListener(WhiteNoiseToolRegistration.BROADCAST_PLAYBACK_FINISHED) {
-            setPlaybackJustFinished(true)
+            if (isStoppedToApplySleepTimer) {
+                isStoppedToApplySleepTimer = false
+            } else {
+                setPlaybackJustFinished(true)
+            }
         }
 
         useToolEventListener(WhiteNoiseToolRegistration.BROADCAST_PLAYBACK_STATE_CHANGED) {
-            setIsPlaying(WhiteNoiseService.isRunning)
+            setIsPlaying(isPlaybackRunning())
         }
 
         useResumeEffect {
@@ -264,6 +271,22 @@ class FragmentToolWhiteNoise :
         } else {
             mixes.getOrNull(position - 1)?.let { repo.load(it) }
         }
+    }
+
+    private fun isPlaybackRunning(): Boolean {
+        // WHY: A missed finished event must not make the next real one be ignored
+        if (WhiteNoiseService.isRunning) {
+            isStoppedToApplySleepTimer = false
+        }
+        return WhiteNoiseService.isRunning
+    }
+
+    private fun stopToApplySleepTimer(context: Context) {
+        // WHY: The timer only applies when playback starts, and the stop must not clear the timer being set
+        if (WhiteNoiseService.isRunning) {
+            isStoppedToApplySleepTimer = true
+        }
+        WhiteNoiseService.stop(context)
     }
 
     private fun restartIfPlaying() {

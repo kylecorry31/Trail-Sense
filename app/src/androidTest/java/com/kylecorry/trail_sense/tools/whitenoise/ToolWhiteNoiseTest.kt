@@ -7,6 +7,7 @@ import com.kylecorry.trail_sense.test_utils.AutomationLibrary.clickOk
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.clickQuickAction
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.hasText
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.input
+import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isChecked
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isFalse
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isNotChecked
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isNotVisible
@@ -55,6 +56,25 @@ class ToolWhiteNoiseTest : ToolTestBase(Tools.WHITE_NOISE) {
         canChangeSleepSound()
 
         sleepTimerUiClearsAfterPlaybackStops()
+    }
+
+    @Test
+    fun showsPinkNoiseWhenNoSoundIsSelected() {
+        click("Pink noise")
+        click("Pink noise")
+        clickOk()
+        hasText("Pink noise")
+    }
+
+    @Test
+    fun keepsTheSleepTimerOnWhenItIsTurnedOnWhilePlaying() {
+        click(R.id.white_noise_btn)
+        isTrue { TestUtils.isPlayingMusic() }
+
+        click(R.id.sleep_timer_switch)
+
+        isFalse { TestUtils.isPlayingMusic() }
+        isChecked(R.id.sleep_timer_switch)
     }
 
     @Test

@@ -7,15 +7,17 @@ import com.kylecorry.andromeda.notify.Notify
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.UserPreferences
-import com.kylecorry.trail_sense.shared.alerts.IDismissibleAlerter
+import com.kylecorry.trail_sense.shared.alerts.IDismissibleValueAlerter
 import com.kylecorry.trail_sense.shared.alerts.NotificationSubsystem
 import com.kylecorry.trail_sense.shared.logging.Logger
 import com.kylecorry.trail_sense.shared.navigation.NavigationUtils
 import com.kylecorry.trail_sense.tools.weather.WeatherToolRegistration
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherForecast
+import com.kylecorry.trail_sense.tools.weather.ui.WeatherFormatService
 
-class StormAlerter(private val context: Context) : IDismissibleAlerter {
+class StormAlerter(private val context: Context) : IDismissibleValueAlerter<WeatherForecast> {
 
-    override fun alert() {
+    override fun alert(value: WeatherForecast) {
         val prefs = DependencyRegistry.get<UserPreferences>()
         val useAlarm = prefs.weather.useAlarmForStormAlert
         val notificationChannel = if (useAlarm) {
@@ -27,7 +29,7 @@ class StormAlerter(private val context: Context) : IDismissibleAlerter {
             context,
             notificationChannel,
             context.getString(R.string.notification_storm_alert_title),
-            context.getString(R.string.notification_storm_alert_text),
+            WeatherFormatService(context).formatStormAlert(value),
             R.drawable.ic_alert,
             group = NOTIFICATION_GROUP_STORM,
             intent = NavigationUtils.pendingIntent(context, R.id.action_weather),

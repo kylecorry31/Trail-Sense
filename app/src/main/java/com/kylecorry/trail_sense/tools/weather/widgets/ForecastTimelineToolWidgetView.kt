@@ -32,15 +32,20 @@ class ForecastTimelineToolWidgetView : ToolWidgetView {
 
     override suspend fun getPopulatedView(context: Context, prefs: WidgetPreferences?): RemoteViews {
         val forecast = WeatherSubsystem.getInstance(context).getWeather()
+        val mostEntries = forecast.periods.maxOfOrNull { ForecastTimelinePeriodView.getEntries(it).size } ?: 1
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            return getPopulatedView(context, prefs, forecast, showConditionNames = true)
-        }
-        return RemoteViews(
-            mapOf(
-                SizeF(0f, 0f) to getPopulatedView(context, prefs, forecast, showConditionNames = false),
-                SizeF(0f, MIN_HEIGHT_FOR_CONDITION_NAMES_DP) to
-                        getPopulatedView(context, prefs, forecast, showConditionNames = true)
+            return getPopulatedView(
+                context,
+                prefs,
+                forecast,
+                ForecastTimelineEntryLayout(showConditionNames = true, mostEntries)
             )
+        }
+        val selector = ForecastTimelineLayoutSelector(mostEntries, context.resources.configuration.fontScale)
+        return RemoteViews(
+            selector.getBreakpointHeights().associate { height ->
+                SizeF(0f, height) to getPopulatedView(context, prefs, forecast, selector.getLayout(height))
+            }
         )
     }
 
@@ -48,21 +53,21 @@ class ForecastTimelineToolWidgetView : ToolWidgetView {
         context: Context,
         prefs: WidgetPreferences?,
         forecast: WeatherForecast,
-        showConditionNames: Boolean
+        layout: ForecastTimelineEntryLayout
     ): RemoteViews {
         val views = getView(context, prefs)
         views.removeAllViews(R.id.widget_forecast_periods)
         forecast.periods.forEach {
             views.addView(
                 R.id.widget_forecast_periods,
-                getPeriodView(context, forecast.issuedAt, it, showConditionNames)
+                getPeriodView(context, forecast.issuedAt, it, layout)
             )
         }
         views.setViewVisibility(
             R.id.widget_forecast_message,
             if (forecast.periods.isEmpty()) View.VISIBLE else View.GONE
         )
-        views.setTextViewText(R.id.widget_forecast_message, WeatherFormatService(context).formatWeather(null))
+        views.setTextViewText(R.id.widget_forecast_message, WeatherFormatService(context).formatNoForecast())
         views.setOnClickPendingIntent(
             R.id.widget_frame,
             NavigationUtils.toolPendingIntent(context, Tools.WEATHER)
@@ -74,15 +79,15 @@ class ForecastTimelineToolWidgetView : ToolWidgetView {
         context: Context,
         issuedAt: Instant,
         period: ForecastPeriod,
-        showConditionNames: Boolean
+        layout: ForecastTimelineEntryLayout
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_forecast_timeline_period)
         views.setTextViewText(
             R.id.widget_forecast_period_time,
             WeatherFormatService(context).formatPeriodTime(issuedAt, period)
         )
-        ForecastTimelinePeriodView.getEntries(period).forEach {
-            views.addView(R.id.widget_forecast_period_entries, getEntryView(context, it, showConditionNames))
+        ForecastTimelinePeriodView.getEntries(period).take(layout.entriesPerPeriod).forEach {
+            views.addView(R.id.widget_forecast_period_entries, getEntryView(context, it, layout.showConditionNames))
         }
         return views
     }
@@ -118,6 +123,5 @@ class ForecastTimelineToolWidgetView : ToolWidgetView {
 
     private companion object {
         const val ICON_SIZE_DP = 18f
-        const val MIN_HEIGHT_FOR_CONDITION_NAMES_DP = 100f
     }
 }

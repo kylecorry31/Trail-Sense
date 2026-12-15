@@ -21,14 +21,15 @@ class DailyWeatherAlerter(
 
     private val weatherFormatter = WeatherFormatService(context)
     override fun alert(value: WeatherForecast) {
-        val today = value.periods.firstOrNull()?.primaryCondition
-        val forecast = if (prefs.dailyWeatherIsForTonight) {
-            value.periods.lastOrNull()?.primaryCondition ?: today
+        val today = value.periods.firstOrNull()
+        val period = if (prefs.dailyWeatherIsForTonight) {
+            value.periods.lastOrNull()?.takeIf { it.primaryCondition != null } ?: today
         } else {
             today
         }
+        val forecast = period?.primaryCondition
         val icon = weatherFormatter.getWeatherImage(forecast?.condition)
-        val name = weatherFormatter.formatWeather(forecast?.condition)
+        val name = weatherFormatter.formatPrimaryWeather(period)
         val likelihood = weatherFormatter.formatLikelihood(forecast?.likelihood).lowercase()
         val condition = if (likelihood.isEmpty()) name else "$name $likelihood"
 

@@ -127,6 +127,8 @@
     <string name="alerts">Alerts</string>
     <string name="storm_alerts">Storm alerts</string>
     <string name="notification_storm_alert_text">A storm might be approaching</string>
+    <!--%1$s is the chance of the storm, ex. 20%. %2$s is when it may arrive, ex. Now – 10 PM.-->
+    <string name="notification_storm_alert_text_details">A storm might be approaching (%1$s chance, %2$s)</string>
     <string name="notification_storm_alert_title">Storm alert</string>
     <string name="notification_monitoring_weather">Monitoring weather in the background</string>
     <string name="precise_temp_f_format">%s °F</string>
@@ -136,6 +138,7 @@
     <string name="no_data">No data</string>
     <!--Weather Tab - Forecasts-->
     <string name="weather_no_change">No change</string>
+    <string name="weather_no_forecast">No forecast</string>
     <string name="weather_storm">Storm</string>
     <!--Astronomy Tab-->
     <string name="sun_does_not_set">does not set</string>

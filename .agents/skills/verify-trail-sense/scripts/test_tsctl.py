@@ -138,6 +138,42 @@ class CommandStructureTest(unittest.TestCase):
                 shard(bad)
 
 
+class AdbCommandTest(unittest.TestCase):
+    def test_runs_the_command_exactly_once_and_reports_its_output(self):
+        calls = []
+
+        def fake_run(cmd, **kwargs):
+            calls.append(cmd)
+            return type("Result", (), {"returncode": 0, "stdout": b"out\n", "stderr": b""})()
+
+        ctx = cli.Ctx(args=argparse.Namespace(rest=["--", "shell", "echo", "x"]), target=cli.Target("emulator-5554"))
+        original = cli.run
+        cli.run = fake_run
+        try:
+            out = cli.cmd_adb(ctx)
+        finally:
+            cli.run = original
+
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0][-3:], ["shell", "echo", "x"])
+        self.assertEqual(out.data["output"], "out\n")
+
+    def test_dry_run_runs_nothing(self):
+        def fake_run(cmd, **kwargs):
+            raise AssertionError("ran during a dry run")
+
+        ctx = cli.Ctx(args=argparse.Namespace(rest=["--", "shell", "echo", "x"]), target=cli.Target("emulator-5554"),
+                      dry_run=True)
+        original = cli.run
+        cli.run = fake_run
+        try:
+            out = cli.cmd_adb(ctx)
+        finally:
+            cli.run = original
+
+        self.assertEqual(out.data, {"dry_run": True})
+
+
 class PrefsTest(unittest.TestCase):
     xml = (b"<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>"
            b"<boolean name=\"use_24_hour\" value=\"false\" /><string name=\"distance_units\">meters</string>"

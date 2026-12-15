@@ -42,7 +42,7 @@ class ToolWeatherTest : ToolTestBase(Tools.WEATHER) {
         }
 
         hasText(R.id.forecast_condition) {
-            it == string(R.string.weather_no_change) ||
+            it == string(R.string.weather_no_forecast) ||
                     it == string(R.string.weather_cloudy) ||
                     it == string(R.string.weather_clear)
         }
@@ -196,7 +196,7 @@ class ToolWeatherTest : ToolTestBase(Tools.WEATHER) {
             interval = Duration.ofMinutes(1)
         )
 
-        hasText(R.id.forecast_condition, string(R.string.weather_no_change))
+        hasText(R.id.forecast_condition, string(R.string.weather_no_forecast))
         doesNotHaveText(string(R.string.weather_storm), waitForTime = 0)
     }
 

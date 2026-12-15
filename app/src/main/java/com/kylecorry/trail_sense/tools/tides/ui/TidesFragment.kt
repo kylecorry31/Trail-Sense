@@ -31,6 +31,7 @@ import com.kylecorry.trail_sense.tools.tides.infrastructure.TidePreferences
 import com.kylecorry.trail_sense.tools.tides.infrastructure.commands.CurrentTideCommand
 import com.kylecorry.trail_sense.tools.tides.infrastructure.commands.DailyTideCommand
 import com.kylecorry.trail_sense.tools.tides.infrastructure.commands.LoadTideSourceCommand
+import com.kylecorry.trail_sense.tools.tides.ui.mappers.TideListEntry
 import com.kylecorry.trail_sense.tools.tides.ui.mappers.TideListItemMapper
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -47,19 +48,16 @@ class TidesFragment : TrailSenseReactiveFragment(R.layout.fragment_tool_tide, IN
         tideList: AndromedaListView
     ) {
         if (source?.usesHarmonics == true) {
-            tideList.setItems(tides, mapper)
+            tideList.setItems(tides.map { TideListEntry(it, isEstimated = true) }, mapper)
             return
         }
 
-        val updatedTides = tides.map {
-            val matchingTide = source?.tides?.firstOrNull { t ->
-                Duration.between(t.time, it.time).abs() < Duration.ofMinutes(2)
-            }
-
-            it.copy(height = matchingTide?.height)
+        val entries = tides.map {
+            val enteredTide = source?.tides?.firstOrNull { entered -> entered.time.toInstant() == it.time.toInstant() }
+            TideListEntry(it.copy(height = enteredTide?.height), isEstimated = enteredTide == null)
         }
 
-        tideList.setItems(updatedTides, mapper)
+        tideList.setItems(entries, mapper)
     }
 
     override fun update() {
@@ -128,7 +126,7 @@ class TidesFragment : TrailSenseReactiveFragment(R.layout.fragment_tool_tide, IN
         }
         val hasPredictions = daily?.hasPredictions != false
         val mapper = useMemo(context, source) {
-            TideListItemMapper(context) { source?.usesHarmonics == true }
+            TideListItemMapper(context)
         }
 
         useBackgroundEffect(

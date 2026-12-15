@@ -31,6 +31,7 @@ class TidePredictor(
 
     private val maxSearchIterations = 10
     private val filterPadding = Duration.ofHours(12)
+    private val enteredTideSnapWindow = Duration.ofMinutes(10)
     private val calculator = TideWaterLevelCalculatorFactory().create(source, harmonics)
     private val hasPredictions = !source.usesHarmonics || harmonics.isNotEmpty()
 
@@ -49,9 +50,17 @@ class TidePredictor(
                 )
             )
         } else {
-            Oceanography.getTides(calculator, start, end, extremaFinder)
+            Oceanography.getTides(calculator, start, end, extremaFinder).map(::snapToEnteredTide)
         }
         return tides.filter { it.time.toLocalDate() == date }
+    }
+
+    private fun snapToEnteredTide(found: Tide): Tide {
+        // WHY: The extrema search stops within a few minutes of the peak, so entered tide times need to be restored
+        val entered = source.tides.firstOrNull {
+            it.isHigh == found.isHigh && Duration.between(it.time, found.time).abs() <= enteredTideSnapWindow
+        } ?: return found
+        return entered.copy(height = entered.height ?: found.height)
     }
 
     fun getWaterLevel(time: ZonedDateTime): Float {

@@ -37,22 +37,9 @@ class CurrentWeatherAlerter(
         val lastPressure = value.current.observation?.pressureReading()?.value?.convertTo(pressureUnits)
         val lastTemperature = value.current.observation?.temperature?.convertTo(temperatureUnits)
         val icon = weatherFormatter.getWeatherImage(primary?.condition)
-        val weather = weatherFormatter.formatWeather(primary?.condition)
-        val arrival = period?.let {
-            weatherFormatter.formatLikelihoodAndArrival(primary?.likelihood, value.issuedAt, it).lowercase()
-        }.orEmpty()
-        val secondary = period?.secondaryCondition
-            ?.takeUnless { it.condition.isSky }
-            ?.let { weatherFormatter.formatForecastCondition(it, value.issuedAt, period).lowercase() }
 
         val descriptionStringBuilder = StringBuilder()
-        descriptionStringBuilder.append(weather)
-
-        if (secondary != null) {
-            descriptionStringBuilder.append(", $secondary")
-        } else if (arrival.isNotEmpty()) {
-            descriptionStringBuilder.append(" $arrival")
-        }
+        descriptionStringBuilder.append(weatherFormatter.formatForecastSummary(value.issuedAt, period))
 
         if (prefs.shouldShowTemperatureInNotification && lastTemperature != null) {
             descriptionStringBuilder.append(" ${context.getString(R.string.dot)} ")

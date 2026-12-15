@@ -2,7 +2,7 @@ package com.kylecorry.trail_sense.tools.weather.infrastructure.commands
 
 import com.kylecorry.sol.science.meteorology.PressureCharacteristic
 import com.kylecorry.sol.science.meteorology.PressureTendency
-import com.kylecorry.trail_sense.shared.alerts.IDismissibleAlerter
+import com.kylecorry.trail_sense.shared.alerts.IDismissibleValueAlerter
 import com.kylecorry.trail_sense.shared.preferences.Flag
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.CurrentConditions
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherForecast
@@ -23,7 +23,7 @@ internal class StormAlertCommandTest {
     private lateinit var command: StormAlertCommand
     private lateinit var flag: Flag
     private lateinit var prefs: IWeatherPreferences
-    private lateinit var alerter: IDismissibleAlerter
+    private lateinit var alerter: IDismissibleValueAlerter<WeatherForecast>
 
     @BeforeEach
     fun setup() {
@@ -42,7 +42,7 @@ internal class StormAlertCommandTest {
     fun doesNotAlertIfNoStorm() {
         command.execute(weather(false))
         verify(flag, times(1)).set(false)
-        verify(alerter, never()).alert()
+        verify(alerter, never()).alert(any())
         verify(alerter, times(1)).dismiss()
     }
 
@@ -51,7 +51,7 @@ internal class StormAlertCommandTest {
         whenever(flag.get()).thenReturn(true)
         command.execute(weather(true))
         verify(flag, never()).set(any())
-        verify(alerter, never()).alert()
+        verify(alerter, never()).alert(any())
         verify(alerter, never()).dismiss()
     }
 
@@ -60,7 +60,7 @@ internal class StormAlertCommandTest {
         whenever(prefs.sendStormAlerts).thenReturn(false)
         command.execute(weather(true))
         verify(flag, never()).set(any())
-        verify(alerter, never()).alert()
+        verify(alerter, never()).alert(any())
         verify(alerter, never()).dismiss()
     }
 
@@ -69,15 +69,16 @@ internal class StormAlertCommandTest {
         whenever(prefs.shouldMonitorWeather).thenReturn(false)
         command.execute(weather(true))
         verify(flag, never()).set(any())
-        verify(alerter, never()).alert()
+        verify(alerter, never()).alert(any())
         verify(alerter, never()).dismiss()
     }
 
     @Test
     fun alertsIfStorm() {
-        command.execute(weather(true))
+        val forecast = weather(true)
+        command.execute(forecast)
         verify(flag, times(1)).set(true)
-        verify(alerter, times(1)).alert()
+        verify(alerter, times(1)).alert(forecast)
         verify(alerter, never()).dismiss()
     }
 
