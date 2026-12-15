@@ -1645,7 +1645,7 @@
     <string name="redo">Opnieuw doen</string>
     <string name="path_edit_hint">Tik om een punt te maken. Veeg een punt om te verplaatsen. Houd ingedrukt om te selecteren.</string>
     <string name="path_edit_hint_selected">Tik om een punt te maken na de geselecteerde. Veeg om te verplaatsen. Houd ingedrukt om te deselecteren.</string>
-    <string name="navigation_elevation_format">(Ele. %s)</string>
+    <string name="navigation_elevation_format">(Hgt. %s)</string>
     <string name="navigation_remaining">Resterend</string>
     <string name="navigation_traveled">Gereisd</string>
     <string name="navigation_remaining_gain">Resterende stijging</string>
@@ -1722,4 +1722,9 @@
     <string name="sleep_mix_thunderstorm">Onweersbui</string>
     <string name="sleep_mix_campsite">Kampeerterrein</string>
     <string name="sleep_mix_summer_night">Zomernacht</string>
+    <string name="updating_location">Locatie bijwerken</string>
+    <string name="selected_quick_actions">Geselecteerd</string>
+    <string name="available_quick_actions">Beschikbaar</string>
+    <string name="move_quick_action_up">%s omhoog verplaatsen</string>
+    <string name="move_quick_action_down">%s omlaag verplaatsen</string>
 </resources>
