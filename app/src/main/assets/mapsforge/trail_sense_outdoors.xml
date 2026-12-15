@@ -77,7 +77,7 @@
     <!-- Buildings -->
     <rule e="way" k="building" v="*" zoom-min="16">
         <area fill="#B8B8B0" />
-        <line stroke="#22000000" stroke-width="0.1" />
+        <line stroke="#22000000" stroke-width="0.15" />
     </rule>
 
     <!-- Wetlands -->
@@ -94,21 +94,105 @@
 
     <rule e="way" k="natural|landuse" v="water|basin|reservoir" zoom-min="0">
         <area fill="#AAD3DF" />
-        <line stroke="#4E8CA8" stroke-width="0.3" />
+        <line stroke="#4E8CA8" stroke-width="0.4" />
     </rule>
 
-    <rule e="way" k="waterway" v="river|riverbank" zoom-min="8">
-        <line stroke="#4E8CA8" stroke-width="1.0" />
+    <rule e="way" k="waterway" v="river|riverbank" zoom-min="8" zoom-max="12">
+        <line stroke="#4E8CA8" stroke-width="1.6" />
+    </rule>
+
+    <rule e="way" k="waterway" v="river|riverbank" zoom-min="13" zoom-max="13">
+        <line stroke="#4E8CA8" stroke-width="1.33" />
+    </rule>
+
+    <rule e="way" k="waterway" v="river|riverbank" zoom-min="14" zoom-max="14">
+        <line stroke="#4E8CA8" stroke-width="1.11" />
+    </rule>
+
+    <rule e="way" k="waterway" v="river|riverbank" zoom-min="15" zoom-max="15">
+        <line stroke="#4E8CA8" stroke-width="0.93" />
+    </rule>
+
+    <rule e="way" k="waterway" v="river|riverbank" zoom-min="16" zoom-max="16">
+        <line stroke="#4E8CA8" stroke-width="0.77" />
+    </rule>
+
+    <rule e="way" k="waterway" v="river|riverbank" zoom-min="17" zoom-max="17">
+        <line stroke="#4E8CA8" stroke-width="0.64" />
+    </rule>
+
+    <rule e="way" k="waterway" v="river|riverbank" zoom-min="18">
+        <line stroke="#4E8CA8" stroke-width="0.54" />
     </rule>
 
     <!-- Minor bodies of water -->
-    <rule e="way" k="waterway" v="canal|drain|stream" zoom-min="10">
-        <line stroke="#4E8CA8" stroke-width="0.5" />
+    <rule e="way" k="waterway" v="canal|drain|stream" zoom-min="10" zoom-max="12">
+        <rule e="way" k="intermittent" v="~|no">
+            <line stroke="#4E8CA8" stroke-width="1.25" />
+        </rule>
+        <rule e="way" k="intermittent" v="wwi_yes|yes">
+            <line stroke="#4E8CA8" stroke-width="1.25" stroke-dasharray="6.25,3.75" stroke-linecap="butt" scale="all" />
+        </rule>
+    </rule>
+
+    <rule e="way" k="waterway" v="canal|drain|stream" zoom-min="13" zoom-max="13">
+        <rule e="way" k="intermittent" v="~|no">
+            <line stroke="#4E8CA8" stroke-width="0.93" />
+        </rule>
+        <rule e="way" k="intermittent" v="wwi_yes|yes">
+            <line stroke="#4E8CA8" stroke-width="0.93" stroke-dasharray="4.65,2.79" stroke-linecap="butt" scale="all" />
+        </rule>
+    </rule>
+
+    <rule e="way" k="waterway" v="canal|drain|stream" zoom-min="14" zoom-max="14">
+        <rule e="way" k="intermittent" v="~|no">
+            <line stroke="#4E8CA8" stroke-width="0.7" />
+        </rule>
+        <rule e="way" k="intermittent" v="wwi_yes|yes">
+            <line stroke="#4E8CA8" stroke-width="0.7" stroke-dasharray="3.5,2.1" stroke-linecap="butt" scale="all" />
+        </rule>
+    </rule>
+
+    <rule e="way" k="waterway" v="canal|drain|stream" zoom-min="15" zoom-max="15">
+        <rule e="way" k="intermittent" v="~|no">
+            <line stroke="#4E8CA8" stroke-width="0.52" />
+        </rule>
+        <rule e="way" k="intermittent" v="wwi_yes|yes">
+            <line stroke="#4E8CA8" stroke-width="0.52" stroke-dasharray="2.6,1.56" stroke-linecap="butt" scale="all" />
+        </rule>
+    </rule>
+
+    <rule e="way" k="waterway" v="canal|drain|stream" zoom-min="16" zoom-max="16">
+        <rule e="way" k="intermittent" v="~|no">
+            <line stroke="#4E8CA8" stroke-width="0.39" />
+        </rule>
+        <rule e="way" k="intermittent" v="wwi_yes|yes">
+            <line stroke="#4E8CA8" stroke-width="0.39" stroke-dasharray="1.95,1.17" stroke-linecap="butt" scale="all" />
+        </rule>
+    </rule>
+
+    <rule e="way" k="waterway" v="canal|drain|stream" zoom-min="17" zoom-max="17">
+        <rule e="way" k="intermittent" v="~|no">
+            <line stroke="#4E8CA8" stroke-width="0.29" />
+        </rule>
+        <rule e="way" k="intermittent" v="wwi_yes|yes">
+            <line stroke="#4E8CA8" stroke-width="0.29" stroke-dasharray="1.45,0.87" stroke-linecap="butt" scale="all" />
+        </rule>
+    </rule>
+
+    <rule e="way" k="waterway" v="canal|drain|stream" zoom-min="18">
+        <rule e="way" k="intermittent" v="~|no">
+            <line stroke="#4E8CA8" stroke-width="0.22" />
+        </rule>
+        <rule e="way" k="intermittent" v="wwi_yes|yes">
+            <line stroke="#4E8CA8" stroke-width="0.22" stroke-dasharray="1.1,0.66" stroke-linecap="butt" scale="all" />
+        </rule>
     </rule>
 
     <!-- Perennial Ice/Snow -->
     <rule e="way" k="natural" v="glacier" zoom-min="8">
-        <area fill="#F5F4F2" />
+        <area fill="#FFFFFF" />
+        <line stroke="#9DB7C7" stroke-width="0.3" />
     </rule>
 
     <!-- Administrative boundaries -->
@@ -120,7 +204,7 @@
                     stroke="#8D618B"
                     stroke-dasharray="8,2,2,2"
                     stroke-linecap="butt"
-                    stroke-width="1.5"
+                    stroke-width="1.7"
                     scale="all"
                 />
             </rule>
@@ -131,7 +215,7 @@
                     stroke="#8D618B"
                     stroke-dasharray="6,4"
                     stroke-linecap="butt"
-                    stroke-width="1.0"
+                    stroke-width="1.2"
                     scale="all"
                 />
             </rule>
@@ -144,44 +228,372 @@
         e="way"
         k="boundary|leisure"
         v="protected_area|national_park|nature_reserve"
-        zoom-min="10"
+        zoom-min="10" zoom-max="11"
     >
         <rule e="way" k="access" v="~|yes|public|permissive|designated">
-            <line dy="1.0" stroke="#4475A35B" stroke-width="2.0" />
+            <line dy="1.0" stroke="#2475A35B" stroke-width="2.0" />
             <line stroke="#47742C" stroke-width="0.5" />
+        </rule>
+    </rule>
+
+    <rule
+        e="way"
+        k="boundary|leisure"
+        v="protected_area|national_park|nature_reserve"
+        zoom-min="12" zoom-max="12"
+    >
+        <rule e="way" k="access" v="~|yes|public|permissive|designated">
+            <line dy="2.0" stroke="#1875A35B" stroke-width="2.0" />
+            <line dy="0.9" stroke="#3075A35B" stroke-width="2.0" />
+            <line
+                dy="1.0"
+                stroke="#47742C"
+                stroke-width="1.6"
+                stroke-dasharray="0.5,3.5"
+                stroke-linecap="butt"
+                scale="all"
+            />
+            <line stroke="#47742C" stroke-width="0.8" />
+        </rule>
+    </rule>
+
+    <rule
+        e="way"
+        k="boundary|leisure"
+        v="protected_area|national_park|nature_reserve"
+        zoom-min="13" zoom-max="13"
+    >
+        <rule e="way" k="access" v="~|yes|public|permissive|designated">
+            <line dy="2.39" stroke="#1875A35B" stroke-width="1.94" />
+            <line dy="0.97" stroke="#3075A35B" stroke-width="1.94" />
+            <line
+                dy="1.05"
+                stroke="#47742C"
+                stroke-width="1.94"
+                stroke-dasharray="0.52,2.99"
+                stroke-linecap="butt"
+                scale="all"
+            />
+            <line stroke="#47742C" stroke-width="0.9" />
+        </rule>
+    </rule>
+
+    <rule
+        e="way"
+        k="boundary|leisure"
+        v="protected_area|national_park|nature_reserve"
+        zoom-min="14" zoom-max="14"
+    >
+        <rule e="way" k="access" v="~|yes|public|permissive|designated">
+            <line dy="1.78" stroke="#1875A35B" stroke-width="1.45" />
+            <line dy="0.72" stroke="#3075A35B" stroke-width="1.45" />
+            <line
+                dy="0.78"
+                stroke="#47742C"
+                stroke-width="1.45"
+                stroke-dasharray="0.39,2.23"
+                stroke-linecap="butt"
+                scale="all"
+            />
+            <line stroke="#47742C" stroke-width="0.67" />
+        </rule>
+    </rule>
+
+    <rule
+        e="way"
+        k="boundary|leisure"
+        v="protected_area|national_park|nature_reserve"
+        zoom-min="15" zoom-max="15"
+    >
+        <rule e="way" k="access" v="~|yes|public|permissive|designated">
+            <line dy="1.33" stroke="#1875A35B" stroke-width="1.08" />
+            <line dy="0.54" stroke="#3075A35B" stroke-width="1.08" />
+            <line
+                dy="0.58"
+                stroke="#47742C"
+                stroke-width="1.08"
+                stroke-dasharray="0.29,1.67"
+                stroke-linecap="butt"
+                scale="all"
+            />
+            <line stroke="#47742C" stroke-width="0.5" />
+        </rule>
+    </rule>
+
+    <rule
+        e="way"
+        k="boundary|leisure"
+        v="protected_area|national_park|nature_reserve"
+        zoom-min="16" zoom-max="16"
+    >
+        <rule e="way" k="access" v="~|yes|public|permissive|designated">
+            <line dy="0.99" stroke="#1875A35B" stroke-width="0.81" />
+            <line dy="0.4" stroke="#3075A35B" stroke-width="0.81" />
+            <line
+                dy="0.44"
+                stroke="#47742C"
+                stroke-width="0.81"
+                stroke-dasharray="0.22,1.24"
+                stroke-linecap="butt"
+                scale="all"
+            />
+            <line stroke="#47742C" stroke-width="0.37" />
+        </rule>
+    </rule>
+
+    <rule
+        e="way"
+        k="boundary|leisure"
+        v="protected_area|national_park|nature_reserve"
+        zoom-min="17" zoom-max="17"
+    >
+        <rule e="way" k="access" v="~|yes|public|permissive|designated">
+            <line dy="0.74" stroke="#1875A35B" stroke-width="0.6" />
+            <line dy="0.3" stroke="#3075A35B" stroke-width="0.6" />
+            <line
+                dy="0.32"
+                stroke="#47742C"
+                stroke-width="0.6"
+                stroke-dasharray="0.16,0.93"
+                stroke-linecap="butt"
+                scale="all"
+            />
+            <line stroke="#47742C" stroke-width="0.28" />
+        </rule>
+    </rule>
+
+    <rule
+        e="way"
+        k="boundary|leisure"
+        v="protected_area|national_park|nature_reserve"
+        zoom-min="18"
+    >
+        <rule e="way" k="access" v="~|yes|public|permissive|designated">
+            <line dy="0.55" stroke="#1875A35B" stroke-width="0.45" />
+            <line dy="0.23" stroke="#3075A35B" stroke-width="0.45" />
+            <line
+                dy="0.24"
+                stroke="#47742C"
+                stroke-width="0.45"
+                stroke-dasharray="0.12,0.69"
+                stroke-linecap="butt"
+                scale="all"
+            />
+            <line stroke="#47742C" stroke-width="0.21" />
         </rule>
     </rule>
 
     <!-- Water control features -->
     <rule e="way" k="waterway" v="dam" zoom-min="14">
-        <line stroke="#8E8E87" stroke-width="1" />
+        <line stroke="#8E8E87" stroke-width="1.2" />
         <line
             stroke="#C8C0B0"
             stroke-dasharray="10,1"
             stroke-linecap="butt"
-            stroke-width="1"
+            stroke-width="1.2"
         />
         <rule closed="yes" e="any" k="*" v="*">
             <area fill="#C8C0B0" />
         </rule>
     </rule>
 
+    <!-- Cliffs: ticks point down the drop -->
+    <rule
+        e="way" k="natural" v="cliff"
+        zoom-min="13" zoom-max="13"
+    >
+        <line
+            stroke="#4A3C30"
+            stroke-width="0.75"
+            stroke-linecap="butt"
+        />
+        <line
+            stroke="#4A3C30"
+            stroke-width="1.87"
+            stroke-dasharray="0.51,1.49"
+            stroke-linecap="butt"
+            dy="0.93"
+            scale="all"
+        />
+    </rule>
+
+    <rule
+        e="way" k="natural" v="cliff"
+        zoom-min="14" zoom-max="14"
+    >
+        <line
+            stroke="#4A3C30"
+            stroke-width="0.56"
+            stroke-linecap="butt"
+        />
+        <line
+            stroke="#4A3C30"
+            stroke-width="1.39"
+            stroke-dasharray="0.38,1.12"
+            stroke-linecap="butt"
+            dy="0.7"
+            scale="all"
+        />
+    </rule>
+
+    <rule
+        e="way" k="natural" v="cliff"
+        zoom-min="15" zoom-max="15"
+    >
+        <line
+            stroke="#4A3C30"
+            stroke-width="0.42"
+            stroke-linecap="butt"
+        />
+        <line
+            stroke="#4A3C30"
+            stroke-width="1.04"
+            stroke-dasharray="0.29,0.83"
+            stroke-linecap="butt"
+            dy="0.52"
+            scale="all"
+        />
+    </rule>
+
+    <rule
+        e="way" k="natural" v="cliff"
+        zoom-min="16" zoom-max="16"
+    >
+        <line
+            stroke="#4A3C30"
+            stroke-width="0.31"
+            stroke-linecap="butt"
+        />
+        <line
+            stroke="#4A3C30"
+            stroke-width="0.78"
+            stroke-dasharray="0.21,0.62"
+            stroke-linecap="butt"
+            dy="0.39"
+            scale="all"
+        />
+    </rule>
+
+    <rule
+        e="way" k="natural" v="cliff"
+        zoom-min="17" zoom-max="17"
+    >
+        <line
+            stroke="#4A3C30"
+            stroke-width="0.23"
+            stroke-linecap="butt"
+        />
+        <line
+            stroke="#4A3C30"
+            stroke-width="0.58"
+            stroke-dasharray="0.16,0.46"
+            stroke-linecap="butt"
+            dy="0.29"
+            scale="all"
+        />
+    </rule>
+
+    <rule
+        e="way" k="natural" v="cliff"
+        zoom-min="18"
+    >
+        <line
+            stroke="#4A3C30"
+            stroke-width="0.17"
+            stroke-linecap="butt"
+        />
+        <line
+            stroke="#4A3C30"
+            stroke-width="0.43"
+            stroke-dasharray="0.12,0.35"
+            stroke-linecap="butt"
+            dy="0.22"
+            scale="all"
+        />
+    </rule>
+
     <!-- ================ WAY -> HIGHWAY ================ -->
 
     <!-- Access roads -->
     <rule e="way" k="highway" v="service|services" zoom-min="15">
-        <line stroke="#AAA8A0" stroke-width="0.5" />
-        <line stroke="#D4D0C4" stroke-width="0.3" />
+        <line stroke="#AAA8A0" stroke-width="0.7" />
+        <line stroke="#D4D0C4" stroke-width="0.5" />
     </rule>
 
     <!-- Backcountry tracks -->
-    <rule e="way" k="highway" v="byway|track" zoom-min="12">
-        <line stroke="#8E6A3F" stroke-width="1.1" />
-        <line stroke="#D6C595" stroke-width="0.8" />
+    <rule e="way" k="highway" v="byway|track" zoom-min="12" zoom-max="12">
+        <line stroke="#8E6A3F" stroke-width="2.12" />
+        <line stroke="#D6C595" stroke-width="1.5" />
         <line
             stroke="#8E6A3F"
-            stroke-width="0.45"
-            stroke-dasharray="3,2"
+            stroke-width="0.5"
+            stroke-dasharray="3.75,2.5"
+            scale="all"
+        />
+    </rule>
+
+    <rule e="way" k="highway" v="byway|track" zoom-min="13" zoom-max="13">
+        <line stroke="#8E6A3F" stroke-width="1.59" />
+        <line stroke="#D6C595" stroke-width="1.12" />
+        <line
+            stroke="#8E6A3F"
+            stroke-width="0.37"
+            stroke-dasharray="2.8,1.87"
+            scale="all"
+        />
+    </rule>
+
+    <rule e="way" k="highway" v="byway|track" zoom-min="14" zoom-max="14">
+        <line stroke="#8E6A3F" stroke-width="1.18" />
+        <line stroke="#D6C595" stroke-width="0.84" />
+        <line
+            stroke="#8E6A3F"
+            stroke-width="0.28"
+            stroke-dasharray="2.09,1.39"
+            scale="all"
+        />
+    </rule>
+
+    <rule e="way" k="highway" v="byway|track" zoom-min="15" zoom-max="15">
+        <line stroke="#8E6A3F" stroke-width="0.88" />
+        <line stroke="#D6C595" stroke-width="0.62" />
+        <line
+            stroke="#8E6A3F"
+            stroke-width="0.21"
+            stroke-dasharray="1.56,1.04"
+            scale="all"
+        />
+    </rule>
+
+    <rule e="way" k="highway" v="byway|track" zoom-min="16" zoom-max="16">
+        <line stroke="#8E6A3F" stroke-width="0.66" />
+        <line stroke="#D6C595" stroke-width="0.47" />
+        <line
+            stroke="#8E6A3F"
+            stroke-width="0.16"
+            stroke-dasharray="1.17,0.78"
+            scale="all"
+        />
+    </rule>
+
+    <rule e="way" k="highway" v="byway|track" zoom-min="17" zoom-max="17">
+        <line stroke="#8E6A3F" stroke-width="0.49" />
+        <line stroke="#D6C595" stroke-width="0.35" />
+        <line
+            stroke="#8E6A3F"
+            stroke-width="0.12"
+            stroke-dasharray="0.87,0.58"
+            scale="all"
+        />
+    </rule>
+
+    <rule e="way" k="highway" v="byway|track" zoom-min="18">
+        <line stroke="#8E6A3F" stroke-width="0.37" />
+        <line stroke="#D6C595" stroke-width="0.26" />
+        <line
+            stroke="#8E6A3F"
+            stroke-width="0.09"
+            stroke-dasharray="0.65,0.43"
             scale="all"
         />
     </rule>
@@ -193,24 +605,24 @@
         v="residential|road|unclassified|living_street|pedestrian"
         zoom-min="12"
     >
-        <line stroke="#AAA8A0" stroke-width="0.9" />
-        <line stroke="#D4D0C4" stroke-width="0.7" />
+        <line stroke="#AAA8A0" stroke-width="1.1" />
+        <line stroke="#D4D0C4" stroke-width="0.8" />
     </rule>
 
     <rule e="way" k="highway" v="tertiary|tertiary_link" zoom-min="11">
-        <line stroke="#8E8E87" stroke-width="1.2" />
-        <line stroke="#C9C4B8" stroke-width="1.0" />
+        <line stroke="#8E8E87" stroke-width="1.3" />
+        <line stroke="#C9C4B8" stroke-width="0.95" />
     </rule>
 
     <!-- Major roads -->
     <rule e="way" k="highway" v="secondary|secondary_link" zoom-min="11">
-        <line stroke="#7C7C75" stroke-width="1.4" />
-        <line stroke="#B9B4A8" stroke-width="1.2" />
+        <line stroke="#7C7C75" stroke-width="1.5" />
+        <line stroke="#B9B4A8" stroke-width="1.1" />
     </rule>
 
     <rule e="way" k="highway" v="primary|primary_link" zoom-min="11">
-        <line stroke="#7C7C75" stroke-width="1.6" />
-        <line stroke="#B9B4A8" stroke-width="1.4" />
+        <line stroke="#7C7C75" stroke-width="1.7" />
+        <line stroke="#B9B4A8" stroke-width="1.3" />
     </rule>
 
     <rule
@@ -219,33 +631,430 @@
         v="trunk|trunk_link|motorway|motorway_link"
         zoom-min="10"
     >
-        <line stroke="#74746E" stroke-width="2.0" />
-        <line stroke="#AAA69C" stroke-width="1.8" />
+        <line stroke="#74746E" stroke-width="2.1" />
+        <line stroke="#AAA69C" stroke-width="1.6" />
     </rule>
 
     <!-- Bike paths -->
-    <rule e="way" k="highway" v="cycleway" zoom-min="12">
+    <rule e="way" k="highway" v="cycleway" zoom-min="12" zoom-max="12">
+        <line stroke="#EBF7F4EA" stroke-width="1.62" />
         <line
             stroke="#7A7250"
-            stroke-width="0.4"
-            stroke-dasharray="2,2"
+            stroke-width="0.75"
+            stroke-dasharray="3.75,2.5"
+            stroke-linecap="butt"
             scale="all"
         />
     </rule>
 
-    <!-- Trails -->
+    <rule e="way" k="highway" v="cycleway" zoom-min="13" zoom-max="13">
+        <line stroke="#EBF7F4EA" stroke-width="1.21" />
+        <line
+            stroke="#7A7250"
+            stroke-width="0.56"
+            stroke-dasharray="2.8,1.87"
+            stroke-linecap="butt"
+            scale="all"
+        />
+    </rule>
+
+    <rule e="way" k="highway" v="cycleway" zoom-min="14" zoom-max="14">
+        <line stroke="#EBF7F4EA" stroke-width="0.91" />
+        <line
+            stroke="#7A7250"
+            stroke-width="0.42"
+            stroke-dasharray="2.09,1.39"
+            stroke-linecap="butt"
+            scale="all"
+        />
+    </rule>
+
+    <rule e="way" k="highway" v="cycleway" zoom-min="15" zoom-max="15">
+        <line stroke="#EBF7F4EA" stroke-width="0.68" />
+        <line
+            stroke="#7A7250"
+            stroke-width="0.31"
+            stroke-dasharray="1.56,1.04"
+            stroke-linecap="butt"
+            scale="all"
+        />
+    </rule>
+
+    <rule e="way" k="highway" v="cycleway" zoom-min="16" zoom-max="16">
+        <line stroke="#EBF7F4EA" stroke-width="0.51" />
+        <line
+            stroke="#7A7250"
+            stroke-width="0.23"
+            stroke-dasharray="1.17,0.78"
+            stroke-linecap="butt"
+            scale="all"
+        />
+    </rule>
+
+    <rule e="way" k="highway" v="cycleway" zoom-min="17" zoom-max="17">
+        <line stroke="#EBF7F4EA" stroke-width="0.38" />
+        <line
+            stroke="#7A7250"
+            stroke-width="0.17"
+            stroke-dasharray="0.87,0.58"
+            stroke-linecap="butt"
+            scale="all"
+        />
+    </rule>
+
+    <rule e="way" k="highway" v="cycleway" zoom-min="18">
+        <line stroke="#EBF7F4EA" stroke-width="0.28" />
+        <line
+            stroke="#7A7250"
+            stroke-width="0.13"
+            stroke-dasharray="0.65,0.43"
+            stroke-linecap="butt"
+            scale="all"
+        />
+    </rule>
+
+    <!-- Trails: red dashes on a white casing. Purple is alpine (hands needed, sac_scale T4+). Dots are a faint or unmarked trail. -->
     <rule
         e="way"
         k="highway"
         v="path|bridleway"
-        zoom-min="12"
+        zoom-min="12" zoom-max="12"
     >
-        <line
-            stroke="#6B3F1D"
-            stroke-width="0.7"
-            stroke-dasharray="1,1"
-            scale="all"
-        />
+        <line stroke="#E6F7F4EA" stroke-width="2" />
+        <rule e="way" k="trail_visibility" v="~|excellent|good|intermediate">
+            <rule e="way" k="sac_scale" v="~|T1|T2|T3">
+                <line
+                    stroke="#6B3F1D"
+                    stroke-width="1.25"
+                    stroke-dasharray="5,1.62"
+                    stroke-linecap="butt"
+                    scale="all"
+                />
+            </rule>
+            <rule e="way" k="sac_scale" v="T4|T5|T6">
+                <line
+                    stroke="#54306F"
+                    stroke-width="1.25"
+                    stroke-dasharray="5,1.62"
+                    stroke-linecap="butt"
+                    scale="all"
+                />
+            </rule>
+        </rule>
+        <rule e="way" k="trail_visibility" v="bad|horrible|no">
+            <rule e="way" k="sac_scale" v="~|T1|T2|T3">
+                <line
+                    stroke="#6B3F1D"
+                    stroke-width="1.25"
+                    stroke-dasharray="2,2.5"
+                    stroke-linecap="butt"
+                    scale="all"
+                />
+            </rule>
+            <rule e="way" k="sac_scale" v="T4|T5|T6">
+                <line
+                    stroke="#54306F"
+                    stroke-width="1.25"
+                    stroke-dasharray="2,2.5"
+                    stroke-linecap="butt"
+                    scale="all"
+                />
+            </rule>
+        </rule>
+    </rule>
+
+    <rule
+        e="way"
+        k="highway"
+        v="path|bridleway"
+        zoom-min="13" zoom-max="13"
+    >
+        <line stroke="#E6F7F4EA" stroke-width="1.49" />
+        <rule e="way" k="trail_visibility" v="~|excellent|good|intermediate">
+            <rule e="way" k="sac_scale" v="~|T1|T2|T3">
+                <line
+                    stroke="#6B3F1D"
+                    stroke-width="0.93"
+                    stroke-dasharray="3.73,1.21"
+                    stroke-linecap="butt"
+                    scale="all"
+                />
+            </rule>
+            <rule e="way" k="sac_scale" v="T4|T5|T6">
+                <line
+                    stroke="#54306F"
+                    stroke-width="0.93"
+                    stroke-dasharray="3.73,1.21"
+                    stroke-linecap="butt"
+                    scale="all"
+                />
+            </rule>
+        </rule>
+        <rule e="way" k="trail_visibility" v="bad|horrible|no">
+            <rule e="way" k="sac_scale" v="~|T1|T2|T3">
+                <line
+                    stroke="#6B3F1D"
+                    stroke-width="0.93"
+                    stroke-dasharray="1.49,1.87"
+                    stroke-linecap="butt"
+                    scale="all"
+                />
+            </rule>
+            <rule e="way" k="sac_scale" v="T4|T5|T6">
+                <line
+                    stroke="#54306F"
+                    stroke-width="0.93"
+                    stroke-dasharray="1.49,1.87"
+                    stroke-linecap="butt"
+                    scale="all"
+                />
+            </rule>
+        </rule>
+    </rule>
+
+    <rule
+        e="way"
+        k="highway"
+        v="path|bridleway"
+        zoom-min="14" zoom-max="14"
+    >
+        <line stroke="#E6F7F4EA" stroke-width="1.12" />
+        <rule e="way" k="trail_visibility" v="~|excellent|good|intermediate">
+            <rule e="way" k="sac_scale" v="~|T1|T2|T3">
+                <line
+                    stroke="#6B3F1D"
+                    stroke-width="0.7"
+                    stroke-dasharray="2.79,0.91"
+                    stroke-linecap="butt"
+                    scale="all"
+                />
+            </rule>
+            <rule e="way" k="sac_scale" v="T4|T5|T6">
+                <line
+                    stroke="#54306F"
+                    stroke-width="0.7"
+                    stroke-dasharray="2.79,0.91"
+                    stroke-linecap="butt"
+                    scale="all"
+                />
+            </rule>
+        </rule>
+        <rule e="way" k="trail_visibility" v="bad|horrible|no">
+            <rule e="way" k="sac_scale" v="~|T1|T2|T3">
+                <line
+                    stroke="#6B3F1D"
+                    stroke-width="0.7"
+                    stroke-dasharray="1.12,1.39"
+                    stroke-linecap="butt"
+                    scale="all"
+                />
+            </rule>
+            <rule e="way" k="sac_scale" v="T4|T5|T6">
+                <line
+                    stroke="#54306F"
+                    stroke-width="0.7"
+                    stroke-dasharray="1.12,1.39"
+                    stroke-linecap="butt"
+                    scale="all"
+                />
+            </rule>
+        </rule>
+    </rule>
+
+    <rule
+        e="way"
+        k="highway"
+        v="path|bridleway"
+        zoom-min="15" zoom-max="15"
+    >
+        <line stroke="#E6F7F4EA" stroke-width="0.83" />
+        <rule e="way" k="trail_visibility" v="~|excellent|good|intermediate">
+            <rule e="way" k="sac_scale" v="~|T1|T2|T3">
+                <line
+                    stroke="#6B3F1D"
+                    stroke-width="0.52"
+                    stroke-dasharray="2.08,0.68"
+                    stroke-linecap="butt"
+                    scale="all"
+                />
+            </rule>
+            <rule e="way" k="sac_scale" v="T4|T5|T6">
+                <line
+                    stroke="#54306F"
+                    stroke-width="0.52"
+                    stroke-dasharray="2.08,0.68"
+                    stroke-linecap="butt"
+                    scale="all"
+                />
+            </rule>
+        </rule>
+        <rule e="way" k="trail_visibility" v="bad|horrible|no">
+            <rule e="way" k="sac_scale" v="~|T1|T2|T3">
+                <line
+                    stroke="#6B3F1D"
+                    stroke-width="0.52"
+                    stroke-dasharray="0.83,1.04"
+                    stroke-linecap="butt"
+                    scale="all"
+                />
+            </rule>
+            <rule e="way" k="sac_scale" v="T4|T5|T6">
+                <line
+                    stroke="#54306F"
+                    stroke-width="0.52"
+                    stroke-dasharray="0.83,1.04"
+                    stroke-linecap="butt"
+                    scale="all"
+                />
+            </rule>
+        </rule>
+    </rule>
+
+    <rule
+        e="way"
+        k="highway"
+        v="path|bridleway"
+        zoom-min="16" zoom-max="16"
+    >
+        <line stroke="#E6F7F4EA" stroke-width="0.62" />
+        <rule e="way" k="trail_visibility" v="~|excellent|good|intermediate">
+            <rule e="way" k="sac_scale" v="~|T1|T2|T3">
+                <line
+                    stroke="#6B3F1D"
+                    stroke-width="0.39"
+                    stroke-dasharray="1.55,0.51"
+                    stroke-linecap="butt"
+                    scale="all"
+                />
+            </rule>
+            <rule e="way" k="sac_scale" v="T4|T5|T6">
+                <line
+                    stroke="#54306F"
+                    stroke-width="0.39"
+                    stroke-dasharray="1.55,0.51"
+                    stroke-linecap="butt"
+                    scale="all"
+                />
+            </rule>
+        </rule>
+        <rule e="way" k="trail_visibility" v="bad|horrible|no">
+            <rule e="way" k="sac_scale" v="~|T1|T2|T3">
+                <line
+                    stroke="#6B3F1D"
+                    stroke-width="0.39"
+                    stroke-dasharray="0.62,0.78"
+                    stroke-linecap="butt"
+                    scale="all"
+                />
+            </rule>
+            <rule e="way" k="sac_scale" v="T4|T5|T6">
+                <line
+                    stroke="#54306F"
+                    stroke-width="0.39"
+                    stroke-dasharray="0.62,0.78"
+                    stroke-linecap="butt"
+                    scale="all"
+                />
+            </rule>
+        </rule>
+    </rule>
+
+    <rule
+        e="way"
+        k="highway"
+        v="path|bridleway"
+        zoom-min="17" zoom-max="17"
+    >
+        <line stroke="#E6F7F4EA" stroke-width="0.46" />
+        <rule e="way" k="trail_visibility" v="~|excellent|good|intermediate">
+            <rule e="way" k="sac_scale" v="~|T1|T2|T3">
+                <line
+                    stroke="#6B3F1D"
+                    stroke-width="0.29"
+                    stroke-dasharray="1.16,0.38"
+                    stroke-linecap="butt"
+                    scale="all"
+                />
+            </rule>
+            <rule e="way" k="sac_scale" v="T4|T5|T6">
+                <line
+                    stroke="#54306F"
+                    stroke-width="0.29"
+                    stroke-dasharray="1.16,0.38"
+                    stroke-linecap="butt"
+                    scale="all"
+                />
+            </rule>
+        </rule>
+        <rule e="way" k="trail_visibility" v="bad|horrible|no">
+            <rule e="way" k="sac_scale" v="~|T1|T2|T3">
+                <line
+                    stroke="#6B3F1D"
+                    stroke-width="0.29"
+                    stroke-dasharray="0.46,0.58"
+                    stroke-linecap="butt"
+                    scale="all"
+                />
+            </rule>
+            <rule e="way" k="sac_scale" v="T4|T5|T6">
+                <line
+                    stroke="#54306F"
+                    stroke-width="0.29"
+                    stroke-dasharray="0.46,0.58"
+                    stroke-linecap="butt"
+                    scale="all"
+                />
+            </rule>
+        </rule>
+    </rule>
+
+    <rule
+        e="way"
+        k="highway"
+        v="path|bridleway"
+        zoom-min="18"
+    >
+        <line stroke="#E6F7F4EA" stroke-width="0.35" />
+        <rule e="way" k="trail_visibility" v="~|excellent|good|intermediate">
+            <rule e="way" k="sac_scale" v="~|T1|T2|T3">
+                <line
+                    stroke="#6B3F1D"
+                    stroke-width="0.22"
+                    stroke-dasharray="0.87,0.28"
+                    stroke-linecap="butt"
+                    scale="all"
+                />
+            </rule>
+            <rule e="way" k="sac_scale" v="T4|T5|T6">
+                <line
+                    stroke="#54306F"
+                    stroke-width="0.22"
+                    stroke-dasharray="0.87,0.28"
+                    stroke-linecap="butt"
+                    scale="all"
+                />
+            </rule>
+        </rule>
+        <rule e="way" k="trail_visibility" v="bad|horrible|no">
+            <rule e="way" k="sac_scale" v="~|T1|T2|T3">
+                <line
+                    stroke="#6B3F1D"
+                    stroke-width="0.22"
+                    stroke-dasharray="0.35,0.43"
+                    stroke-linecap="butt"
+                    scale="all"
+                />
+            </rule>
+            <rule e="way" k="sac_scale" v="T4|T5|T6">
+                <line
+                    stroke="#54306F"
+                    stroke-width="0.22"
+                    stroke-dasharray="0.35,0.43"
+                    stroke-linecap="butt"
+                    scale="all"
+                />
+            </rule>
+        </rule>
     </rule>
 
     <!-- Sidewalks / Steps -->
@@ -253,21 +1062,138 @@
         e="way"
         k="highway"
         v="footway"
-        zoom-min="12"
+        zoom-min="13" zoom-max="13"
     >
+        <line stroke="#E6F7F4EA" stroke-width="1.31" />
         <line
-            stroke="#73592E"
-            stroke-width="0.4"
-            stroke-dasharray="1,1"
+            stroke="#6B3F1D"
+            stroke-width="0.65"
+            stroke-dasharray="1.87,1.12"
+            stroke-linecap="butt"
             scale="all"
         />
     </rule>
 
-    <rule e="way" k="highway" v="steps" zoom-min="15">
+    <rule
+        e="way"
+        k="highway"
+        v="footway"
+        zoom-min="14" zoom-max="14"
+    >
+        <line stroke="#E6F7F4EA" stroke-width="0.98" />
         <line
-            stroke="#73592E"
-            stroke-width="0.4"
-            stroke-dasharray="1,1"
+            stroke="#6B3F1D"
+            stroke-width="0.49"
+            stroke-dasharray="1.39,0.84"
+            stroke-linecap="butt"
+            scale="all"
+        />
+    </rule>
+
+    <rule
+        e="way"
+        k="highway"
+        v="footway"
+        zoom-min="15" zoom-max="15"
+    >
+        <line stroke="#E6F7F4EA" stroke-width="0.73" />
+        <line
+            stroke="#6B3F1D"
+            stroke-width="0.36"
+            stroke-dasharray="1.04,0.62"
+            stroke-linecap="butt"
+            scale="all"
+        />
+    </rule>
+
+    <rule
+        e="way"
+        k="highway"
+        v="footway"
+        zoom-min="16" zoom-max="16"
+    >
+        <line stroke="#E6F7F4EA" stroke-width="0.54" />
+        <line
+            stroke="#6B3F1D"
+            stroke-width="0.27"
+            stroke-dasharray="0.78,0.47"
+            stroke-linecap="butt"
+            scale="all"
+        />
+    </rule>
+
+    <rule
+        e="way"
+        k="highway"
+        v="footway"
+        zoom-min="17" zoom-max="17"
+    >
+        <line stroke="#E6F7F4EA" stroke-width="0.41" />
+        <line
+            stroke="#6B3F1D"
+            stroke-width="0.2"
+            stroke-dasharray="0.58,0.35"
+            stroke-linecap="butt"
+            scale="all"
+        />
+    </rule>
+
+    <rule
+        e="way"
+        k="highway"
+        v="footway"
+        zoom-min="18"
+    >
+        <line stroke="#E6F7F4EA" stroke-width="0.3" />
+        <line
+            stroke="#6B3F1D"
+            stroke-width="0.15"
+            stroke-dasharray="0.43,0.26"
+            stroke-linecap="butt"
+            scale="all"
+        />
+    </rule>
+
+    <rule e="way" k="highway" v="steps" zoom-min="15" zoom-max="15">
+        <line stroke="#E6F7F4EA" stroke-width="0.78" />
+        <line
+            stroke="#6B3F1D"
+            stroke-width="0.52"
+            stroke-dasharray="0.31,0.31"
+            stroke-linecap="butt"
+            scale="all"
+        />
+    </rule>
+
+    <rule e="way" k="highway" v="steps" zoom-min="16" zoom-max="16">
+        <line stroke="#E6F7F4EA" stroke-width="0.58" />
+        <line
+            stroke="#6B3F1D"
+            stroke-width="0.39"
+            stroke-dasharray="0.23,0.23"
+            stroke-linecap="butt"
+            scale="all"
+        />
+    </rule>
+
+    <rule e="way" k="highway" v="steps" zoom-min="17" zoom-max="17">
+        <line stroke="#E6F7F4EA" stroke-width="0.44" />
+        <line
+            stroke="#6B3F1D"
+            stroke-width="0.29"
+            stroke-dasharray="0.17,0.17"
+            stroke-linecap="butt"
+            scale="all"
+        />
+    </rule>
+
+    <rule e="way" k="highway" v="steps" zoom-min="18">
+        <line stroke="#E6F7F4EA" stroke-width="0.32" />
+        <line
+            stroke="#6B3F1D"
+            stroke-width="0.22"
+            stroke-dasharray="0.13,0.13"
+            stroke-linecap="butt"
             scale="all"
         />
     </rule>
@@ -277,15 +1203,329 @@
             e="way"
             k="highway"
             v="path|footway|bridleway|track|byway|cycleway|steps"
-            zoom-min="12"
+            zoom-min="12" zoom-max="12"
         >
             <line
-                stroke="#7F7468"
-                stroke-width="0.7"
-                stroke-dasharray="1,3"
+                stroke="#6B3F1D"
+                stroke-width="1"
+                stroke-dasharray="1.25,3.75"
                 scale="all"
             />
         </rule>
+
+        <rule
+            e="way"
+            k="highway"
+            v="path|footway|bridleway|track|byway|cycleway|steps"
+            zoom-min="13" zoom-max="13"
+        >
+            <line
+                stroke="#6B3F1D"
+                stroke-width="0.75"
+                stroke-dasharray="0.93,2.8"
+                scale="all"
+            />
+        </rule>
+
+        <rule
+            e="way"
+            k="highway"
+            v="path|footway|bridleway|track|byway|cycleway|steps"
+            zoom-min="14" zoom-max="14"
+        >
+            <line
+                stroke="#6B3F1D"
+                stroke-width="0.56"
+                stroke-dasharray="0.7,2.09"
+                scale="all"
+            />
+        </rule>
+
+        <rule
+            e="way"
+            k="highway"
+            v="path|footway|bridleway|track|byway|cycleway|steps"
+            zoom-min="15" zoom-max="15"
+        >
+            <line
+                stroke="#6B3F1D"
+                stroke-width="0.42"
+                stroke-dasharray="0.52,1.56"
+                scale="all"
+            />
+        </rule>
+
+        <rule
+            e="way"
+            k="highway"
+            v="path|footway|bridleway|track|byway|cycleway|steps"
+            zoom-min="16" zoom-max="16"
+        >
+            <line
+                stroke="#6B3F1D"
+                stroke-width="0.31"
+                stroke-dasharray="0.39,1.17"
+                scale="all"
+            />
+        </rule>
+
+        <rule
+            e="way"
+            k="highway"
+            v="path|footway|bridleway|track|byway|cycleway|steps"
+            zoom-min="17" zoom-max="17"
+        >
+            <line
+                stroke="#6B3F1D"
+                stroke-width="0.23"
+                stroke-dasharray="0.29,0.87"
+                scale="all"
+            />
+        </rule>
+
+        <rule
+            e="way"
+            k="highway"
+            v="path|footway|bridleway|track|byway|cycleway|steps"
+            zoom-min="18"
+        >
+            <line
+                stroke="#6B3F1D"
+                stroke-width="0.17"
+                stroke-dasharray="0.22,0.65"
+                scale="all"
+            />
+        </rule>
+    </rule>
+
+    <!-- Trail bridges: a solid deck with dark rails -->
+    <rule
+        e="way" k="highway" v="path|bridleway|footway|steps|cycleway|track|byway"
+        zoom-min="15" zoom-max="15"
+    >
+        <rule e="way" k="bridge" v="yes|movable">
+            <line
+                stroke="#3B2A1A"
+                stroke-width="0.99"
+                stroke-linecap="butt"
+            />
+            <line
+                stroke="#F4EEDD"
+                stroke-width="0.52"
+                stroke-linecap="butt"
+            />
+        </rule>
+    </rule>
+
+    <rule
+        e="way" k="highway" v="path|bridleway|footway|steps|cycleway|track|byway"
+        zoom-min="16" zoom-max="16"
+    >
+        <rule e="way" k="bridge" v="yes|movable">
+            <line
+                stroke="#3B2A1A"
+                stroke-width="0.74"
+                stroke-linecap="butt"
+            />
+            <line
+                stroke="#F4EEDD"
+                stroke-width="0.39"
+                stroke-linecap="butt"
+            />
+        </rule>
+    </rule>
+
+    <rule
+        e="way" k="highway" v="path|bridleway|footway|steps|cycleway|track|byway"
+        zoom-min="17" zoom-max="17"
+    >
+        <rule e="way" k="bridge" v="yes|movable">
+            <line
+                stroke="#3B2A1A"
+                stroke-width="0.55"
+                stroke-linecap="butt"
+            />
+            <line
+                stroke="#F4EEDD"
+                stroke-width="0.29"
+                stroke-linecap="butt"
+            />
+        </rule>
+    </rule>
+
+    <rule
+        e="way" k="highway" v="path|bridleway|footway|steps|cycleway|track|byway"
+        zoom-min="18"
+    >
+        <rule e="way" k="bridge" v="yes|movable">
+            <line
+                stroke="#3B2A1A"
+                stroke-width="0.41"
+                stroke-linecap="butt"
+            />
+            <line
+                stroke="#F4EEDD"
+                stroke-width="0.22"
+                stroke-linecap="butt"
+            />
+        </rule>
+    </rule>
+
+    <!-- Fords: the trail wades through the water -->
+    <rule
+        e="way" k="ford" v="fd_yes|yes"
+        zoom-min="14" zoom-max="14"
+    >
+        <line
+            stroke="#7FB8D8"
+            stroke-width="1.32"
+            stroke-linecap="butt"
+        />
+        <line
+            stroke="#4E8CA8"
+            stroke-width="0.63"
+            stroke-dasharray="2.09,1.39"
+            stroke-linecap="butt"
+            scale="all"
+        />
+    </rule>
+
+    <rule
+        e="way" k="ford" v="fd_yes|yes"
+        zoom-min="15" zoom-max="15"
+    >
+        <line
+            stroke="#7FB8D8"
+            stroke-width="0.99"
+            stroke-linecap="butt"
+        />
+        <line
+            stroke="#4E8CA8"
+            stroke-width="0.47"
+            stroke-dasharray="1.56,1.04"
+            stroke-linecap="butt"
+            scale="all"
+        />
+    </rule>
+
+    <rule
+        e="way" k="ford" v="fd_yes|yes"
+        zoom-min="16" zoom-max="16"
+    >
+        <line
+            stroke="#7FB8D8"
+            stroke-width="0.74"
+            stroke-linecap="butt"
+        />
+        <line
+            stroke="#4E8CA8"
+            stroke-width="0.35"
+            stroke-dasharray="1.17,0.78"
+            stroke-linecap="butt"
+            scale="all"
+        />
+    </rule>
+
+    <rule
+        e="way" k="ford" v="fd_yes|yes"
+        zoom-min="17" zoom-max="17"
+    >
+        <line
+            stroke="#7FB8D8"
+            stroke-width="0.55"
+            stroke-linecap="butt"
+        />
+        <line
+            stroke="#4E8CA8"
+            stroke-width="0.26"
+            stroke-dasharray="0.87,0.58"
+            stroke-linecap="butt"
+            scale="all"
+        />
+    </rule>
+
+    <rule
+        e="way" k="ford" v="fd_yes|yes"
+        zoom-min="18"
+    >
+        <line
+            stroke="#7FB8D8"
+            stroke-width="0.41"
+            stroke-linecap="butt"
+        />
+        <line
+            stroke="#4E8CA8"
+            stroke-width="0.19"
+            stroke-dasharray="0.65,0.43"
+            stroke-linecap="butt"
+            scale="all"
+        />
+    </rule>
+
+    <!-- Ladders, fixed ropes and via ferrata: rungs across the trail -->
+    <rule
+        e="way" k="ladder|safety_rope|via_ferrata_flag" v="ld_yes|sr_yes|set|yes"
+        zoom-min="14" zoom-max="14"
+    >
+        <line
+            stroke="#7A1F5C"
+            stroke-width="1.81"
+            stroke-dasharray="0.35,0.84"
+            stroke-linecap="butt"
+            scale="all"
+        />
+    </rule>
+
+    <rule
+        e="way" k="ladder|safety_rope|via_ferrata_flag" v="ld_yes|sr_yes|set|yes"
+        zoom-min="15" zoom-max="15"
+    >
+        <line
+            stroke="#7A1F5C"
+            stroke-width="1.35"
+            stroke-dasharray="0.26,0.62"
+            stroke-linecap="butt"
+            scale="all"
+        />
+    </rule>
+
+    <rule
+        e="way" k="ladder|safety_rope|via_ferrata_flag" v="ld_yes|sr_yes|set|yes"
+        zoom-min="16" zoom-max="16"
+    >
+        <line
+            stroke="#7A1F5C"
+            stroke-width="1.01"
+            stroke-dasharray="0.19,0.47"
+            stroke-linecap="butt"
+            scale="all"
+        />
+    </rule>
+
+    <rule
+        e="way" k="ladder|safety_rope|via_ferrata_flag" v="ld_yes|sr_yes|set|yes"
+        zoom-min="17" zoom-max="17"
+    >
+        <line
+            stroke="#7A1F5C"
+            stroke-width="0.75"
+            stroke-dasharray="0.15,0.35"
+            stroke-linecap="butt"
+            scale="all"
+        />
+    </rule>
+
+    <rule
+        e="way" k="ladder|safety_rope|via_ferrata_flag" v="ld_yes|sr_yes|set|yes"
+        zoom-min="18"
+    >
+        <line
+            stroke="#7A1F5C"
+            stroke-width="0.56"
+            stroke-dasharray="0.11,0.26"
+            stroke-linecap="butt"
+            scale="all"
+        />
     </rule>
 
     <!-- ================ LABELS ================ -->
@@ -304,13 +1544,13 @@
             zoom-min="13">
             <rule e="node" k="access" v="~|yes|public|permissive|designated">
                 <caption
-                    fill="#47742c"
+                    fill="#47742C"
                     font-family="serif"
-                    font-size="15"
-                    font-style="italic"
+                    font-size="16"
+                    font-style="bold_italic"
                     k="name"
                     stroke="#FFFFFF"
-                    stroke-width="2.0"
+                    stroke-width="3.0"
                     position="center"
                     priority="15"
                 />
@@ -319,31 +1559,93 @@
     </rule>
 
     <!-- Water labels -->
-    <rule e="way" k="waterway" v="river" zoom-min="12">
+    <rule e="way" k="trail_sense_path_label" v="river" zoom-min="12">
         <pathText
-            display="order"
             fill="#4E8CA8"
-            font-size="14"
-            font-style="italic"
+            font-size="15"
+            font-style="bold_italic"
             k="name"
-            priority="20"
+            priority="26"
+            repeat-gap="3000"
+            repeat-start="8"
             stroke="#FFFFFF"
-            stroke-width="2.0"
+            stroke-width="3.0"
             dy="3"
         />
     </rule>
 
-    <rule e="way" k="waterway" v="stream|canal|drain" zoom-min="15">
+    <rule e="way" k="trail_sense_path_label" v="stream" zoom-min="14" zoom-max="14">
         <pathText
-            display="order"
             fill="#4E8CA8"
-            font-size="12"
-            font-style="italic"
+            font-size="13"
+            font-style="bold_italic"
             k="name"
             priority="12"
+            repeat-gap="3000"
+            repeat-start="8"
             stroke="#FFFFFF"
-            stroke-width="2.0"
-            dy="2"
+            stroke-width="3.0"
+            dy="1.12"
+        />
+    </rule>
+
+    <rule e="way" k="trail_sense_path_label" v="stream" zoom-min="15" zoom-max="15">
+        <pathText
+            fill="#4E8CA8"
+            font-size="13"
+            font-style="bold_italic"
+            k="name"
+            priority="12"
+            repeat-gap="3000"
+            repeat-start="8"
+            stroke="#FFFFFF"
+            stroke-width="3.0"
+            dy="0.83"
+        />
+    </rule>
+
+    <rule e="way" k="trail_sense_path_label" v="stream" zoom-min="16" zoom-max="16">
+        <pathText
+            fill="#4E8CA8"
+            font-size="13"
+            font-style="bold_italic"
+            k="name"
+            priority="12"
+            repeat-gap="3000"
+            repeat-start="8"
+            stroke="#FFFFFF"
+            stroke-width="3.0"
+            dy="0.62"
+        />
+    </rule>
+
+    <rule e="way" k="trail_sense_path_label" v="stream" zoom-min="17" zoom-max="17">
+        <pathText
+            fill="#4E8CA8"
+            font-size="13"
+            font-style="bold_italic"
+            k="name"
+            priority="12"
+            repeat-gap="3000"
+            repeat-start="8"
+            stroke="#FFFFFF"
+            stroke-width="3.0"
+            dy="0.46"
+        />
+    </rule>
+
+    <rule e="way" k="trail_sense_path_label" v="stream" zoom-min="18">
+        <pathText
+            fill="#4E8CA8"
+            font-size="13"
+            font-style="bold_italic"
+            k="name"
+            priority="12"
+            repeat-gap="3000"
+            repeat-start="8"
+            stroke="#FFFFFF"
+            stroke-width="3.0"
+            dy="0.35"
         />
     </rule>
 
@@ -355,52 +1657,185 @@
     >
         <rule e="node" k="natural|landuse" v="water|reservoir|basin" zoom-min="14">
             <caption
-                display="order"
                 fill="#4E8CA8"
-                font-size="14"
-                font-style="italic"
+                font-size="15"
+                font-style="bold_italic"
                 k="name"
-                priority="20"
+                priority="30"
                 stroke="#FFFFFF"
-                stroke-width="2.0"
+                stroke-width="3.0"
             />
         </rule>
     </rule>
 
     <!-- Highway labels -->
     <rule e="way" k="tunnel" v="~|no|false">
-        <rule
-            e="way"
-            k="highway"
-            v="footway|path|bridleway|steps"
-            zoom-min="14"
+        <rule e="way" k="trail_sense_path_label" v="trail"
+            zoom-min="14" zoom-max="14"
         >
             <pathText
                 fill="#5A341B"
-                font-size="12"
+                font-size="13"
                 font-style="bold"
                 k="name"
                 priority="35"
+                repeat-gap="3000"
+                repeat-start="8"
                 stroke="#FFFFFF"
-                stroke-width="2"
-                dy="2"
+                stroke-width="3"
+                dy="1.12"
             />
         </rule>
-        <rule
-            e="way"
-            k="highway"
-            v="track|byway"
-            zoom-min="14"
+
+        <rule e="way" k="trail_sense_path_label" v="trail"
+            zoom-min="15" zoom-max="15"
+        >
+            <pathText
+                fill="#5A341B"
+                font-size="13"
+                font-style="bold"
+                k="name"
+                priority="35"
+                repeat-gap="3000"
+                repeat-start="8"
+                stroke="#FFFFFF"
+                stroke-width="3"
+                dy="0.83"
+            />
+        </rule>
+
+        <rule e="way" k="trail_sense_path_label" v="trail"
+            zoom-min="16" zoom-max="16"
+        >
+            <pathText
+                fill="#5A341B"
+                font-size="13"
+                font-style="bold"
+                k="name"
+                priority="35"
+                repeat-gap="3000"
+                repeat-start="8"
+                stroke="#FFFFFF"
+                stroke-width="3"
+                dy="0.62"
+            />
+        </rule>
+
+        <rule e="way" k="trail_sense_path_label" v="trail"
+            zoom-min="17" zoom-max="17"
+        >
+            <pathText
+                fill="#5A341B"
+                font-size="13"
+                font-style="bold"
+                k="name"
+                priority="35"
+                repeat-gap="3000"
+                repeat-start="8"
+                stroke="#FFFFFF"
+                stroke-width="3"
+                dy="0.46"
+            />
+        </rule>
+
+        <rule e="way" k="trail_sense_path_label" v="trail"
+            zoom-min="18"
+        >
+            <pathText
+                fill="#5A341B"
+                font-size="13"
+                font-style="bold"
+                k="name"
+                priority="35"
+                repeat-gap="3000"
+                repeat-start="8"
+                stroke="#FFFFFF"
+                stroke-width="3"
+                dy="0.35"
+            />
+        </rule>
+        <rule e="way" k="trail_sense_path_label" v="track"
+            zoom-min="14" zoom-max="14"
         >
             <pathText
                 fill="#704F29"
-                font-size="11"
+                font-size="12"
                 font-style="bold"
                 k="name"
                 priority="24"
+                repeat-gap="3000"
+                repeat-start="8"
                 stroke="#FFFFFF"
-                stroke-width="2"
-                dy="2"
+                stroke-width="3"
+                dy="1.12"
+            />
+        </rule>
+
+        <rule e="way" k="trail_sense_path_label" v="track"
+            zoom-min="15" zoom-max="15"
+        >
+            <pathText
+                fill="#704F29"
+                font-size="12"
+                font-style="bold"
+                k="name"
+                priority="24"
+                repeat-gap="3000"
+                repeat-start="8"
+                stroke="#FFFFFF"
+                stroke-width="3"
+                dy="0.83"
+            />
+        </rule>
+
+        <rule e="way" k="trail_sense_path_label" v="track"
+            zoom-min="16" zoom-max="16"
+        >
+            <pathText
+                fill="#704F29"
+                font-size="12"
+                font-style="bold"
+                k="name"
+                priority="24"
+                repeat-gap="3000"
+                repeat-start="8"
+                stroke="#FFFFFF"
+                stroke-width="3"
+                dy="0.62"
+            />
+        </rule>
+
+        <rule e="way" k="trail_sense_path_label" v="track"
+            zoom-min="17" zoom-max="17"
+        >
+            <pathText
+                fill="#704F29"
+                font-size="12"
+                font-style="bold"
+                k="name"
+                priority="24"
+                repeat-gap="3000"
+                repeat-start="8"
+                stroke="#FFFFFF"
+                stroke-width="3"
+                dy="0.46"
+            />
+        </rule>
+
+        <rule e="way" k="trail_sense_path_label" v="track"
+            zoom-min="18"
+        >
+            <pathText
+                fill="#704F29"
+                font-size="12"
+                font-style="bold"
+                k="name"
+                priority="24"
+                repeat-gap="3000"
+                repeat-start="8"
+                stroke="#FFFFFF"
+                stroke-width="3"
+                dy="0.35"
             />
         </rule>
         <rule
@@ -411,12 +1846,12 @@
         >
             <pathText
                 fill="#625B42"
-                font-size="10"
+                font-size="11"
                 font-style="bold"
                 k="name"
                 priority="6"
                 stroke="#FFFFFF"
-                stroke-width="2.0"
+                stroke-width="3.0"
             />
         </rule>
         <rule
@@ -427,11 +1862,11 @@
         >
             <pathText
                 fill="#4E4E49"
-                font-size="10"
+                font-size="11"
                 k="name"
                 priority="-10"
                 stroke="#FFFFFF"
-                stroke-width="2.0"
+                stroke-width="3.0"
             />
         </rule>
         <rule
@@ -442,11 +1877,11 @@
         >
             <pathText
                 fill="#4E4E49"
-                font-size="11"
+                font-size="12"
                 k="name"
                 priority="-8"
                 stroke="#FFFFFF"
-                stroke-width="2.0"
+                stroke-width="3.0"
             />
         </rule>
         <rule
@@ -458,24 +1893,24 @@
             <rule e="way" k="name" v="~">
                 <pathText
                     fill="#4E4E49"
-                    font-size="11"
+                    font-size="12"
                     font-style="bold"
                     k="ref"
                     priority="-6"
                     stroke="#FFFFFF"
-                    stroke-width="2.0"
+                    stroke-width="3.0"
                 />
             </rule>
         </rule>
         <rule e="any" k="highway" v="motorway" zoom-min="12">
             <pathText
                 fill="#4E4E49"
-                font-size="11"
+                font-size="12"
                 font-style="bold"
                 k="ref"
                 priority="-5"
                 stroke="#FFFFFF"
-                stroke-width="2.0"
+                stroke-width="3.0"
             />
         </rule>
     </rule>
@@ -487,12 +1922,12 @@
                 <caption
                     fill="#000000"
                     font-family="serif"
-                    font-size="12"
-                    font-style="italic"
+                    font-size="13"
+                    font-style="bold_italic"
                     k="name"
                     priority="10"
                     stroke="#FFFFFF"
-                    stroke-width="0.1"
+                    stroke-width="3.0"
                 />
             </rule>
         </rule>
@@ -500,90 +1935,81 @@
             <caption
                 fill="#000000"
                 font-family="serif"
-                font-size="12"
-                font-style="italic"
+                font-size="13"
+                font-style="bold_italic"
                 k="name"
                 priority="30"
                 stroke="#FFFFFF"
-                stroke-width="0.1"
+                stroke-width="3.0"
             />
         </rule>
         <rule e="node" k="place" v="hamlet" zoom-min="14">
             <caption
                 fill="#333330"
-                font-size="12"
+                font-size="13"
+                font-style="bold"
                 k="name"
                 priority="-2"
                 stroke="#FFFFFF"
-                stroke-width="2.0"
+                stroke-width="3.0"
             />
         </rule>
         <rule e="node" k="place" v="village" zoom-min="12">
             <caption
                 fill="#333330"
-                font-size="13"
+                font-size="14"
+                font-style="bold"
                 k="name"
                 priority="5"
                 stroke="#FFFFFF"
-                stroke-width="2.0"
+                stroke-width="3.0"
             />
         </rule>
         <rule e="node" k="place" v="town" zoom-min="8">
             <caption
                 fill="#333330"
-                font-size="15"
+                font-size="16"
                 font-style="bold"
                 k="name"
                 priority="15"
                 stroke="#FFFFFF"
-                stroke-width="2.0"
+                stroke-width="3.0"
             />
         </rule>
         <rule e="node" k="place" v="city" zoom-max="6" zoom-min="6">
             <caption
                 fill="#333330"
-                font-size="14"
-                font-style="bold"
-                k="name"
-                priority="25"
-                stroke="#FFFFFF"
-                stroke-width="2.0"
-            />
-        </rule>
-        <rule e="node" k="place" v="city" zoom-max="7" zoom-min="7">
-            <caption
-                fill="#333330"
                 font-size="15"
                 font-style="bold"
                 k="name"
                 priority="25"
                 stroke="#FFFFFF"
-                stroke-width="2.0"
+                stroke-width="3.0"
+            />
+        </rule>
+        <rule e="node" k="place" v="city" zoom-max="7" zoom-min="7">
+            <caption
+                fill="#333330"
+                font-size="16"
+                font-style="bold"
+                k="name"
+                priority="25"
+                stroke="#FFFFFF"
+                stroke-width="3.0"
             />
         </rule>
         <rule e="node" k="place" v="city" zoom-max="9" zoom-min="8">
             <caption
                 fill="#333330"
-                font-size="17"
+                font-size="18"
                 font-style="bold"
                 k="name"
                 priority="25"
                 stroke="#FFFFFF"
-                stroke-width="2.0"
+                stroke-width="3.0"
             />
         </rule>
         <rule e="node" k="place" v="city" zoom-max="11" zoom-min="10">
-            <caption
-                fill="#333330"
-                font-size="19"
-                font-style="bold"
-                k="name"
-                priority="25"
-                stroke="#FFFFFF"
-                stroke-width="2.0"
-            />
-        </rule>
-        <rule e="node" k="place" v="city" zoom-max="13" zoom-min="12">
             <caption
                 fill="#333330"
                 font-size="20"
@@ -591,83 +2017,96 @@
                 k="name"
                 priority="25"
                 stroke="#FFFFFF"
-                stroke-width="2.0"
+                stroke-width="3.0"
+            />
+        </rule>
+        <rule e="node" k="place" v="city" zoom-max="13" zoom-min="12">
+            <caption
+                fill="#333330"
+                font-size="21"
+                font-style="bold"
+                k="name"
+                priority="25"
+                stroke="#FFFFFF"
+                stroke-width="3.0"
             />
         </rule>
         <rule e="node" k="place" v="country" zoom-max="3">
             <caption
                 fill="#000000"
-                font-size="14"
+                font-size="15"
                 font-style="bold"
                 k="name"
                 priority="50"
                 stroke="#FFFFFF"
-                stroke-width="2.0"
+                stroke-width="3.0"
                 text-transform="uppercase"
             />
         </rule>
         <rule e="node" k="place" v="country" zoom-max="4" zoom-min="4">
             <caption
                 fill="#000000"
-                font-size="16"
+                font-size="17"
                 font-style="bold"
                 k="name"
                 priority="50"
                 stroke="#FFFFFF"
-                stroke-width="2.0"
+                stroke-width="3.0"
                 text-transform="uppercase"
             />
         </rule>
         <rule e="node" k="place" v="country" zoom-max="5" zoom-min="5">
             <caption
                 fill="#000000"
-                font-size="18"
+                font-size="19"
                 font-style="bold"
                 k="name"
                 priority="50"
                 stroke="#FFFFFF"
-                stroke-width="2.0"
+                stroke-width="3.0"
                 text-transform="uppercase"
             />
         </rule>
         <rule e="node" k="place" v="country" zoom-max="7" zoom-min="6">
             <caption
                 fill="#000000"
-                font-size="20"
+                font-size="21"
                 font-style="bold"
                 k="name"
                 priority="50"
                 stroke="#FFFFFF"
-                stroke-width="2.0"
+                stroke-width="3.0"
                 text-transform="uppercase"
             />
         </rule>
         <rule e="node" k="place" v="state" zoom-max="7" zoom-min="6">
             <caption
                 fill="#5F455E"
-                font-size="12"
+                font-size="13"
+                font-style="bold"
                 k="name"
                 priority="35"
                 stroke="#FFFFFF"
-                stroke-width="2.0"
+                stroke-width="3.0"
                 text-transform="uppercase"
             />
         </rule>
         <rule e="node" k="place" v="state" zoom-max="9" zoom-min="8">
             <caption
                 fill="#5F455E"
-                font-size="14"
+                font-size="15"
                 font-style="bold"
                 k="name"
                 priority="35"
                 stroke="#FFFFFF"
-                stroke-width="2.0"
+                stroke-width="3.0"
                 text-transform="uppercase"
             />
         </rule>
     </rule>
 
     <!-- ================ POIS ================ -->
+    <!-- Badge colors: orange-brown is shelter and camping, blue is water, black is everything else. -->
 
     <!-- Natural landmarks -->
     <rule e="any" k="*" v="*">
@@ -675,18 +2114,19 @@
             <symbol
                 id="cave"
                 src="@drawable/cave#000000!"
-                symbol-height="16"
-                symbol-width="16"
+                priority="22"
+                symbol-height="18"
+                symbol-width="18"
             />
             <rule e="any" k="*" v="*" zoom-min="16">
                 <caption
                     fill="#000000"
-                    font-size="12"
+                    font-size="13"
                     font-style="bold"
                     k="name"
                     priority="10"
                     stroke="#FFFFFF"
-                    stroke-width="2.0"
+                    stroke-width="3.0"
                     symbol-id="cave"
                 />
             </rule>
@@ -695,29 +2135,31 @@
             <symbol
                 id="peak"
                 src="@drawable/triangle#000000!"
-                symbol-height="12"
-                symbol-width="12"
+                priority="40"
+                symbol-height="16"
+                symbol-width="16"
             />
             <caption
                 fill="#000000"
-                font-size="11"
+                font-size="13"
                 font-style="bold"
                 k="name"
                 position="above"
                 priority="40"
                 stroke="#FFFFFF"
-                stroke-width="2.0"
+                stroke-width="3.0"
                 symbol-id="peak"
             />
             <rule e="any" k="trail_sense_peak_elevation" v="yes" zoom-min="14">
                 <caption
                     fill="#000000"
-                    font-size="10"
+                    font-size="12"
+                    font-style="bold"
                     k="ele"
                     position="below"
                     priority="30"
                     stroke="#FFFFFF"
-                    stroke-width="2.0"
+                    stroke-width="3.0"
                     symbol-id="peak"
                 />
             </rule>
@@ -726,41 +2168,143 @@
             <symbol
                 id="volcano"
                 src="@drawable/volcano#000000"
-                symbol-height="12"
-                symbol-width="12"
+                priority="40"
+                symbol-height="16"
+                symbol-width="16"
             />
             <caption
                 fill="#000000"
-                font-size="14"
+                font-size="15"
                 font-style="bold"
                 k="name"
                 position="above"
                 priority="40"
                 stroke="#FFFFFF"
-                stroke-width="2.0"
+                stroke-width="3.0"
                 symbol-id="volcano"
+            />
+        </rule>
+        <rule e="node" k="natural" v="mountain_range" zoom-min="9" zoom-max="13">
+            <caption
+                fill="#333330"
+                font-family="serif"
+                font-size="15"
+                font-style="bold_italic"
+                k="name"
+                priority="12"
+                stroke="#FFFFFF"
+                stroke-width="3.0"
+                text-transform="uppercase"
+            />
+        </rule>
+        <rule e="node" k="natural" v="valley" zoom-min="12">
+            <caption
+                fill="#333330"
+                font-family="serif"
+                font-size="12"
+                font-style="italic"
+                k="name"
+                priority="8"
+                stroke="#FFFFFF"
+                stroke-width="3.0"
+            />
+        </rule>
+        <rule e="node" k="natural" v="saddle" zoom-min="14">
+            <caption
+                fill="#000000"
+                font-size="12"
+                font-style="bold_italic"
+                k="name"
+                priority="20"
+                stroke="#FFFFFF"
+                stroke-width="3.0"
             />
         </rule>
     </rule>
 
+    <!-- Water sources: a reliable water source is the main thing a hiker plans a camp around -->
+    <rule e="any" k="*" v="*">
+        <rule e="node" k="natural" v="spring" zoom-min="14">
+            <symbol
+                id="spring"
+                src="@drawable/ic_category_water#000000"
+                priority="38"
+                symbol-height="20"
+                symbol-width="20"
+            />
+            <rule e="any" k="*" v="*" zoom-min="15">
+                <caption
+                    fill="#4E8CA8"
+                    font-size="12"
+                    font-style="bold"
+                    k="name"
+                    priority="22"
+                    stroke="#FFFFFF"
+                    stroke-width="3.0"
+                    symbol-id="spring"
+                />
+            </rule>
+        </rule>
+        <rule e="any" k="amenity|man_made|waterway" v="drinking_water|water_well|water_point|watering_place" zoom-min="14">
+            <symbol
+                id="water-source"
+                src="@drawable/ic_category_water#000000"
+                priority="38"
+                symbol-height="20"
+                symbol-width="20"
+            />
+        </rule>
+        <rule e="node" k="natural|waterway" v="waterfall" zoom-min="14">
+            <symbol
+                id="waterfall"
+                src="@drawable/ic_waterfall#000000"
+                priority="30"
+                symbol-height="20"
+                symbol-width="20"
+            />
+            <rule e="any" k="*" v="*" zoom-min="15">
+                <caption
+                    fill="#4E8CA8"
+                    font-size="12"
+                    font-style="bold"
+                    k="name"
+                    priority="22"
+                    stroke="#FFFFFF"
+                    stroke-width="3.0"
+                    symbol-id="waterfall"
+                />
+            </rule>
+        </rule>
+    </rule>
+
+    <!-- Crossings and route markers -->
+    <rule e="node" k="ford|highway" v="fd_yes|yes|ford" zoom-min="16">
+        <circle radius="3" fill="#AAD3DF" stroke="#4E8CA8" stroke-width="1" />
+    </rule>
+
+    <rule e="node" k="man_made" v="cairn" zoom-min="15">
+        <circle radius="3" fill="#6B3F1D" stroke="#FFFFFF" stroke-width="1" />
+    </rule>
+
     <!-- Camping and shelter -->
     <rule e="any" k="*" v="*">
-        <rule e="any" k="amenity" v="shelter" zoom-min="14">
+        <rule e="any" k="amenity" v="shelter" zoom-min="13">
             <symbol
                 id="shelter"
                 src="@drawable/shelter#000000"
-                symbol-height="16"
-                symbol-width="16"
+                priority="36"
+                symbol-height="20"
+                symbol-width="20"
             />
-            <rule e="any" k="*" v="*" zoom-min="16">
+            <rule e="any" k="*" v="*" zoom-min="15">
                 <caption
                     fill="#000000"
-                    font-size="12"
+                    font-size="13"
                     font-style="bold"
                     k="name"
                     priority="20"
                     stroke="#FFFFFF"
-                    stroke-width="2.0"
+                    stroke-width="3.0"
                     symbol-id="shelter"
                 />
             </rule>
@@ -769,131 +2313,153 @@
             <symbol
                 id="alpine-hut"
                 src="@drawable/ic_cabin#000000"
-                symbol-height="16"
-                symbol-width="16"
+                priority="36"
+                symbol-height="20"
+                symbol-width="20"
             />
-            <rule e="any" k="*" v="*" zoom-min="15">
+            <rule e="any" k="*" v="*" zoom-min="14">
                 <caption
                     fill="#000000"
-                    font-size="12"
+                    font-size="13"
                     font-style="bold"
                     k="name"
                     priority="25"
                     stroke="#FFFFFF"
-                    stroke-width="2.0"
+                    stroke-width="3.0"
                     symbol-id="alpine-hut"
                 />
             </rule>
             <rule e="any" k="*" v="*" zoom-min="16">
                 <caption
                     fill="#000000"
-                    font-size="11"
+                    font-size="12"
+                    font-style="bold"
                     k="ele"
                     position="below"
                     priority="10"
                     stroke="#FFFFFF"
-                    stroke-width="2.0"
+                    stroke-width="3.0"
                     symbol-id="alpine-hut"
                 />
             </rule>
         </rule>
-        <rule e="any" k="tourism" v="camp_site" zoom-min="13">
+        <rule e="any" k="tourism" v="camp_site" zoom-min="12">
             <symbol
                 id="camping"
                 src="@drawable/ic_category_shelter#000000"
-                symbol-height="16"
-                symbol-width="16"
+                priority="36"
+                symbol-height="20"
+                symbol-width="20"
             />
-            <rule e="node" k="*" v="*" zoom-min="15">
+            <rule e="node" k="*" v="*" zoom-min="14">
                 <caption
                     fill="#000000"
-                    font-size="12"
+                    font-size="13"
                     font-style="bold"
                     k="name"
                     priority="18"
                     stroke="#FFFFFF"
-                    stroke-width="2.0"
+                    stroke-width="3.0"
                     symbol-id="camping"
                 />
             </rule>
-            <rule e="way" k="*" v="*" zoom-min="16">
+            <rule e="way" k="*" v="*" zoom-min="15">
                 <caption
                     fill="#000000"
-                    font-size="12"
+                    font-size="13"
                     font-style="bold"
                     k="name"
                     priority="18"
                     stroke="#FFFFFF"
-                    stroke-width="2.0"
+                    stroke-width="3.0"
                     symbol-id="camping"
                 />
             </rule>
+        </rule>
+        <rule e="any" k="amenity" v="bbq" zoom-min="16">
+            <symbol
+                src="@drawable/ic_category_fire#000000"
+                priority="14"
+                symbol-height="20"
+                symbol-width="20"
+            />
         </rule>
     </rule>
 
     <!-- Trail amenities -->
     <rule e="any" k="*" v="*">
-        <rule e="any" k="amenity" v="toilets" zoom-min="15">
+        <rule e="any" k="amenity" v="toilets" zoom-min="14">
             <symbol
                 src="@drawable/ic_restrooms#000000"
-                symbol-height="16"
-                symbol-width="16"
+                priority="18"
+                symbol-height="20"
+                symbol-width="20"
             />
         </rule>
         <rule e="any" k="tourism" v="picnic_site" zoom-min="15">
             <symbol
                 src="@drawable/ic_picnic#000000"
-                symbol-height="16"
-                symbol-width="16"
+                priority="14"
+                symbol-height="20"
+                symbol-width="20"
             />
         </rule>
-        <rule e="any" k="amenity" v="telephone" zoom-min="15">
+        <rule e="any" k="amenity|emergency" v="telephone|phone" zoom-min="15">
             <symbol
                 src="@drawable/ic_phone#000000"
-                symbol-height="16"
-                symbol-width="16"
-            />
-        </rule>
-        <rule e="any" k="amenity" v="drinking_water" zoom-min="16">
-            <symbol
-                src="@drawable/ic_category_water#000000"
-                symbol-height="16"
-                symbol-width="16"
+                priority="16"
+                symbol-height="20"
+                symbol-width="20"
             />
         </rule>
         <rule e="any" k="amenity" v="parking" zoom-min="16">
-            <symbol
-                src="@drawable/ic_car#000000"
-                symbol-height="16"
-                symbol-width="16"
-            />
+            <rule e="any" k="parking" v="~|surface|multi-storey|underground">
+                <rule e="any" k="access" v="~|yes|public|permissive|designated">
+                    <symbol
+                        src="@drawable/ic_car#000000"
+                        priority="4"
+                        symbol-height="20"
+                        symbol-width="20"
+                    />
+                </rule>
+            </rule>
         </rule>
-        <rule e="any" k="amenity" v="ranger_station" zoom-min="15">
+        <rule e="any" k="amenity" v="ranger_station" zoom-min="14">
             <symbol
                 src="@drawable/ranger_station#000000"
-                symbol-height="16"
-                symbol-width="16"
+                priority="24"
+                symbol-height="20"
+                symbol-width="20"
+            />
+        </rule>
+        <rule e="any" k="tower" v="observation|watchtower" zoom-min="15">
+            <symbol
+                src="@drawable/ic_fire_tower#000000"
+                priority="22"
+                symbol-height="20"
+                symbol-width="20"
             />
         </rule>
     </rule>
 
     <!-- Tourism and trail information -->
     <rule e="any" k="*" v="*">
-        <rule e="node" k="tourism" v="viewpoint" zoom-min="15">
+        <rule e="node" k="tourism" v="viewpoint" zoom-min="14">
             <symbol
                 id="viewpoint"
                 src="@drawable/ic_binoculars#000000"
-                symbol-height="16"
-                symbol-width="16"
+                priority="28"
+                symbol-height="20"
+                symbol-width="20"
             />
-            <rule e="any" k="natural" v="~" zoom-min="17">
+            <rule e="any" k="natural" v="~" zoom-min="16">
                 <caption
                     fill="#000000"
-                    font-size="12"
+                    font-size="13"
                     font-style="bold"
                     k="name"
                     stroke="#FFFFFF"
-                    stroke-width="2.0"
+                    stroke-width="3.0"
                     symbol-id="viewpoint"
                 />
                 <caption
@@ -903,7 +2469,7 @@
                     k="ele"
                     position="above"
                     stroke="#FFFFFF"
-                    stroke-width="2.0"
+                    stroke-width="3.0"
                     symbol-id="viewpoint"
                 />
             </rule>
@@ -911,8 +2477,9 @@
         <rule e="any" k="tourism" v="information" zoom-min="16">
             <symbol
                 src="@drawable/ic_info#000000"
-                symbol-height="16"
-                symbol-width="16"
+                priority="10"
+                symbol-height="20"
+                symbol-width="20"
             />
         </rule>
     </rule>

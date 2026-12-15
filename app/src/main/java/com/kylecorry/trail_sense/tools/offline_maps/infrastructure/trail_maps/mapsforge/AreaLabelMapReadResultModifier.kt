@@ -30,7 +30,8 @@ class AreaLabelMapReadResultModifier(
         if (tile.zoomLevel < referenceZoomLevel || tile.zoomLevel < minZoom) {
             return
         }
-        mapReadResult.pois.addAll(getPointsOfInterest(tile, mapDataStore))
+        val tileBounds = tile.boundingBox
+        mapReadResult.pois.addAll(getPointsOfInterest(tile, mapDataStore).filter { tileBounds.contains(it.position) })
     }
 
     private fun shouldProcess(way: Way): Boolean {

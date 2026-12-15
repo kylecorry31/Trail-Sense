@@ -18,7 +18,6 @@ import org.mapsforge.map.android.graphics.AndroidGraphicFactory
 import org.mapsforge.map.datastore.MapDataStore
 import org.mapsforge.map.datastore.MultiMapDataStore
 import org.mapsforge.map.layer.cache.TileCache
-import org.mapsforge.map.layer.labels.TileBasedLabelStore
 import org.mapsforge.map.layer.renderer.RendererJob
 import org.mapsforge.map.model.DisplayModel
 import org.mapsforge.map.rendertheme.StreamRenderTheme
@@ -57,7 +56,7 @@ class MapsforgeTileRenderer(
             holder.dataStore,
             holder.renderThemeFuture,
             displayModel,
-            if (highDetailMode) (1.5f / Resources.sp(context, 1f)).coerceIn(0.25f, 1f) else 1f,
+            getTextScale(context),
             hasTransparentAreas,
             false
         )
@@ -105,24 +104,34 @@ class MapsforgeTileRenderer(
         )
         newRenderThemeFuture.run()
         val newTileCache = MapsforgeMockTileCache(100)
+        val modifiers = listOf(
+            SmoothWaysMapReadResultModifier(),
+            JoinedWayLabelMapReadResultModifier(AndroidGraphicFactory.INSTANCE, displayModel, getTextScale(context)),
+            PeakElevationMapReadResultModifier(prefs.baseDistanceUnits, formatter),
+            AreaLabelMapReadResultModifier(
+                mapOf(
+                    "boundary" to setOf("protected_area", "national_park", "nature_reserve"),
+                    "leisure" to setOf("nature_reserve"),
+                    "natural" to setOf("water"),
+                    "landuse" to setOf("reservoir", "basin"),
+                ),
+                referenceZoomLevel = 11,
+                minZoom = 13
+            )
+        )
         val newRenderer = MapsforgeRenderer(
             newMapDataStore,
             AndroidGraphicFactory.INSTANCE,
             newTileCache,
-            TileBasedLabelStore(100),
-            listOf(
-                PeakElevationMapReadResultModifier(prefs.baseDistanceUnits, formatter),
-                AreaLabelMapReadResultModifier(
-                    mapOf(
-                        "boundary" to setOf("protected_area", "national_park", "nature_reserve"),
-                        "leisure" to setOf("nature_reserve"),
-                        "natural" to setOf("water"),
-                        "landuse" to setOf("reservoir", "basin"),
-                    ),
-                    referenceZoomLevel = 11,
-                    minZoom = 13
-                )
-            )
+            ModifiedMapDataStoreLabelStore(
+                newMapDataStore,
+                newRenderThemeFuture,
+                getTextScale(context),
+                displayModel,
+                AndroidGraphicFactory.INSTANCE,
+                modifiers
+            ),
+            modifiers
         )
 
         return MapsforgeRendererHolder(
@@ -131,6 +140,10 @@ class MapsforgeTileRenderer(
             newTileCache,
             newRenderThemeFuture
         )
+    }
+
+    private fun getTextScale(context: Context): Float {
+        return if (highDetailMode) (1.5f / Resources.sp(context, 1f)).coerceIn(0.25f, 1f) else 1f
     }
 
     private fun scaleRenderThemeToTileSize(highResolutionMode: Boolean) {
