@@ -1703,4 +1703,9 @@
     <string name="sleep_mix_campsite">露营地</string>
     <string name="sleep_mix_summer_night">夏夜</string>
     <string name="sleep_sound_stream">水流</string>
+    <string name="updating_location">正在更新位置</string>
+    <string name="selected_quick_actions">已选</string>
+    <string name="available_quick_actions">可用</string>
+    <string name="move_quick_action_up">上移 %s</string>
+    <string name="move_quick_action_down">下移 %s</string>
 </resources>
