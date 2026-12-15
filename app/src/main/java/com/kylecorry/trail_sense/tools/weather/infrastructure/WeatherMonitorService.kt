@@ -8,12 +8,15 @@ import com.kylecorry.andromeda.background.IAlwaysOnTaskScheduler
 import com.kylecorry.andromeda.background.TaskSchedulerFactory
 import com.kylecorry.andromeda.background.services.ForegroundInfo
 import com.kylecorry.andromeda.background.services.IntervalService
+import com.kylecorry.andromeda.notify.Notify
 import com.kylecorry.andromeda.permissions.Permissions
 import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.extensions.tryStartForegroundOrNotify
 import com.kylecorry.trail_sense.shared.logging.Logger
 import com.kylecorry.trail_sense.shared.permissions.canStartLocationForegroundService
+import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
+import com.kylecorry.trail_sense.tools.weather.WeatherToolRegistration
 import com.kylecorry.trail_sense.tools.weather.infrastructure.alerts.CurrentWeatherAlerter
 import com.kylecorry.trail_sense.tools.weather.infrastructure.subsystem.WeatherSubsystem
 import java.time.Duration
@@ -79,6 +82,16 @@ class WeatherMonitorService :
 
         fun stop(context: Context) {
             scheduler(context).cancel()
+            Notify.cancel(context, WEATHER_NOTIFICATION_ID)
+        }
+
+        fun restart(context: Context) {
+            val service =
+                Tools.getService(context, WeatherToolRegistration.SERVICE_WEATHER_MONITOR) ?: return
+            if (service.isEnabled() && !service.isBlocked()) {
+                stop(context)
+                start(context)
+            }
         }
 
         private fun scheduler(context: Context): IAlwaysOnTaskScheduler {

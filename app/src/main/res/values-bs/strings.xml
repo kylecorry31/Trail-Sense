@@ -929,7 +929,6 @@
     <string name="cold">Hladno</string>
     <string name="updating">Ažuriranje</string>
     <string name="last_lightning_strike_at">Zadnji udarac groma u %s</string>
-    <string name="historic_temperatures">Historijske temperature</string>
     <string name="create_path">Kreirajte putanju</string>
     <string name="map_is_not_calibrated">Mapa nije kalibrirana</string>
     <string name="unable_to_find_next_astronomy">Nije moguće pronaći sljedeću %s</string>

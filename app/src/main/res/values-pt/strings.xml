@@ -925,7 +925,6 @@
     <string name="at_time">às %s</string>
     <string name="delete_map_group_message">%s e todos os seus mapas serão eliminados.</string>
     <string name="historic_temperature_years">Histórico (%d ano)</string>
-    <string name="historic_temperatures">Temperaturas históricas</string>
     <plurals name="map_group_summary">
         <item quantity="one">%d mapa</item>
         <item quantity="other">%d mapas</item>
@@ -948,7 +947,6 @@
     <string name="unable_to_find_next_astronomy">Não foi possível encontrar o próximo %s</string>
     <string name="print">Imprimir</string>
     <string name="autofill_source">Fonte do preenchimento automático</string>
-    <string name="data_source">Fonte: %s</string>
     <string name="map_calibration_instructions">Toque num local conhecido no mapa e insira as coordenadas do mundo real. Pode guardar a calibração clicando no botão \"Feito\". \n \nExemplos de bons pontos de calibração são um estacionamento, um ponto de sinalização, um ponto de referência ou um cruzamento ao longo de um trilho.</string>
     <string name="map_calibration">Calibração do mapa</string>
     <string name="compass_source_mag_gyro">Magnetómetro + Giroscópio</string>

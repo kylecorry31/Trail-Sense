@@ -949,7 +949,6 @@
     <string name="pref_backfill_temperatures_title">Aktualizovat zaznamenané teploty</string>
     <string name="pref_backfill_temperatures_description">Všechny zaznamenané teploty budou nahrazeny kalibrovanymi historickými teplotami.</string>
     <string name="at_time">v %s</string>
-    <string name="historic_temperatures">Historické teploty</string>
     <string name="last_lightning_strike_at">Poslední blesk v %s</string>
     <string name="historic_temperatures_full_disclaimer" tools:ignore="PluralsCandidate">Teploty jsou založeny na %dletém průměru historických dat a nemusí odrážet současné podnebné podmínky.</string>
     <string name="map_is_not_calibrated">Mapa není zkalibrovaná</string>
@@ -982,7 +981,6 @@
     <string name="accelerometer">Akcelerometr</string>
     <string name="compass_source_legacy_android">Zastaralý (Android)</string>
     <string name="map_file">Soubor (JPG, PNG, PDF)</string>
-    <string name="data_source">Zdroj: %s</string>
     <string name="reduce_map_resolution_crop_disclaimer">Oříznutí mapy sníží rozlišení. Pokud potřebujete oříznout mapu ve vysokém rozlišení, použijte program na úpravu obrázků. Tuto chybu plánujeme v budoucnu vyřešit.</string>
     <string name="crop_map_instructions_long">Přesuňte rohy výběru na rohy obrysu mapy. Oříznutím snížíte rozlišení mapy.</string>
     <string name="map_auto_rotated">Otáčení mapy upraveno kalibrací</string>

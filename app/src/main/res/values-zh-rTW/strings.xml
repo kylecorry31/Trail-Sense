@@ -692,7 +692,6 @@
     <string name="tide_deleted">潮汐已刪除</string>
     <string name="saved">已儲存</string>
     <string name="high_tide_letter">H</string>
-    <string name="historic_temperatures">歷史氣溫</string>
     <string name="pref_show_map_previews_title">顯示地圖預覽</string>
     <string name="rotation_amount">旋轉：%s</string>
     <string name="destination">目的地</string>
@@ -885,7 +884,6 @@
     <string name="accelerometer">加速度計</string>
     <string name="compass_source_mag_gyro">磁強計 + 陀螺儀</string>
     <string name="compass_source_legacy_ts">舊版（Trail Sense）</string>
-    <string name="data_source">來源：%s</string>
     <string name="yes">是</string>
     <string name="season">季節</string>
     <string name="astronomy_set">落下</string>

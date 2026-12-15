@@ -15,7 +15,6 @@ import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.io.IOFactory
-import com.kylecorry.trail_sense.shared.permissions.RequestRemoveBatteryRestrictionCommand
 import com.kylecorry.trail_sense.shared.permissions.requestNotifications
 import com.kylecorry.trail_sense.shared.preferences.setupNotificationSetting
 import com.kylecorry.trail_sense.shared.requireMainActivity
@@ -23,9 +22,12 @@ import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import com.kylecorry.trail_sense.tools.tools.infrastructure.observe
 import com.kylecorry.trail_sense.tools.weather.WeatherToolRegistration
 import com.kylecorry.trail_sense.tools.weather.infrastructure.WeatherCsvConverter
+import com.kylecorry.trail_sense.tools.weather.infrastructure.WeatherMonitorService
 import com.kylecorry.trail_sense.tools.weather.infrastructure.alerts.CurrentWeatherAlerter
 import com.kylecorry.trail_sense.tools.weather.infrastructure.commands.ChangeWeatherFrequencyCommand
+import com.kylecorry.trail_sense.tools.weather.infrastructure.commands.CurrentWeatherAlertCommand
 import com.kylecorry.trail_sense.tools.weather.infrastructure.persistence.WeatherRepo
+import com.kylecorry.trail_sense.tools.weather.infrastructure.subsystem.WeatherSubsystem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.Instant
@@ -86,12 +88,7 @@ class WeatherSettingsFragment : AndromedaPreferenceFragment() {
         prefMonitorWeather?.isEnabled = !weatherMonitorService.isBlocked()
         prefMonitorWeather?.setOnPreferenceClickListener {
             if (prefs.weather.shouldMonitorWeather) {
-                requestNotifications {
-                    inBackground {
-                        weatherMonitorService.enable()
-                        RequestRemoveBatteryRestrictionCommand(this@WeatherSettingsFragment).execute()
-                    }
-                }
+                enableWeatherMonitor(weatherMonitorService)
             } else {
                 inBackground { weatherMonitorService.disable() }
             }
@@ -99,9 +96,7 @@ class WeatherSettingsFragment : AndromedaPreferenceFragment() {
         }
         prefShowDailyWeatherNotification?.setOnPreferenceClickListener {
             if (prefShowDailyWeatherNotification?.isChecked == true) {
-                requestNotifications { restartWeatherMonitor() }
-            } else {
-                restartWeatherMonitor()
+                requestNotifications()
             }
             true
         }
@@ -122,12 +117,12 @@ class WeatherSettingsFragment : AndromedaPreferenceFragment() {
         }
 
         prefShowPressureInNotification?.setOnPreferenceClickListener {
-            restartWeatherMonitor()
+            refreshMonitorNotification()
             true
         }
 
         prefShowTemperatureInNotification?.setOnPreferenceClickListener {
-            restartWeatherMonitor()
+            refreshMonitorNotification()
             true
         }
 
@@ -142,7 +137,6 @@ class WeatherSettingsFragment : AndromedaPreferenceFragment() {
                 if (time != null) {
                     prefs.weather.dailyForecastTime = time
                     it.summary = formatService.formatTime(time, false)
-                    restartWeatherMonitor()
                 }
             }
             true
@@ -191,9 +185,16 @@ class WeatherSettingsFragment : AndromedaPreferenceFragment() {
         }
     }
 
-    private fun restartWeatherMonitor() {
+    private fun refreshMonitorNotification() {
+        if (!WeatherMonitorService.isRunning) {
+            return
+        }
+        val context = requireContext()
         inBackground {
-            weatherMonitorService.restart()
+            val weather = WeatherSubsystem.getInstance(context).getWeather()
+            if (WeatherMonitorService.isRunning) {
+                CurrentWeatherAlertCommand.create(context).execute(weather)
+            }
         }
     }
 

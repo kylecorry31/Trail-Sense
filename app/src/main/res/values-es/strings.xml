@@ -886,7 +886,6 @@
         <item quantity="many">%d mapas</item>
         <item quantity="other">%d mapas</item>
     </plurals>
-    <string name="historic_temperatures">Temperaturas históricas</string>
     <string name="delete_map_group_message">%s y todos tus mapas serán eliminados.</string>
     <string name="coordinate_format_osgb">OSGB</string>
     <string name="pref_include_leading_zero_title">Añadir cero inicial a la hora</string>
@@ -911,7 +910,6 @@
     <string name="compass_source_mag_gyro">Magnetómetro + Giróscopo</string>
     <string name="compass_source_legacy_android">Heredado (Android)</string>
     <string name="compass_source_legacy_ts">Heredado (Trail Sense)</string>
-    <string name="data_source">Fuente: %s</string>
     <string name="illumination">Iluminación</string>
     <string name="map_auto_rotated">Rotación del mapa ajustada por calibración</string>
     <string name="pref_keep_map_facing_up_title">Mapa orientado hacia arriba</string>

@@ -964,7 +964,6 @@
     <string name="updating">Memperbarui</string>
     <string name="at_time">pukul %s</string>
     <string name="last_lightning_strike_at">Sambaran terakhir pukul %s</string>
-    <string name="historic_temperatures">Suhu historis</string>
     <string name="historic_temperatures_full_disclaimer" tools:ignore="PluralsCandidate">Suhu didasarkan pada rata-rata %d tahun data historis dan mungkin tidak mencerminkan kondisi cuaca saat ini.</string>
     <string name="create_path">Buat jalur</string>
     <string name="map_is_not_calibrated">Peta belum dikalibrasi</string>
@@ -978,7 +977,6 @@
     <string name="compass_source_legacy_ts">Lama (Trail Sense)</string>
     <string name="compass_source_legacy_android">Lama (Android)</string>
     <string name="accelerometer">Akselerometer</string>
-    <string name="data_source">Sumber: %s</string>
     <string name="pref_keep_map_facing_up_title">Pertahankan peta menghadap ke atas</string>
     <string name="pref_keep_map_facing_up_summary">Peta akan sejajar dengan bagian atas layar, bukan Utara Sejati.</string>
     <string name="daylight_duration">%s siang hari</string>

@@ -1001,7 +1001,6 @@
     <string name="loading">Загрузка</string>
     <string name="print">Печать</string>
     <string name="autofill_source">Источник автозаполнения</string>
-    <string name="data_source">Источник: %s</string>
     <string name="pref_keep_map_facing_up_summary">Карта будет совмещена с верхней частью экрана а не с настоящим севером.</string>
     <string name="yes">Да</string>
     <string name="season">Сезон</string>
@@ -1023,7 +1022,6 @@
     <string name="backup_restore">Резервное копирование / Восстановление</string>
     <string name="destination">Место назначения</string>
     <string name="high_sensitivity">Высокая чувствительность</string>
-    <string name="historic_temperatures">Исторические температуры</string>
     <string name="triangulate_self_location_2_instructions">Выберите другое известное место которое вы можете увидеть и записать направление от того места где вы находитесь.</string>
     <string name="dynamic_colors">Динамические цвета</string>
     <string name="gps_satellites">GPS спутники</string>

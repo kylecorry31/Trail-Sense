@@ -181,7 +181,6 @@
     <string name="cold">寒冷</string>
     <string name="weather_thunderstorm">雷暴</string>
     <string name="historic_temperature_years">歷史 (%d 年)</string>
-    <string name="historic_temperatures">歷史氣溫</string>
     <string name="historic_temperatures_full_disclaimer">氣溫乃基於過去 %d 年歷史數據嘅平均值，未必反映目前嘅天氣狀況。</string>
     <plurals name="map_group_summary">
         <item quantity="other">%d 幅地圖</item>
@@ -680,7 +679,6 @@
     <string name="compass_source_legacy_android">舊版 (Android)</string>
     <string name="compass_source_mag_gyro">磁強計 + 陀螺儀</string>
     <string name="accelerometer">加速度計</string>
-    <string name="data_source">來源：%s</string>
     <string name="daylight_duration">%s日光</string>
     <string name="times">時間</string>
     <string name="yes">係</string>

@@ -15,5 +15,4 @@ internal interface ITemperatureService {
 
     suspend fun getTemperatureRange(date: LocalDate): Range<Temperature>
     suspend fun getTemperatureRanges(year: Int): List<Pair<LocalDate, Range<Temperature>>>
-    suspend fun getTemperatureRange(start: ZonedDateTime, end: ZonedDateTime): Range<Temperature>
 }

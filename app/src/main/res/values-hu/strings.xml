@@ -937,7 +937,6 @@
     <string name="astronomy_set">Nyugta</string>
     <string name="solar_eclipses">Napfogyatkozások</string>
     <string name="print">Nyomtatás</string>
-    <string name="historic_temperatures">Történelmi hőmérsékletek</string>
     <string name="astronomy_direction_peak">Csúcs irány</string>
     <string name="battery_usage_allowed">Akkumulátorhasználat megengedett</string>
     <string name="map_calibration_instructions">Érints meg egy ismert helyet a térképen, majd add meg a valós koordinátákat. A kalibrálást a „Kész” gombra kattintva mentheted el. \n \nJó kalibrációs pontok például a parkolók, a jelzőtáblák, a tereptárgyak vagy az ösvények mentén található elágazások.</string>
@@ -953,7 +952,6 @@
     <string name="map_calibration">Térképkalibrálás</string>
     <string name="obscuration">Takarás</string>
     <string name="loading">Betöltés</string>
-    <string name="data_source">Forrás: %s</string>
     <string name="magnitude">Mértéke</string>
     <string name="weather_alert_storm_description">Készülj fel erős szélre és heves csapadékra.</string>
     <string name="reset_calibration">Kalibráció visszaállítása</string>

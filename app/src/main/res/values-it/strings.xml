@@ -831,7 +831,6 @@
 \n3. Riallinea l\'inclinometro alla cima dell\'oggetto
 \n4. Smetti di premere lo schermo per bloccare la misurazione dell\'inclinometro e vedere la distanza dell\'oggetto</string>
     <string name="error_banners">Riquadri di errore</string>
-    <string name="historic_temperatures">Storico temperature</string>
     <string name="historic_temperatures_full_disclaimer" tools:ignore="PluralsCandidate">Le temperature si basano su una media di %d anni di dati storici e potrebbero non riflettere le condizioni climatiche attuali.</string>
     <string name="map_is_not_calibrated">La mappa non è calibrata</string>
     <string name="off">Off</string>
@@ -844,7 +843,6 @@
     <string name="altimeter_cache">Cache altimetro</string>
     <string name="clinometer_measure_height_title">Distanza dall\'oggetto</string>
     <string name="share_ellipsis">Condividi…</string>
-    <string name="data_source">Sorgente: %s</string>
     <string name="undo">Annulla</string>
     <string name="duration_of_charge">Durata della carica</string>
     <string name="weather_exported">Meteo esportato</string>

@@ -51,7 +51,7 @@ fun Fragment.requestActivityRecognition(action: (hasPermission: Boolean) -> Unit
     }
 }
 
-fun Fragment.requestNotifications(action: () -> Unit) {
+fun Fragment.requestNotifications(action: () -> Unit = {}) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
         action()
         return

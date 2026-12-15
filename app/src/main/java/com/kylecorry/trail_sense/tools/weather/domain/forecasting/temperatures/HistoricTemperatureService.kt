@@ -7,7 +7,6 @@ import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.Distance
 import com.kylecorry.sol.units.Reading
 import com.kylecorry.sol.units.Temperature
-import com.kylecorry.trail_sense.shared.extensions.range
 import com.kylecorry.trail_sense.tools.climate.infrastructure.temperatures.ITemperatureRepo
 import java.time.LocalDate
 import java.time.ZonedDateTime
@@ -57,14 +56,6 @@ internal class HistoricTemperatureService(
                 elevation
             )
         )
-    }
-
-    override suspend fun getTemperatureRange(
-        start: ZonedDateTime,
-        end: ZonedDateTime
-    ): Range<Temperature> = onDefault {
-        val forecast = getTemperatures(start, end)
-        forecast.map { it.value }.range()!!
     }
 
     override suspend fun getTemperatureRanges(year: Int): List<Pair<LocalDate, Range<Temperature>>> =

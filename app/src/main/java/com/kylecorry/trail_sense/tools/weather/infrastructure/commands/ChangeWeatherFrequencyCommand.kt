@@ -6,7 +6,7 @@ import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.CustomUiUtils
 import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.commands.Command
-import com.kylecorry.trail_sense.tools.weather.infrastructure.WeatherMonitorScheduler
+import com.kylecorry.trail_sense.tools.weather.infrastructure.WeatherMonitorService
 import java.time.Duration
 
 class ChangeWeatherFrequencyCommand(
@@ -27,7 +27,7 @@ class ChangeWeatherFrequencyCommand(
             if (it != null && !it.isZero) {
                 prefs.weather.weatherUpdateFrequency = it
                 onChange(it)
-                WeatherMonitorScheduler.restart(context)
+                WeatherMonitorService.restart(context)
                 if (it < Duration.ofMinutes(15)) {
                     Alerts.dialog(
                         context,

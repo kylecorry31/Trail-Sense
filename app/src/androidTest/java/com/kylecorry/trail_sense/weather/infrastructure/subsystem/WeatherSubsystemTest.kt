@@ -6,6 +6,7 @@ import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.Distance
 import com.kylecorry.sol.units.DistanceUnits
 import com.kylecorry.sol.units.Location
+import com.kylecorry.sol.units.Reading
 import com.kylecorry.trail_sense.shared.dem.DEM
 import com.kylecorry.trail_sense.shared.io.FileSubsystem
 import com.kylecorry.trail_sense.test_utils.TestStatistics.assertBias
@@ -14,11 +15,17 @@ import com.kylecorry.trail_sense.test_utils.TestStatistics.assertWithin
 import com.kylecorry.trail_sense.tools.climate.infrastructure.cloud.HistoricMonthlyCloudRepo
 import com.kylecorry.trail_sense.tools.climate.infrastructure.temperatures.HistoricMonthlyTemperatureRangeRepo
 import com.kylecorry.trail_sense.tools.climate.infrastructure.wind.HistoricMonthlyWindRepo
+import com.kylecorry.trail_sense.tools.weather.domain.RawWeatherObservation
+import com.kylecorry.trail_sense.tools.weather.infrastructure.persistence.WeatherRepo
 import com.kylecorry.trail_sense.tools.weather.infrastructure.subsystem.WeatherSubsystem
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
+import java.time.Instant
 import java.time.Month
 
 internal class WeatherSubsystemTest {
@@ -27,6 +34,36 @@ internal class WeatherSubsystemTest {
     fun setup() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         DependencyRegistry.addSingleton(FileSubsystem.getInstance(context))
+    }
+
+    @Test
+    fun everyConcurrentCallSeesANewReadingAfterItIsSaved() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val subsystem = WeatherSubsystem.getInstance(context)
+        val repo = WeatherRepo.getInstance(context)
+        val now = Instant.now()
+        val saved = mutableListOf<Reading<RawWeatherObservation>>()
+
+        suspend fun save(pressure: Float, time: Instant): Long {
+            val reading = Reading(RawWeatherObservation(0L, pressure, 0f, 15f), time)
+            val id = repo.add(reading)
+            saved.add(reading.copy(value = reading.value.copy(id = id)))
+            return id
+        }
+
+        try {
+            save(1000f, now.minusSeconds(2))
+            subsystem.getWeather()
+            val newest = save(1020f, now.minusSeconds(1))
+
+            val latestIds = coroutineScope {
+                (1..8).map { async { subsystem.getWeather().current.observation?.id } }.awaitAll()
+            }
+
+            assertEquals(List(8) { newest }, latestIds)
+        } finally {
+            saved.forEach { repo.delete(it) }
+        }
     }
 
     @Test

@@ -923,7 +923,6 @@
     </plurals>
     <string name="weather_thunderstorm">Gewitter</string>
     <string name="historic_temperature_years">Historisch (%d Jahre)</string>
-    <string name="historic_temperatures">Historische Temperaturen</string>
     <string name="historic_temperatures_full_disclaimer">Die Temperaturen basieren auf einem %d-Jahresdurchschnitt aus Vergangenheitswerten, daher spiegeln sie womöglich nicht die aktuellen Wetterbedingungen wider.</string>
     <string name="updating">Aktualisieren</string>
     <string name="at_time">um %s</string>
@@ -964,7 +963,6 @@
     <string name="until_sunset">Bis Sonnenuntergang</string>
     <string name="astronomy_rise">Aufgang</string>
     <string name="compass_source_mag_gyro">Magnetometer + Gyro</string>
-    <string name="data_source">Quelle: %s</string>
     <string name="compass_source_legacy_ts">Veraltet (Trail Sense)</string>
     <string name="reduce_map_resolution_crop_disclaimer">Die Karte zuzuschneiden reduziert die Auflösung. Wenn Sie die Karte bearbeiten müssen, und sie eine hohe Auflösung haben muss, benutzen Sie einen Fotoeditor. Dies wird in naher Zukunft behoben.</string>
     <string name="reset_calibration">Lösche Kalibrierung</string>

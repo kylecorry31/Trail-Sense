@@ -35,8 +35,6 @@ class ToolWeatherTest : ToolTestBase(Tools.WEATHER) {
     fun showsTheWeatherFromTheDevicesSensors() {
         assumeTrue(Tools.isToolAvailable(context, Tools.WEATHER))
 
-        clickOk()
-
         not(waitForTime = AutomationLibrary.GPS_WAIT_FOR_TIMEOUT) {
             hasText("Updating weather")
         }
@@ -80,8 +78,6 @@ class ToolWeatherTest : ToolTestBase(Tools.WEATHER) {
     fun canUseWeatherMonitor() {
         assumeTrue(Tools.isToolAvailable(context, Tools.WEATHER))
 
-        clickOk()
-
         hasText(R.id.play_bar_title, "Off - 30m")
         click(R.id.play_btn)
 
@@ -109,8 +105,6 @@ class ToolWeatherTest : ToolTestBase(Tools.WEATHER) {
     @Test
     fun canUseWeatherMonitorFromTheQuickAction() {
         assumeTrue(Tools.isToolAvailable(context, Tools.WEATHER))
-
-        clickOk()
 
         TestUtils.openQuickActions()
         clickQuickAction(Tools.QUICK_ACTION_WEATHER_MONITOR)
@@ -240,7 +234,6 @@ class ToolWeatherTest : ToolTestBase(Tools.WEATHER) {
         relaunchTool {
             TestData.addPressureTrend(start, end, duration, interval = interval, location = TROMSO)
         }
-        optional { clickOk(waitForTime = 1000) }
     }
 
     companion object {

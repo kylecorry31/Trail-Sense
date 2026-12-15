@@ -895,7 +895,6 @@
     <string name="at_time">%s\'de</string>
     <string name="photo_maps">Fotoğraf Haritaları</string>
     <string name="historic_temperature_years">Geçmiş (%d yıl)</string>
-    <string name="historic_temperatures">Geçmiş sıcaklıklar</string>
     <string name="historic_temperatures_full_disclaimer">Sıcaklıklar %d yıllık geçmiş verilerin ortalamasına dayanır ve o anki hava koşullarını yansıtmayabilir.</string>
     <plurals name="map_group_summary">
         <item quantity="one">%d harita</item>
@@ -981,7 +980,6 @@
     <string name="location_to_triangulate">Üçgenleme yapılacak konum</string>
     <string name="exact_alarm_permission_denied">Alarmlar ve hatırlatıcılar izni reddedildi, uyarılar hatalı olabilir.</string>
     <string name="map_calibration">Harita kalibrasyonu</string>
-    <string name="data_source">Kaynak: %s</string>
     <string name="backup_disclaimer">Geçerli tüm verilerinizi içeren bir yedekleme dosyası oluşturulacaktır. Bu dosya ayarları, yolları, işaretçileri, haritaları vb. içerecektir.
 \n
 \nBu dosya şifreli değildir. Güvenmediğiniz kişilerle paylaşmayın.</string>

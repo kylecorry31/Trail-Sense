@@ -10,7 +10,7 @@ import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import com.kylecorry.trail_sense.tools.weather.domain.ForecastSensitivity
-import com.kylecorry.trail_sense.tools.weather.domain.sealevel.LoessSeaLevelCalibrationStrategy
+import com.kylecorry.trail_sense.tools.weather.domain.sealevel.PressureCalibration
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalTime
@@ -32,7 +32,7 @@ class WeatherPreferences(private val context: Context) : IWeatherPreferences {
     override var pressureSmoothing: Float
         get() {
             val raw = cache.getInt(context.getString(R.string.pref_barometer_pressure_smoothing))
-                ?: return LoessSeaLevelCalibrationStrategy.DEFAULT_SMOOTHING * 100
+                ?: return PressureCalibration.DEFAULT_SMOOTHING * 100
             return raw / 10f
         }
         set(value) {

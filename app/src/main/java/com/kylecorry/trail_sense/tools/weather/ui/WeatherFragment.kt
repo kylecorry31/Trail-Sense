@@ -2,7 +2,6 @@ package com.kylecorry.trail_sense.tools.weather.ui
 
 import android.view.View
 import androidx.core.view.isVisible
-import com.kylecorry.andromeda.alerts.toast
 import com.kylecorry.andromeda.core.ui.useService
 import com.kylecorry.andromeda.fragments.inBackground
 import com.kylecorry.andromeda.fragments.useBackgroundMemo
@@ -25,8 +24,6 @@ import com.kylecorry.trail_sense.shared.extensions.useResumeEffect
 import com.kylecorry.trail_sense.shared.extensions.useSubscription
 import com.kylecorry.trail_sense.shared.extensions.useToolEventListener
 import com.kylecorry.trail_sense.shared.extensions.useTrigger
-import com.kylecorry.trail_sense.shared.permissions.RequestRemoveBatteryRestrictionCommand
-import com.kylecorry.trail_sense.shared.permissions.requestNotifications
 import com.kylecorry.trail_sense.shared.views.PlayBarView
 import com.kylecorry.trail_sense.shared.views.Toolbar
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
@@ -45,10 +42,9 @@ import com.kylecorry.trail_sense.tools.weather.ui.charts.HumidityChart
 import com.kylecorry.trail_sense.tools.weather.ui.charts.PressureChart
 import com.kylecorry.trail_sense.tools.weather.ui.charts.TemperatureChart
 import com.kylecorry.trail_sense.tools.weather.ui.dialogs.ShowHighLowTemperatureDialogCommand
-import com.kylecorry.trail_sense.tools.weather.ui.dialogs.ShowHistoricTemperatureDisclaimerCommand
-import com.kylecorry.trail_sense.tools.weather.ui.fields.CloudWeatherField
-import com.kylecorry.trail_sense.tools.weather.ui.fields.HumidityWeatherField
-import com.kylecorry.trail_sense.tools.weather.ui.fields.TemperatureWeatherField
+import com.kylecorry.trail_sense.tools.weather.ui.fields.getCloudStat
+import com.kylecorry.trail_sense.tools.weather.ui.fields.getHumidityStat
+import com.kylecorry.trail_sense.tools.weather.ui.fields.getTemperatureStat
 import java.time.Duration
 import java.time.Instant
 
@@ -184,7 +180,6 @@ class WeatherFragment : TrailSenseReactiveFragment(R.layout.activity_weather) {
             logger.start()
             setUseSeaLevelPressure(prefs.weather.useSeaLevelPressure)
             setPressureUnits(prefs.pressureUnits)
-            ShowHistoricTemperatureDisclaimerCommand(requireContext()).execute()
         }
 
         usePauseEffect(logger, loadingIndicator) {
@@ -240,20 +235,6 @@ class WeatherFragment : TrailSenseReactiveFragment(R.layout.activity_weather) {
         }
     }
 
-    private fun toggleWeatherMonitor(weatherMonitorService: ToolService) {
-        when (weatherMonitorService.getFeatureState()) {
-            FeatureState.On -> inBackground { weatherMonitorService.disable() }
-            FeatureState.Off -> requestNotifications {
-                inBackground {
-                    weatherMonitorService.enable()
-                    RequestRemoveBatteryRestrictionCommand(this@WeatherFragment).execute()
-                }
-            }
-
-            FeatureState.Unavailable -> toast(getString(R.string.weather_monitoring_disabled))
-        }
-    }
-
     private fun updateStatusBar(
         weatherMonitorService: ToolService,
         weatherPlayBar: PlayBarView,
@@ -304,12 +285,13 @@ class WeatherFragment : TrailSenseReactiveFragment(R.layout.activity_weather) {
         val forecast = weather ?: return
         val observation = forecast.current.observation
         temperatureCard.show(
-            TemperatureWeatherField(
+            getTemperatureStat(
+                requireContext(),
                 observation?.temperature,
                 forecast.dailyTemperatureRange,
                 { showTemperatureChart(history, temperatureUnits, formatService) },
                 { showTemperatureForecast() }
-            ).getStat(requireContext())
+            )
         )
     }
 
@@ -322,16 +304,15 @@ class WeatherFragment : TrailSenseReactiveFragment(R.layout.activity_weather) {
         val forecast = weather ?: return
         val observation = forecast.current.observation
         humidityCard.show(
-            HumidityWeatherField(observation?.humidity, observation?.temperature) {
+            getHumidityStat(requireContext(), observation?.humidity, observation?.temperature) {
                 showHumidityChart(history, formatService)
             }
-                .getStat(requireContext())
         )
     }
 
     private fun updateCloudsCard(cloudsCard: WeatherStatCardView, weather: WeatherForecast?) {
         val forecast = weather ?: return
-        cloudsCard.show(CloudWeatherField(forecast.current.cloud).getStat(requireContext()))
+        cloudsCard.show(getCloudStat(requireContext(), forecast.current.cloud))
     }
 
     private fun getHistoryDuration(history: List<WeatherObservation>): Duration? {

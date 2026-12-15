@@ -955,7 +955,6 @@
     <string name="later">Αργότερα</string>
     <string name="map_calibration">Βαθμονόμηση χάρτη</string>
     <string name="until_sunset">έως τη Δύση του ηλίου</string>
-    <string name="data_source">Πηγή: %s</string>
     <string name="map_export_error">Η εξαγωγή του χάρτη στο επιλεγμένο αρχείο δεν είναι δυνατή</string>
     <string name="now">Τώρα</string>
     <string name="now_value">Τώρα: %s</string>
@@ -966,7 +965,6 @@
     <string name="then_weather">μετά %s</string>
     <string name="pref_show_map_previews_title">Εμφάνιση προεπισκόπησης χάρτη</string>
     <string name="smoothing">Ομαλοποίηση</string>
-    <string name="historic_temperatures">Ιστορικές θερμοκρασίες</string>
     <string name="pref_backfill_temperatures_title">Ανανέωση καταγεγραμμένων θερμοκρασιών</string>
     <string name="rate">Ρυθμός</string>
     <string name="reset_calibration">Επαναφορά βαθμονόμησης</string>

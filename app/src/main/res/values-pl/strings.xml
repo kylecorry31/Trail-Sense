@@ -813,7 +813,6 @@
     <string name="season">Sezon</string>
     <string name="times">Czasy</string>
     <string name="no">Nie</string>
-    <string name="historic_temperatures">Historyczne temperatury</string>
     <string name="historic_temperatures_full_disclaimer" tools:ignore="PluralsCandidate">Temperatury są oparte na %d letniej średniej danych historycznych oraz mogą nie odzwierciedlać aktualnych warunków pogodowych.</string>
     <string name="tool_climate_summary">Wyświetl historyczne temperatury</string>
     <string name="cold">Zimno</string>
@@ -843,7 +842,6 @@
     <string name="map_is_not_calibrated">Mapa nie jest skalibrowana</string>
     <string name="accelerometer">Akcelerometr</string>
     <string name="autofill_source">Źródło autouzupełniania</string>
-    <string name="data_source">Źródło: %s</string>
     <string name="icon">Ikona</string>
     <string name="later">Później</string>
     <string name="pref_show_map_previews_title">Pokaż podglądy map</string>

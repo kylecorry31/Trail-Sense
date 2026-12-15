@@ -961,7 +961,6 @@
     <string name="updating">Uppdaterar</string>
     <string name="at_time">kl. %s</string>
     <string name="last_lightning_strike_at">Senaste blixten kl. %s</string>
-    <string name="historic_temperatures">Historiska temperaturer</string>
     <string name="historic_temperatures_full_disclaimer" tools:ignore="PluralsCandidate">Temperaturerna baseras på ett %d-årsmedelvärde av historiska data och kanske inte återspeglar de aktuella väderförhållandena.</string>
     <string name="create_path">Skapa spår</string>
     <string name="map_is_not_calibrated">Kartan är inte kalibrerad</string>
@@ -980,7 +979,6 @@
     <string name="compass_source_legacy_ts">Äldre (Trail Sense)</string>
     <string name="compass_source_legacy_android">Äldre (Android)</string>
     <string name="accelerometer">Accelerometer</string>
-    <string name="data_source">Källa: %s</string>
     <string name="pref_keep_map_facing_up_title">Håll kartan riktad uppåt</string>
     <string name="pref_keep_map_facing_up_summary">Kartan riktas efter skärmens överkant i stället för geografisk nord.</string>
     <string name="daylight_duration">%s dagsljus</string>

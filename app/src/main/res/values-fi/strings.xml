@@ -612,7 +612,6 @@
     <string name="no_data">Ei dataa</string>
     <string name="print">Tulosta</string>
     <string name="measure">Mittaa</string>
-    <string name="historic_temperatures">Historialliset lämpötilat</string>
     <string name="beam_distance">%s valokeilan etäisyys</string>
     <string name="simplifying">Yksinkertaistetaan</string>
     <string name="weather_exported">Sää vietiin</string>
@@ -703,7 +702,6 @@
     <string name="battery_health_cold">Kylmä</string>
     <string name="altocumulus_desc">Hahtuvatpilvet (Altocumulus) ovat keskitason pöyheitä pilviä, jotka näyttävät pumpulipalloilta. Tyypillisesti valkoisia, joskin niiden alaosa saattaa olla tummempi. Ne voivat olla erillään tai muodostaa yhtenäisen peiton.</string>
     <string name="water_boil_timer_done_content">Vetesi on nyt juomakelpoista</string>
-    <string name="data_source">Lähde: %s</string>
     <string name="pack_sort_percent_low_to_high">Pakattu prosentti (pienestä korkeaan)</string>
     <string name="high_pressure_system_description">Liitetään hyvään säähän, selkeisiin taivaisiin ja viileämpiin lämpötiloihin.</string>
     <string name="hygiene">Hygienia</string>

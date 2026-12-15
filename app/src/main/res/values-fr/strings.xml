@@ -928,11 +928,9 @@
     <string name="backing_up_loading_message">En cours de sauvegarde…</string>
     <string name="invalid_backup_file">Fichier de sauvegarde invalide</string>
     <string name="backup_restore">Sauvegarde / restauration</string>
-    <string name="historic_temperatures">Températures historiques</string>
     <string name="loading">Chargement</string>
     <string name="notifications_channel">Notifications (%s)</string>
     <string name="at_time">à %s</string>
-    <string name="data_source">Source : %s</string>
     <string name="daylight_duration">%s lumière du jour</string>
     <string name="times">Heures</string>
     <string name="yes">Oui</string>

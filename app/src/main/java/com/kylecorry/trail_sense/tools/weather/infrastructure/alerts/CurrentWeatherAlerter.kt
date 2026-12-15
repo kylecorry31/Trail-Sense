@@ -54,39 +54,13 @@ class CurrentWeatherAlerter(
             descriptionStringBuilder.append(" (${getTendencyString(tendency, pressureUnits)})")
         }
 
-        val newNotification = getNotification(
-            descriptionStringBuilder.toString(),
-            icon
-        )
-        updateNotificationText(newNotification)
-    }
-
-    private fun getNotification(text: String, icon: Int): Notification {
-        val stopIntent = Intent(context, WeatherStopMonitoringReceiver::class.java)
-        val openIntent = NavigationUtils.pendingIntent(context, R.id.action_weather)
-
-        val stopPendingIntent: PendingIntent =
-            PendingIntent.getBroadcast(context, 0, stopIntent, PendingIntent.FLAG_IMMUTABLE)
-
-        val stopAction = Notify.action(
-            context.getString(R.string.stop),
-            stopPendingIntent,
-            R.drawable.ic_cancel
-        )
-
-        val title = context.getString(R.string.weather)
-
-        return Notify.persistent(
+        val notification = createNotification(
             context,
-            WEATHER_CHANNEL_ID,
-            title,
-            text,
+            descriptionStringBuilder.toString(),
             icon,
-            showBigIcon = prefs.showColoredNotificationIcon,
-            group = NOTIFICATION_GROUP_WEATHER,
-            intent = openIntent,
-            actions = listOf(stopAction)
+            showBigIcon = prefs.showColoredNotificationIcon
         )
+        Notify.update(context, WeatherMonitorService.WEATHER_NOTIFICATION_ID, notification)
     }
 
     private fun getTendencyString(
@@ -101,18 +75,27 @@ class CurrentWeatherAlerter(
         return context.getString(R.string.pressure_tendency_format_2, formatted)
     }
 
-    private fun updateNotificationText(notification: Notification) {
-        Notify.update(context, WeatherMonitorService.WEATHER_NOTIFICATION_ID, notification)
-    }
-
     companion object {
         const val WEATHER_CHANNEL_ID = "Weather"
         private const val NOTIFICATION_GROUP_WEATHER = "trail_sense_weather"
 
         fun getDefaultNotification(context: Context): Notification {
-            val stopIntent = Intent(context, WeatherStopMonitoringReceiver::class.java)
-            val openIntent = NavigationUtils.pendingIntent(context, R.id.action_weather)
+            return createNotification(
+                context,
+                context.getString(R.string.updating_weather),
+                R.drawable.cloud,
+                showForegroundImmediate = true
+            )
+        }
 
+        private fun createNotification(
+            context: Context,
+            text: String,
+            icon: Int,
+            showBigIcon: Boolean = false,
+            showForegroundImmediate: Boolean = false
+        ): Notification {
+            val stopIntent = Intent(context, WeatherStopMonitoringReceiver::class.java)
             val stopPendingIntent: PendingIntent =
                 PendingIntent.getBroadcast(context, 0, stopIntent, PendingIntent.FLAG_IMMUTABLE)
 
@@ -122,19 +105,17 @@ class CurrentWeatherAlerter(
                 R.drawable.ic_cancel
             )
 
-            val title = context.getString(R.string.weather)
-            val subtitle = context.getString(R.string.updating_weather)
-
             return Notify.persistent(
                 context,
                 WEATHER_CHANNEL_ID,
-                title,
-                subtitle,
-                R.drawable.cloud,
+                context.getString(R.string.weather),
+                text,
+                icon,
+                showBigIcon = showBigIcon,
                 group = NOTIFICATION_GROUP_WEATHER,
-                intent = openIntent,
+                intent = NavigationUtils.pendingIntent(context, R.id.action_weather),
                 actions = listOf(stopAction),
-                showForegroundImmediate = true
+                showForegroundImmediate = showForegroundImmediate
             )
         }
     }

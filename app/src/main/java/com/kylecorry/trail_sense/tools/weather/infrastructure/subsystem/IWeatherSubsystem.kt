@@ -3,7 +3,6 @@ package com.kylecorry.trail_sense.tools.weather.infrastructure.subsystem
 import com.kylecorry.luna.subscriptions.ISubscription
 import com.kylecorry.sol.math.Range
 import com.kylecorry.sol.science.meteorology.KoppenGeigerClimateClassification
-import com.kylecorry.sol.science.meteorology.clouds.CloudGenus
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.Distance
 import com.kylecorry.sol.units.Reading
@@ -49,7 +48,6 @@ interface IWeatherSubsystem {
         calibrated: Boolean = true
     ): List<Pair<LocalDate, Range<Temperature>>>
 
-    suspend fun getCloudHistory(): List<Reading<CloudGenus?>>
     suspend fun getRawHistory(applyPressureOffset: Boolean = false): List<Reading<RawWeatherObservation>>
 
     suspend fun getMonthlyPrecipitation(location: Coordinate? = null): Map<Month, Distance>

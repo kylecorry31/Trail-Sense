@@ -37,14 +37,13 @@ import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherForecas
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.temperatures.CalibratedTemperatureService
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.temperatures.HistoricTemperatureService
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.temperatures.ITemperatureService
-import com.kylecorry.trail_sense.tools.weather.domain.sealevel.SeaLevelCalibrationFactory
+import com.kylecorry.trail_sense.tools.weather.domain.sealevel.PressureCalibration
 import com.kylecorry.trail_sense.tools.weather.infrastructure.forecasting.AssetWeatherNetworkSource
 import com.kylecorry.trail_sense.tools.weather.infrastructure.forecasting.WeatherForecaster
 import com.kylecorry.trail_sense.tools.weather.infrastructure.commands.MonitorWeatherCommand
 import com.kylecorry.trail_sense.tools.weather.infrastructure.commands.SendWeatherAlertsCommand
 import com.kylecorry.trail_sense.tools.weather.infrastructure.persistence.WeatherRepo
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Duration
@@ -52,6 +51,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.Month
 import java.time.ZonedDateTime
+import java.util.concurrent.atomic.AtomicBoolean
 
 
 class WeatherSubsystem private constructor(private val context: Context) : IWeatherSubsystem {
@@ -64,8 +64,8 @@ class WeatherSubsystem private constructor(private val context: Context) : IWeat
     private val location by lazy { LocationSubsystem.getInstance(context) }
 
     private var cachedValue = MemoryCachedValue<WeatherForecast>()
-    private var validLock = Any()
-    private var isValid = false
+    private val isStale = AtomicBoolean(false)
+    private val forecastMutex = Mutex()
     private var updateWeatherMutex = Mutex()
 
     private val _weatherChanged = Subscription()
@@ -112,10 +112,12 @@ class WeatherSubsystem private constructor(private val context: Context) : IWeat
     }
 
     override suspend fun getWeather(): WeatherForecast = onIO {
-        if (!isValid) {
-            refresh()
+        forecastMutex.withLock {
+            if (isStale.getAndSet(false)) {
+                cachedValue.reset()
+            }
+            cachedValue.getOrPut { populateCache() }
         }
-        cachedValue.getOrPut { populateCache() }
     }
 
     override suspend fun getHistory(): List<WeatherObservation> = getHistory(forceSeaLevel = false)
@@ -125,20 +127,23 @@ class WeatherSubsystem private constructor(private val context: Context) : IWeat
 
         val precalibrated = calibrateHumidity(calibrateTemperatures(readings))
 
-        val calibrator = SeaLevelCalibrationFactory().create(prefs, forceSeaLevel)
-        val pressures = calibrator.calibrate(precalibrated)
+        val pressures = PressureCalibration.calibrate(
+            precalibrated,
+            useSeaLevel = prefs.weather.useSeaLevelPressure || forceSeaLevel,
+            useTemperature = prefs.weather.seaLevelFactorInTemp,
+            smoothing = prefs.weather.pressureSmoothing / 100f
+        )
 
         val offset = prefs.weather.barometerOffset
 
-        val combined = pressures.map {
-            val reading = precalibrated.firstOrNull { r -> r.time == it.time }
+        val combined = precalibrated.zip(pressures) { reading, pressure ->
             WeatherObservation(
-                reading?.value?.id ?: 0L,
-                it.time,
-                Pressure.from(it.value.value + offset, it.value.units),
-                Temperature.celsius(reading?.value?.temperature ?: 0f),
-                reading?.value?.humidity,
-                reading?.value?.location ?: location.location
+                reading.value.id,
+                pressure.time,
+                Pressure.from(pressure.value.value + offset, pressure.value.units),
+                Temperature.celsius(reading.value.temperature),
+                reading.value.humidity,
+                reading.value.location
             )
         }
 
@@ -218,9 +223,6 @@ class WeatherSubsystem private constructor(private val context: Context) : IWeat
 
     override suspend fun getRawHistory(applyPressureOffset: Boolean): List<Reading<RawWeatherObservation>> =
         onIO {
-            if (!isValid) {
-                refresh()
-            }
             val readings = weatherRepo.getAll()
                 .asSequence()
                 .sortedBy { it.time }
@@ -303,14 +305,11 @@ class WeatherSubsystem private constructor(private val context: Context) : IWeat
     }
 
     private suspend fun getWeatherForecaster(
-        location: Coordinate?,
-        elevation: Distance?
+        location: Coordinate,
+        elevation: Distance
     ): WeatherForecaster {
-        val resolved = resolveLocation(location, elevation)
-        val lookupLocation = resolved.first
-        val lookupElevation = resolved.second
-        val temperatureService = getTemperatureService(lookupLocation, lookupElevation, true)
-        val climate = getLocalClimate(lookupLocation, getTemperatureService(lookupLocation, lookupElevation, false))
+        val temperatureService = getTemperatureService(location, elevation, true)
+        val climate = getLocalClimate(location, getTemperatureService(location, elevation, false))
         return WeatherForecaster(
             temperatureService,
             prefs.weather,
@@ -341,21 +340,11 @@ class WeatherSubsystem private constructor(private val context: Context) : IWeat
     }
 
     private fun invalidate() {
-        synchronized(validLock) {
-            isValid = false
-        }
+        isStale.set(true)
         _weatherChanged.publish()
     }
 
-    private suspend fun refresh() {
-        cachedValue.reset()
-        delay(50)
-        synchronized(validLock) {
-            isValid = true
-        }
-    }
-
-    override suspend fun getCloudHistory(): List<Reading<CloudGenus?>> = onIO {
+    private suspend fun getCloudHistory(): List<Reading<CloudGenus?>> = onIO {
         cloudRepo.getAll().sortedBy { it.time }.map { Reading(it.value.genus, it.time) }
     }
 
@@ -365,21 +354,10 @@ class WeatherSubsystem private constructor(private val context: Context) : IWeat
         val seaLevelHistory = if (prefs.weather.useSeaLevelPressure) history else getHistory(forceSeaLevel = true)
         val allClouds = getCloudHistory()
         val last = history.lastOrNull()
-        val (location, elevation) = getLocationAndElevation(last?.id)
+        val (location, elevation) = resolveLocation(last?.location, null)
         val forecaster = getWeatherForecaster(location, elevation)
         val forecast = forecaster.forecast(seaLevelHistory, allClouds, location)
         return forecast.copy(current = forecast.current.copy(observation = last))
-    }
-
-    private suspend fun getLocationAndElevation(lastReadingId: Long? = null): Pair<Coordinate, Distance> {
-        val lastRawReading = lastReadingId?.let {
-            weatherRepo.get(it)
-        }
-        val location = lastRawReading?.value?.location ?: location.location
-        val elevation = lastRawReading?.value?.altitude?.let { Distance.meters(it) }
-            ?: this.location.elevation
-
-        return location to elevation
     }
 
     private fun calibrateTemperatures(readings: List<Reading<RawWeatherObservation>>): List<Reading<RawWeatherObservation>> {

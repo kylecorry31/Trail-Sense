@@ -132,7 +132,7 @@ class AstronomySettingsFragment : AndromedaPreferenceFragment() {
             val alertSwitch = switch(key)
             onClick(alertSwitch) {
                 if (alertSwitch?.isChecked == true) {
-                    requestNotifications {}
+                    requestNotifications()
                 }
             }
         }

@@ -478,7 +478,6 @@ internal class WeatherForecasterTest {
     private suspend fun setTemperatures(low: Float, high: Float) {
         val range = Range(Temperature.celsius(low), Temperature.celsius(high))
         whenever(temperatureService.getTemperatureRange(any())).thenReturn(range)
-        whenever(temperatureService.getTemperatureRange(any(), any())).thenReturn(range)
     }
 
     private fun fallingPressure(

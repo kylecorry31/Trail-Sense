@@ -973,7 +973,6 @@
     <string name="direction_not_set">Richting niet ingesteld</string>
     <string name="location_number">Locatie %d</string>
     <string name="print">Afdrukken</string>
-    <string name="historic_temperatures">Historische temperaturen</string>
     <string name="astronomy_direction_peak">Maximum richting</string>
     <string name="direction">Richting</string>
     <string name="battery_usage_allowed">Batterijgebruik toelaten</string>
@@ -995,7 +994,6 @@
     <string name="map_calibration">Kaartkalibratie</string>
     <string name="obscuration">Verduistering</string>
     <string name="loading">Laden</string>
-    <string name="data_source">Bron: %s</string>
     <string name="magnitude">Omvang</string>
     <string name="weather_alert_storm_description">Bereid je voor op hevige wind en zware regenval.</string>
     <string name="source">Bron</string>

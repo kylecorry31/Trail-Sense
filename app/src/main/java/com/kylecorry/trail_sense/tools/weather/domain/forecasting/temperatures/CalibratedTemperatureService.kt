@@ -32,17 +32,6 @@ internal class CalibratedTemperatureService(
         )
     }
 
-    override suspend fun getTemperatureRange(
-        start: ZonedDateTime,
-        end: ZonedDateTime
-    ): Range<Temperature> {
-        val range = service.getTemperatureRange(start, end)
-        return Range(
-            calibrator.calibrate(range.start),
-            calibrator.calibrate(range.end),
-        )
-    }
-
     override suspend fun getTemperatureRanges(year: Int): List<Pair<LocalDate, Range<Temperature>>> {
         return service.getTemperatureRanges(year).map {
             it.copy(

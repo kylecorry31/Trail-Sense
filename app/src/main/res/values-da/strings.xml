@@ -803,7 +803,6 @@
     <string name="weather_alert_cold_description">Forbered dig på lave temperaturer. Tag ekstra forholdsregler mod hypotermi og forfrysning.</string>
     <string name="at_time">kl. %s</string>
     <string name="last_lightning_strike_at">Seneste lyn kl. %s</string>
-    <string name="historic_temperatures">Historiske temperaturer</string>
     <plurals name="tides_entered_count">
         <item quantity="one">%d tidevand</item>
         <item quantity="other">%d tidevand</item>

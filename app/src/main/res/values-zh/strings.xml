@@ -903,7 +903,6 @@
     <string name="at_time">于 %s</string>
     <string name="photo_maps">照片地图</string>
     <string name="historic_temperature_years">历史数据（%d 年）</string>
-    <string name="historic_temperatures">历史气温</string>
     <string name="historic_temperatures_full_disclaimer">气温基于历史数据的 %d 年均值得出，不反映当前天气状况。</string>
     <plurals name="map_group_summary">
         <item quantity="other">%d 张地图</item>
@@ -932,7 +931,6 @@
     <string name="compass_source_legacy_ts">传统（Trail Sense）</string>
     <string name="compass_source_legacy_android">传统（Android）</string>
     <string name="accelerometer">加速度计</string>
-    <string name="data_source">来源：%s</string>
     <string name="pref_keep_map_facing_up_summary">地图将与屏幕顶部对齐，而不是真北。</string>
     <string name="daylight_duration">%s 白昼</string>
     <string name="times">时间</string>

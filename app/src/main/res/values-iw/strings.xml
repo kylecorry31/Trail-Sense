@@ -831,7 +831,6 @@
     <string name="weather_alert_cold_description">היכונו לטמפרטורות קרות. יש לנקוט אמצעי זהירות נוספים נגד היפותרמיה וכוויות קור.</string>
     <string name="at_time">ב- %s</string>
     <string name="last_lightning_strike_at">מכה אחרונה ב-%s</string>
-    <string name="historic_temperatures">טמפרטורות היסטוריות</string>
     <string name="historic_temperatures_full_disclaimer" tools:ignore="PluralsCandidate">הטמפרטורות מבוססות על ממוצע של %d שנים עם נתונים היסטוריים וייתכן שלא ישקפו את תנאי מזג האוויר הנוכחיים.</string>
     <string name="print">הדפסה</string>
     <string name="historic">היסטורי</string>
@@ -914,7 +913,6 @@
     <string name="path_slope_flat">שטוח</string>
     <string name="compass_source_mag_gyro">מגנטומטר + ג\'ירו</string>
     <string name="accelerometer">מד תאוצה</string>
-    <string name="data_source">מקור: %s</string>
     <string name="daylight_duration">%s אור יום</string>
     <string name="times">זמנים</string>
     <string name="yes">כן</string>

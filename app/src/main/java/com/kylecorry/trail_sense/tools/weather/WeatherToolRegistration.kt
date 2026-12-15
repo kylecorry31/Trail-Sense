@@ -18,7 +18,6 @@ import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolWidget
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import com.kylecorry.trail_sense.tools.tools.infrastructure.diagnostics.ToolDiagnostic
 import com.kylecorry.trail_sense.tools.tools.infrastructure.diagnostics.ToolDiagnosticFactory
-import com.kylecorry.trail_sense.tools.tools.widgets.RefreshWidgetAction
 import com.kylecorry.trail_sense.tools.weather.actions.PauseWeatherMonitorAction
 import com.kylecorry.trail_sense.tools.weather.actions.ResumeWeatherMonitorAction
 import com.kylecorry.trail_sense.tools.weather.infrastructure.WeatherMonitorDiagnosticScanner
@@ -171,14 +170,6 @@ object WeatherToolRegistration : ToolRegistration {
             ).distinctBy { it.id },
             broadcasts = listOf(
                 ToolBroadcast(
-                    BROADCAST_WEATHER_MONITOR_ENABLED,
-                    "Weather monitor enabled"
-                ),
-                ToolBroadcast(
-                    BROADCAST_WEATHER_MONITOR_DISABLED,
-                    "Weather monitor disabled"
-                ),
-                ToolBroadcast(
                     BROADCAST_WEATHER_MONITOR_STATE_CHANGED,
                     "Weather monitor state changed"
                 ),
@@ -201,18 +192,11 @@ object WeatherToolRegistration : ToolRegistration {
                     ACTION_RESUME_WEATHER_MONITOR,
                     "Resume weather monitor",
                     ResumeWeatherMonitorAction()
-                ),
-                ToolAction(
-                    ACTION_REFRESH_WEATHER_WIDGET,
-                    "Refresh weather widget",
-                    RefreshWidgetAction(WIDGET_WEATHER)
                 )
             )
         )
     }
 
-    const val BROADCAST_WEATHER_MONITOR_ENABLED = "weather-broadcast-weather-monitor-enabled"
-    const val BROADCAST_WEATHER_MONITOR_DISABLED = "weather-broadcast-weather-monitor-disabled"
     const val BROADCAST_WEATHER_MONITOR_STATE_CHANGED =
         "weather-broadcast-weather-monitor-state-changed"
     const val BROADCAST_WEATHER_MONITOR_FREQUENCY_CHANGED =
@@ -225,7 +209,6 @@ object WeatherToolRegistration : ToolRegistration {
 
     const val ACTION_PAUSE_WEATHER_MONITOR = "weather-action-pause-weather-monitor"
     const val ACTION_RESUME_WEATHER_MONITOR = "weather-action-resume-weather-monitor"
-    const val ACTION_REFRESH_WEATHER_WIDGET = "weather-action-refresh-weather-widget"
 
     const val SERVICE_WEATHER_MONITOR = "weather-service-weather-monitor"
 

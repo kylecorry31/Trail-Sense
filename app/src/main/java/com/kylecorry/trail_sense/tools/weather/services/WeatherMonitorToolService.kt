@@ -15,7 +15,6 @@ import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolService
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import com.kylecorry.trail_sense.tools.weather.WeatherToolRegistration
-import com.kylecorry.trail_sense.tools.weather.infrastructure.WeatherMonitorScheduler
 import com.kylecorry.trail_sense.tools.weather.infrastructure.WeatherMonitorService
 import java.time.Duration
 
@@ -59,13 +58,11 @@ class WeatherMonitorToolService(private val context: Context) : ToolService {
 
     override suspend fun enable() {
         prefs.weather.shouldMonitorWeather = true
-        Tools.broadcast(WeatherToolRegistration.BROADCAST_WEATHER_MONITOR_ENABLED)
         start()
     }
 
     override suspend fun disable() {
         prefs.weather.shouldMonitorWeather = false
-        Tools.broadcast(WeatherToolRegistration.BROADCAST_WEATHER_MONITOR_DISABLED)
         stop()
     }
 
@@ -78,7 +75,7 @@ class WeatherMonitorToolService(private val context: Context) : ToolService {
     }
 
     override suspend fun stop() {
-        WeatherMonitorScheduler.stop(context)
+        WeatherMonitorService.stop(context)
     }
 
     private fun start() {
@@ -101,7 +98,7 @@ class WeatherMonitorToolService(private val context: Context) : ToolService {
         }
 
         tryStartForegroundOrNotify(context) {
-            WeatherMonitorScheduler.start(context)
+            WeatherMonitorService.start(context)
         }
     }
 

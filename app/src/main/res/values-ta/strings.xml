@@ -481,7 +481,6 @@
     <string name="sensor">உணரி</string>
     <string name="temperature_high_low">உயர் / குறைந்த</string>
     <string name="altimeter_cache">நைட்டிமீட்டர் கேச்</string>
-    <string name="historic_temperatures">வரலாற்று வெப்பநிலை</string>
     <string name="pref_keep_map_facing_up_title">வரைபடத்தை எதிர்கொள்ளுங்கள்</string>
     <string name="daylight_duration">%s பகல்</string>
     <string name="allow_ignore_battery_restrictions">பேட்டரி கட்டுப்பாடுகளை புறக்கணிக்க %s ஐ அனுமதிக்கவும்</string>
@@ -1029,7 +1028,6 @@
     <string name="compass_source_legacy_ts">மரபு (பாதை உணர்வு)</string>
     <string name="compass_source_legacy_android">மரபு (ஆண்ட்ராய்டு)</string>
     <string name="accelerometer">முடுக்கமானி</string>
-    <string name="data_source">ஆதாரம்: %s</string>
     <string name="pref_keep_map_facing_up_summary">உண்மையான வடக்கே பதிலாக திரையின் மேற்புறத்துடன் வரைபடம் சீரமைக்கப்படும்.</string>
     <string name="times">பெருக்கல்</string>
     <string name="no">இல்லை</string>

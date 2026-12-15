@@ -1272,6 +1272,7 @@
     <!--%s is a duration of recorded pressure readings, ex. 6h. Reads as, Based on 6h of readings.-->
     <string name="weather_based_on_readings">Based on %s of readings</string>
     <string name="weather_updated_time_ago">Updated %s ago</string>
+    <string name="weather_forecast_disclaimer">This forecast is estimated from your device\'s sensors. It is not an official forecast and may be inaccurate.</string>
     <string name="weather_not_enough_history">Recording pressure. The forecast needs %s of readings.</string>
     <!--%s is a duration, ex. 3h.-->
     <string name="weather_readings_out_of_date">No pressure readings in the last %s. The forecast will update after the next reading.</string>
@@ -1330,10 +1331,8 @@
     <!-- The time that the last lightning strike occurred at. Ex. Last strike at 1:00 -->
     <string name="last_lightning_strike_at">Last strike at %s</string>
     <string name="pref_show_temperature_in_notification" translatable="false">pref_show_temperature_in_notification</string>
-    <string name="historic_temperatures">Historic temperatures</string>
     <!--    The %d is the number of years of data used to calculate the average.-->
     <string name="historic_temperatures_full_disclaimer" tools:ignore="PluralsCandidate">Temperatures are based on a %d year average of historical data and may not reflect the current weather conditions.</string>
-    <string name="pref_historic_temperatures_disclaimer_shown" translatable="false">pref_historic_temperatures_disclaimer_shown</string>
     <string name="pref_map_sort" translatable="false">pref_map_sort</string>
     <string name="create_path">Create path</string>
     <string name="create_path_on_map">Draw on map</string>
@@ -1363,7 +1362,6 @@
     <string name="compass_source_legacy_android">Legacy (Android)</string>
     <string name="accelerometer">Accelerometer</string>
     <!-- Indicates the source of the data -->
-    <string name="data_source">Source: %s</string>
     <string name="pref_keep_map_facing_up" translatable="false">pref_keep_map_facing_up</string>
     <string name="pref_keep_map_facing_up_title">Keep map facing up</string>
     <string name="pref_keep_map_facing_up_summary">The map will align with the top of the screen instead of True North.</string>

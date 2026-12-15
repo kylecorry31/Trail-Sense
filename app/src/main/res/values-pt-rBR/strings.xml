@@ -906,7 +906,6 @@
     <string name="weather_alert_cold_description">Prepare-se para temperaturas frias. Tome precauções adicionais contra hipotermia e congelamento.</string>
     <string name="unable_to_find_next_astronomy">Incapaz de encontrar o próximo %s</string>
     <string name="historic_temperature_years" tools:ignore="PluralsCandidate">Histórico (%d anos)</string>
-    <string name="historic_temperatures">Temperaturas históricas</string>
     <string name="tool_climate">Clima</string>
     <string name="map_file">Arquivo (JPG, PNG, PDF)</string>
     <string name="obscuration">Obscuração</string>
@@ -916,7 +915,6 @@
     <string name="compass_source_legacy_ts">Legado (Trail Sense)</string>
     <string name="compass_source_legacy_android">Legado (Android)</string>
     <string name="accelerometer">Acelerômetro</string>
-    <string name="data_source">Origem: %s</string>
     <string name="gps_accuracy_tip">Certifique-se de ter uma visão desobstruída do céu e afaste-se de prédios altos e árvores.</string>
     <string name="pref_dialog_battery_log_summary">O log da bateria está desativado, o histórico e o tempo até o descarregamento podem não estar disponíveis. Você pode reativar isso nas configurações</string>
     <string name="altimeter_cache">Cache do altímetro</string>

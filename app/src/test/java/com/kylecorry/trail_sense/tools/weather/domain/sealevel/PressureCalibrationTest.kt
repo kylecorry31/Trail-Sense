@@ -5,6 +5,7 @@ import com.kylecorry.sol.units.PressureUnits
 import com.kylecorry.sol.units.Reading
 import com.kylecorry.trail_sense.tools.weather.domain.RawWeatherObservation
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
@@ -15,7 +16,7 @@ import kotlin.math.exp
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-internal class LoessSeaLevelCalibrationStrategyTest {
+internal class PressureCalibrationTest {
 
     @Test
     fun calibrateWithConsecutiveNoisyPressureReadings() {
@@ -28,7 +29,7 @@ internal class LoessSeaLevelCalibrationStrategyTest {
         }
         val readings = readings(pressures, intervalMinutes = 1)
 
-        val calibrated = LoessSeaLevelCalibrationStrategy(NullSeaLevelCalibrationStrategy()).calibrate(readings)
+        val calibrated = calibrate(readings)
 
         assertEquals(readings.size, calibrated.size)
         assertEquals(readings.map { it.time }, calibrated.map { it.time })
@@ -42,9 +43,7 @@ internal class LoessSeaLevelCalibrationStrategyTest {
         val random = Random(3)
         val noisy = clean.map { it + (random.nextGaussian() * 0.3).toFloat() }
 
-        val calibrated = LoessSeaLevelCalibrationStrategy(NullSeaLevelCalibrationStrategy())
-            .calibrate(readings(noisy, intervalMinutes))
-            .map { it.value.value }
+        val calibrated = calibrate(readings(noisy, intervalMinutes)).map { it.value.value }
 
         assertTrue(rmse(calibrated, clean) < rmse(noisy, clean) * 0.6f)
     }
@@ -53,9 +52,7 @@ internal class LoessSeaLevelCalibrationStrategyTest {
     fun keepsCleanPressureClose() {
         val clean = diurnalPressure(30)
 
-        val calibrated = LoessSeaLevelCalibrationStrategy(NullSeaLevelCalibrationStrategy())
-            .calibrate(readings(clean, 30))
-            .map { it.value.value }
+        val calibrated = calibrate(readings(clean, 30)).map { it.value.value }
 
         assertTrue(rmse(calibrated, clean) < 0.05f)
     }
@@ -67,9 +64,7 @@ internal class LoessSeaLevelCalibrationStrategyTest {
         val noisy = readings(clean.map { it + (random.nextGaussian() * 0.8).toFloat() }, 10)
 
         fun error(smoothing: Float): Float {
-            val calibrated = LoessSeaLevelCalibrationStrategy(NullSeaLevelCalibrationStrategy(), smoothing)
-                .calibrate(noisy)
-                .map { it.value.value }
+            val calibrated = calibrate(noisy, smoothing).map { it.value.value }
             return rmse(calibrated, clean)
         }
 
@@ -80,38 +75,59 @@ internal class LoessSeaLevelCalibrationStrategyTest {
     fun noSmoothingReturnsTheReadings() {
         val pressures = listOf(1000f, 1003f, 998f, 1001f)
 
-        val calibrated = LoessSeaLevelCalibrationStrategy(NullSeaLevelCalibrationStrategy(), 0f)
-            .calibrate(readings(pressures, 30))
+        val calibrated = calibrate(readings(pressures, 30), 0f)
 
         assertEquals(pressures, calibrated.map { it.value.value })
     }
 
     @Test
     fun tooFewReadingsAreNotSmoothed() {
-        val strategy = LoessSeaLevelCalibrationStrategy(NullSeaLevelCalibrationStrategy())
-
-        assertEquals(emptyList<Reading<Pressure>>(), strategy.calibrate(emptyList()))
+        assertEquals(emptyList<Reading<Pressure>>(), calibrate(emptyList()))
         assertEquals(
             listOf(1000f, 1010f),
-            strategy.calibrate(readings(listOf(1000f, 1010f), 30)).map { it.value.value }
+            calibrate(readings(listOf(1000f, 1010f), 30)).map { it.value.value }
         )
     }
 
     @Test
     fun keepsThePressureUnits() {
-        val inHg = object : ISeaLevelCalibrationStrategy {
-            override fun calibrate(readings: List<Reading<RawWeatherObservation>>): List<Reading<Pressure>> {
-                return readings.map {
-                    Reading(Pressure.hpa(it.value.pressure).convertTo(PressureUnits.Inhg), it.time)
-                }
-            }
-        }
         val pressures = diurnalPressure(30)
+        val inHg = pressures.mapIndexed { index, pressure ->
+            Reading(Pressure.hpa(pressure).convertTo(PressureUnits.Inhg), START.plusSeconds(index * 30 * 60L))
+        }
 
-        val calibrated = LoessSeaLevelCalibrationStrategy(inHg).calibrate(readings(pressures, 30))
+        val calibrated = PressureCalibration.smooth(inHg)
 
         assertTrue(calibrated.all { it.value.units == PressureUnits.Inhg })
         assertEquals(pressures.first(), calibrated.first().value.hpa().value, 0.1f)
+    }
+
+    @Test
+    fun convertsToSeaLevelOnlyWhenEnabled() {
+        val readings = listOf(Reading(RawWeatherObservation(0, 900f, 1000f, 20f), START))
+
+        val stationPressure = PressureCalibration.calibrate(readings, useSeaLevel = false, useTemperature = false)
+        val seaLevelPressure = PressureCalibration.calibrate(readings, useSeaLevel = true, useTemperature = false)
+
+        assertEquals(900f, stationPressure.single().value.hpa().value, 0.001f)
+        assertTrue(seaLevelPressure.single().value.hpa().value > 900f)
+    }
+
+    @Test
+    fun temperatureOnlyChangesTheSeaLevelPressureWhenFactoredIn() {
+        val readings = listOf(Reading(RawWeatherObservation(0, 900f, 1000f, 20f), START))
+
+        val withoutTemperature = PressureCalibration.calibrate(readings, useSeaLevel = true, useTemperature = false)
+        val withTemperature = PressureCalibration.calibrate(readings, useSeaLevel = true, useTemperature = true)
+
+        assertNotEquals(withoutTemperature.single().value.hpa().value, withTemperature.single().value.hpa().value)
+    }
+
+    private fun calibrate(
+        readings: List<Reading<RawWeatherObservation>>,
+        smoothing: Float = PressureCalibration.DEFAULT_SMOOTHING
+    ): List<Reading<Pressure>> {
+        return PressureCalibration.calibrate(readings, useSeaLevel = false, useTemperature = false, smoothing)
     }
 
     private fun diurnalPressure(intervalMinutes: Int): List<Float> {
