@@ -255,9 +255,11 @@ object DEM {
     }
 
     private fun lerpCoordinate(percent: Float, a: Coordinate, b: Coordinate): Coordinate {
-        val distance = a.distanceTo(b)
-        val bearing = a.bearingTo(b)
-        return a.plus(distance * percent.toDouble(), bearing)
+        val longitudeDelta = Coordinate.toLongitude(b.longitude - a.longitude)
+        return Coordinate(
+            Interpolation.lerp(percent.toDouble(), a.latitude, b.latitude),
+            Coordinate.toLongitude(a.longitude + longitudeDelta * percent)
+        )
     }
 
     private fun getNeighborSources(
@@ -407,7 +409,7 @@ object DEM {
 
     private const val BASE_RESOLUTION = 1 / 240.0
     const val IMAGE_MIN_ZOOM_LEVEL = 10
-    const val IMAGE_MAX_ZOOM_LEVEL = 19
+    const val IMAGE_MAX_ZOOM_LEVEL = 21
     val HIGH_RESOLUTION_ZOOM_TO_RESOLUTION = mapOf(
         10 to BASE_RESOLUTION * 2,
         11 to BASE_RESOLUTION,
@@ -417,8 +419,10 @@ object DEM {
         15 to BASE_RESOLUTION / 4,
         16 to BASE_RESOLUTION / 4,
         17 to BASE_RESOLUTION / 4,
-        18 to BASE_RESOLUTION / 4,
-        19 to BASE_RESOLUTION / 4
+        18 to BASE_RESOLUTION / 8,
+        19 to BASE_RESOLUTION / 16,
+        20 to BASE_RESOLUTION / 32,
+        21 to BASE_RESOLUTION / 64
     )
     val LOW_RESOLUTION_ZOOM_TO_RESOLUTION = mapOf(
         10 to BASE_RESOLUTION * 8,
@@ -429,8 +433,10 @@ object DEM {
         15 to BASE_RESOLUTION / 4,
         16 to BASE_RESOLUTION / 4,
         17 to BASE_RESOLUTION / 4,
-        18 to BASE_RESOLUTION / 4,
-        19 to BASE_RESOLUTION / 4
+        18 to BASE_RESOLUTION / 8,
+        19 to BASE_RESOLUTION / 16,
+        20 to BASE_RESOLUTION / 32,
+        21 to BASE_RESOLUTION / 64
     )
 
 }
