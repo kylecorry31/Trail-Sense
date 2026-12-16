@@ -3,6 +3,12 @@
 # Docs: https://gh.io/actions-lockfile
 version: 'v0.0.3'
 workflows:
+    '.github/workflows/android-test-pr.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/setup-java@v6.3.0'
+        - 'actions/upload-artifact@v7.0.2'
+        - 'gradle/actions@v6.4.1'
+        - 'reactivecircus/android-emulator-runner@v2.38.0'
     '.github/workflows/android-test.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-java@v6.3.0'

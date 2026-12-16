@@ -47,6 +47,10 @@ if [ "$#" -ge 1 ] && [ -n "$1" ]; then
   gradle_args+=("-Pandroid.testInstrumentationRunnerArguments.class=$1" -PmanualTests)
 fi
 
+if [ -n "${TEST_PACKAGES:-}" ]; then
+  gradle_args+=("-Pandroid.testInstrumentationRunnerArguments.package=$TEST_PACKAGES")
+fi
+
 if [ -n "${NUM_SHARDS:-}" ]; then
   gradle_args+=("-Pandroid.testInstrumentationRunnerArguments.numShards=$NUM_SHARDS")
   gradle_args+=("-Pandroid.testInstrumentationRunnerArguments.shardIndex=${SHARD_INDEX:?SHARD_INDEX is required with NUM_SHARDS}")
