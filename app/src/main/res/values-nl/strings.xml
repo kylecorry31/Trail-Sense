@@ -1727,4 +1727,7 @@
     <string name="available_quick_actions">Beschikbaar</string>
     <string name="move_quick_action_up">%s omhoog verplaatsen</string>
     <string name="move_quick_action_down">%s omlaag verplaatsen</string>
+    <string name="notification_storm_alert_text_details">Er is mogelijk een storm op komst (%1$s kans, %2$s)</string>
+    <string name="weather_no_forecast">Geen verwachting</string>
+    <string name="weather_forecast_disclaimer">Deze voorspelling is gebaseerd op een schatting via de sensoren van je apparaat. Het is geen officiële voorspelling en kan onnauwkeurig zijn.</string>
 </resources>
