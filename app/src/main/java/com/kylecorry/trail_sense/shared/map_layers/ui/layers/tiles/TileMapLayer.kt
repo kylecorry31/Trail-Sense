@@ -104,6 +104,7 @@ open class TileMapLayer<T : TileSource>(
         scope = CoroutineScope(tileLoadDispatcher),
         observeOn = tileLoadDispatcher
     ) {
+        isLoaded = queue.isEmpty()
         queue.load(maxConcurrentLoads)
         isLoaded = queue.isEmpty()
     }

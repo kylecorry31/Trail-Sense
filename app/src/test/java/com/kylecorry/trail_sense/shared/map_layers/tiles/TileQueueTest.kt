@@ -6,7 +6,10 @@ import com.kylecorry.sol.math.Vector2
 import com.kylecorry.sol.science.geology.CoordinateBounds
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.IMapViewProjection
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.yield
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -91,7 +94,7 @@ internal class TileQueueTest {
         }
         tileQueue.enqueue(imageTile)
 
-        tileQueue.load(10, 5)
+        tileQueue.load(10)
 
         assertEquals(1, tileQueue.count())
         assertFalse(tileQueue.isEmpty())
@@ -132,7 +135,7 @@ internal class TileQueueTest {
         assertNull(expectedResponse)
         assertEquals(TileState.Idle, imageTile.state)
 
-        tileQueue.load(10, 5)
+        tileQueue.load(10)
 
         var image: Bitmap? = null
         imageTile.withImage { image = it }
@@ -143,6 +146,74 @@ internal class TileQueueTest {
         assertEquals(imageTile, expectedResponse)
         assertEquals(mockBitmap, image)
         assertEquals(TileState.Loaded, imageTile.state)
+    }
+
+    @Test
+    fun loadsAllTilesWithLimitedConcurrency() = runBlocking {
+        val tiles = createTiles(6)
+        var loading = 0
+        var maxLoading = 0
+        val imageTiles = tiles.map { tile ->
+            ImageTile("tile-${tile.x}", tile) {
+                loading++
+                maxLoading = maxOf(maxLoading, loading)
+                yield()
+                loading--
+                mock<Bitmap>()
+            }
+        }
+        tileQueue.setDesiredTiles(tiles)
+        imageTiles.forEach { tileQueue.enqueue(it) }
+
+        tileQueue.load(2)
+
+        assertTrue(imageTiles.all { it.state == TileState.Loaded })
+        assertEquals(2, maxLoading)
+        assertTrue(tileQueue.isEmpty())
+    }
+
+    @Test
+    fun startsNextTileWhileAnotherIsStillLoading() = runBlocking {
+        val tiles = createTiles(3)
+        val othersLoaded = CompletableDeferred<Unit>()
+        var loadedCount = 0
+        val slow = ImageTile("slow", tiles[0]) {
+            othersLoaded.await()
+            mock<Bitmap>()
+        }
+        val others = tiles.drop(1).map { tile ->
+            ImageTile("fast-${tile.x}", tile) {
+                loadedCount++
+                if (loadedCount == 2) {
+                    othersLoaded.complete(Unit)
+                }
+                mock<Bitmap>()
+            }
+        }
+        tileQueue.setDesiredTiles(tiles)
+        (listOf(slow) + others).forEach { tileQueue.enqueue(it) }
+
+        withTimeout(5000) { tileQueue.load(2) }
+
+        assertEquals(TileState.Loaded, slow.state)
+    }
+
+    @Test
+    fun skipsTilesThatAreNoLongerDesired() = runBlocking {
+        val tiles = createTiles(2)
+        val second = ImageTile("second", tiles[1]) { mock<Bitmap>() }
+        val first = ImageTile("first", tiles[0]) {
+            tileQueue.setDesiredTiles(listOf(tiles[0]))
+            mock<Bitmap>()
+        }
+        tileQueue.setDesiredTiles(tiles)
+        tileQueue.enqueue(first)
+        tileQueue.enqueue(second)
+
+        tileQueue.load(1)
+
+        assertEquals(TileState.Loaded, first.state)
+        assertEquals(TileState.Idle, second.state)
     }
 
     @Test
@@ -194,5 +265,10 @@ internal class TileQueueTest {
 
         assertEquals(1, attempts)
         assertEquals(1, tileQueue.count())
+    }
+
+    private fun createTiles(count: Int): List<Tile> {
+        val size = mock<Size>()
+        return (0 until count).map { Tile(it, 0, 3, size) }
     }
 }

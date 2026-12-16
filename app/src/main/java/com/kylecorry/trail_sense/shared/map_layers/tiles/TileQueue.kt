@@ -1,10 +1,13 @@
 package com.kylecorry.trail_sense.shared.map_layers.tiles
 
 import android.os.SystemClock
-import com.kylecorry.luna.concurrency.Parallel
 import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.logging.Logger
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.IMapViewProjection
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import java.util.PriorityQueue
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.locks.ReentrantReadWriteLock
@@ -55,10 +58,10 @@ class TileQueue {
         }
 
         if (shouldEnqueue) {
-            if (tile.isLoadable()) {
-                queue.enqueue(tile)
-            } else {
+            if (tile.state == TileState.Error) {
                 synchronized(delayed) { delayed.add(tile) }
+            } else {
+                queue.enqueue(tile)
             }
         }
     }
@@ -89,60 +92,76 @@ class TileQueue {
         return tile
     }
 
-    suspend fun load(maxTotalLoads: Int, maxNewLoads: Int = maxTotalLoads) {
-        val jobs = mutableListOf<ImageTile>()
-        val tiles = desiredTiles ?: return
+    /**
+     * Loads queued tiles until the queue is empty. Failed tiles are retried by a later call.
+     */
+    suspend fun load(maxConcurrentLoads: Int) {
+        if (desiredTiles == null) {
+            return
+        }
         releaseReadyTiles()
-        while (loadingCount.get() < maxTotalLoads && jobs.size < maxNewLoads) {
-            val tile = dequeue() ?: break
-            if (tile.tile !in tiles) {
-                continue
-            }
-
-            val key = tile.key
-            if (tile.isLoadable()) {
-                val shouldLoad = loadingLock.write {
-                    loadingKeys.add(key).also {
-                        if (it) {
-                            loadingCount.incrementAndGet()
-                        }
-                    }
-                }
-                if (shouldLoad) {
-                    jobs.add(tile)
-                }
+        if (queue.count() == 0) {
+            return
+        }
+        coroutineScope {
+            repeat(maxConcurrentLoads) {
+                launch { loadQueuedTiles(maxConcurrentLoads) }
             }
         }
-        try {
-            Parallel.forEach(jobs) {
+    }
+
+    private suspend fun loadQueuedTiles(maxConcurrentLoads: Int) {
+        var tile = startNextTile(maxConcurrentLoads)
+        while (tile != null) {
+            try {
                 val start = if (shouldLog) SystemClock.elapsedRealtime() else 0L
-                it.load()
+                tile.load()
                 if (shouldLog) {
                     getAppService<Logger>().debug(
                         "TileQueue",
-                        "${it.key} (${SystemClock.elapsedRealtime() - start}ms)",
+                        "${tile.key} (${SystemClock.elapsedRealtime() - start}ms)",
                         writeToFile = false
                     )
                 }
-                onStateChange(it)
+            } finally {
+                stopLoading(tile.key)
             }
-        } finally {
-            loadingLock.write {
-                jobs.forEach {
-                    if (loadingKeys.remove(it.key)) {
-                        loadingCount.decrementAndGet()
-                    }
+            onStateChange(tile)
+            currentCoroutineContext().ensureActive()
+            tile = startNextTile(maxConcurrentLoads)
+        }
+    }
+
+    private fun startNextTile(maxConcurrentLoads: Int): ImageTile? {
+        while (loadingCount.get() < maxConcurrentLoads) {
+            val tile = dequeue() ?: return null
+            val isDesired = desiredTiles?.contains(tile.tile) == true
+            if (isDesired && tile.isLoadable() && startLoading(tile.key)) {
+                return tile
+            }
+        }
+        return null
+    }
+
+    private fun startLoading(key: String): Boolean {
+        return loadingLock.write {
+            loadingKeys.add(key).also {
+                if (it) {
+                    loadingCount.incrementAndGet()
                 }
             }
         }
     }
 
-    private suspend fun onStateChange(tile: ImageTile) {
+    private fun stopLoading(key: String) {
         loadingLock.write {
-            if (loadingKeys.remove(tile.key)) {
+            if (loadingKeys.remove(key)) {
                 loadingCount.decrementAndGet()
             }
         }
+    }
+
+    private suspend fun onStateChange(tile: ImageTile) {
         if (tile.state == TileState.Error) {
             enqueue(tile)
         }
