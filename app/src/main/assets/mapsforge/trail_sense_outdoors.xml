@@ -2282,10 +2282,6 @@
         <circle radius="3" fill="#AAD3DF" stroke="#4E8CA8" stroke-width="1" />
     </rule>
 
-    <rule e="node" k="man_made" v="cairn" zoom-min="15">
-        <circle radius="3" fill="#6B3F1D" stroke="#FFFFFF" stroke-width="1" />
-    </rule>
-
     <!-- Camping and shelter -->
     <rule e="any" k="*" v="*">
         <rule e="any" k="amenity" v="shelter" zoom-min="13">
