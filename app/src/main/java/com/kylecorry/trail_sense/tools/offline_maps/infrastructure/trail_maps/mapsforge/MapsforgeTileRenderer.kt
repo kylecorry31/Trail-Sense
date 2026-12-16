@@ -3,6 +3,8 @@ package com.kylecorry.trail_sense.tools.offline_maps.infrastructure.trail_maps.m
 import android.app.Application
 import android.content.Context
 import android.graphics.Bitmap
+import com.kylecorry.andromeda.bitmaps.operations.Convert
+import com.kylecorry.andromeda.bitmaps.operations.applyOperationsOrNull
 import com.kylecorry.andromeda.core.system.Resources
 import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.FormatService
@@ -14,12 +16,14 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.mapsforge.core.model.Tile
+import org.mapsforge.core.util.Parameters
 import org.mapsforge.map.android.graphics.AndroidGraphicFactory
 import org.mapsforge.map.datastore.MapDataStore
-import org.mapsforge.map.datastore.MultiMapDataStore
 import org.mapsforge.map.layer.cache.TileCache
+import org.mapsforge.map.layer.renderer.DatabaseRenderer
 import org.mapsforge.map.layer.renderer.RendererJob
 import org.mapsforge.map.model.DisplayModel
+import org.mapsforge.map.reader.MapFile
 import org.mapsforge.map.rendertheme.StreamRenderTheme
 import org.mapsforge.map.rendertheme.XmlRenderTheme
 import org.mapsforge.map.rendertheme.rule.RenderThemeFuture
@@ -61,8 +65,12 @@ class MapsforgeTileRenderer(
             false
         )
 
-        val tileBitmap = holder.renderer.executeJob(job)
-        return tileBitmap?.let { AndroidGraphicFactory.getBitmap(it) }
+        val bitmap = holder.renderer.executeJob(job)?.let { AndroidGraphicFactory.getBitmap(it) } ?: return null
+        return if (hasTransparentAreas) {
+            bitmap
+        } else {
+            bitmap.applyOperationsOrNull(Convert(Bitmap.Config.RGB_565))
+        }
     }
 
     suspend fun clear() = rendererMutex.withLock {
@@ -91,9 +99,12 @@ class MapsforgeTileRenderer(
             return null
         }
 
+        // WHY: Skia only has fast paths for drawing solid colors onto 32-bit bitmaps
+        Parameters.ANDROID_32BIT_COLOR = true
+        MapFile.wayNodeTolerance = WAY_NODE_TOLERANCE_PIXELS
         AndroidGraphicFactory.createInstance(context.applicationContext as Application)
         scaleRenderThemeToTileSize(highDetailMode)
-        val newMapDataStore = MultiMapDataStore(MultiMapDataStore.DataPolicy.DEDUPLICATE)
+        val newMapDataStore = SmoothedMapDataStore()
         mapFiles.forEachIndexed { index, mapFile ->
             newMapDataStore.addMapDataStore(mapFile, index == 0, index == 0)
         }
@@ -105,7 +116,6 @@ class MapsforgeTileRenderer(
         newRenderThemeFuture.run()
         val newTileCache = MapsforgeMockTileCache(100)
         val modifiers = listOf(
-            SmoothWaysMapReadResultModifier(),
             JoinedWayLabelMapReadResultModifier(AndroidGraphicFactory.INSTANCE, displayModel, getTextScale(context)),
             PeakElevationMapReadResultModifier(prefs.baseDistanceUnits, formatter),
             AreaLabelMapReadResultModifier(
@@ -119,7 +129,7 @@ class MapsforgeTileRenderer(
                 minZoom = 13
             )
         )
-        val newRenderer = MapsforgeRenderer(
+        val newRenderer = DatabaseRenderer(
             newMapDataStore,
             AndroidGraphicFactory.INSTANCE,
             newTileCache,
@@ -131,7 +141,10 @@ class MapsforgeTileRenderer(
                 AndroidGraphicFactory.INSTANCE,
                 modifiers
             ),
-            modifiers
+            true,
+            true,
+            null,
+            true
         )
 
         return MapsforgeRendererHolder(
@@ -163,7 +176,7 @@ class MapsforgeTileRenderer(
     }
 
     private class MapsforgeRendererHolder(
-        val renderer: MapsforgeRenderer,
+        val renderer: DatabaseRenderer,
         val dataStore: MapDataStore,
         private val tileCache: TileCache,
         val renderThemeFuture: RenderThemeFuture,
@@ -177,6 +190,7 @@ class MapsforgeTileRenderer(
     }
 
     companion object {
+        private const val WAY_NODE_TOLERANCE_PIXELS = 0.25
         private const val MAPSFORGE_THEME = "mapsforge/trail_sense_outdoors.xml"
     }
 }

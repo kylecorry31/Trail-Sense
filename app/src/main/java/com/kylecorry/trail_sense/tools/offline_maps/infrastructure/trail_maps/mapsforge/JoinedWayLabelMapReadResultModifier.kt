@@ -44,13 +44,11 @@ class JoinedWayLabelMapReadResultModifier(
 
         val nearby = getNearbyTiles(tile)
         val nearbyBounds = Tile.getBoundingBox(nearby.first, nearby.second)
-        val present = mapReadResult.ways
-            .filter { way -> way.tags.any { it.key == LABEL_PATH_KEY } }
-            .mapTo(HashSet()) { labelIdentityOf(it) }
+        val added = HashSet<Any>()
 
         for (key in getBlockKeys(nearby.first, nearby.second)) {
             for (line in getLines(key, tile, mapDataStore)) {
-                if (line.bounds.intersects(nearbyBounds) && present.add(labelIdentityOf(line.way))) {
+                if (line.bounds.intersects(nearbyBounds) && added.add(labelIdentityOf(line.way))) {
                     mapReadResult.ways.add(line.way)
                 }
             }
@@ -97,7 +95,9 @@ class JoinedWayLabelMapReadResultModifier(
                 key.zoomLevel,
                 tile.tileSize
             )
-            val ways = mapDataStore.readNamedItems(upperLeft, lowerRight)?.ways ?: emptyList()
+            val ways = mapDataStore.readNamedWays(upperLeft, lowerRight) { tag ->
+                getLabelKind(tag)?.let { key.zoomLevel >= MIN_ZOOM_BY_KIND.getValue(it) } == true
+            }?.ways ?: emptyList()
             val mapSize = MercatorProjection.getMapSize(key.zoomLevel, tile.tileSize)
             createLines(ways, key.zoomLevel, mapSize)
         }
@@ -113,14 +113,13 @@ class JoinedWayLabelMapReadResultModifier(
             .groupBy { (kind, name, _) -> kind to name }
             .flatMap { (group, members) ->
                 val (kind, name) = group
-                WayJoiner.join(members.map { it.third }).flatMap { line ->
+                val textWidth = measure(paints, kind, name)
+                val scale = displayModel.scaleFactor.toDouble()
+                val lines = WayJoiner.join(members.map { it.third })
+                    .filter { LabelPlacer.canFitLabel(it.points, textWidth, scale, mapSize) }
+                lines.flatMap { line ->
                     val smoothed = WaySmoother.smooth(line.points.toTypedArray(), mapSize)
-                    LabelPlacer.findLabelSegments(
-                        smoothed,
-                        measure(paints, kind, name),
-                        displayModel.scaleFactor.toDouble(),
-                        mapSize
-                    ).map { segment ->
+                    LabelPlacer.findLabelSegments(smoothed, textWidth, scale, mapSize).map { segment ->
                         val way = Way(
                             line.layer,
                             listOf(Tag("name", name), Tag(LABEL_PATH_KEY, kind)),
@@ -147,14 +146,16 @@ class JoinedWayLabelMapReadResultModifier(
 
     private fun getLabelKind(way: Way): Pair<String, String>? {
         val name = way.tags.firstOrNull { it.key == "name" }?.value ?: return null
-        val kind = way.tags.firstNotNullOfOrNull { tag ->
-            when (tag.key) {
-                "highway" -> HIGHWAY_KINDS[tag.value]
-                "waterway" -> WATERWAY_KINDS[tag.value]
-                else -> null
-            }
-        } ?: return null
+        val kind = way.tags.firstNotNullOfOrNull { getLabelKind(it) } ?: return null
         return kind to name
+    }
+
+    private fun getLabelKind(tag: Tag): String? {
+        return when (tag.key) {
+            "highway" -> HIGHWAY_KINDS[tag.value]
+            "waterway" -> WATERWAY_KINDS[tag.value]
+            else -> null
+        }
     }
 
     companion object {

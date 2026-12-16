@@ -1,6 +1,7 @@
 package com.kylecorry.trail_sense.tools.offline_maps.infrastructure.trail_maps.mapsforge
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.mapsforge.core.model.LatLong
@@ -30,6 +31,15 @@ internal class LabelPlacerTest {
         val segments = LabelPlacer.findLabelSegments(line, textWidth, scale, mapSize)
 
         assertTrue(segments.isEmpty())
+    }
+
+    @Test
+    fun canFitLabelOnlyWhenTheLineIsLongEnough() {
+        val shortLine = lineOf(0.0 to 0.0, 40.0 to 0.0).toList()
+        val windingLine = lineOf(0.0 to 0.0, 40.0 to 0.0, 40.0 to 50.0).toList()
+
+        assertFalse(LabelPlacer.canFitLabel(shortLine, textWidth, scale, mapSize))
+        assertTrue(LabelPlacer.canFitLabel(windingLine, textWidth, scale, mapSize))
     }
 
     @Test

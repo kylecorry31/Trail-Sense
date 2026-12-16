@@ -4,6 +4,7 @@ import org.mapsforge.core.model.LatLong
 import org.mapsforge.core.util.MercatorProjection
 import kotlin.math.abs
 import kotlin.math.atan2
+import kotlin.math.cos
 import kotlin.math.hypot
 
 object LabelPlacer {
@@ -14,6 +15,28 @@ object LabelPlacer {
     private const val MARGIN = 8.0
     private const val SPACING = 100.0
     private const val MAX_BEND_DEGREES = 40.0
+
+    /**
+     * @param line a line that has not been smoothed yet, smoothing only makes it shorter
+     * @param textWidth the rendered width of the label in tile pixels
+     * @param scale the renderer's display scale factor, for the theme's pixel based label spacing
+     */
+    fun canFitLabel(line: List<LatLong>, textWidth: Double, scale: Double, mapSize: Long): Boolean {
+        val pixelsPerLongitude = mapSize / 360.0
+        val maxPixelsPerLatitude = pixelsPerLongitude / cos(Math.toRadians(line.maxOf { abs(it.latitude) }))
+        val windowLength = getWindowLength(textWidth, scale)
+        var maxLength = 0.0
+        for (i in 1 until line.size) {
+            maxLength += hypot(
+                (line[i].longitude - line[i - 1].longitude) * pixelsPerLongitude,
+                (line[i].latitude - line[i - 1].latitude) * maxPixelsPerLatitude
+            )
+            if (maxLength >= windowLength) {
+                return true
+            }
+        }
+        return false
+    }
 
     /**
      * @param textWidth the rendered width of the label in tile pixels
@@ -35,7 +58,7 @@ object LabelPlacer {
                 MercatorProjection.latitudeToPixelY(it.latitude, mapSize)
             )
         }
-        val windowLength = textWidth * TEXT_ROOM + 2 * MARGIN * scale
+        val windowLength = getWindowLength(textWidth, scale)
         val spacing = windowLength + SPACING * scale
 
         val arc = DoubleArray(points.size)
@@ -60,6 +83,10 @@ object LabelPlacer {
             nextStart = start
         }
         return segments
+    }
+
+    private fun getWindowLength(textWidth: Double, scale: Double): Double {
+        return textWidth * TEXT_ROOM + 2 * MARGIN * scale
     }
 
     private fun slice(

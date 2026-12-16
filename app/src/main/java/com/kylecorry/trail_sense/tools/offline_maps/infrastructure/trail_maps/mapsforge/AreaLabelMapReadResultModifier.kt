@@ -34,19 +34,8 @@ class AreaLabelMapReadResultModifier(
         mapReadResult.pois.addAll(getPointsOfInterest(tile, mapDataStore).filter { tileBounds.contains(it.position) })
     }
 
-    private fun shouldProcess(way: Way): Boolean {
-        var hasMatchingRule = false
-        var hasName = false
-        for (tag in way.tags) {
-            if (!hasMatchingRule) {
-                hasMatchingRule = impactedAreas[tag.key]?.contains(tag.value) == true
-            }
-            if (!hasName) {
-                hasName = tag.key == "name"
-            }
-            if (hasMatchingRule && hasName) return true
-        }
-        return false
+    private fun isImpactedArea(tag: Tag): Boolean {
+        return impactedAreas[tag.key]?.contains(tag.value) == true
     }
 
     private fun createPointsOfInterestFromWays(ways: List<Way>): List<PointOfInterest> {
@@ -65,8 +54,8 @@ class AreaLabelMapReadResultModifier(
     private fun getPointsOfInterest(tile: Tile, mapDataStore: MapDataStore): List<PointOfInterest> {
         val parent = getFullZoomTile(tile)
         return boundaryLabelNodes.getOrPutUnlockedProducer(parent, lock) {
-            val namedItems = mapDataStore.readNamedItems(parent.aboveLeft, parent.belowRight)
-            createPointsOfInterestFromWays(namedItems?.ways ?: emptyList())
+            val areas = mapDataStore.readNamedWays(parent.aboveLeft, parent.belowRight, ::isImpactedArea)
+            createPointsOfInterestFromWays(areas?.ways ?: emptyList())
                 .distinctBy { it.position.latitude.roundPlaces(4) to it.position.longitude.roundPlaces(4) }
         }
     }
@@ -81,7 +70,6 @@ class AreaLabelMapReadResultModifier(
 
     private fun getWayClusters(ways: List<Way>): List<List<Way>> {
         return ways
-            .filter { shouldProcess(it) }
             .groupBy { it.tags.sortedBy { tag -> tag.key } }
             .flatMap { ConnectedWayClusterFinder.findClusters(it.value) }
     }
