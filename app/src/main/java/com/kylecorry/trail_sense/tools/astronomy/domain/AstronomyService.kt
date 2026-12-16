@@ -259,6 +259,18 @@ class AstronomyService(private val clock: Clock = Clock.systemDefaultZone()) {
         }
     }
 
+    /**
+     * Gets the first lunar eclipse which ends after a time, from anywhere on Earth.
+     */
+    fun getNextLunarEclipseWindow(time: ZonedDateTime): LunarEclipseWindow? {
+        // WHY: An eclipse is cut short where the moon rises or sets during it, but one of these always sees all of it
+        val locations = listOf(0.0, 90.0, 180.0, -90.0).map { Coordinate(0.0, it) }
+        val eclipses = locations.mapNotNull { Astronomy.getNextEclipse(time, it, EclipseType.PartialLunar) }
+        val first = eclipses.minByOrNull { it.start } ?: return null
+        val end = eclipses.filter { it.start <= first.end }.maxOf { it.end }
+        return LunarEclipseWindow(first.start.toZonedDateTime(), end.toZonedDateTime(), first.obscuration)
+    }
+
     fun getLunarEclipseShadow(location: Coordinate, time: ZonedDateTime = ZonedDateTime.now()): LunarEclipseShadow {
         return Astronomy.getLunarEclipseShadow(time, location, withRefraction = true, withParallax = true)
     }

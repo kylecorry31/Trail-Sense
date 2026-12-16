@@ -1,6 +1,8 @@
 package com.kylecorry.trail_sense.tools.astronomy.domain
 
+import com.kylecorry.sol.science.astronomy.Astronomy
 import com.kylecorry.sol.science.astronomy.SunTimesMode
+import com.kylecorry.sol.science.astronomy.eclipse.EclipseType
 import com.kylecorry.sol.science.shared.Season
 import com.kylecorry.sol.units.Coordinate
 import kotlinx.coroutines.runBlocking
@@ -13,6 +15,8 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import java.time.Clock
 import java.time.Duration
 import java.time.LocalDate
@@ -375,6 +379,38 @@ internal class AstronomyServiceTest {
         assertTrue(eclipse!!.isTotal)
         // Greatest eclipse: 06:59 UTC (2:59 AM EDT)
         assertTimeNear(LocalTime.of(2, 59), eclipse.peak.toLocalTime(), minutes = 10)
+    }
+
+    @Test
+    fun lunarEclipseWindowIsTheWholeEclipse() {
+        val window = service.getNextLunarEclipseWindow(ZonedDateTime.of(2025, 9, 1, 0, 0, 0, 0, zone))
+
+        // Partial phase from 16:27 to 19:57 UTC on 2025-09-07, which isn't visible from Boston
+        assertNotNull(window)
+        assertEquals(LocalDate.of(2025, 9, 7), window!!.start.toLocalDate())
+        assertTimeNear(LocalTime.of(12, 27), window.start, minutes = 10)
+        assertTimeNear(LocalTime.of(15, 57), window.end, minutes = 10)
+        assertNull(service.getLunarEclipse(boston, LocalDate.of(2025, 9, 7)))
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "2025-03-10, 42.36, -71.06",
+        "2025-09-01, 35.68, 139.69",
+        "2026-03-01, 21.31, -157.86",
+        "2026-08-25, 0.0, -50.0",
+        "2028-01-10, -23.55, -46.63"
+    )
+    fun lunarEclipseWindowMatchesALocationThatSeesAllOfIt(date: LocalDate, latitude: Double, longitude: Double) {
+        val time = date.atStartOfDay(zone)
+        val location = Coordinate(latitude, longitude)
+        val expected = Astronomy.getNextEclipse(time, location, EclipseType.PartialLunar)!!
+
+        val window = service.getNextLunarEclipseWindow(time)!!
+
+        assertEquals(expected.start, window.start.toInstant())
+        assertEquals(expected.end, window.end.toInstant())
+        assertEquals(expected.obscuration, window.obscuration)
     }
 
     @Test
