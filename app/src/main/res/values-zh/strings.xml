@@ -1708,4 +1708,7 @@
     <string name="available_quick_actions">可用</string>
     <string name="move_quick_action_up">上移 %s</string>
     <string name="move_quick_action_down">下移 %s</string>
+    <string name="notification_storm_alert_text_details">暴风雨可能即将到来 （%1$s 的机率，%2$s）</string>
+    <string name="weather_no_forecast">无预测</string>
+    <string name="weather_forecast_disclaimer">此预测依据的是设备的传感器数据。它不是官方预报，可能不准确。</string>
 </resources>
