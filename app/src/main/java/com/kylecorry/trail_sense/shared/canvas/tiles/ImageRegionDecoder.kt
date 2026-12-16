@@ -14,7 +14,7 @@ import com.kylecorry.luna.cache.use
 class ImageRegionDecoder(
     private val context: Context,
     private val bitmapConfig: Bitmap.Config = Bitmap.Config.RGB_565,
-    maxDecoders: Int = maxOf(4, Runtime.getRuntime().availableProcessors())
+    maxDecoders: Int = 2
 ) : RegionDecoder {
 
     private val pool = CoroutineObjectPool(maxDecoders, cleanup = { it.recycle() }) {
@@ -34,6 +34,14 @@ class ImageRegionDecoder(
     }
 
     private fun createDecoder(): BitmapRegionDecoder {
+        // WHY: Decoders created from a stream keep a copy of the whole file in memory
+        val imageUri = uri
+        if (imageUri != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            return context.contentResolver.openFileDescriptor(imageUri, "r")?.use {
+                BitmapRegionDecoder.newInstance(it)
+            } ?: error("Unable to open file")
+        }
+
         val inputStream = when {
             uri != null -> context.contentResolver.openInputStream(uri!!)
             assetPath != null -> context.assets.open(assetPath!!)

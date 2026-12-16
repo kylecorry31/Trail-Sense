@@ -37,7 +37,10 @@ class PdfImageRegionDecoder(private val bitmapConfig: Bitmap.Config? = null) : I
         sRect: Rect,
         sampleSize: Int
     ): Bitmap {
-        val scaledSize = Size(sRect.width() / sampleSize, sRect.height() / sampleSize)
+        val scaledSize = Size(
+            (sRect.width() / sampleSize).coerceAtLeast(1),
+            (sRect.height() / sampleSize).coerceAtLeast(1)
+        )
         return renderer.toBitmap(
             scaledSize,
             srcRegion = sRect.toRectF()

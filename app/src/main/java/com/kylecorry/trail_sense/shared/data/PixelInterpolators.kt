@@ -1,5 +1,6 @@
 package com.kylecorry.trail_sense.shared.data
 
+import com.kylecorry.andromeda.bitmaps.FloatBitmap
 import com.kylecorry.andromeda.core.units.PixelCoordinate
 import com.kylecorry.sol.math.algebra.Algebra
 import com.kylecorry.sol.math.arithmetic.Arithmetic
@@ -101,6 +102,41 @@ class BilinearInterpolator : PixelInterpolator {
 
 class BicubicInterpolator : PixelInterpolator {
     private val rowVals = FloatArray(4)
+    private val xWeights = FloatArray(4)
+    private val yWeights = FloatArray(4)
+
+    /**
+     * Interpolates every channel of a pixel, starting at [destOffset] of [dest].
+     * @return false if the pixel is too close to the edge or to missing data, in which case [dest] may be partly written
+     */
+    fun interpolate(bitmap: FloatBitmap, x: Float, y: Float, dest: FloatArray, destOffset: Int): Boolean {
+        val left = floor(x).toInt() - 1
+        val top = floor(y).toInt() - 1
+        if (left !in 0..bitmap.width - 4 || top !in 0..bitmap.height - 4) {
+            return false
+        }
+
+        for (i in 0 until 4) {
+            xWeights[i] = cubic(x - (left + i))
+            yWeights[i] = cubic(y - (top + i))
+        }
+
+        for (channel in 0 until bitmap.channels) {
+            var result = 0f
+            for (i in 0 until 4) {
+                var rowValue = 0f
+                for (j in 0 until 4) {
+                    rowValue += bitmap.get(left + j, top + i, channel) * xWeights[j]
+                }
+                result += rowValue * yWeights[i]
+            }
+            if (result.isNaN()) {
+                return false
+            }
+            dest[destOffset + channel] = result
+        }
+        return true
+    }
 
     private fun cubic(t: Float): Float {
         val tAbs = abs(t)

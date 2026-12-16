@@ -32,6 +32,12 @@ class FloatBitmapInterpolator(
             y - rect.top
         )
 
+        if (smoothInterpolator is BicubicInterpolator &&
+            smoothInterpolator.interpolate(bitmap, localPixel.x, localPixel.y, dest, destOffset)
+        ) {
+            return
+        }
+
         for (i in 0 until bitmap.channels) {
             dest[destOffset + i] = interpolate(localPixel, bitmap, rect, i)
         }

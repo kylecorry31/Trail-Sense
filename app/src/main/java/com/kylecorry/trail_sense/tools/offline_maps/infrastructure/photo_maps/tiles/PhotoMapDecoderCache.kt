@@ -5,9 +5,12 @@ import android.graphics.Bitmap
 import android.graphics.Rect
 import com.kylecorry.andromeda.core.cache.DependencyRegistry
 import com.kylecorry.andromeda.core.tryOrDefault
+import com.kylecorry.trail_sense.shared.canvas.tiles.BitmapBlockCache
+import com.kylecorry.trail_sense.shared.canvas.tiles.BlockCachedRegionDecoder
 import com.kylecorry.trail_sense.shared.canvas.tiles.ImageRegionDecoder
 import com.kylecorry.trail_sense.shared.canvas.tiles.PdfImageRegionDecoder
 import com.kylecorry.trail_sense.shared.canvas.tiles.RegionDecoder
+import com.kylecorry.trail_sense.shared.extensions.toAndroidSize
 import com.kylecorry.trail_sense.shared.io.FileSubsystem
 import com.kylecorry.trail_sense.tools.offline_maps.domain.photo_maps.PhotoMap
 import kotlinx.coroutines.sync.Mutex
@@ -15,8 +18,9 @@ import kotlinx.coroutines.sync.withLock
 import java.util.concurrent.ConcurrentHashMap
 
 class PhotoMapDecoderCache {
-    private val loaders = ConcurrentHashMap<PhotoMap, RegionDecoder>()
+    private val loaders = ConcurrentHashMap<LoaderKey, RegionDecoder>()
     private val mutexes = ConcurrentHashMap<PhotoMap, Mutex>()
+    private val blocks = BitmapBlockCache(MAX_BLOCK_BYTES)
     private val files = DependencyRegistry.get<FileSubsystem>()
 
     private fun getLock(map: PhotoMap): Mutex {
@@ -27,13 +31,14 @@ class PhotoMapDecoderCache {
         context: Context,
         map: PhotoMap
     ): RegionDecoder {
-        loaders[map]?.let { return it }
+        val key = LoaderKey(map, true)
+        loaders[key]?.let { return it }
 
         return getLock(map).withLock {
-            loaders[map]?.let { return it }
+            loaders[key]?.let { return it }
             val decoder = PdfImageRegionDecoder(Bitmap.Config.ARGB_8888)
             decoder.init(context, files.uri(checkNotNull(map.pdfFile).path))
-            loaders[map] = decoder
+            loaders[key] = decoder
             decoder
         }
     }
@@ -42,19 +47,25 @@ class PhotoMapDecoderCache {
         context: Context,
         map: PhotoMap
     ): RegionDecoder {
-        loaders[map]?.let { return it }
+        val key = LoaderKey(map, false)
+        loaders[key]?.let { return it }
 
         return getLock(map).withLock {
-            loaders[map]?.let { return it }
-            val decoder = ImageRegionDecoder(context, Bitmap.Config.ARGB_8888)
+            loaders[key]?.let { return it }
+            val imageDecoder = ImageRegionDecoder(context, Bitmap.Config.ARGB_8888)
 
             if (map.imageFile.isAsset) {
-                decoder.initFromAsset(map.imageFile.path.removePrefix(FileSubsystem.SCHEME_ASSETS))
+                imageDecoder.initFromAsset(map.imageFile.path.removePrefix(FileSubsystem.SCHEME_ASSETS))
             } else {
-                decoder.init(files.uri(map.imageFile.path))
+                imageDecoder.init(files.uri(map.imageFile.path))
             }
 
-            loaders[map] = decoder
+            val decoder = BlockCachedRegionDecoder(
+                imageDecoder,
+                map.unrotatedSize(usePdf = false).toAndroidSize(),
+                blocks
+            )
+            loaders[key] = decoder
             decoder
         }
     }
@@ -80,12 +91,18 @@ class PhotoMapDecoderCache {
         val activeSet = activeMaps.toSet()
 
         loaders.keys
-            .filter { it !in activeSet }
-            .forEach { map ->
-                getLock(map).withLock {
-                    loaders.remove(map)?.recycleSuspend()
-                    mutexes.remove(map)
+            .filter { it.map !in activeSet }
+            .forEach { key ->
+                getLock(key.map).withLock {
+                    loaders.remove(key)?.recycleSuspend()
+                    mutexes.remove(key.map)
                 }
             }
+    }
+
+    private data class LoaderKey(val map: PhotoMap, val isPdf: Boolean)
+
+    companion object {
+        private const val MAX_BLOCK_BYTES = 16 * 1024 * 1024
     }
 }

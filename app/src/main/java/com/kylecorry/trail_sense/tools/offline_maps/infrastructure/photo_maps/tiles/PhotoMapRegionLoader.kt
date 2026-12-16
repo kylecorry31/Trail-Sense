@@ -47,8 +47,18 @@ class PhotoMapRegionLoader(
 
         val size = map.unrotatedSize(loadPdfs)
 
-        val region =
-            BitmapUtils.getExactRegion(Rect(left, top, right, bottom), size.toAndroidSize())
+        val tileRegion = Rect(left, top, right, bottom)
+        val inSampleSize = calculateInSampleSize(
+            tileRegion.width(),
+            tileRegion.height(),
+            (maxSize.width * sampleSizeMultiplier).roundToInt(),
+            (maxSize.height * sampleSizeMultiplier).roundToInt()
+        )
+        val region = BitmapUtils.getExactRegion(
+            tileRegion,
+            size.toAndroidSize(),
+            maxOf(REGION_ALIGNMENT, inSampleSize)
+        )
         if (region.width() <= 0 || region.height() <= 0) {
             return@onIO null
         }
@@ -80,13 +90,6 @@ class PhotoMapRegionLoader(
             percentBottomLeft.x,
             percentBottomLeft.y
         ).any { !Arithmetic.isZero(it % 1f) }
-
-        val inSampleSize = calculateInSampleSize(
-            region.width(),
-            region.height(),
-            (maxSize.width * sampleSizeMultiplier).roundToInt(),
-            (maxSize.height * sampleSizeMultiplier).roundToInt()
-        )
 
         val isPdf = loadPdfs && map.pdfFile != null
         val bitmap = decoderCache.decodeRegion(context, map, region, inSampleSize, isPdf)
@@ -130,5 +133,9 @@ class PhotoMapRegionLoader(
         }
 
         return inSampleSize
+    }
+
+    companion object {
+        private const val REGION_ALIGNMENT = 16
     }
 }

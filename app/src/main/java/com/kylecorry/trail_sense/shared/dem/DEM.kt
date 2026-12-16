@@ -24,6 +24,7 @@ import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.andromeda_temp.ByteRangeReader
 import com.kylecorry.trail_sense.shared.data.AssetByteRangeReader
 import com.kylecorry.trail_sense.shared.data.AssetInputStreamable
+import com.kylecorry.trail_sense.shared.data.BlockCachedDataImageReader
 import com.kylecorry.trail_sense.shared.data.EncodedDataImageReader
 import com.kylecorry.trail_sense.shared.data.GeographicImageSource
 import com.kylecorry.trail_sense.shared.data.LocalInputStreamable
@@ -46,10 +47,12 @@ object DEM {
     private const val PEAKS_PATH = "dem/peaks.tsgeo"
     private const val CACHE_DISTANCE = 10f
     private const val CACHE_SIZE = 500
+    private const val BLOCK_CACHE_SIZE = 6
     private var cache =
         GeospatialCache<DEMElevation>(Distance.meters(CACHE_DISTANCE), size = CACHE_SIZE)
     private var pixelCache = MemoryLRUCache<String, ElevationBitmap>(1)
     private var tileCache = MemoryLRUCache<String, ElevationBitmap>(16)
+    private var blockCache = createBlockCache()
     private var cachedSources: List<GeographicImageSource>? = null
     private var cachedHasWaterMask: Boolean = false
     private var cachedPeaks: PeakOverlay? = null
@@ -295,6 +298,8 @@ object DEM {
             }
 
             val hasWaterMask = tiles.any { it.hasWaterMask }
+            val blocks = createBlockCache()
+            val decodeLock = Mutex()
             val sources = tiles.map {
                 val valuePixelOffset = 0.5f
                 val decoder = when {
@@ -312,16 +317,21 @@ object DEM {
                 }
                 val maxChannels = if (it.hasWaterMask) 2 else 1
                 GeographicImageSource(
-                    EncodedDataImageReader(
-                        SingleImageReader(
-                            Size(it.width, it.height), if (!isExternal) {
-                                AssetInputStreamable(it.filename)
-                            } else {
-                                LocalInputStreamable(it.filename)
-                            }
+                    BlockCachedDataImageReader(
+                        EncodedDataImageReader(
+                            SingleImageReader(
+                                Size(it.width, it.height), if (!isExternal) {
+                                    AssetInputStreamable(it.filename)
+                                } else {
+                                    LocalInputStreamable(it.filename)
+                                }
+                            ),
+                            decoder = decoder,
+                            maxChannels = maxChannels
                         ),
-                        decoder = decoder,
-                        maxChannels = maxChannels
+                        it.filename,
+                        blocks,
+                        decodeLock
                     ),
                     bounds = CoordinateBounds(
                         it.north,
@@ -334,6 +344,7 @@ object DEM {
                     interpolationOrder = 2,
                 )
             }
+            blockCache = blocks
             cachedSources = sources
             loadPeaks(isExternal)
             cachedHasWaterMask = hasWaterMask
@@ -368,6 +379,7 @@ object DEM {
 
     fun invalidateCache() {
         clearElevationCaches()
+        blockCache = createBlockCache()
         cachedSources = null
         cachedPeaks?.close()
         cachedPeaks = null
@@ -381,6 +393,7 @@ object DEM {
      */
     suspend fun clearCaches() {
         clearElevationCaches()
+        blockCache.clear()
         cachedPeaks?.clearCache()
     }
 
@@ -388,6 +401,10 @@ object DEM {
         cache = GeospatialCache(Distance.meters(CACHE_DISTANCE), size = CACHE_SIZE)
         pixelCache = MemoryLRUCache(1)
         tileCache = MemoryLRUCache(16)
+    }
+
+    private fun createBlockCache(): MemoryLRUCache<BlockCachedDataImageReader.BlockKey, BlockCachedDataImageReader.Block> {
+        return MemoryLRUCache(BLOCK_CACHE_SIZE)
     }
 
     fun isExternalModel(): Boolean {
