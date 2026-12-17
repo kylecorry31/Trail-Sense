@@ -12,17 +12,27 @@
 - Climate: wind and cloud cover charts
 - Tides: new tide model (TICON) with river gauges
 - Tides: heights are now shown above mean lower low water (MLLW), matching NOAA tide tables
+- Tides: redesigned the page for adding a tide, with the next tide time filled in, and the tide opens after saving
+- Tides: the closest tide is shown by default, the tool opens without waiting for GPS, and there are fewer prompts
 - Navigation: view the elevation profile of the path you are following by tapping the elevation gain and loss
 - Navigation: ETA now uses your average walking speed
 - Navigation: performance improvements
 - Map: increased basemap resolution
+- Map: faster loading and drawing of map layers, especially the elevation, hillshade, slope, contour, and lunar eclipse layers
+- Map: slope, aspect, and ruggedness layers are more accurate when zoomed in and only show when zoomed in enough to be useful, and their High resolution setting was removed
+- Map: slope colors now match set angles (yellow at 10°, orange at 20°, red at 30°, and dark red at 45° or more)
+- Map: elevation and hillshade layers can be shown when zoomed out further
+- Elevation model: fixed thin lines at whole degrees of latitude and longitude in the elevation layers (download the new 0.6.1 models to fix imported models), and the low accuracy downloadable model was removed
 - Offline maps: fixed a crash when adding a map and leaving the screen before it finished
 - Offline maps: redesigned the trail map style with smoother trails, clearer trail and river names, clearer protected area borders, and new markers for cliffs, bridges, fords, intermittent streams, and fixed ropes
+- Offline maps: faster trail map drawing and tile loading
+- Offline maps: removed creating blank maps
 - Packing lists: clear packed amounts from a list's menu on the Packing Lists screen (thanks to @Aerososec for the contribution)
 - Quick actions: reorder your selected quick actions in Settings > Tools > Quick actions (thanks to @Aerososec for the contribution)
-- White noise: new sleep sounds (katydids, low insects, high insects, rain, thunder, wind, campfire), more natural crickets and ocean waves, and balanced volumes ("Crickets (no chirping)" is now low and high insects)
+- White noise: new sleep sounds (katydids, low insects, high insects, rain, thunder, wind, campfire, stream), more natural crickets and ocean waves, and balanced volumes ("Crickets (no chirping)" is now low and high insects)
 - White noise: play several sounds together with a volume for each, and a new volume slider
 - White noise: reduced battery usage
 - White noise: save mixes of sounds, with a few included to start
 - Field guide: removed the built-in pages (pages with sightings are copied to your own pages)
 - Memory: caches are cleared when Android requests memory to be freed
+- Performance: faster loading of images and photo maps
