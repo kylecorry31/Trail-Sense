@@ -4,7 +4,6 @@ import android.graphics.Bitmap
 import android.util.Size
 import com.kylecorry.andromeda.bitmaps.FloatBitmap
 import com.kylecorry.andromeda.bitmaps.operations.Convert
-import com.kylecorry.andromeda.bitmaps.operations.CropTile
 import com.kylecorry.andromeda.bitmaps.operations.applyOperations
 import com.kylecorry.andromeda.bitmaps.operations.set
 import com.kylecorry.andromeda.core.cache.DependencyRegistry
@@ -13,8 +12,6 @@ import com.kylecorry.luna.concurrency.onDefault
 import com.kylecorry.luna.concurrency.onIO
 import com.kylecorry.andromeda.core.tryOrDefault
 import com.kylecorry.luna.cache.MemoryLRUCache
-import com.kylecorry.luna.concurrency.Parallel
-import com.kylecorry.sol.math.geometry.Geometry
 import com.kylecorry.sol.math.interpolation.Interpolation
 import com.kylecorry.sol.science.geology.CoordinateBounds
 import com.kylecorry.sol.units.Coordinate
@@ -22,6 +19,7 @@ import com.kylecorry.sol.units.Distance
 import com.kylecorry.trail_sense.main.persistence.AppDatabase
 import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.andromeda_temp.ByteRangeReader
+import com.kylecorry.trail_sense.shared.andromeda_temp.ResampleTile
 import com.kylecorry.trail_sense.shared.data.AssetByteRangeReader
 import com.kylecorry.trail_sense.shared.data.AssetInputStreamable
 import com.kylecorry.trail_sense.shared.data.BlockCachedDataImageReader
@@ -29,11 +27,12 @@ import com.kylecorry.trail_sense.shared.data.EncodedDataImageReader
 import com.kylecorry.trail_sense.shared.data.GeographicImageSource
 import com.kylecorry.trail_sense.shared.data.LocalInputStreamable
 import com.kylecorry.trail_sense.shared.data.SingleImageReader
-import com.kylecorry.trail_sense.shared.extensions.ThreadParallelExecutor
 import com.kylecorry.trail_sense.shared.io.FileSubsystem
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.IOException
+import kotlin.math.max
+import kotlin.math.min
 
 object DEM {
 
@@ -144,47 +143,38 @@ object DEM {
         resolution: Double,
     ): List<Contour> = onDefault {
         val elevations = getElevations(bounds, resolution)
+        val data = elevations.data
 
-        var minElevation = Float.MAX_VALUE
-        var maxElevation = Float.MIN_VALUE
-
-        val grid = ArrayList<List<Pair<Coordinate, Float>>>(elevations.latitudes.size)
-        for (y in elevations.latitudes.indices) {
-            val row = ArrayList<Pair<Coordinate, Float>>(elevations.longitudes.size)
-            val lat = elevations.latitudes[y]
-            for (x in elevations.longitudes.indices) {
-                val lon = Coordinate.toLongitude(elevations.longitudes[x])
-                val value = elevations.data.get(x, y, 0)
-
-                if (value < minElevation) {
-                    minElevation = value
-                }
-                if (value > maxElevation) {
-                    maxElevation = value
-                }
-
-                row.add(Coordinate(lat, lon) to value)
-            }
-            grid.add(row)
+        var minElevation = Float.POSITIVE_INFINITY
+        var maxElevation = Float.NEGATIVE_INFINITY
+        for (i in data.data.indices step data.channels) {
+            minElevation = min(minElevation, data.data[i])
+            maxElevation = max(maxElevation, data.data[i])
         }
 
-        val thresholds = Interpolation.getMultiplesBetween(
-            minElevation,
-            maxElevation,
-            interval
-        ).toList()
+        if (minElevation > maxElevation) {
+            return@onDefault emptyList()
+        }
 
-        Parallel.map(thresholds) { threshold ->
-            val segments = Interpolation.getIsoline(
-                grid,
-                threshold,
-                executor = ThreadParallelExecutor(),
-                interpolator = ::lerpCoordinate
-            )
+        val tracer = ContourTracer(data)
+        Interpolation.getMultiplesBetween(minElevation, maxElevation, interval).map { threshold ->
+            Contour(threshold, tracer.trace(threshold).map { getCoordinates(it, elevations) })
+        }
+    }
 
-            Contour(
-                threshold,
-                Geometry.getConnectedLines(segments.map { it.start to it.end })
+    private fun getCoordinates(line: FloatArray, elevations: ElevationBitmap): List<Coordinate> {
+        return List(line.size / 2) {
+            val x = line[it * 2]
+            val y = line[it * 2 + 1]
+            val column = x.toInt()
+            val row = y.toInt()
+            val nextColumn = min(column + 1, elevations.longitudes.lastIndex)
+            val nextRow = min(row + 1, elevations.latitudes.lastIndex)
+            val longitude = elevations.longitudes[column]
+            val longitudeDelta = Coordinate.toLongitude(elevations.longitudes[nextColumn] - longitude)
+            Coordinate(
+                Interpolation.lerp((y - row).toDouble(), elevations.latitudes[row], elevations.latitudes[nextRow]),
+                Coordinate.toLongitude(longitude + longitudeDelta * (x - column))
             )
         }
     }
@@ -195,11 +185,12 @@ object DEM {
         size: Size,
         config: Bitmap.Config = Bitmap.Config.RGB_565,
         padding: Int = 0,
+        neighborDistance: Int = 1,
         oceanColor: Int? = null,
         inlandWaterColor: Int? = null,
         adjuster: (x: Int, y: Int, getElevation: (x: Int, y: Int) -> Float) -> Int
     ): Bitmap = onDefault {
-        val expandBy = 1
+        val expandBy = neighborDistance
         val elevations = getElevations(bounds, resolution, true, expandBy + padding)
         val width = elevations.data.width - expandBy * 2
         val height = elevations.data.height - expandBy * 2
@@ -244,7 +235,7 @@ object DEM {
         val imageBounds = CoordinateBounds(north, east, south, west)
 
         bitmap.applyOperations(
-            CropTile(imageBounds, bounds, size),
+            ResampleTile(imageBounds, bounds, size),
             Convert(config)
         )
     }
@@ -255,14 +246,6 @@ object DEM {
             maskValue < 192f -> DEMElevationType.InlandWater
             else -> DEMElevationType.Ocean
         }
-    }
-
-    private fun lerpCoordinate(percent: Float, a: Coordinate, b: Coordinate): Coordinate {
-        val longitudeDelta = Coordinate.toLongitude(b.longitude - a.longitude)
-        return Coordinate(
-            Interpolation.lerp(percent.toDouble(), a.latitude, b.latitude),
-            Coordinate.toLongitude(a.longitude + longitudeDelta * percent)
-        )
     }
 
     private fun getNeighborSources(
@@ -425,10 +408,11 @@ object DEM {
     }
 
     private const val BASE_RESOLUTION = 1 / 240.0
-    const val IMAGE_MIN_ZOOM_LEVEL = 10
+    const val IMAGE_MIN_ZOOM_LEVEL = 9
     const val IMAGE_MAX_ZOOM_LEVEL = 21
     val HIGH_RESOLUTION_ZOOM_TO_RESOLUTION = mapOf(
-        10 to BASE_RESOLUTION * 2,
+        9 to BASE_RESOLUTION * 2,
+        10 to BASE_RESOLUTION,
         11 to BASE_RESOLUTION,
         12 to BASE_RESOLUTION,
         13 to BASE_RESOLUTION / 2,
@@ -442,9 +426,10 @@ object DEM {
         21 to BASE_RESOLUTION / 64
     )
     val LOW_RESOLUTION_ZOOM_TO_RESOLUTION = mapOf(
-        10 to BASE_RESOLUTION * 8,
-        11 to BASE_RESOLUTION * 4,
-        12 to BASE_RESOLUTION * 2,
+        9 to BASE_RESOLUTION * 4,
+        10 to BASE_RESOLUTION * 2,
+        11 to BASE_RESOLUTION,
+        12 to BASE_RESOLUTION,
         13 to BASE_RESOLUTION,
         14 to BASE_RESOLUTION / 2,
         15 to BASE_RESOLUTION / 4,
@@ -454,6 +439,18 @@ object DEM {
         19 to BASE_RESOLUTION / 16,
         20 to BASE_RESOLUTION / 32,
         21 to BASE_RESOLUTION / 64
+    )
+    const val SLOPE_RESOLUTION = BASE_RESOLUTION / 2
+    val CONTOUR_ZOOM_TO_RESOLUTION = mapOf(
+        11 to BASE_RESOLUTION,
+        12 to BASE_RESOLUTION / 2,
+        13 to BASE_RESOLUTION / 4,
+        14 to BASE_RESOLUTION / 4,
+        15 to BASE_RESOLUTION / 8,
+        16 to BASE_RESOLUTION / 16,
+        17 to BASE_RESOLUTION / 32,
+        18 to BASE_RESOLUTION / 64,
+        19 to BASE_RESOLUTION / 128
     )
 
 }

@@ -65,7 +65,9 @@ class PersistentTileCache(context: Context) {
             }
         }
 
-        return BitmapFactory.decodeFile(file.path, options)
+        return BitmapFactory.decodeFile(file.path, options)?.apply {
+            setHasAlpha(cached.hasAlpha)
+        }
     }
 
     private suspend fun saveBitmap(key: String, tile: Tile, bitmap: Bitmap) {

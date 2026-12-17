@@ -4,16 +4,16 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Bundle
-import com.kylecorry.andromeda.bitmaps.operations.Dither
-import com.kylecorry.andromeda.bitmaps.operations.applyOperations
 import com.kylecorry.sol.math.MathExtensions.toRadians
 import com.kylecorry.sol.math.trigonometry.Trigonometry
 import com.kylecorry.sol.science.astronomy.Astronomy
 import com.kylecorry.sol.time.Time.toZonedDateTime
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.shared.dem.DEM
+import com.kylecorry.trail_sense.shared.dem.SlopeGrid
 import com.kylecorry.trail_sense.shared.dem.getCellSizeX
 import com.kylecorry.trail_sense.shared.dem.getCellSizeY
+import com.kylecorry.trail_sense.shared.dem.getElevationTileSize
 import com.kylecorry.trail_sense.shared.dem.getSlopeAngle
 import com.kylecorry.trail_sense.shared.dem.getSlopeAspect
 import com.kylecorry.trail_sense.shared.dem.getSlopeVector
@@ -57,23 +57,15 @@ class HillshadeMapTileSource : TileSource {
         val sampleSpacing = 45f
         val (azimuth, altitude) =
             getShadowConfig(bounds.center, zonedDateTime, drawAccurateShadows)
-        val zoomToResolutionMap = if (highResolution) {
-            DEM.HIGH_RESOLUTION_ZOOM_TO_RESOLUTION
-        } else {
-            DEM.LOW_RESOLUTION_ZOOM_TO_RESOLUTION
-        }
-        val resolution = zoomToResolutionMap[zoomLevel] ?: return null
+        val grid = SlopeGrid.fromZoomLevel(zoomLevel, highResolution) ?: return null
+        val resolution = grid.resolution
 
         val cellSizeX = getCellSizeX(resolution, bounds)
         val cellSizeY = getCellSizeY(resolution)
         // WHY: Hillshade algorithm from https://pro.arcgis.com/en/pro-app/latest/tool-reference/3d-analyst/how-hillshade-works.htm
         val zenithRad = (90 - altitude).toRadians()
-        val azimuths = mutableListOf<Float>()
-        var start = azimuth - (samples / 2f) * sampleSpacing
-        for (i in 0 until samples) {
-            azimuths.add(Trigonometry.remapUnitAngle(start, 90f, true).toRadians())
-            start += sampleSpacing
-        }
+        val azimuths = getLightAzimuths(azimuth, samples, sampleSpacing)
+            .map { Trigonometry.remapUnitAngle(it, 90f, true).toRadians() }
         val cosZenith = cos(zenithRad)
         val sinZenith = sin(zenithRad)
 
@@ -81,13 +73,14 @@ class HillshadeMapTileSource : TileSource {
         return DEM.getElevationImage(
             bounds,
             resolution,
-            tile.size,
+            getElevationTileSize(resolution, bounds),
             config = Bitmap.Config.ARGB_8888,
             padding = padding,
+            neighborDistance = grid.neighborDistance,
             oceanColor = Color.WHITE,
             inlandWaterColor = Color.WHITE
         ) { x, y, getElevation ->
-            val vector = getSlopeVector(cellSizeX, cellSizeY, x, y, getElevation)
+            val vector = getSlopeVector(cellSizeX, cellSizeY, x, y, getElevation, grid.neighborDistance)
             val slopeRad = getSlopeAngle(vector, zFactor)
             val aspectRad = getSlopeAspect(vector)
 
@@ -99,9 +92,9 @@ class HillshadeMapTileSource : TileSource {
 
             val gray = hillshade.toInt().coerceIn(0, 255)
             Color.rgb(gray, gray, gray)
-        }.applyOperations(
-            Dither(Bitmap.Config.RGB_565)
-        )
+        }.apply {
+            setHasAlpha(false)
+        }
     }
 
     companion object {
@@ -140,4 +133,9 @@ class HillshadeMapTileSource : TileSource {
 
         return 315f to 45f
     }
+}
+
+internal fun getLightAzimuths(azimuth: Float, samples: Int, spacing: Float): List<Float> {
+    val start = azimuth - (samples - 1) / 2f * spacing
+    return List(samples) { start + it * spacing }
 }

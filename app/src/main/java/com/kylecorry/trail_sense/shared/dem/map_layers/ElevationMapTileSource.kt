@@ -4,11 +4,10 @@ import android.content.Context
 
 import android.graphics.Bitmap
 import android.os.Bundle
-import com.kylecorry.andromeda.bitmaps.operations.Dither
-import com.kylecorry.andromeda.bitmaps.operations.applyOperations
 import com.kylecorry.trail_sense.shared.dem.DEM
 import com.kylecorry.trail_sense.shared.dem.colors.ElevationColorMapFactory
 import com.kylecorry.trail_sense.shared.dem.colors.ElevationColorStrategy
+import com.kylecorry.trail_sense.shared.dem.getElevationTileSize
 import com.kylecorry.trail_sense.shared.map_layers.tiles.Tile
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.getPreferences
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.tiles.TileSource
@@ -38,20 +37,22 @@ class ElevationMapTileSource : TileSource {
             DEM.LOW_RESOLUTION_ZOOM_TO_RESOLUTION
         }
 
+        val resolution = zoomToResolutionMap[zoomLevel] ?: return null
+
         val padding = 2
         return DEM.getElevationImage(
             bounds,
-            zoomToResolutionMap[zoomLevel] ?: return null,
-            tile.size,
+            resolution,
+            getElevationTileSize(resolution, bounds),
             config = Bitmap.Config.ARGB_8888,
             padding = padding,
             oceanColor = OCEAN_COLOR,
             inlandWaterColor = INLAND_WATER_COLOR
         ) { x, y, getElevation ->
             colorScale.getElevationColor(getElevation(x, y))
-        }.applyOperations(
-            Dither(Bitmap.Config.RGB_565)
-        )
+        }.apply {
+            setHasAlpha(false)
+        }
     }
 
     companion object {

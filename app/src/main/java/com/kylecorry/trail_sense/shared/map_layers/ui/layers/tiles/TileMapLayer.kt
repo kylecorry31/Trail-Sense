@@ -216,9 +216,11 @@ open class TileMapLayer<T : TileSource>(
             queue.setDesiredTiles(desiredTiles)
             lastDesiredTiles = desiredTiles
         }
-        if (desiredTiles.size <= MAX_TILES &&
-            (desiredTiles.firstOrNull()?.z ?: 0) >= (minZoomLevel ?: 0)
-        ) {
+        val isBelowMinZoom = (desiredTiles.firstOrNull()?.z ?: 0) < (minZoomLevel ?: 0)
+        if (isBelowMinZoom) {
+            return
+        }
+        if (desiredTiles.size <= MAX_TILES) {
             loader?.loadTiles(
                 desiredTiles,
                 _renderTime,

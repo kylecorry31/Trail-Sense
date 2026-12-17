@@ -56,12 +56,14 @@ Settings:
 ## Slope
 Colors the terrain by steepness using the DEM.
 
+**Warning:** The DEM doesn't have enough detail to show every cliff or short steep section, and slopes may be steeper than they appear. Don't rely on this layer to decide whether terrain is safe.
+
 Settings:
 
 - **Digital elevation model (DEM)**: Opens **Settings > Altimeter**, where you configure the DEM source.
 - **Color**: The color scale of the pixels. The color changes based on the steepness of the slope.
-  - **Green to red**: Green for flat areas, yellow for moderate slopes, and red for steep slopes.
-  - **White to red**: White for flat areas, yellow for moderate slopes, and red for steep slopes.
+  - **Green to red**: Green for flat areas, yellow for 10 degrees, orange for 20 degrees, red for 30 degrees, and dark red for 45 degrees or more.
+  - **White to red**: White for flat areas, yellow for 10 degrees, orange for 20 degrees, red for 30 degrees, and dark red for 45 degrees or more.
   - **Grayscale**: Black for flat areas to white for steep slopes.
 - **Smooth**: Smooths the slope colors so you can see gradual changes.
 - **Hide flat ground**: Makes flat ground (a slope below 10 degrees) invisible.

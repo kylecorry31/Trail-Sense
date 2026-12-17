@@ -20,7 +20,8 @@ class LayerFactory {
                 minZoomLevel = definition.minZoomLevel,
                 isTimeDependent = definition.isTimeDependent,
                 refreshInterval = definition.refreshInterval,
-                refreshBroadcasts = definition.refreshBroadcasts
+                refreshBroadcasts = definition.refreshBroadcasts,
+                lineSimplificationToleranceDp = definition.lineSimplificationToleranceDp
             )
 
             MapLayerType.Tile -> TileMapLayer(

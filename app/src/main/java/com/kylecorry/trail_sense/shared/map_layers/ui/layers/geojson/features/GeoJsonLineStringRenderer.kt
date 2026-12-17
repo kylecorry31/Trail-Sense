@@ -10,6 +10,7 @@ import com.kylecorry.andromeda.canvas.StrokeCap
 import com.kylecorry.andromeda.canvas.StrokeJoin
 import com.kylecorry.andromeda.canvas.TextMode
 import com.kylecorry.luna.cache.ObjectPool
+import com.kylecorry.andromeda.core.system.Resources
 import com.kylecorry.andromeda.core.units.PixelCoordinate
 import com.kylecorry.andromeda.geojson.GeoJsonFeature
 import com.kylecorry.andromeda.geojson.GeoJsonLineString
@@ -18,7 +19,6 @@ import com.kylecorry.sol.math.MathExtensions.toDegrees
 import com.kylecorry.sol.math.trigonometry.Trigonometry.deltaAngle
 import com.kylecorry.sol.math.geometry.Rectangle
 import com.kylecorry.sol.math.interpolation.Interpolation
-import com.kylecorry.sol.math.lists.Lists
 import com.kylecorry.sol.math.statistics.Statistics
 import com.kylecorry.sol.science.geology.CoordinateBounds
 import com.kylecorry.sol.units.Coordinate
@@ -47,7 +47,7 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
     private val clipper = LineClipper()
     private var pathPool = ObjectPool { Path() }
     private var backgroundColor: Int? = null
-    private var filterEpsilon = 0f
+    private var simplificationToleranceDp = 2f
     private var reducedPaths = emptyList<PrecomputedLineString>()
     private val lock = Any()
     private val transform = GeoJsonRenderTransform()
@@ -60,11 +60,12 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
     private fun render(
         pixels: List<PixelCoordinate>,
         path: Path,
-        bounds: Rectangle
+        bounds: Rectangle,
+        simplificationTolerance: Float
     ): FloatArray {
         val segments = mutableListOf<Float>()
 
-        clipper.clip(pixels, bounds, segments, rdpFilterEpsilon = filterEpsilon)
+        clipper.clip(pixels, bounds, segments, rdpFilterEpsilon = simplificationTolerance)
 
         val segmentArray = segments.toFloatArray()
         path.reset()
@@ -94,6 +95,11 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
 
     fun setShouldRenderSmoothPaths(shouldRenderSmoothPaths: Boolean) {
         this.shouldRenderSmoothPaths = shouldRenderSmoothPaths
+        invalidate()
+    }
+
+    fun setSimplificationTolerance(toleranceDp: Float) {
+        simplificationToleranceDp = toleranceDp
         invalidate()
     }
 
@@ -133,6 +139,8 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
             projectedSW.x, projectedSW.y
         )
 
+        val simplificationTolerance = Resources.dp(context, simplificationToleranceDp)
+
         val precomputed = features.mapNotNull {
             val geometry = it.geometry as GeoJsonLineString
             val line = geometry.line
@@ -152,7 +160,7 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
 
             val pixelPoints = coordinates.map { coordinate -> projection.toPixels(coordinate) }
             val path = pathPool.get()
-            val lineSegments = render(pixelPoints, path, actualViewBounds)
+            val lineSegments = render(pixelPoints, path, actualViewBounds, simplificationTolerance)
             if (lineSegments.isEmpty()) {
                 pathPool.release(path)
                 return@mapNotNull null
@@ -160,9 +168,7 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
 
             val name = it.getName()
             val labelSegments = if (shouldRenderLabels && name != null) {
-                pixelPoints.windowed(2).map { segment ->
-                    val p1 = segment[0]
-                    val p2 = segment[1]
+                pixelPoints.zipWithNext { p1, p2 ->
                     LabelSegment(p1.midpoint(p2), p1.angleTo(p2))
                 }
             } else {
@@ -187,8 +193,10 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
 
         val zoomLevel = projection.zoom.roundToInt()
 
-        val gridPoints = if (shouldRenderLabels && zoomLevel >= 13) {
+        val gridPoints = if (shouldRenderLabels && zoomLevel >= 11) {
             val resolution = when (zoomLevel) {
+                11 -> 0.192
+                12 -> 0.096
                 13 -> 0.048
                 14 -> 0.024
                 15 -> 0.016
@@ -240,9 +248,6 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
         map: IMapView,
         features: List<GeoJsonFeature>
     ) {
-        if (filterEpsilon == 0f) {
-            filterEpsilon = drawer.dp(2f)
-        }
         val scale = map.layerScale
         // WHY: Paths were originally 6px, so that is converted to the default dp size
         val dpScale = 6f / drawer.dp(DEFAULT_LINE_STRING_STROKE_WEIGHT_DP)
@@ -401,6 +406,19 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
         val angle: Float
     )
 
+    private fun getClosestSegment(segments: List<LabelSegment>, pixel: PixelCoordinate): Int {
+        var closestIndex = -1
+        var closestDistance = Float.POSITIVE_INFINITY
+        for (i in segments.indices) {
+            val distance = segments[i].center.squaredDistanceTo(pixel)
+            if (distance < closestDistance) {
+                closestDistance = distance
+                closestIndex = i
+            }
+        }
+        return closestIndex
+    }
+
     private fun computeLabelPlacements(
         paths: List<PrecomputedLineString>,
         gridPoints: List<PixelCoordinate>,
@@ -421,8 +439,7 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
             for (gridPixel in gridPoints) {
                 if (placements.size >= maxLabels) break
 
-                val closestIndex =
-                    Lists.argmin(segments.map { it.center.distanceTo(gridPixel) })
+                val closestIndex = getClosestSegment(segments, gridPixel)
 
                 if (closestIndex >= 0) {
                     val center = segments[closestIndex].center

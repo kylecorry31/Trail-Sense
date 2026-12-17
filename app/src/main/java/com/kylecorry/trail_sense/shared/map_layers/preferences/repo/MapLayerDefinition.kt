@@ -43,6 +43,7 @@ data class MapLayerDefinition(
     val refreshBroadcasts: List<String> = emptyList(),
     val cacheKeys: List<String>? = null,
     val shouldMultiply: Boolean = false,
+    val lineSimplificationToleranceDp: Float? = null,
     val geoJsonSource: (() -> GeoJsonSource)? = null,
     val tileSource: (() -> TileSource)? = null,
     val openFeature: ((feature: GeoJsonFeature, fragment: Fragment) -> Unit)? = null,

@@ -24,6 +24,7 @@ class GeoJsonRenderer : IGeoJsonRenderer {
         shouldRenderWithDrawLines: Boolean? = null,
         shouldRenderLabels: Boolean? = null,
         shouldRenderSmoothPaths: Boolean? = null,
+        simplificationToleranceDp: Float? = null,
     ) {
         if (backgroundColor != null) {
             lineStringRenderer.setBackgroundColor(backgroundColor)
@@ -36,6 +37,9 @@ class GeoJsonRenderer : IGeoJsonRenderer {
         }
         if (shouldRenderSmoothPaths != null) {
             lineStringRenderer.setShouldRenderSmoothPaths(shouldRenderSmoothPaths)
+        }
+        if (simplificationToleranceDp != null) {
+            lineStringRenderer.setSimplificationTolerance(simplificationToleranceDp)
         }
     }
 

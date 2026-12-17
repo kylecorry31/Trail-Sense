@@ -101,7 +101,7 @@ object MapToolRegistration : ToolRegistration {
                         ),
                     ),
                     tileSource = ::ElevationMapTileSource,
-                    minZoomLevel = 10
+                    minZoomLevel = 9
                 ),
                 MapLayerDefinition(
                     HillshadeMapTileSource.SOURCE_ID,
@@ -129,7 +129,7 @@ object MapToolRegistration : ToolRegistration {
                         ),
                     ),
                     tileSource = ::HillshadeMapTileSource,
-                    minZoomLevel = 10,
+                    minZoomLevel = 9,
                     shouldMultiply = true,
                     isTimeDependent = true
                 ),
@@ -147,7 +147,7 @@ object MapToolRegistration : ToolRegistration {
                         ),
                     ),
                     tileSource = ::RuggednessMapTileSource,
-                    minZoomLevel = 10
+                    minZoomLevel = 11
                 ),
                 MapLayerDefinition(
                     SlopeMapTileSource.SOURCE_ID,
@@ -186,7 +186,7 @@ object MapToolRegistration : ToolRegistration {
                         ),
                     ),
                     tileSource = ::SlopeMapTileSource,
-                    minZoomLevel = 10
+                    minZoomLevel = 11
                 ),
                 MapLayerDefinition(
                     AspectMapTileSource.SOURCE_ID,
@@ -202,7 +202,7 @@ object MapToolRegistration : ToolRegistration {
                         ),
                     ),
                     tileSource = ::AspectMapTileSource,
-                    minZoomLevel = 10
+                    minZoomLevel = 11
                 ),
                 MapLayerDefinition(
                     ContourGeoJsonSource.SOURCE_ID,
@@ -230,7 +230,8 @@ object MapToolRegistration : ToolRegistration {
                         )
                     ),
                     geoJsonSource = ::ContourGeoJsonSource,
-                    minZoomLevel = 13
+                    minZoomLevel = 11,
+                    lineSimplificationToleranceDp = 0.5f
                 ),
                 MapLayerDefinition(
                     MyLocationGeoJsonSource.SOURCE_ID,

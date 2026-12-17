@@ -2,7 +2,6 @@ package com.kylecorry.trail_sense.shared.data
 
 import com.kylecorry.andromeda.bitmaps.FloatBitmap
 import com.kylecorry.andromeda.core.units.PixelCoordinate
-import com.kylecorry.sol.math.algebra.Algebra
 import com.kylecorry.sol.math.arithmetic.Arithmetic
 import kotlin.math.abs
 import kotlin.math.floor
@@ -139,10 +138,10 @@ class BicubicInterpolator : PixelInterpolator {
     }
 
     private fun cubic(t: Float): Float {
-        val tAbs = abs(t)
+        val tAbs = abs(t).toDouble()
         return when {
-            tAbs <= 1f -> Algebra.polynomial(tAbs.toDouble(), 1.0, 0.0, -2.5, 1.5).toFloat()
-            tAbs <= 2f -> Algebra.polynomial(tAbs.toDouble(), 2.0, -4.0, 2.5, -0.5).toFloat()
+            tAbs <= 1.0 -> ((1.5 * tAbs - 2.5) * tAbs * tAbs + 1.0).toFloat()
+            tAbs <= 2.0 -> (((-0.5 * tAbs + 2.5) * tAbs - 4.0) * tAbs + 2.0).toFloat()
             else -> 0f
         }
     }

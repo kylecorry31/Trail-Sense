@@ -162,16 +162,20 @@ class TileLoader(
         } else {
             sourceSelector.loadTile(context, tile, params)
         }
-        return existing?.applyOperations(
+        existing ?: return null
+        val hasAlpha = existing.hasAlpha()
+        return existing.applyOperations(
             Resize(
                 tile.size,
                 exact = false
             ),
             Pad(
                 padding,
-                if (existing.config == Bitmap.Config.ARGB_8888) Color.TRANSPARENT else Color.WHITE
+                if (hasAlpha) Color.TRANSPARENT else Color.WHITE
             )
-        )
+        ).apply {
+            setHasAlpha(hasAlpha)
+        }
     }
 
     private fun populateBorderAndNeighbors(tile: ImageTile) {
@@ -207,7 +211,7 @@ class TileLoader(
         }
 
         val fallback =
-            if (originalBitmap.config != Bitmap.Config.ARGB_8888) originalBitmap else null
+            if (originalBitmap.hasAlpha()) null else originalBitmap
         val canvas = Canvas(originalBitmap)
         val w = originalBitmap.width
         val h = originalBitmap.height

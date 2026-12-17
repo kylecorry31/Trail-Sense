@@ -36,7 +36,8 @@ open class GeoJsonLayer<T : GeoJsonSource>(
     private val taskRunner: MapLayerBackgroundTask = MapLayerBackgroundTask(),
     override val isTimeDependent: Boolean = false,
     private val refreshInterval: Duration? = null,
-    private val refreshBroadcasts: List<String> = emptyList()
+    private val refreshBroadcasts: List<String> = emptyList(),
+    lineSimplificationToleranceDp: Float? = null
 ) : IAsyncLayer {
     val renderer = GeoJsonRenderer()
     @Volatile private var isStopped = false
@@ -81,7 +82,10 @@ open class GeoJsonLayer<T : GeoJsonSource>(
 
     init {
         val prefs = DependencyRegistry.get<UserPreferences>()
-        renderer.configureLineStringRenderer(shouldRenderWithDrawLines = prefs.paths.useFastPathRendering)
+        renderer.configureLineStringRenderer(
+            shouldRenderWithDrawLines = prefs.paths.useFastPathRendering,
+            simplificationToleranceDp = lineSimplificationToleranceDp
+        )
         renderer.setOnClickListener(this::onClick)
         taskRunner.addTask { context, viewBounds, bounds, projection ->
             isInvalid = false

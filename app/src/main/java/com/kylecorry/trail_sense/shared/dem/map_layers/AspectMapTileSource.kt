@@ -5,16 +5,16 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Bundle
-import com.kylecorry.andromeda.bitmaps.operations.Dither
-import com.kylecorry.andromeda.bitmaps.operations.applyOperations
 import com.kylecorry.andromeda.core.ui.Colors
 import com.kylecorry.andromeda.core.ui.colormaps.RgbInterpolationColorMap
 import com.kylecorry.sol.math.MathExtensions.toDegrees
 import com.kylecorry.sol.math.trigonometry.Trigonometry
 import com.kylecorry.trail_sense.shared.colors.AppColor
 import com.kylecorry.trail_sense.shared.dem.DEM
+import com.kylecorry.trail_sense.shared.dem.SlopeGrid
 import com.kylecorry.trail_sense.shared.dem.getCellSizeX
 import com.kylecorry.trail_sense.shared.dem.getCellSizeY
+import com.kylecorry.trail_sense.shared.dem.getElevationTileSize
 import com.kylecorry.trail_sense.shared.dem.getSlopeAngle
 import com.kylecorry.trail_sense.shared.dem.getSlopeAspect
 import com.kylecorry.trail_sense.shared.dem.getSlopeVector
@@ -49,12 +49,8 @@ class AspectMapTileSource : TileSource {
         val zoomLevel = tile.z.coerceIn(DEM.IMAGE_MIN_ZOOM_LEVEL, DEM.IMAGE_MAX_ZOOM_LEVEL)
         val bounds = tile.getBounds()
 
-        val zoomToResolutionMap = if (highResolution) {
-            DEM.HIGH_RESOLUTION_ZOOM_TO_RESOLUTION
-        } else {
-            DEM.LOW_RESOLUTION_ZOOM_TO_RESOLUTION
-        }
-        val resolution = zoomToResolutionMap[zoomLevel] ?: return null
+        val grid = SlopeGrid.fromZoomLevel(zoomLevel, highResolution) ?: return null
+        val resolution = grid.resolution
 
         val cellSizeX = getCellSizeX(resolution, bounds)
         val cellSizeY = getCellSizeY(resolution)
@@ -63,13 +59,14 @@ class AspectMapTileSource : TileSource {
         return DEM.getElevationImage(
             bounds,
             resolution,
-            tile.size,
+            getElevationTileSize(resolution, bounds),
             config = Bitmap.Config.ARGB_8888,
             padding = padding,
+            neighborDistance = grid.neighborDistance,
             oceanColor = AppColor.Gray.color,
             inlandWaterColor = AppColor.Gray.color
         ) { x, y, getElevation ->
-            val vector = getSlopeVector(cellSizeX, cellSizeY, x, y, getElevation)
+            val vector = getSlopeVector(cellSizeX, cellSizeY, x, y, getElevation, grid.neighborDistance)
             val slopeDegrees = getSlopeAngle(vector).toDegrees().absoluteValue
 
             if (slopeDegrees < 1f) {
@@ -84,9 +81,9 @@ class AspectMapTileSource : TileSource {
                 false
             )
             colorMap.getColor(aspect / 360f)
-        }.applyOperations(
-            Dither(Bitmap.Config.RGB_565)
-        )
+        }.apply {
+            setHasAlpha(false)
+        }
     }
 
     companion object {

@@ -27,17 +27,15 @@ class FloatBitmapInterpolator(
             return
         }
 
-        val localPixel = PixelCoordinate(
-            x - rect.left,
-            y - rect.top
-        )
-
+        val localX = x - rect.left
+        val localY = y - rect.top
         if (smoothInterpolator is BicubicInterpolator &&
-            smoothInterpolator.interpolate(bitmap, localPixel.x, localPixel.y, dest, destOffset)
+            smoothInterpolator.interpolate(bitmap, localX, localY, dest, destOffset)
         ) {
             return
         }
 
+        val localPixel = PixelCoordinate(localX, localY)
         for (i in 0 until bitmap.channels) {
             dest[destOffset + i] = interpolate(localPixel, bitmap, rect, i)
         }

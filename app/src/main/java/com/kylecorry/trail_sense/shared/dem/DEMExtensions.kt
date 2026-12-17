@@ -1,5 +1,6 @@
 package com.kylecorry.trail_sense.shared.dem
 
+import android.util.Size
 import com.kylecorry.sol.math.Vector2
 import com.kylecorry.sol.math.arithmetic.Arithmetic
 import com.kylecorry.sol.math.arithmetic.Arithmetic.wrap
@@ -15,19 +16,24 @@ fun getSlopeVector(
     cellSizeY: Double,
     x: Int,
     y: Int,
-    getElevation: (x: Int, y: Int) -> Float
+    getElevation: (x: Int, y: Int) -> Float,
+    neighborDistance: Int = 1
 ): Vector2 {
-    val a = getElevation(x - 1, y - 1)
-    val b = getElevation(x, y - 1)
-    val c = getElevation(x + 1, y - 1)
-    val d = getElevation(x - 1, y)
-    val f = getElevation(x + 1, y)
-    val g = getElevation(x - 1, y + 1)
-    val h = getElevation(x, y + 1)
-    val i = getElevation(x + 1, y + 1)
+    val west = x - neighborDistance
+    val east = x + neighborDistance
+    val south = y - neighborDistance
+    val north = y + neighborDistance
+    val a = getElevation(west, south)
+    val b = getElevation(x, south)
+    val c = getElevation(east, south)
+    val d = getElevation(west, y)
+    val f = getElevation(east, y)
+    val g = getElevation(west, north)
+    val h = getElevation(x, north)
+    val i = getElevation(east, north)
 
-    val dx = (((c + 2 * f + i) - (a + 2 * d + g)) / (8 * cellSizeX)).toFloat()
-    val dy = (((g + 2 * h + i) - (a + 2 * b + c)) / (8 * cellSizeY)).toFloat()
+    val dx = (((c + 2 * f + i) - (a + 2 * d + g)) / (8 * neighborDistance * cellSizeX)).toFloat()
+    val dy = (((g + 2 * h + i) - (a + 2 * b + c)) / (8 * neighborDistance * cellSizeY)).toFloat()
     return Vector2(dx, dy)
 }
 
@@ -50,6 +56,16 @@ fun getSlopeAspect(slopeVector: Vector2): Float {
         }
     }
     return aspectRad
+}
+
+fun getElevationTileSize(resolution: Double, bounds: CoordinateBounds): Size {
+    val cells = bounds.widthDegrees() / resolution
+    val size = when {
+        cells <= 24 -> 64
+        cells <= 48 -> 128
+        else -> 192
+    }
+    return Size(size, size)
 }
 
 fun getCellSizeX(resolution: Double, bounds: CoordinateBounds): Double {
