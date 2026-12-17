@@ -14,10 +14,10 @@ import com.kylecorry.andromeda.core.tryOrNothing
 import com.kylecorry.andromeda.views.subscaleview.ImageSource
 import com.kylecorry.andromeda.views.subscaleview.SubsamplingScaleImageView
 import com.kylecorry.andromeda.views.subscaleview.decoder.SkiaImageDecoder
-import com.kylecorry.andromeda.views.subscaleview.decoder.SkiaImageRegionDecoder
 import com.kylecorry.sol.math.MathExtensions.roundNearestAngle
 import com.kylecorry.sol.math.geometry.Size
 import com.kylecorry.sol.math.trigonometry.Trigonometry
+import com.kylecorry.trail_sense.shared.canvas.tiles.LocalImageRegionDecoder
 import com.kylecorry.trail_sense.shared.canvas.tiles.PdfImageDecoder
 import com.kylecorry.trail_sense.shared.canvas.tiles.PdfImageRegionDecoder
 import com.kylecorry.trail_sense.shared.io.FileSubsystem
@@ -158,7 +158,7 @@ open class EnhancedImageView : SubsamplingScaleImageView {
                 setRegionDecoderClass(PdfImageRegionDecoder::class.java)
             } else {
                 setBitmapDecoderClass(SkiaImageDecoder::class.java)
-                setRegionDecoderClass(SkiaImageRegionDecoder::class.java)
+                setRegionDecoderClass(LocalImageRegionDecoder::class.java)
             }
 
             setImage(ImageSource.uri(uri))

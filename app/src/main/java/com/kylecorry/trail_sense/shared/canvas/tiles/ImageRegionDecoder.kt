@@ -6,7 +6,6 @@ import android.graphics.BitmapFactory
 import android.graphics.BitmapRegionDecoder
 import android.graphics.Rect
 import android.net.Uri
-import android.os.Build
 import com.kylecorry.luna.cache.CoroutineObjectPool
 import com.kylecorry.luna.concurrency.onIO
 import com.kylecorry.luna.cache.use
@@ -34,28 +33,14 @@ class ImageRegionDecoder(
     }
 
     private fun createDecoder(): BitmapRegionDecoder {
-        // WHY: Decoders created from a stream keep a copy of the whole file in memory
         val imageUri = uri
-        if (imageUri != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            return context.contentResolver.openFileDescriptor(imageUri, "r")?.use {
-                BitmapRegionDecoder.newInstance(it)
-            } ?: error("Unable to open file")
-        }
-
-        val inputStream = when {
-            uri != null -> context.contentResolver.openInputStream(uri!!)
-            assetPath != null -> context.assets.open(assetPath!!)
+        val path = assetPath
+        val decoder = when {
+            imageUri != null -> BitmapRegionDecoderFactory.create(context, imageUri)
+            path != null -> context.assets.open(path).use { BitmapRegionDecoderFactory.create(it) }
             else -> null
-        } ?: error("Unable to open file")
-
-        return inputStream.use { stream ->
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                BitmapRegionDecoder.newInstance(stream)
-            } else {
-                @Suppress("DEPRECATION")
-                BitmapRegionDecoder.newInstance(stream, false)
-            }
-        } ?: error("Failed to create BitmapRegionDecoder")
+        }
+        return decoder ?: error("Failed to create BitmapRegionDecoder")
     }
 
     override suspend fun decodeRegionSuspend(sRect: Rect, sampleSize: Int): Bitmap? = onIO {

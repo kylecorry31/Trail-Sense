@@ -29,6 +29,7 @@ import kotlinx.coroutines.CancellationException
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.UUID
@@ -121,12 +122,18 @@ class FileSubsystem private constructor(private val context: Context) {
         quality: Int = 90,
         recycleOnSave: Boolean = false
     ) = onIO {
+        val temp = createTemp("webp")
         try {
             @Suppress("BlockingMethodInNonBlockingContext")
-            FileOutputStream(get(path, create = true)).use { out ->
+            FileOutputStream(temp).use { out ->
                 ImageSaver().save(bitmap, out, quality)
             }
+            // WHY: Image decoders memory map the file, so changing it in place while one is open crashes the app
+            if (!temp.renameTo(get(path, create = true))) {
+                throw IOException("Unable to save image")
+            }
         } finally {
+            temp.delete()
             if (recycleOnSave) {
                 bitmap.recycle()
             }

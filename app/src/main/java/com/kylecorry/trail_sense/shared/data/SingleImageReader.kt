@@ -2,11 +2,13 @@ package com.kylecorry.trail_sense.shared.data
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.BitmapRegionDecoder
 import android.graphics.Rect
 import android.util.Size
 import com.kylecorry.andromeda.bitmaps.BitmapUtils
 import com.kylecorry.andromeda.bitmaps.BitmapUtils.use
 import com.kylecorry.luna.concurrency.onIO
+import com.kylecorry.trail_sense.shared.canvas.tiles.BitmapRegionDecoderFactory
 
 class SingleImageReader(
     private val imageSize: Size,
@@ -17,14 +19,12 @@ class SingleImageReader(
     }
 
     override suspend fun getRegion(bounds: Rect, config: Bitmap.Config): Bitmap? = onIO {
-        val image = streamable.getInputStream() ?: return@onIO null
+        val decoder = createDecoder() ?: return@onIO null
         try {
             val rect = BitmapUtils.getExactRegion(bounds, imageSize)
-            val bitmap = BitmapUtils.decodeRegion(
-                image,
+            val bitmap = decoder.decodeRegion(
                 rect,
-                BitmapFactory.Options().also { it.inPreferredConfig = config },
-                autoClose = false
+                BitmapFactory.Options().also { it.inPreferredConfig = config }
             ) ?: return@onIO null
 
             if (bitmap.width <= 0 || bitmap.height <= 0) {
@@ -48,7 +48,16 @@ class SingleImageReader(
                 bitmap
             }
         } finally {
-            image.close()
+            decoder.recycle()
+        }
+    }
+
+    private suspend fun createDecoder(): BitmapRegionDecoder? {
+        val file = streamable.getFileDescriptor()
+        return if (file != null) {
+            file.use { BitmapRegionDecoderFactory.create(it) }
+        } else {
+            streamable.getInputStream()?.use { BitmapRegionDecoderFactory.create(it) }
         }
     }
 }
