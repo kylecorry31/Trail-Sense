@@ -26,6 +26,8 @@ import com.kylecorry.trail_sense.shared.andromeda_temp.ImageSaver
 import com.kylecorry.trail_sense.shared.debugging.ifDebug
 import com.kylecorry.trail_sense.shared.logging.Logger
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -40,6 +42,7 @@ class FileSubsystem private constructor(private val context: Context) {
     private val external = ExternalFileSystem(context)
     private val local = LocalFileSystem(context)
     private val assetFiles = AssetFileSystem(context)
+    private val replaceLock = Mutex()
 
     fun bitmap(path: String, maxWidth: Int, maxHeight: Int): Bitmap? {
         return bitmap(path, Size(maxWidth, maxHeight))
@@ -122,21 +125,25 @@ class FileSubsystem private constructor(private val context: Context) {
         quality: Int = 90,
         recycleOnSave: Boolean = false
     ) = onIO {
-        val temp = createTemp("webp")
         try {
-            @Suppress("BlockingMethodInNonBlockingContext")
-            FileOutputStream(temp).use { out ->
-                ImageSaver().save(bitmap, out, quality)
-            }
             // WHY: Image decoders memory map the file, so changing it in place while one is open crashes the app
-            if (!temp.renameTo(get(path, create = true))) {
-                throw IOException("Unable to save image")
-            }
+            replaceFile(path) { out -> ImageSaver().save(bitmap, out, quality) }
         } finally {
-            temp.delete()
             if (recycleOnSave) {
                 bitmap.recycle()
             }
+        }
+    }
+
+    private suspend fun replaceFile(path: String, write: (OutputStream) -> Unit) = replaceLock.withLock {
+        val temp = createTemp("tmp")
+        try {
+            FileOutputStream(temp).use(write)
+            if (!temp.renameTo(get(path, create = true))) {
+                throw IOException("Unable to replace file")
+            }
+        } finally {
+            temp.delete()
         }
     }
 
@@ -261,7 +268,9 @@ class FileSubsystem private constructor(private val context: Context) {
     }
 
     suspend fun clearTemp() = onIO {
-        local.delete(TEMP_DIR, true)
+        replaceLock.withLock {
+            local.delete(TEMP_DIR, true)
+        }
     }
 
     suspend fun createTemp(extension: String): File = onIO {
