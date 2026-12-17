@@ -410,22 +410,8 @@ object DEM {
     private const val BASE_RESOLUTION = 1 / 240.0
     const val IMAGE_MIN_ZOOM_LEVEL = 9
     const val IMAGE_MAX_ZOOM_LEVEL = 21
-    val HIGH_RESOLUTION_ZOOM_TO_RESOLUTION = mapOf(
-        9 to BASE_RESOLUTION * 2,
-        10 to BASE_RESOLUTION,
-        11 to BASE_RESOLUTION,
-        12 to BASE_RESOLUTION,
-        13 to BASE_RESOLUTION / 2,
-        14 to BASE_RESOLUTION / 2,
-        15 to BASE_RESOLUTION / 4,
-        16 to BASE_RESOLUTION / 4,
-        17 to BASE_RESOLUTION / 4,
-        18 to BASE_RESOLUTION / 8,
-        19 to BASE_RESOLUTION / 16,
-        20 to BASE_RESOLUTION / 32,
-        21 to BASE_RESOLUTION / 64
-    )
-    val LOW_RESOLUTION_ZOOM_TO_RESOLUTION = mapOf(
+    private const val HIGH_RESOLUTION_MAX_ZOOM_LEVEL = 10
+    private val ZOOM_TO_RESOLUTION = mapOf(
         9 to BASE_RESOLUTION * 4,
         10 to BASE_RESOLUTION * 2,
         11 to BASE_RESOLUTION,
@@ -440,6 +426,16 @@ object DEM {
         20 to BASE_RESOLUTION / 32,
         21 to BASE_RESOLUTION / 64
     )
+
+    fun getImageResolution(zoomLevel: Int, highResolution: Boolean): Double? {
+        val resolution = ZOOM_TO_RESOLUTION[zoomLevel] ?: return null
+        return if (highResolution && zoomLevel <= HIGH_RESOLUTION_MAX_ZOOM_LEVEL) {
+            resolution / 2
+        } else {
+            resolution
+        }
+    }
+
     const val SLOPE_RESOLUTION = BASE_RESOLUTION / 2
     val CONTOUR_ZOOM_TO_RESOLUTION = mapOf(
         11 to BASE_RESOLUTION,

@@ -206,10 +206,9 @@ class ToolMapTest : ToolTestBase(Tools.MAP, location) {
         waitFor { assertEquals(true, layerSetting(id, DefaultMapLayerDefinitions.ENABLED)) }
         scrollUntil { hasText("Opacity") }
 
-        // High resolution is off by default
-        scrollUntil { hasText("High resolution") }
-        setSwitch("High resolution", true)
-        waitFor { assertEquals(true, layerSetting(id, SlopeMapTileSource.HIGH_RESOLUTION)) }
+        scrollUntil { hasText("Hide flat ground") }
+        setSwitch("Hide flat ground", true)
+        waitFor { assertEquals(true, layerSetting(id, SlopeMapTileSource.HIDE_FLAT_GROUND)) }
 
         closeLayers()
     }

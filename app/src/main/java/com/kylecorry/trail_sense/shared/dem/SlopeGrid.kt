@@ -8,13 +8,8 @@ class SlopeGrid private constructor(val resolution: Double, val neighborDistance
     companion object {
         private const val FULL_DETAIL_ZOOM_LEVEL = 12
 
-        fun fromZoomLevel(zoomLevel: Int, highResolution: Boolean): SlopeGrid? {
-            val zoomToResolutionMap = if (highResolution) {
-                DEM.HIGH_RESOLUTION_ZOOM_TO_RESOLUTION
-            } else {
-                DEM.LOW_RESOLUTION_ZOOM_TO_RESOLUTION
-            }
-            val tileResolution = zoomToResolutionMap[zoomLevel] ?: return null
+        fun fromZoomLevel(zoomLevel: Int, highResolution: Boolean = false): SlopeGrid? {
+            val tileResolution = DEM.getImageResolution(zoomLevel, highResolution) ?: return null
             val resolution = if (zoomLevel >= FULL_DETAIL_ZOOM_LEVEL) {
                 min(tileResolution, DEM.SLOPE_RESOLUTION)
             } else {

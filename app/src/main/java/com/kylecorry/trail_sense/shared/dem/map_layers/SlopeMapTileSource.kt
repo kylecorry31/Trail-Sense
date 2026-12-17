@@ -32,11 +32,6 @@ class SlopeMapTileSource : TileSource {
         val colorMap = SlopeColorMapFactory().getSlopeColorMap(
             SlopeColorStrategy.entries.withId(strategyId ?: 0) ?: DEFAULT_COLOR
         )
-        val highResolution =
-            preferences.getBoolean(
-                HIGH_RESOLUTION,
-                DEFAULT_HIGH_RESOLUTION
-            )
         val smooth = preferences.getBoolean(SMOOTH, DEFAULT_SMOOTH)
         val hideFlatGround =
             preferences.getBoolean(
@@ -47,7 +42,7 @@ class SlopeMapTileSource : TileSource {
         val zoomLevel = tile.z.coerceIn(DEM.IMAGE_MIN_ZOOM_LEVEL, DEM.IMAGE_MAX_ZOOM_LEVEL)
         val bounds = tile.getBounds()
 
-        val grid = SlopeGrid.fromZoomLevel(zoomLevel, highResolution) ?: return null
+        val grid = SlopeGrid.fromZoomLevel(zoomLevel) ?: return null
         val resolution = grid.resolution
 
         val cellSizeX = getCellSizeX(resolution, bounds)
@@ -105,11 +100,9 @@ class SlopeMapTileSource : TileSource {
     companion object {
         const val SOURCE_ID = "slope"
         const val COLOR = "color"
-        const val HIGH_RESOLUTION = "high_resolution"
         const val SMOOTH = "smooth"
         const val HIDE_FLAT_GROUND = "hide_flat_ground"
         val DEFAULT_COLOR = SlopeColorStrategy.GreenToRed
-        const val DEFAULT_HIGH_RESOLUTION = false
         const val DEFAULT_SMOOTH = true
         const val DEFAULT_HIDE_FLAT_GROUND = false
     }

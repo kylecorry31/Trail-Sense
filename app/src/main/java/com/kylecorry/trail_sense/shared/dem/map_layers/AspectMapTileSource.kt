@@ -40,16 +40,11 @@ class AspectMapTileSource : TileSource {
 
     override suspend fun loadTile(context: Context, tile: Tile, params: Bundle): Bitmap? {
         val preferences = params.getPreferences()
-        val highResolution =
-            preferences.getBoolean(
-                HIGH_RESOLUTION,
-                DEFAULT_HIGH_RESOLUTION
-            )
 
         val zoomLevel = tile.z.coerceIn(DEM.IMAGE_MIN_ZOOM_LEVEL, DEM.IMAGE_MAX_ZOOM_LEVEL)
         val bounds = tile.getBounds()
 
-        val grid = SlopeGrid.fromZoomLevel(zoomLevel, highResolution) ?: return null
+        val grid = SlopeGrid.fromZoomLevel(zoomLevel) ?: return null
         val resolution = grid.resolution
 
         val cellSizeX = getCellSizeX(resolution, bounds)
@@ -88,8 +83,6 @@ class AspectMapTileSource : TileSource {
 
     companion object {
         const val SOURCE_ID = "aspect"
-        const val HIGH_RESOLUTION = "high_resolution"
-        const val DEFAULT_HIGH_RESOLUTION = false
     }
 
 }

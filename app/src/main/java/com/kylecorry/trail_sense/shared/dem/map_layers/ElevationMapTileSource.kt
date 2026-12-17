@@ -31,13 +31,7 @@ class ElevationMapTileSource : TileSource {
         val zoomLevel = tile.z.coerceIn(DEM.IMAGE_MIN_ZOOM_LEVEL, DEM.IMAGE_MAX_ZOOM_LEVEL)
         val bounds = tile.getBounds()
 
-        val zoomToResolutionMap = if (highResolution) {
-            DEM.HIGH_RESOLUTION_ZOOM_TO_RESOLUTION
-        } else {
-            DEM.LOW_RESOLUTION_ZOOM_TO_RESOLUTION
-        }
-
-        val resolution = zoomToResolutionMap[zoomLevel] ?: return null
+        val resolution = DEM.getImageResolution(zoomLevel, highResolution) ?: return null
 
         val padding = 2
         return DEM.getElevationImage(
