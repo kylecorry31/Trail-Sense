@@ -524,7 +524,7 @@ class StoreScreenshotsTest : ToolTestBase(Tools.NAVIGATION, STEERE_HILL) {
     }
 
     private companion object {
-        const val HIGH_DEM_ASSET = "dem-0.6.0-high.zip"
+        const val HIGH_DEM_ASSET = "dem-0.6.1-high.zip"
         const val SCREENSHOT_DIRECTORY = "Pictures/TrailSenseStoreScreenshots"
         const val TRAIL_MAP_DEVICE_PATH = "/data/local/tmp/rhode-island.map"
 
