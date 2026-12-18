@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import kotlin.math.abs
+import kotlin.math.sqrt
 import kotlin.random.Random
 
 class PrimitivesTest {
@@ -178,6 +179,28 @@ class PrimitivesTest {
         }
 
         assertTrue(averageStep(0.96f) < averageStep(0.5f) / 2)
+    }
+
+    @Test
+    fun wanderSpreadsAboutOneAroundZero() {
+        val wander = Wander(WhiteNoiseSource(1), 1f)
+        val values = List(200000) { wander.next(0.01f) }
+        val mean = values.average()
+        val deviation = sqrt(values.sumOf { (it - mean) * (it - mean) } / values.size)
+
+        assertEquals(0.0, mean, 0.15)
+        assertEquals(1.0, deviation, 0.15)
+    }
+
+    @Test
+    fun slowerWanderChangesMoreSlowly() {
+        fun averageStep(hertz: Float): Float {
+            val wander = Wander(WhiteNoiseSource(1), hertz)
+            val values = List(10000) { wander.next(0.01f) }
+            return values.zipWithNext { before, after -> abs(after - before) }.average().toFloat()
+        }
+
+        assertTrue(averageStep(0.2f) < averageStep(2f) / 2)
     }
 
     @Test

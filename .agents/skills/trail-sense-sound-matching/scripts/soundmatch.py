@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -398,7 +399,8 @@ def synth(args):
 def render(args):
     test_dir = ROOT / "app/src/test/java" / STREAMS
     test = test_dir / "SoundMatchRenderTest.kt"
-    raw = Path(args.out).resolve().with_suffix(".raw")
+    # WHY: Gradle skips a test it already ran with the same source, so each render needs a new file name
+    raw = Path(args.out).resolve().with_suffix(f".{os.getpid()}.raw")
     raw.parent.mkdir(parents=True, exist_ok=True)
     frames = int(args.seconds * SR)
     test.write_text(f"""package {STREAMS.replace('/', '.')}

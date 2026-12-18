@@ -1,55 +1,120 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
+import com.kylecorry.sol.math.interpolation.Interpolation
+import kotlin.math.PI
+import kotlin.math.pow
+import kotlin.math.sqrt
 import kotlin.random.Random
 
+/**
+ * Wind past grass, twigs, and edges, where its speed sets how loud and how high it sounds
+ */
 class WindAudioStream(seed: Int = 0) : StereoSampleStream() {
 
-    private val gust = SmoothRandom(Random(seed), 2f, 5f)
-    private val leftSide = Side(seed + 2)
-    private val rightSide = Side(seed + 3)
+    private val speed = WindSpeed(Random(seed), WhiteNoiseSource(seed + 1))
+    private val hiss = Hiss(speed, seed + 2)
+    private val whistles = Array(WHISTLE_HERTZ.size) {
+        Whistle(WHISTLE_HERTZ[it], Pan(WHISTLE_PANS[it]), seed + 3 + it)
+    }
     private val clock = ControlClock()
 
     override fun nextFrame(sampleRate: Int) {
         clock.onStep(sampleRate) { seconds ->
-            val strength = gust.next(seconds)
-            leftSide.update(strength, seconds, sampleRate)
-            rightSide.update(strength, seconds, sampleRate)
+            speed.advance(seconds)
+            for (whistle in whistles) {
+                whistle.update(speed.value, seconds, sampleRate)
+            }
         }
-        left = leftSide.next(sampleRate)
-        right = rightSide.next(sampleRate)
+        left = hiss.next(sampleRate)
+        right = hiss.next(sampleRate)
+        for (whistle in whistles) {
+            addPanned(whistle.next(), whistle.pan)
+        }
+        left *= GAIN
+        right *= GAIN
     }
 
-    private class Side(seed: Int) {
+    /**
+     * Noise whose total power is speed^6 times that of the usual wind
+     */
+    private class Hiss(private val speed: WindSpeed, seed: Int) : SpectralSampleStream(seed) {
+        private var usualPower = 0f
+        private var usualPowerSampleRate = 0
+
+        override fun fillSpectrum(sampleRate: Int) {
+            if (sampleRate != usualPowerSampleRate) {
+                usualPower = totalPower(1f, sampleRate)
+                usualPowerSampleRate = sampleRate
+            }
+            val speed = speed.value
+            var bin = 1
+            while (bin < BINS && binFrequency(bin, sampleRate) < HIGHEST_HERTZ) {
+                addFrequency(bin, sqrt(power(binFrequency(bin, sampleRate), speed) / usualPower))
+                bin++
+            }
+        }
+
+        private fun totalPower(speed: Float, sampleRate: Int): Float {
+            var total = 0f
+            var bin = 1
+            while (bin < BINS && binFrequency(bin, sampleRate) < HIGHEST_HERTZ) {
+                total += power(binFrequency(bin, sampleRate), speed)
+                bin++
+            }
+            return total
+        }
+
+        /* WHY: Sound from air flowing past objects grows with the sixth power of its speed, and the eddies
+         * shed from them speed up with the wind, which raises the pitch in step */
+        private fun power(hertz: Float, speed: Float): Float {
+            val corner = CORNER_HERTZ * speed
+            val belowLowest = LOWEST_HERTZ / hertz
+            val highPass = 1f / (1f + belowLowest.pow(4))
+            val aboveCorner = hertz / corner
+            return speed.pow(6) * highPass * (1f + aboveCorner * aboveCorner).pow(-ROLL_OFF) / corner
+        }
+    }
+
+    /**
+     * The tone of wind past a wire or stem, which only sings in a stronger wind and rises in pitch with it
+     */
+    private class Whistle(private val usualHertz: Float, val pan: Pan, seed: Int) {
         private val noise = WhiteNoiseSource(seed)
-        private val own = SmoothRandom(Random(seed), 1f, 3f)
-        private val whoosh = ResonantFilter(damping = 0.6f)
-        private val whistle = ResonantFilter(damping = 0.18f)
-        private val body = LowPass(180f, poles = 2)
-        private var whooshGain = 0f
-        private var whistleGain = 0f
-        private var bodyGain = 0f
+        private val wobble = Wander(WhiteNoiseSource(seed + WHISTLE_HERTZ.size), WOBBLE_HERTZ)
+        private val filter = ResonantFilter(WHISTLE_DAMPING)
+        private var gain = 0f
 
-        fun update(shared: Float, seconds: Float, sampleRate: Int) {
-            val strength = 0.7f * shared + 0.3f * own.next(seconds)
-            val squared = strength * strength
-            whoosh.tune(220f + 650f * squared, sampleRate)
-            whistle.tune(600f + 900f * squared, sampleRate)
-            whooshGain = (0.08f + squared) * WHOOSH
-            whistleGain = squared * squared * WHISTLE
-            bodyGain = (0.3f + 0.7f * strength) * BODY
+        fun update(speed: Float, seconds: Float, sampleRate: Int) {
+            val hertz = usualHertz * speed * (1f + WOBBLE * wobble.next(seconds))
+            filter.tune(hertz, sampleRate)
+            val singing = Interpolation.norm(speed, SINGS_ABOVE_SPEED, FULL_ABOVE_SPEED, true)
+            // WHY: The filter lets through a band as wide as its pitch, which makes higher tones louder
+            val passed = sqrt(PI.toFloat() * hertz * WHISTLE_DAMPING / (3f * sampleRate))
+            gain = WHISTLE_LEVEL * singing * singing * (3f - 2f * singing) * speed.pow(3) /
+                    (passed * sqrt(WHISTLE_HERTZ.size.toFloat()))
         }
 
-        fun next(sampleRate: Int): Float {
-            val white = noise.next()
-            return whoosh.next(white) * whooshGain +
-                    whistle.next(white) * whistleGain -
-                    body.next(white, sampleRate) * bodyGain
+        fun next(): Float {
+            return filter.next(noise.next()) * gain
         }
     }
 
-    companion object {
-        private const val WHOOSH = 1f
-        private const val WHISTLE = 0.32f
-        private const val BODY = 1f
+    private companion object {
+        const val GAIN = 0.04f
+        const val LOWEST_HERTZ = 120f
+        const val HIGHEST_HERTZ = 12000f
+        const val CORNER_HERTZ = 300f
+        const val ROLL_OFF = 1.6f
+
+        val WHISTLE_HERTZ = floatArrayOf(640f, 1020f, 1530f)
+        val WHISTLE_PANS = floatArrayOf(0.3f, 0.7f, 0.45f)
+        /* WHY: Each whistle is split between the ears while the hiss plays fully in both, so this is the
+         * approved level of 0.18 for a single channel, times the square root of 2 */
+        const val WHISTLE_LEVEL = 0.25f
+        const val WHISTLE_DAMPING = 0.025f
+        const val SINGS_ABOVE_SPEED = 1.02f
+        const val FULL_ABOVE_SPEED = 1.2f
+        const val WOBBLE = 0.012f
+        const val WOBBLE_HERTZ = 0.7f
     }
 }

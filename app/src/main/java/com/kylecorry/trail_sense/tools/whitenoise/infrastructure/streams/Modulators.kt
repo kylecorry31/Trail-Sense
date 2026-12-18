@@ -3,6 +3,7 @@ package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 import com.kylecorry.sol.math.interpolation.Interpolation
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.sqrt
 import kotlin.random.Random
 
@@ -63,6 +64,22 @@ class Flutter(private val noise: WhiteNoiseSource, private val memory: Float = 0
         val step = noise.next() + noise.next() + noise.next()
         value = memory * value + fresh * step
         return value
+    }
+}
+
+/**
+ * Wanders smoothly around 0 with a standard deviation of about 1, changing about as fast as the given hertz
+ */
+class Wander(private val noise: WhiteNoiseSource, private val hertz: Float) {
+    private var rough = 0f
+    private var smooth = 0f
+
+    fun next(seconds: Float): Float {
+        val memory = exp(-2f * PI.toFloat() * hertz * seconds)
+        rough = memory * rough + sqrt(1f - memory * memory) * (noise.next() + noise.next() + noise.next())
+        smooth += (1f - memory) * (rough - smooth)
+        // WHY: Smoothing the rough line again shrinks its spread by this much
+        return smooth * (1f + memory) / sqrt(1f + memory * memory)
     }
 }
 

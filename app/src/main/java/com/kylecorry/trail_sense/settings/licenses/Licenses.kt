@@ -495,6 +495,7 @@ ETOPO 2022 metadata may be accessed here: ETOPO 2022 metadata landing page"""
                 - Thunder by the National Park Service under public domain: https://www.nps.gov/nps-audiovideo/legacy/mp3/nri/avElement/nri-Thunder.mp3
                 - Rain by the National Park Service under public domain: https://www.nps.gov/nps-audiovideo/legacy/mp3/nri/avElement/nri-RainDEPO.mp3
                 - Stream (Muir Woods) by the National Park Service under public domain: https://www.nps.gov/nps-audiovideo/legacy/mp3/nri/avElement/nri-StreamMUWO.mp3
+                - Tundra Soundscape from Medicine Bow Trailhead by the National Park Service under public domain: https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/romo-TundraAmbientROMO6916MedicineBowTrailFinal1.mp3
                 - Fireplace #3 by Joseph Sardin under CC0 1.0: https://bigsoundbank.com/fireplace-3-s2855.html
                 - Sea of the Beach of Dellec #2 by Joseph Sardin under CC0 1.0: https://bigsoundbank.com/sea-of-the-beach-of-dellec-2-s2565.html
 

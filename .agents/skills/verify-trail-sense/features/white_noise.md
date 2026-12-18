@@ -26,5 +26,6 @@ Preconditions:
 ## Gotchas
 
 - No audio output on a headless emulator.
+- The sound picker (`id=material_spinner_edittext`) selects several sounds. Picking `Wind` keeps the default `Pink noise` checked, so untick it to play one sound alone. `Wind` is below the fold: `$T ui scroll scrollable=true --until 'text=/^Wind$/'`.
 - `$T perf audio` shows the track buffer, underruns, CPU and wakeups while a sound plays.
 - Saved mixes are in the `sleep_sound_mixes` and `sleep_sound_mix_sounds` tables. The starters are added the first time the screen loads.
