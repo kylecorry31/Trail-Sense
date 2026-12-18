@@ -108,24 +108,24 @@ class WindSpeed(private val random: Random, noise: WhiteNoiseSource) {
         }
     }
 
-    private companion object {
-        const val SWELL_HERTZ = 1 / 40f
-        const val SWELL_DEPTH = 0.05f
-        const val FLUTTER_HERTZ = 0.6f
-        const val FLUTTER_DEPTH = 0.06f
-        const val GUST_EVERY_SECONDS = 30f
-        const val GUST_SIZE = 0.32f
-        const val GUST_SLOTS = 3
-        const val LULL_EVERY_SECONDS = 60f
-        const val LULL_FLUTTER = 0.7f
-        const val QUIET_AFTER_LULL_SECONDS = 10f
+    companion object {
+        private const val SWELL_HERTZ = 1 / 40f
+        private const val SWELL_DEPTH = 0.05f
+        private const val FLUTTER_HERTZ = 0.6f
+        private const val FLUTTER_DEPTH = 0.06f
+        private const val GUST_EVERY_SECONDS = 30f
+        private const val GUST_SIZE = 0.32f
+        private const val GUST_SLOTS = 3
+        private const val LULL_EVERY_SECONDS = 60f
+        private const val LULL_FLUTTER = 0.7f
+        private const val QUIET_AFTER_LULL_SECONDS = 10f
         const val CALMEST = 0.55f
 
-        fun Random.nextExponential(): Float {
+        private fun Random.nextExponential(): Float {
             return -ln(1f - nextFloat())
         }
 
-        fun Random.nextNormal(): Float {
+        private fun Random.nextNormal(): Float {
             return (nextFloat() + nextFloat() + nextFloat()) * 2f - 3f
         }
     }

@@ -23,6 +23,9 @@ abstract class SpectralSampleStream(noiseSeed: Int, private val size: Int = SIZE
     private val window = FloatArray(size) { sin(PI * (it + 0.5) / size).toFloat() }
     private val twiddleReal = FloatArray(size / 2) { cos(2 * PI * it / size).toFloat() }
     private val twiddleImaginary = FloatArray(size / 2) { sin(2 * PI * it / size).toFloat() }
+    private val reversed = IntArray(size) {
+        Integer.reverse(it) ushr (Integer.numberOfLeadingZeros(size) + 1)
+    }
     private val leftBlock = FloatArray(hop)
     private val rightBlock = FloatArray(hop)
     private val leftTail = FloatArray(hop)
@@ -57,6 +60,9 @@ abstract class SpectralSampleStream(noiseSeed: Int, private val size: Int = SIZE
      * @param bin from 1 to size / 2 - 1, where bin k is the frequency k * sampleRate / size
      */
     protected fun addFrequency(bin: Int, amplitude: Float) {
+        if (amplitude == 0f) {
+            return
+        }
         addBin(bin, amplitude)
         addBin(size - bin, amplitude)
     }
@@ -141,14 +147,8 @@ abstract class SpectralSampleStream(noiseSeed: Int, private val size: Int = SIZE
     }
 
     private fun transform() {
-        var j = 0
         for (i in 1 until size) {
-            var bit = size shr 1
-            while (j and bit != 0) {
-                j = j xor bit
-                bit = bit shr 1
-            }
-            j = j or bit
+            val j = reversed[i]
             if (i < j) {
                 real[i] = real[j].also { real[j] = real[i] }
                 imaginary[i] = imaginary[j].also { imaginary[j] = imaginary[i] }

@@ -1,12 +1,10 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
-import com.kylecorry.sol.math.random.nextGaussian
-import kotlin.random.Random
-
 class WhiteNoiseAudioStream(seed: Int = 0) : SampleStream {
-    private val random = Random(seed)
+    private val noise = WhiteNoiseSource(seed)
 
     override fun next(sampleRate: Int): Float {
-        return random.nextGaussian().toFloat()
+        // WHY: Three uniform draws have unit variance and avoid a Gaussian transform per sample
+        return noise.next() + noise.next() + noise.next()
     }
 }

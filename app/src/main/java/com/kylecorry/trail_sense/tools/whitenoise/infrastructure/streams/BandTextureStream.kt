@@ -1,6 +1,8 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
 import com.kylecorry.sol.math.interpolation.Interpolation
+import kotlin.math.PI
+import kotlin.math.sin
 
 /**
  * How the bands of a sound move, measured from a recording of it
@@ -89,13 +91,19 @@ abstract class BandTextureStream(private val texture: BandTexture, seed: Int) : 
         }
     }
 
-    private class Band(private val hertz: Float, damping: Float, private val loudness: FloatArray) {
-        private val filters = Array(FILTER_PASSES) { ResonantFilter(damping) }
+    private class Band(private val hertz: Float, private val damping: Float, private val loudness: FloatArray) {
+        private var coefficient = 0f
+        private var low1 = 0f
+        private var low2 = 0f
+        private var low3 = 0f
+        private var band1 = 0f
+        private var band2 = 0f
+        private var band3 = 0f
         private var level = 0f
         private var change = 0f
 
         fun tune(sampleRate: Int) {
-            filters.forEach { it.tune(hertz, sampleRate) }
+            coefficient = 2f * sin(PI.toFloat() * hertz / sampleRate)
         }
 
         /**
@@ -111,18 +119,19 @@ abstract class BandTextureStream(private val texture: BandTexture, seed: Int) : 
 
         fun next(input: Float): Float {
             level += change
-            var sample = input * level
-            for (filter in filters) {
-                sample = filter.next(sample)
-            }
-            return sample
+            low1 += coefficient * band1
+            band1 += coefficient * (input * level - low1 - damping * band1)
+            low2 += coefficient * band2
+            band2 += coefficient * (band1 * damping - low2 - damping * band2)
+            low3 += coefficient * band3
+            band3 += coefficient * (band2 * damping - low3 - damping * band3)
+            return band3 * damping
         }
     }
 
     private companion object {
         const val STEP_SAMPLES = 25
         const val SETTLE_STEPS = 500
-        const val FILTER_PASSES = 3
         const val TABLE_REACH = 3f
     }
 }
