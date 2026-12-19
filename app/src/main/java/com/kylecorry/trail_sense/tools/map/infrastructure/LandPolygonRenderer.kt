@@ -26,19 +26,31 @@ object LandPolygonRenderer {
             val shiftedArea = RectF(area).apply { offset(-shift, 0f) }
             for (polygon in polygons) {
                 if (RectF.intersects(polygon.bounds, shiftedArea)) {
-                    canvas.drawPath(toPath(polygon, shift, area, xScale, yScale), paint)
+                    canvas.drawPath(toPath(polygon, shiftedArea, xScale, yScale), paint)
                 }
             }
         }
     }
 
-    private fun toPath(polygon: LandPolygon, shift: Float, area: RectF, xScale: Float, yScale: Float): Path {
+    private fun toPath(polygon: LandPolygon, area: RectF, xScale: Float, yScale: Float): Path {
         val path = Path().apply { fillType = Path.FillType.EVEN_ODD }
-        for (ring in polygon.rings) {
-            for (i in ring.indices step 2) {
-                val x = (ring[i] + shift - area.left) * xScale
-                val y = (area.bottom - ring[i + 1]) * yScale
-                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        for ((index, ring) in polygon.rings.withIndex()) {
+            if (ring.isEmpty()) continue
+            val sections = polygon.sections?.get(index)
+            path.moveTo((ring[0] - area.left) * xScale, (area.bottom - ring[1]) * yScale)
+            var i = 2
+            while (i < ring.size) {
+                val end = minOf((i / LandPolygon.SECTION_SIZE + 1) * LandPolygon.SECTION_SIZE, ring.size)
+                val bounds = sections?.get(i / LandPolygon.SECTION_SIZE)
+                if (bounds != null && !RectF.intersects(bounds, area)) {
+                    // WHY: The chord between the endpoints stays outside the tile on the same side as the entire section.
+                    path.lineTo((ring[i] - area.left) * xScale, (area.bottom - ring[i + 1]) * yScale)
+                    i = end - 2
+                }
+                while (i < end) {
+                    path.lineTo((ring[i] - area.left) * xScale, (area.bottom - ring[i + 1]) * yScale)
+                    i += 2
+                }
             }
             path.close()
         }

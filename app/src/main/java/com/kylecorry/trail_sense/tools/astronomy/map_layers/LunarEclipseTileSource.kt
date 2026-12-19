@@ -53,7 +53,7 @@ class LunarEclipseTileSource : TileSource {
 
         val resolution = TileImageUtils.getRequiredResolution(tile, 8)
         return TileImageUtils.getSampledImage(
-            tile.getBounds(),
+            bounds,
             resolution,
             tile.size,
             Bitmap.Config.ARGB_8888,
@@ -62,8 +62,7 @@ class LunarEclipseTileSource : TileSource {
             valueProvider = ParallelCoordinateGridValueProvider { lat, lon ->
                 if (isVisible(eclipse, Coordinate(lat, lon))) eclipse.obscuration else 0f
             }
-        ) { x, y, getValue ->
-            val value = getValue(x, y)
+        ) { value ->
             colorMap.getColor(value)
         }
     }

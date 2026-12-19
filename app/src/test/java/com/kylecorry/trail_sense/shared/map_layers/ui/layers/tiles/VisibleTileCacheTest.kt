@@ -16,6 +16,7 @@ class VisibleTileCacheTest {
         val tiles = cache.get(bounds, 12, 0)
         assertTileCoordinatesEqual(TileMath.getTiles(bounds, 12), tiles)
         assertSame(tiles, cache.get(bounds.copy(), 12, 0))
+        assertSame(tiles, cache.get(bounds.copy(west = -71.10001), 12, 0))
         assertTileCoordinatesEqual(TileMath.getTiles(bounds, 13), cache.get(bounds, 13, 0))
         assertTileCoordinatesEqual(TileMath.getTiles(bounds, 11), cache.get(bounds, 12, -1))
         val moved = CoordinateBounds(43.0, -70.0, 42.9, -70.1)

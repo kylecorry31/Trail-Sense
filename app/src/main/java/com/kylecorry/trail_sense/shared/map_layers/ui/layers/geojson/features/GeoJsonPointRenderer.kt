@@ -233,6 +233,11 @@ class GeoJsonPointRenderer : FeatureRenderer() {
         map: IMapView,
         features: List<GeoJsonFeature>
     ) {
+        if (features.isEmpty()) {
+            markers = emptyList()
+            anchors = emptyList()
+            return
+        }
         convertFeaturesToMarkers(drawer, features)
         val bounds = getBounds(drawer)
         updateAnchors(map)

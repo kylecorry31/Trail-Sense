@@ -136,6 +136,7 @@ class GeoJsonPolygonRenderer : FeatureRenderer() {
             filterEpsilon = drawer.dp(2f)
         }
 
+        if (features.isEmpty()) return
         val scale = map.layerScale
         drawer.noPathEffect()
 

@@ -2,6 +2,8 @@ package com.kylecorry.trail_sense.tools.offline_maps.infrastructure.trail_maps.m
 
 import org.mapsforge.core.graphics.GraphicFactory
 import org.mapsforge.core.mapelements.MapElementContainer
+import org.mapsforge.core.model.LatLong
+import org.mapsforge.core.model.Tag
 import org.mapsforge.core.model.Tile
 import org.mapsforge.map.datastore.MapDataStore
 import org.mapsforge.map.datastore.MapReadResult
@@ -32,9 +34,10 @@ class ModifiedMapDataStoreLabelStore(
         var completed = false
         try {
             modifiers.forEach { it.process(renderContext, mapReadResult, dataStore) }
-            val uniquePois = mapReadResult.pois.distinctBy { it.position to it.tags }
-            mapReadResult.pois.clear()
-            mapReadResult.pois.addAll(uniquePois)
+            if (mapReadResult.pois.size > 1) {
+                val seen = HashSet<Pair<LatLong, List<Tag>>>()
+                mapReadResult.pois.removeIf { !seen.add(it.position to it.tags) }
+            }
             super.processReadMapData(renderContext, mapReadResult)
             completed = true
         } finally {

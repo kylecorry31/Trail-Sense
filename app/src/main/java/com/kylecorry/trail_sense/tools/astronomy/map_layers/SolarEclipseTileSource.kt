@@ -54,7 +54,7 @@ class SolarEclipseTileSource : TileSource {
 
         val resolution = TileImageUtils.getRequiredResolution(tile, 128)
         val bitmap = TileImageUtils.getSampledImage(
-            tile.getBounds(),
+            bounds,
             resolution,
             tile.size,
             Bitmap.Config.ARGB_8888,
@@ -64,8 +64,7 @@ class SolarEclipseTileSource : TileSource {
                 ParallelCoordinateGridValueProvider { lat, lon ->
                     getEclipseObscuration(Coordinate(lat, lon), time, showPath) ?: 0f
                 })
-        ) { x, y, getValue ->
-            val value = getValue(x, y)
+        ) { value ->
             if (smooth) {
                 colorMap.getColor(value)
             } else {

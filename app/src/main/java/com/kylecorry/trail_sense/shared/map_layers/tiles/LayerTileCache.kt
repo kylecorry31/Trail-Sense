@@ -110,7 +110,7 @@ class LayerTileCache(
     companion object {
         private val recycleScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         private val sharedCache = TileCache("", SHARED_CACHE_SIZE) { recycle(it) }
-        private const val SHARED_CACHE_SIZE = 256
+        internal const val SHARED_CACHE_SIZE = 256
 
         private fun recycle(tile: ImageTile) {
             recycleScope.launch {

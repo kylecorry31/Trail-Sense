@@ -4,9 +4,9 @@ import com.kylecorry.sol.math.filters.RDPFilter
 import org.mapsforge.core.model.LatLong
 import org.mapsforge.core.util.MercatorProjection
 import kotlin.math.abs
-import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.sqrt
+import kotlin.math.tan
 
 object WaySmoother {
 
@@ -14,7 +14,7 @@ object WaySmoother {
 
     private const val JITTER_PIXELS = 1.5f
     private const val ROUNDING_PASSES = 2
-    private const val MAX_ROUNDED_BEND_DEGREES = 50.0
+    private val MAX_ROUNDED_BEND_TANGENT = tan(Math.toRadians(50.0))
     private const val CORNER_CUT = 0.25
 
     fun smooth(line: Array<LatLong>, mapSize: Long): Array<LatLong> {
@@ -51,7 +51,7 @@ object WaySmoother {
             val previous = points[i - 1]
             val current = points[i]
             val next = points[i + 1]
-            if (turnDegrees(previous, current, next) > MAX_ROUNDED_BEND_DEGREES) {
+            if (isSharpTurn(previous, current, next)) {
                 rounded.add(current)
             } else {
                 rounded.add(towards(current, previous))
@@ -69,13 +69,14 @@ object WaySmoother {
         )
     }
 
-    private fun turnDegrees(previous: Point, current: Point, next: Point): Double {
+    private fun isSharpTurn(previous: Point, current: Point, next: Point): Boolean {
         val inX = current.x - previous.x
         val inY = current.y - previous.y
         val outX = next.x - current.x
         val outY = next.y - current.y
-        val turn = atan2(inX * outY - inY * outX, inX * outX + inY * outY)
-        return Math.toDegrees(abs(turn))
+        val dot = inX * outX + inY * outY
+        val cross = inX * outY - inY * outX
+        return abs(cross) > MAX_ROUNDED_BEND_TANGENT * dot
     }
 
     private fun distanceToLine(point: Point, start: Point, end: Point): Float {

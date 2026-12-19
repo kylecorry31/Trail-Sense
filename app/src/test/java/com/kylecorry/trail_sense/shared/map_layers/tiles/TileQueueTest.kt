@@ -19,6 +19,8 @@ import org.junit.jupiter.api.assertNull
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.times
+import org.mockito.kotlin.verify
 
 internal class TileQueueTest {
 
@@ -99,6 +101,41 @@ internal class TileQueueTest {
         assertEquals(1, tileQueue.count())
         assertFalse(tileQueue.isEmpty())
         assertEquals(false, called)
+    }
+
+    @Test
+    fun projectsEachQueuedTileOnlyOnce() = runBlocking {
+        val tiles = createTiles(8)
+        tileQueue.setMapProjection(mockProjection)
+        tileQueue.setDesiredTiles(tiles)
+        tiles.forEach { tileQueue.enqueue(ImageTile(it.x.toString(), it) { null }) }
+        tileQueue.requestLoad()
+        withTimeout(1000) { tileQueue.awaitWork() }
+        tileQueue.load(1)
+
+        verify(mockProjection, times(tiles.size + 1)).toPixels(any<Coordinate>())
+        assertTrue(tileQueue.isEmpty())
+    }
+
+    @Test
+    fun retriesWithoutAnotherFrame() = runBlocking {
+        val tile = Tile(0, 0, 1)
+        var attempts = 0
+        val image = ImageTile("retry", tile, errorRetryDelayMillis = 20) {
+            if (++attempts == 1) error("Transient failure")
+            null
+        }
+        tileQueue.setDesiredTiles(listOf(tile))
+        tileQueue.enqueue(image)
+        tileQueue.requestLoad()
+        withTimeout(1000) {
+            repeat(2) {
+                tileQueue.awaitWork()
+                tileQueue.load(1)
+            }
+        }
+        assertEquals(2, attempts)
+        assertEquals(TileState.Empty, image.state)
     }
 
     @Test

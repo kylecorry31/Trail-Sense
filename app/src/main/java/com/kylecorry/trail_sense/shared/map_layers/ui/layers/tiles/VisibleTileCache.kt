@@ -15,10 +15,12 @@ internal class VisibleTileCache(private val maxTiles: Int) {
             return tiles
         }
         var adjustedOffset = offset + 1
+        var next: List<Tile>
         do {
             adjustedOffset--
-            tiles = TileMath.getTiles(bounds, (zoom + adjustedOffset).coerceAtMost(20))
-        } while (tiles.size > maxTiles && (zoom + adjustedOffset) > 1)
+            next = TileMath.getTiles(bounds, (zoom + adjustedOffset).coerceAtMost(20), tiles)
+        } while (next.size > maxTiles && (zoom + adjustedOffset) > 1)
+        tiles = next
         lastBounds = bounds
         lastZoom = zoom
         lastOffset = offset

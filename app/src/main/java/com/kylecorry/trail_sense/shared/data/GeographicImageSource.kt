@@ -80,9 +80,8 @@ class GeographicImageSource(
         read(
             doubleArrayOf(location.latitude),
             doubleArrayOf(location.longitude),
-            output,
-            neighborSources
-        )
+            output
+        ) { neighborSources }
         output.data
     }
 
@@ -94,7 +93,7 @@ class GeographicImageSource(
         latitudes: DoubleArray,
         longitudes: DoubleArray,
         output: FloatBitmap,
-        neighborSources: List<GeographicImageSource> = emptyList()
+        neighborSources: () -> List<GeographicImageSource> = { emptyList() }
     ) = onIO {
         var minX = Float.MAX_VALUE
         var minY = Float.MAX_VALUE
@@ -155,13 +154,20 @@ class GeographicImageSource(
             return@onIO
         }
 
-        val needsCrossBoundary = neighborSources.isNotEmpty() && interpolationOrder > 0 && (
+        if (interpolationOrder == 2 && xPixels.size > 1) {
+            val coversGrid = xInside.all { it } && yInside.all { it }
+            if (coversGrid && BicubicInterpolator().interpolateGrid(pixelGrid, xPixels, yPixels, left, top, output)) {
+                return@onIO
+            }
+        }
+
+        val needsCrossBoundary = interpolationOrder > 0 && (
                 left == 0 || top == 0 ||
                         right == imageSize.width || bottom == imageSize.height
                 )
 
         val pixelProvider = if (needsCrossBoundary) {
-            val actualNeighbors = neighborSources.filter { it !== this@GeographicImageSource }
+            val actualNeighbors = neighborSources().filter { it !== this@GeographicImageSource }
             if (actualNeighbors.isNotEmpty()) {
                 CrossBoundaryPixelProvider(
                     this@GeographicImageSource,

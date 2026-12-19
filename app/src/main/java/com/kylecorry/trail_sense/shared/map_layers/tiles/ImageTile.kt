@@ -18,6 +18,7 @@ class ImageTile(
 
     private val imageLock = ReentrantReadWriteLock()
     private val stateLock = Any()
+    private var latestLoad = 0
 
     @Volatile
     private var _loadFunction: (suspend () -> Bitmap?)? = loadFunction
@@ -73,6 +74,7 @@ class ImageTile(
 
     suspend fun load() {
         var wasIdle = false
+        var loadId = 0
         val loader = synchronized(stateLock) {
             val loadFn = _loadFunction
             if (loadFn == null) {
@@ -81,6 +83,7 @@ class ImageTile(
             }
             wasIdle = state == TileState.Idle
             state = TileState.Loading
+            loadId = ++latestLoad
             loadFn
         }
 
@@ -88,30 +91,26 @@ class ImageTile(
         var wasSuccess = false
         try {
             val newImage = loader.invoke()
-            imageLock.write {
-                image?.recycle()
-                image = newImage
-                hasImage = image != null
-            }
+            hasImage = newImage != null
+            replaceImage(loadId, newImage)
             wasSuccess = true
         } catch (e: CancellationException) {
             synchronized(stateLock) {
-                state = TileState.Stale
+                if (loadId == latestLoad) {
+                    state = TileState.Stale
+                }
             }
             throw e
         } catch (e: Throwable) {
             e.printStackTrace()
-            imageLock.write {
-                image?.recycle()
-                image = null
-            }
+            replaceImage(loadId, null)
         }
         if (wasIdle) {
             loadingStartTime = System.currentTimeMillis()
         }
 
         synchronized(stateLock) {
-            if (state == TileState.Stale) {
+            if (loadId != latestLoad || state == TileState.Stale) {
                 return
             }
             if (!wasSuccess) {
@@ -123,7 +122,17 @@ class ImageTile(
                 else -> TileState.Error
             }
         }
+    }
 
+    private fun replaceImage(loadId: Int, newImage: Bitmap?) {
+        imageLock.write {
+            if (synchronized(stateLock) { loadId != latestLoad }) {
+                newImage?.recycle()
+                return
+            }
+            image?.recycle()
+            image = newImage
+        }
     }
 
     /**
@@ -133,7 +142,7 @@ class ImageTile(
      * The contents of image bitmap may be modified in block, though it should be avoided if possible and done in a way
      * that doesn't impact other readers. Changes may be overridden, so use with caution.
      */
-    fun withImage(block: (image: Bitmap?) -> Unit) {
+    internal inline fun withImage(block: (image: Bitmap?) -> Unit) {
         val readLock = imageLock.readLock()
         if (!readLock.tryLock()) {
             block(null)

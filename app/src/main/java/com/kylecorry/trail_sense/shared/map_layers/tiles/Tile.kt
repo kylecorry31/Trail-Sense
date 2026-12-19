@@ -20,9 +20,9 @@ data class Tile(
         return getBounds().center
     }
 
-    fun getResolution(): Double {
+    fun getResolution(latitude: Double = getCenter().latitude): Double {
         val c = 40075016.686
-        return (c * cosDegrees(getCenter().latitude)) / (size.width * power(2, z))
+        return (c * cosDegrees(latitude)) / (size.width * power(2, z))
     }
 
     fun getBounds(): CoordinateBounds {

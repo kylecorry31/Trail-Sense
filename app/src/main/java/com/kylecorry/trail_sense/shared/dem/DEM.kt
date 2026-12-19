@@ -3,9 +3,7 @@ package com.kylecorry.trail_sense.shared.dem
 import android.graphics.Bitmap
 import android.util.Size
 import com.kylecorry.andromeda.bitmaps.FloatBitmap
-import com.kylecorry.andromeda.bitmaps.operations.Convert
 import com.kylecorry.andromeda.bitmaps.operations.applyOperations
-import com.kylecorry.andromeda.bitmaps.operations.set
 import com.kylecorry.andromeda.core.cache.DependencyRegistry
 import com.kylecorry.andromeda.core.cache.GeospatialCache
 import com.kylecorry.luna.concurrency.onDefault
@@ -34,6 +32,14 @@ import java.io.IOException
 import kotlin.math.max
 import kotlin.math.min
 
+fun interface ElevationColorizer {
+    operator fun invoke(x: Int, y: Int, getElevation: ElevationSampler): Int
+}
+
+fun interface SlopeColorizer {
+    operator fun invoke(dx: Float, dy: Float): Int
+}
+
 object DEM {
 
     private class ElevationBitmap(
@@ -41,10 +47,20 @@ object DEM {
         val latitudes: DoubleArray,
         val longitudes: DoubleArray,
         val hasWaterMask: Boolean = false
-    )
+    ) {
+        private var gradients: TerrainGradients? = null
+
+        @Synchronized
+        fun gradients(cellSizeX: Double, cellSizeY: Double, distance: Int): TerrainGradients {
+            val existing = gradients
+            if (existing != null && existing.matches(cellSizeX, cellSizeY, distance)) return existing
+            return TerrainGradients(data, cellSizeX, cellSizeY, distance).also { gradients = it }
+        }
+    }
 
     private const val PEAKS_PATH = "dem/peaks.tsgeo"
     private const val CACHE_DISTANCE = 10f
+    private const val TILE_PADDING = 2
     private const val CACHE_SIZE = 500
     private const val BLOCK_CACHE_SIZE = 6
     private var cache =
@@ -125,9 +141,8 @@ object DEM {
                 longitudes[i] = Coordinate.toLongitude(longitudes[i])
             }
 
-            for (i in sources.indices) {
-                val neighbors = getNeighborSources(sources[i], allSources)
-                sources[i].read(latitudes, longitudes, output, neighbors)
+            for (source in sources) {
+                source.read(latitudes, longitudes, output) { getNeighborSources(source, allSources) }
             }
 
             cachedPeaks?.addTo(latitudes, longitudes, output.data, channels)
@@ -179,49 +194,64 @@ object DEM {
         }
     }
 
+    suspend fun getSlopeImage(
+        bounds: CoordinateBounds,
+        grid: SlopeGrid,
+        size: Size,
+        waterColor: Int,
+        adjuster: SlopeColorizer
+    ): Bitmap = onDefault {
+        val distance = grid.neighborDistance
+        val elevations = getElevations(bounds, grid.resolution, true, distance + TILE_PADDING)
+        val gradients = elevations.gradients(getCellSizeX(grid.resolution, bounds), getCellSizeY(grid.resolution), distance)
+        render(elevations, bounds, grid.resolution, size, distance, waterColor, waterColor) { x, y, _ ->
+            gradients.sample(x, y) { dx, dy -> adjuster(dx, dy) }
+        }
+    }
+
     suspend fun getElevationImage(
         bounds: CoordinateBounds,
         resolution: Double,
         size: Size,
-        config: Bitmap.Config = Bitmap.Config.RGB_565,
-        padding: Int = 0,
         neighborDistance: Int = 1,
         oceanColor: Int? = null,
         inlandWaterColor: Int? = null,
-        adjuster: (x: Int, y: Int, getElevation: (x: Int, y: Int) -> Float) -> Int
+        adjuster: ElevationColorizer
     ): Bitmap = onDefault {
         val expandBy = neighborDistance
-        val elevations = getElevations(bounds, resolution, true, expandBy + padding)
+        val elevations = getElevations(bounds, resolution, true, expandBy + TILE_PADDING)
+        render(elevations, bounds, resolution, size, expandBy, oceanColor, inlandWaterColor, adjuster)
+    }
+
+    private fun render(
+        elevations: ElevationBitmap,
+        bounds: CoordinateBounds,
+        resolution: Double,
+        size: Size,
+        expandBy: Int,
+        oceanColor: Int?,
+        inlandWaterColor: Int?,
+        adjuster: ElevationColorizer
+    ): Bitmap {
         val width = elevations.data.width - expandBy * 2
         val height = elevations.data.height - expandBy * 2
         val pixels = IntArray(width * height)
 
-        val getElevation = { x: Int, y: Int ->
-            elevations.data.get(x, y, 0)
-        }
-
-        val getElevationType = { x: Int, y: Int ->
-            if (!elevations.hasWaterMask) {
-                null
-            } else {
-                toElevationType(elevations.data.get(x, y, 1))
-            }
-        }
-
+        val data = elevations.data.data
+        val channels = elevations.data.channels
+        val stride = elevations.data.width * channels
+        val getElevation = ElevationSampler(elevations.data, expandBy)
         for (y in expandBy until elevations.data.height - expandBy) {
+            var index = (height - 1 - (y - expandBy)) * width
             for (x in expandBy until elevations.data.width - expandBy) {
-                val waterType = getElevationType(x, y)
-                val color = when (waterType) {
+                val waterType = if (elevations.hasWaterMask) {
+                    toElevationType(data[y * stride + x * channels + 1])
+                } else null
+                pixels[index++] = when (waterType) {
                     DEMElevationType.Ocean if oceanColor != null -> oceanColor
                     DEMElevationType.InlandWater if inlandWaterColor != null -> inlandWaterColor
                     else -> adjuster(x, y, getElevation)
                 }
-                pixels.set(
-                    x - expandBy,
-                    height - 1 - (y - expandBy),
-                    width,
-                    color
-                )
             }
         }
 
@@ -234,10 +264,7 @@ object DEM {
 
         val imageBounds = CoordinateBounds(north, east, south, west)
 
-        bitmap.applyOperations(
-            ResampleTile(imageBounds, bounds, size),
-            Convert(config)
-        )
+        return bitmap.applyOperations(ResampleTile(imageBounds, bounds, size))
     }
 
     private fun toElevationType(maskValue: Float): DEMElevationType {
@@ -259,12 +286,10 @@ object DEM {
 
     private suspend fun getSources(): List<GeographicImageSource> = onIO {
         sourcesLock.withLock {
-            DEMRepo.getInstance().clean()
-            val isExternal = isExternalModel()
             val previousSources = cachedSources
-            if (previousSources != null && cachedIsExternal == isExternal) {
+            if (previousSources != null && cachedIsExternal == isExternalModel()) {
                 if (!hasLoadedPeaks) {
-                    loadPeaks(isExternal)
+                    loadPeaks(isExternalModel())
                     // WHY: Elevations cached before the peaks could be read are missing them
                     if (cachedPeaks != null) {
                         clearElevationCaches()
@@ -273,6 +298,8 @@ object DEM {
                 return@onIO previousSources
             }
 
+            DEMRepo.getInstance().clean()
+            val isExternal = isExternalModel()
             val tiles = if (isExternal) {
                 val database = DependencyRegistry.get<AppDatabase>().digitalElevationModelDao()
                 database.getAll()

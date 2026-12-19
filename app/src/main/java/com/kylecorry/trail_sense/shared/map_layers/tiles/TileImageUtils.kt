@@ -9,7 +9,6 @@ import com.kylecorry.andromeda.bitmaps.operations.CropTile
 import com.kylecorry.andromeda.bitmaps.operations.PixelPreservationUpscale
 import com.kylecorry.andromeda.bitmaps.operations.Resize
 import com.kylecorry.andromeda.bitmaps.operations.applyOperations
-import com.kylecorry.andromeda.bitmaps.operations.set
 import com.kylecorry.luna.concurrency.onDefault
 import com.kylecorry.luna.concurrency.Parallel
 import com.kylecorry.sol.math.interpolation.Interpolation
@@ -32,10 +31,11 @@ class ParallelCoordinateGridValueProvider(
         longitudes: DoubleArray
     ): FloatBitmap {
         val bitmap = FloatBitmap(longitudes.size, latitudes.size, 1)
+        val normalized = DoubleArray(longitudes.size) { Coordinate.toLongitude(longitudes[it]) }
         Parallel.forEach(latitudes.indices.toList()) { y ->
             val latitude = latitudes[y]
-            Parallel.forEach(longitudes.indices.toList()) { x ->
-                bitmap.set(x, y, 0, getValue(latitude, Coordinate.toLongitude(longitudes[x])))
+            for (x in normalized.indices) {
+                bitmap.set(x, y, 0, getValue(latitude, normalized[x]))
             }
         }
         return bitmap
@@ -106,6 +106,10 @@ class InterpolatedGridValueProvider(
 }
 
 
+fun interface GridColorMap {
+    fun getColor(value: Float): Int
+}
+
 object TileImageUtils {
 
     fun getRequiredResolution(tile: Tile, samples: Int): Double {
@@ -123,7 +127,7 @@ object TileImageUtils {
         interpolate: Boolean = true,
         smoothPixelEdges: Boolean = false,
         valueProvider: CoordinateGridValueProvider,
-        getColor: suspend (x: Int, y: Int, getValue: (x: Int, y: Int) -> Float) -> Int
+        colorMap: GridColorMap
     ): Bitmap = onDefault {
         val expandBy = 1
         val latitudes = Interpolation.getMultiplesBetween(
@@ -149,18 +153,10 @@ object TileImageUtils {
         val height = values.height - expandBy * 2
         val pixels = IntArray(width * height)
 
-        val getValue = { x: Int, y: Int ->
-            values.get(x, y, 0)
-        }
-
         for (y in expandBy until values.height - expandBy) {
+            var index = (height - 1 - (y - expandBy)) * width
             for (x in expandBy until values.width - expandBy) {
-                pixels.set(
-                    x - expandBy,
-                    height - 1 - (y - expandBy),
-                    width,
-                    getColor(x, y, getValue)
-                )
+                pixels[index++] = colorMap.getColor(values.get(x, y, 0))
             }
         }
 

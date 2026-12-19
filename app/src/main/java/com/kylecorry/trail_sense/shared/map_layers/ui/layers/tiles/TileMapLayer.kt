@@ -7,6 +7,7 @@ import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Rect
+import android.graphics.RectF
 import android.os.Build
 import android.os.Bundle
 import androidx.core.graphics.BlendModeCompat
@@ -18,15 +19,12 @@ import com.kylecorry.andromeda.core.tryOrLog
 import com.kylecorry.andromeda.core.units.PixelCoordinate
 import com.kylecorry.luna.concurrency.BackgroundTask
 import com.kylecorry.luna.time.CoroutineTimer
-import com.kylecorry.sol.math.geometry.Rectangle
 import com.kylecorry.sol.math.interpolation.Interpolation
 import com.kylecorry.sol.science.geology.CoordinateBounds
 import com.kylecorry.trail_sense.main.errors.SafeMode
 import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.concurrency.CustomDispatchers
 import com.kylecorry.trail_sense.shared.logging.Logger
-import com.kylecorry.trail_sense.shared.map_layers.MapLayerBackgroundTask
-import com.kylecorry.trail_sense.shared.map_layers.MapViewState
 import com.kylecorry.trail_sense.shared.map_layers.preferences.repo.DefaultMapLayerDefinitions
 import com.kylecorry.trail_sense.shared.map_layers.tiles.ImageTile
 import com.kylecorry.trail_sense.shared.map_layers.tiles.Tile
@@ -39,6 +37,9 @@ import com.kylecorry.trail_sense.shared.map_layers.ui.layers.IMapView
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.IMapViewProjection
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
@@ -49,7 +50,6 @@ import kotlin.math.roundToInt
 open class TileMapLayer<T : TileSource>(
     protected val source: T,
     override val layerId: String,
-    private val taskRunner: MapLayerBackgroundTask = MapLayerBackgroundTask(),
     private var minZoomLevel: Int? = null,
     private val shouldMultiply: Boolean = false,
     override val isTimeDependent: Boolean = false,
@@ -60,6 +60,7 @@ open class TileMapLayer<T : TileSource>(
     private val runtimeId = UUID.randomUUID().toString()
     private var _timeOverride: Instant? = null
     private var _renderTime: Instant = Instant.now()
+    @Volatile
     override var isLoaded: Boolean = false
 
     override fun setTime(time: Instant?) {
@@ -88,7 +89,8 @@ open class TileMapLayer<T : TileSource>(
     private val srcPoints = FloatArray(8)
     private val dstPoints = FloatArray(8)
     private val srcRect = Rect()
-    private val destRect = Rect()
+    private val destRect = RectF()
+    private var settledImages: List<ImageTile>? = null
     private val clipPath = Path()
     protected var layerPreferences: Bundle = Bundle()
     private var featureId: String? = null
@@ -100,14 +102,7 @@ open class TileMapLayer<T : TileSource>(
     private var hasFadingTiles = false
     private var hasOverlappingTiles = false
 
-    private val loadTimer = CoroutineTimer(
-        scope = CoroutineScope(tileLoadDispatcher),
-        observeOn = tileLoadDispatcher
-    ) {
-        isLoaded = queue.isEmpty()
-        queue.load(maxConcurrentLoads)
-        isLoaded = queue.isEmpty()
-    }
+    private var loadJob: Job? = null
     private val refreshTimer = refreshInterval?.let { CoroutineTimer { refresh() } }
 
     private val sourceCleanupTask = BackgroundTask {
@@ -131,9 +126,6 @@ open class TileMapLayer<T : TileSource>(
             layerPaint.setBlendMode(BlendModeCompat.MULTIPLY)
         } else {
             layerPaint.setBlendMode(BlendModeCompat.SRC_OVER)
-        }
-        taskRunner.addTask { _: Context, _: Rectangle, _: CoordinateBounds, projection: IMapViewProjection ->
-            queue.setMapProjection(projection)
         }
     }
 
@@ -159,6 +151,7 @@ open class TileMapLayer<T : TileSource>(
 
     override fun draw(context: Context, drawer: ICanvasDrawer, map: IMapView) {
         if (SafeMode.isEnabled()) {
+            isLoaded = true
             return
         }
 
@@ -174,19 +167,6 @@ open class TileMapLayer<T : TileSource>(
                 drawer.pop()
             }
         }
-    }
-
-    override fun onViewChanged(state: MapViewState) {
-        if (SafeMode.isEnabled()) {
-            return
-        }
-
-        taskRunner.scheduleUpdate(
-            state.context,
-            state.viewBounds,
-            state.bounds,
-            state.projection
-        )
     }
 
     override fun drawOverlay(context: Context, drawer: ICanvasDrawer, map: IMapView) {
@@ -214,13 +194,45 @@ open class TileMapLayer<T : TileSource>(
         hasFadingTiles = false
         if (desiredTiles !== lastDesiredTiles) {
             queue.setDesiredTiles(desiredTiles)
+            queue.setMapProjection(projection)
             lastDesiredTiles = desiredTiles
         }
         val isBelowMinZoom = (desiredTiles.firstOrNull()?.z ?: 0) < (minZoomLevel ?: 0)
         if (isBelowMinZoom) {
+            isLoaded = true
             return
         }
-        if (desiredTiles.size <= MAX_TILES) {
+        val images = requestTiles(context, map, desiredTiles)
+        if (settledImages !== images) {
+            settledImages = images?.takeIf { batch -> batch.all { isReadyToRender(it) } }
+        }
+        if (images != null && settledImages === images) {
+            tileAlpha = layerAlpha
+            tilePaint.alpha = tileAlpha
+            images.forEach { drawImage(it, canvas, projection) }
+            return
+        }
+
+        val tilesToRender = getTilesToRender(desiredTiles)
+        val groupOpacity = layerAlpha != 255 && hasOverlappingTiles
+        tileAlpha = if (groupOpacity) 255 else layerAlpha
+        if (groupOpacity) {
+            fadeLayerPaint.alpha = layerAlpha
+            canvas.saveLayer(null, fadeLayerPaint)
+        }
+        tilesToRender.forEach { renderTile ->
+            drawImage(renderTile.imageTile, canvas, projection, renderTile.clipTo)
+        }
+        if (groupOpacity) {
+            canvas.restore()
+        }
+        if (hasFadingTiles) {
+            notifyListeners()
+        }
+    }
+
+    private fun requestTiles(context: Context, map: IMapView, desiredTiles: List<Tile>): List<ImageTile>? {
+        val images = if (desiredTiles.size <= MAX_TILES) {
             loader?.loadTiles(
                 desiredTiles,
                 _renderTime,
@@ -230,6 +242,11 @@ open class TileMapLayer<T : TileSource>(
                 isHighDetailMode = map.isHighDetailMode,
                 context = context
             )
+        } else null
+
+        if (images !== settledImages || !isLoaded) {
+            isLoaded = queue.isEmpty()
+            queue.requestLoad()
         }
 
         // WHY: This runs every frame, so only log when the limit is first exceeded
@@ -241,38 +258,28 @@ open class TileMapLayer<T : TileSource>(
             )
         }
         wasOverTileLimit = isOverTileLimit
+        return images
+    }
 
-        val tilesToRender = getTilesToRender(desiredTiles)
-        val groupOpacity = layerAlpha != 255 && hasOverlappingTiles
-        tileAlpha = if (groupOpacity) 255 else layerAlpha
-        if (groupOpacity) {
-            fadeLayerPaint.alpha = layerAlpha
-            canvas.saveLayer(null, fadeLayerPaint)
-        }
-        tilesToRender.forEach { renderTile ->
-            renderTile.imageTile.withImage { bitmap ->
-                bitmap ?: return@withImage
-                tryOrLog {
-                    val clipTile = renderTile.clipTo
-                    if (clipTile != null) {
-                        renderTileClipped(
-                            renderTile.imageTile,
-                            canvas,
-                            projection,
-                            bitmap,
-                            clipTile
-                        )
-                    } else {
-                        renderTile(renderTile.imageTile, canvas, projection, bitmap)
-                    }
+    private fun isReadyToRender(image: ImageTile): Boolean {
+        return (image.state == TileState.Loaded || image.state == TileState.Empty) && !image.isFadingIn()
+    }
+
+    private fun drawImage(
+        image: ImageTile,
+        canvas: Canvas,
+        projection: IMapViewProjection,
+        clipTo: Tile? = null
+    ) {
+        image.withImage { bitmap ->
+            bitmap ?: return@withImage
+            tryOrLog {
+                if (clipTo == null) {
+                    renderTile(image, canvas, projection, bitmap)
+                } else {
+                    renderTileClipped(image, canvas, projection, bitmap, clipTo)
                 }
             }
-        }
-        if (groupOpacity) {
-            canvas.restore()
-        }
-        if (hasFadingTiles) {
-            notifyListeners()
         }
     }
 
@@ -407,6 +414,23 @@ open class TileMapLayer<T : TileSource>(
         val actualWidth = bitmap.width - 2 * borderPixels
         val actualHeight = bitmap.height - 2 * borderPixels
 
+        srcRect.set(borderPixels, borderPixels, bitmap.width - borderPixels, bitmap.height - borderPixels)
+        if (settledImages == null) {
+            val fadeAlpha = imageTile.getAlpha()
+            tilePaint.alpha = fadeAlpha * tileAlpha / 255
+            if (fadeAlpha != 255) {
+                hasFadingTiles = true
+            }
+        }
+
+        val horizontal = topLeftPixel.y == topRightPixel.y && bottomLeftPixel.y == bottomRightPixel.y
+        val vertical = topLeftPixel.x == bottomLeftPixel.x && topRightPixel.x == bottomRightPixel.x
+        if (horizontal && vertical) {
+            destRect.set(topLeftPixel.x, topLeftPixel.y, bottomRightPixel.x, bottomRightPixel.y)
+            canvas.drawBitmap(bitmap, srcRect, destRect, tilePaint)
+            return
+        }
+
         // WHY: The bitmap has border pixels around the rendered region, so they are cropped off
         srcPoints[0] = 0f
         srcPoints[1] = 0f
@@ -430,29 +454,8 @@ open class TileMapLayer<T : TileSource>(
         renderMatrix.setPolyToPoly(srcPoints, 0, dstPoints, 0, 4)
 
         canvas.withMatrix(renderMatrix) {
-            srcRect.set(
-                borderPixels,
-                borderPixels,
-                bitmap.width - borderPixels,
-                bitmap.height - borderPixels
-            )
-            destRect.set(
-                0,
-                0,
-                actualWidth,
-                actualHeight
-            )
-
-            val originalAlpha = tilePaint.alpha
-            val fadeAlpha = imageTile.getAlpha()
-            tilePaint.alpha = fadeAlpha * tileAlpha / 255
-            if (fadeAlpha != 255) {
-                hasFadingTiles = true
-            }
-
+            destRect.set(0f, 0f, actualWidth.toFloat(), actualHeight.toFloat())
             drawBitmap(bitmap, srcRect, destRect, tilePaint)
-
-            tilePaint.alpha = originalAlpha
         }
     }
 
@@ -498,8 +501,22 @@ open class TileMapLayer<T : TileSource>(
         updateListener = listener
     }
 
+    private fun startLoading() {
+        loadJob = CoroutineScope(tileLoadDispatcher).launch {
+            while (isActive) {
+                queue.awaitWork()
+                isLoaded = false
+                queue.load(maxConcurrentLoads)
+                isLoaded = queue.isEmpty()
+            }
+        }
+    }
+
     override fun start() {
+        loadJob?.cancel()
+        isLoaded = false
         refreshTime()
+        lastDesiredTiles = null
         loader = TileLoader(
             source,
             queue,
@@ -509,7 +526,7 @@ open class TileMapLayer<T : TileSource>(
         ) {
             notifyListeners()
         }
-        loadTimer.interval(100)
+        startLoading()
         refreshBroadcasts.forEach {
             Tools.subscribe(it, this::onRefreshBroadcastReceived)
         }
@@ -517,14 +534,14 @@ open class TileMapLayer<T : TileSource>(
     }
 
     override fun stop() {
-        loadTimer.stop()
+        loadJob?.cancel()
         refreshBroadcasts.forEach {
             Tools.unsubscribe(it, this::onRefreshBroadcastReceived)
         }
         refreshTimer?.stop()
-        taskRunner.stop()
         loader?.clearCache()
         loader = null
+        settledImages = null
         projectedTiles.clear()
         renderedProjection = null
         queue.clear()
@@ -534,11 +551,11 @@ open class TileMapLayer<T : TileSource>(
     fun refresh() {
         refreshTime()
         source.invalidate()
-        loadTimer.stop()
+        loadJob?.cancel()
         queue.clear()
         loader?.invalidateCache()
         isLoaded = false
-        loadTimer.interval(100)
+        if (loader != null) startLoading()
         invalidate()
         notifyListeners()
     }

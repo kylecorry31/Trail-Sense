@@ -4,10 +4,12 @@ import android.os.SystemClock
 import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.logging.Logger
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.IMapViewProjection
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.PriorityQueue
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.locks.ReentrantReadWriteLock
@@ -17,25 +19,27 @@ import kotlin.math.log
 
 class TileQueue {
     private val shouldLog = false
+    private val workAvailable = Channel<Unit>(Channel.CONFLATED)
     private var changeListener: suspend (tile: ImageTile) -> Unit = {}
     private val loadingKeys = mutableSetOf<String>()
     private val loadingLock = ReentrantReadWriteLock()
     private val queuedKeys = mutableSetOf<String>()
     private val loadingCount = AtomicInteger(0)
 
-    private val comparator = compareBy<ImageTile> { getPriority(it) }
-
-    private val queue = LazyPriorityQueue(16, comparator)
+    private val queue = LazyPriorityQueue<PendingTile>(16) { first, second ->
+        val view = viewport
+        first.priority(view).compareTo(second.priority(view))
+    }
     private val delayed = PriorityQueue<ImageTile>(compareBy { it.retryAfterMillis })
 
     @Volatile
-    private var mapProjection: IMapViewProjection? = null
+    private var viewport: Viewport? = null
 
     @Volatile
     private var desiredTiles: Set<Tile>? = null
 
     fun setMapProjection(projection: IMapViewProjection) {
-        mapProjection = projection
+        viewport = Viewport(projection)
         queue.recalculatePriorities()
     }
 
@@ -61,8 +65,23 @@ class TileQueue {
             if (tile.state == TileState.Error) {
                 synchronized(delayed) { delayed.add(tile) }
             } else {
-                queue.enqueue(tile)
+                queue.enqueue(PendingTile(tile))
             }
+        }
+    }
+
+    fun requestLoad() {
+        if (queue.count() > 0) {
+            workAvailable.trySend(Unit)
+        }
+    }
+
+    suspend fun awaitWork() {
+        val retryAt = synchronized(delayed) { delayed.peek()?.retryAfterMillis }
+        if (retryAt == null) {
+            workAvailable.receive()
+        } else {
+            withTimeoutOrNull(retryAt - System.currentTimeMillis()) { workAvailable.receive() }
         }
     }
 
@@ -83,7 +102,7 @@ class TileQueue {
     }
 
     private fun dequeue(): ImageTile? {
-        val tile = queue.dequeue().firstOrNull()
+        val tile = queue.dequeueOne()?.image
         if (tile != null) {
             synchronized(queuedKeys) {
                 queuedKeys.remove(tile.key)
@@ -176,7 +195,7 @@ class TileQueue {
                 }
             }
         }
-        ready.forEach { queue.enqueue(it) }
+        ready.forEach { queue.enqueue(PendingTile(it)) }
     }
 
     fun getLoadingCount(): Int {
@@ -191,14 +210,26 @@ class TileQueue {
         return queue.count() == 0 && getLoadingCount() == 0
     }
 
-    private fun getPriority(tile: ImageTile): Double {
-        val projection = mapProjection ?: return 0.0
+    private class Viewport(val projection: IMapViewProjection) {
         val center = projection.toPixels(projection.center)
-        val tileCenter = projection.toPixels(tile.tile.getCenter())
-        val distance = center.distanceTo(tileCenter)
-        val resolution = tile.tile.getResolution()
-        // WHY: Priority formula from OpenLayers https://github.com/openlayers/openlayers/blob/main/src/ol/TileQueue.js
-        return 65536 * log(resolution, 10.0) + distance / resolution
+    }
+
+    private class PendingTile(val image: ImageTile) {
+        private var lastView: Viewport? = null
+        private var priority = 0.0
+
+        fun priority(view: Viewport?): Double {
+            if (view == null) return 0.0
+            if (view !== lastView) {
+                val center = image.tile.getCenter()
+                val distance = view.center.distanceTo(view.projection.toPixels(center))
+                val resolution = image.tile.getResolution(center.latitude)
+                // WHY: Priority formula from OpenLayers https://github.com/openlayers/openlayers/blob/main/src/ol/TileQueue.js
+                priority = 65536 * log(resolution, 10.0) + distance / resolution
+                lastView = view
+            }
+            return priority
+        }
     }
 
     fun setChangeListener(listener: suspend (tile: ImageTile) -> Unit) {

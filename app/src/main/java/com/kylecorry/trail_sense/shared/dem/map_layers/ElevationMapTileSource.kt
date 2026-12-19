@@ -1,7 +1,6 @@
 package com.kylecorry.trail_sense.shared.dem.map_layers
 
 import android.content.Context
-
 import android.graphics.Bitmap
 import android.os.Bundle
 import com.kylecorry.trail_sense.shared.dem.DEM
@@ -16,12 +15,16 @@ import com.kylecorry.trail_sense.tools.map.map_layers.BaseMapTileSource
 
 class ElevationMapTileSource : TileSource {
 
+    private val colors = ElevationColorStrategy.entries.associateWith {
+        lazy { ElevationColorMapFactory().getElevationColorMap(it) }
+    }
+
     override suspend fun loadTile(context: Context, tile: Tile, params: Bundle): Bitmap? {
         val preferences = params.getPreferences()
         val strategyId = preferences.getString(COLOR)?.toLongOrNull()
-        val colorScale = ElevationColorMapFactory().getElevationColorMap(
+        val colorScale = colors.getValue(
             ElevationColorStrategy.entries.withId(strategyId ?: 0) ?: DEFAULT_COLOR
-        )
+        ).value
         val highResolution =
             preferences.getBoolean(
                 HIGH_RESOLUTION,
@@ -33,13 +36,10 @@ class ElevationMapTileSource : TileSource {
 
         val resolution = DEM.getImageResolution(zoomLevel, highResolution) ?: return null
 
-        val padding = 2
         return DEM.getElevationImage(
             bounds,
             resolution,
             getElevationTileSize(resolution, bounds),
-            config = Bitmap.Config.ARGB_8888,
-            padding = padding,
             oceanColor = OCEAN_COLOR,
             inlandWaterColor = INLAND_WATER_COLOR
         ) { x, y, getElevation ->

@@ -31,7 +31,7 @@ class AreaLabelMapReadResultModifier(
             return
         }
         val tileBounds = tile.boundingBox
-        mapReadResult.pois.addAll(getPointsOfInterest(tile, mapDataStore).filter { tileBounds.contains(it.position) })
+        getPointsOfInterest(tile, mapDataStore).filterTo(mapReadResult.pois) { tileBounds.contains(it.position) }
     }
 
     private fun isImpactedArea(tag: Tag): Boolean {
@@ -61,11 +61,9 @@ class AreaLabelMapReadResultModifier(
     }
 
     private fun getFullZoomTile(tile: Tile): Tile {
-        var parent = tile
-        while (parent.zoomLevel > referenceZoomLevel) {
-            parent = parent.parent
-        }
-        return parent
+        val shift = tile.zoomLevel - referenceZoomLevel
+        if (shift == 0) return tile
+        return Tile(tile.tileX shr shift, tile.tileY shr shift, referenceZoomLevel, tile.tileSize)
     }
 
     private fun getWayClusters(ways: List<Way>): List<List<Way>> {

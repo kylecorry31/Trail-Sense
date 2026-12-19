@@ -14,7 +14,6 @@ import com.kylecorry.andromeda.bitmaps.operations.Pad
 import com.kylecorry.andromeda.bitmaps.operations.Resize
 import com.kylecorry.andromeda.bitmaps.operations.applyOperations
 import com.kylecorry.andromeda.core.tryOrLog
-import com.kylecorry.andromeda.core.tryOrNothing
 import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.UserPreferences
@@ -38,6 +37,9 @@ class TileLoader(
     private val useLargeTileCache = getAppService<UserPreferences>().useLargeTileCache
     private var lastParamInputs: ParamInputs? = null
     private var lastParams = Bundle()
+    private var allTilesLoaded = false
+    private var visibleTiles: List<Tile>? = null
+    private var visibleImages = emptyList<ImageTile>()
 
     val tileCache = LayerTileCache(owner, 1)
 
@@ -79,10 +81,14 @@ class TileLoader(
     }
 
     fun clearCache() {
+        visibleTiles = null
+        visibleImages = emptyList()
         tileCache.clear()
     }
 
     fun invalidateCache() {
+        visibleTiles = null
+        visibleImages = emptyList()
         tileCache.invalidate()
     }
 
@@ -94,37 +100,59 @@ class TileLoader(
         isWidget: Boolean = false,
         isHighDetailMode: Boolean = false,
         context: Context
-    ) {
+    ): List<ImageTile> {
+        val inputs = ParamInputs(time, preferences, featureId, isWidget, isHighDetailMode)
+        if (visibleTiles == tiles && inputs == lastParamInputs) {
+            if (!allTilesLoaded) {
+                allTilesLoaded = true
+                for (image in visibleImages) {
+                    if (image.state != TileState.Loaded && image.state != TileState.Empty) {
+                        allTilesLoaded = false
+                        tileQueue.enqueue(image)
+                    }
+                }
+            }
+            return visibleImages
+        }
+
         val screenCacheSize = (tiles.size * 2).coerceAtLeast(1)
         val cacheSize = if (useLargeTileCache) {
             maxOf(LARGE_LAYER_CACHE_SIZE, screenCacheSize)
         } else {
             screenCacheSize
         }
-        if (tileCache.maxSize() != cacheSize) {
-            tileCache.resize(cacheSize)
+        // WHY: A pan can insert new tiles before touching still-visible tiles in the LRU.
+        val batchCapacity = maxOf(cacheSize, visibleImages.size + tiles.size)
+        if (tileCache.maxSize() != batchCapacity) {
+            tileCache.resize(batchCapacity)
         }
 
-        val params = getParams(ParamInputs(time, preferences, featureId, isWidget, isHighDetailMode))
+        val params = getParams(inputs)
         val imageTiles = tileCache.getOrPut(tiles) { tile, key ->
             ImageTile(
                 key = key,
                 tile = tile,
                 shouldFadeIn = !isWidget,
                 owner = owner,
-                loadFunction = {
-                    loadTile(source, context, tile, params)
-                }
+                loadFunction = null
             )
         }
+        if (batchCapacity > cacheSize) {
+            tileCache.resize(cacheSize)
+        }
+        allTilesLoaded = true
         imageTiles.forEach { imageTile ->
-            // WHY: The loader captures the params, so it is replaced every cycle to use the latest ones
-            imageTile.setLoader {
-                loadTile(source, context, imageTile.tile, params)
+            if (imageTile.state != TileState.Loaded && imageTile.state != TileState.Empty) {
+                allTilesLoaded = false
+                imageTile.setLoader {
+                    loadTile(source, context, imageTile.tile, params)
+                }
+                tileQueue.enqueue(imageTile)
             }
         }
-
-        imageTiles.forEach { tileQueue.enqueue(it) }
+        visibleImages = imageTiles
+        visibleTiles = tiles
+        return imageTiles
     }
 
     private fun getParams(inputs: ParamInputs): Bundle {
@@ -164,6 +192,19 @@ class TileLoader(
         }
         existing ?: return null
         val hasAlpha = existing.hasAlpha()
+        val fitsTile = existing.width <= tile.size.width && existing.height <= tile.size.height
+        if (fitsTile && !hasAlpha && sourceSelector.compactOpaqueTiles) {
+            val result = Bitmap.createBitmap(
+                existing.width + 2 * padding,
+                existing.height + 2 * padding,
+                Bitmap.Config.RGB_565
+            )
+            existing.use {
+                val interior = Rect(padding, padding, padding + width, padding + height)
+                Canvas(result).drawBitmap(this, null, interior, neighborPaint)
+            }
+            return result
+        }
         return existing.applyOperations(
             Resize(
                 tile.size,
@@ -183,215 +224,64 @@ class TileLoader(
             return
         }
 
-        populateBorder(tile.tile)
-
-        neighborOffsets.forEach { (dx, dy) ->
-            val neighborTile = tile.tile.getNeighbor(dx, dy)
-            populateBorder(neighborTile)
-        }
-    }
-
-    private fun populateBorder(tile: Tile) {
-        if (padding <= 0) {
-            return
-        }
-        tileCache.peek(tile)?.withImage { bitmap ->
-            bitmap ?: return@withImage
-            tryOrNothing {
-                // WHY: Modifies the bitmap under a read lock since a write lock would block the UI until the bitmap loads
-                fillNeighborPixels(tile, bitmap)
-            }
-        }
-    }
-
-    private fun fillNeighborPixels(tile: Tile, originalBitmap: Bitmap) {
-        val borderSize = padding
-        if (borderSize <= 0) {
-            return
-        }
-
-        val fallback =
-            if (originalBitmap.hasAlpha()) null else originalBitmap
-        val canvas = Canvas(originalBitmap)
-        val w = originalBitmap.width
-        val h = originalBitmap.height
-
-        val topTile = tile.getNeighbor(0, -1)
-        drawNeighbor(
-            canvas,
-            topTile,
-            borderSize,
-            0,
-            w,
-            borderSize,
-            borderSize,
-            h - borderSize * 2,
-            fallback,
-            Rect(borderSize, borderSize, w - borderSize, borderSize + 1)
-        )
-
-        val bottomTile = tile.getNeighbor(0, 1)
-        drawNeighbor(
-            canvas,
-            bottomTile,
-            borderSize,
-            h - borderSize,
-            w,
-            borderSize,
-            borderSize,
-            borderSize,
-            fallback,
-            Rect(borderSize, h - borderSize - 1, w - borderSize, h - borderSize)
-        )
-
-        val leftTile = tile.getNeighbor(-1, 0)
-        drawNeighbor(
-            canvas,
-            leftTile,
-            0,
-            borderSize,
-            borderSize,
-            h,
-            w - borderSize * 2,
-            borderSize,
-            fallback,
-            Rect(borderSize, borderSize, borderSize + 1, h - borderSize)
-        )
-
-        val rightTile = tile.getNeighbor(1, 0)
-        drawNeighbor(
-            canvas,
-            rightTile,
-            w - borderSize,
-            borderSize,
-            borderSize,
-            h,
-            borderSize,
-            borderSize,
-            fallback,
-            Rect(w - borderSize - 1, borderSize, w - borderSize, h - borderSize)
-        )
-
-        val topLeftTile = tile.getNeighbor(-1, -1)
-        drawNeighbor(
-            canvas,
-            topLeftTile,
-            0,
-            0,
-            borderSize,
-            borderSize,
-            w - borderSize * 2,
-            h - borderSize * 2,
-            fallback,
-            Rect(borderSize, borderSize, borderSize + 1, borderSize + 1)
-        )
-
-        val topRightTile = tile.getNeighbor(1, -1)
-        drawNeighbor(
-            canvas,
-            topRightTile,
-            w - borderSize,
-            0,
-            borderSize,
-            borderSize,
-            borderSize,
-            h - borderSize * 2,
-            fallback,
-            Rect(w - borderSize - 1, borderSize, w - borderSize, borderSize + 1)
-        )
-
-        val bottomLeftTile = tile.getNeighbor(-1, 1)
-        drawNeighbor(
-            canvas,
-            bottomLeftTile,
-            0,
-            h - borderSize,
-            borderSize,
-            borderSize,
-            w - borderSize * 2,
-            borderSize,
-            fallback,
-            Rect(borderSize, h - borderSize - 1, borderSize + 1, h - borderSize)
-        )
-
-        val bottomRightTile = tile.getNeighbor(1, 1)
-        drawNeighbor(
-            canvas,
-            bottomRightTile,
-            w - borderSize,
-            h - borderSize,
-            borderSize,
-            borderSize,
-            borderSize,
-            borderSize,
-            fallback,
-            Rect(w - borderSize - 1, h - borderSize - 1, w - borderSize, h - borderSize)
-        )
-    }
-
-    private fun drawNeighbor(
-        canvas: Canvas,
-        neighborTile: Tile,
-        destX: Int,
-        destY: Int,
-        destWidth: Int,
-        destHeight: Int,
-        srcXStart: Int,
-        srcYStart: Int,
-        fallbackBitmap: Bitmap? = null,
-        fallbackSrcRect: Rect? = null
-    ) {
-        tryOrNothing {
-            tileCache.peek(neighborTile)?.withImage { neighborBitmap ->
-                if (neighborBitmap == null) {
-                    if (fallbackBitmap != null && fallbackSrcRect != null) {
-                        val destRect = Rect(
-                            destX,
-                            destY,
-                            destX + destWidth,
-                            destY + destHeight
-                        )
-                        Bitmap.createBitmap(
-                            fallbackBitmap,
-                            fallbackSrcRect.left,
-                            fallbackSrcRect.top,
-                            fallbackSrcRect.width(),
-                            fallbackSrcRect.height()
-                        ).use {
-                            canvas.drawBitmap(this, null, destRect, neighborPaint)
-                        }
+        val borders = BorderPainter()
+        tile.withImage { image ->
+            neighborOffsets.forEach { (dx, dy) ->
+                val neighbor = tileCache.peek(tile.tile.getNeighbor(dx, dy))
+                neighbor?.withImage { other ->
+                    if (image != null) {
+                        borders.draw(image, other, dx, dy)
                     }
-                    return@withImage
+                    if (other != null) {
+                        borders.draw(other, image, -dx, -dy)
+                    }
                 }
-                val srcRect = Rect(
-                    srcXStart,
-                    srcYStart,
-                    srcXStart + destWidth,
-                    srcYStart + destHeight
-                )
-
-                val destRect = Rect(
-                    destX,
-                    destY,
-                    destX + destWidth,
-                    destY + destHeight
-                )
-
-                canvas.drawBitmap(
-                    neighborBitmap,
-                    srcRect,
-                    destRect,
-                    neighborPaint
-                )
+                if (neighbor == null && image != null && !image.hasAlpha()) {
+                    borders.draw(image, null, dx, dy)
+                }
             }
+        }
+    }
+
+    private inner class BorderPainter {
+        private val canvas = Canvas()
+        private val src = Rect()
+        private val dst = Rect()
+
+        fun draw(target: Bitmap, neighbor: Bitmap?, dx: Int, dy: Int) {
+            val source = neighbor ?: target
+            val p = padding
+            dst.set(
+                if (dx < 0) 0 else if (dx > 0) target.width - p else p,
+                if (dy < 0) 0 else if (dy > 0) target.height - p else p,
+                if (dx < 0) p else if (dx > 0) target.width else target.width - p,
+                if (dy < 0) p else if (dy > 0) target.height else target.height - p
+            )
+            canvas.setBitmap(target)
+            if (neighbor == null && target.hasAlpha()) {
+                canvas.save()
+                canvas.clipRect(dst)
+                canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
+                canvas.restore()
+                return
+            }
+
+            val edge = if (neighbor == null) 1 else p
+            val sx = if (neighbor == null) -dx else dx
+            val sy = if (neighbor == null) -dy else dy
+            src.set(
+                if (sx < 0) source.width - p - edge else p,
+                if (sy < 0) source.height - p - edge else p,
+                if (sx > 0) p + edge else source.width - p,
+                if (sy > 0) p + edge else source.height - p
+            )
+            canvas.drawBitmap(source, src, dst, neighborPaint)
         }
     }
 
     companion object {
         private const val LARGE_LAYER_CACHE_SIZE = 256
-
     }
-
 
     private data class ParamInputs(
         val time: Instant,

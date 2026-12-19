@@ -137,6 +137,79 @@ class BicubicInterpolator : PixelInterpolator {
         return true
     }
 
+    /**
+     * Returns false when the grid needs boundary or missing-data handling.
+     * In that case the caller must overwrite the entire grid.
+     */
+    fun interpolateGrid(
+        bitmap: FloatBitmap,
+        xs: FloatArray,
+        ys: FloatArray,
+        left: Int,
+        top: Int,
+        output: FloatBitmap
+    ): Boolean {
+        val channels = bitmap.channels
+        if (output.channels != channels || output.width != xs.size || output.height != ys.size) {
+            return false
+        }
+
+        val columns = IntArray(xs.size)
+        val weights = FloatArray(xs.size * 4)
+        for (x in xs.indices) {
+            val local = xs[x] - left
+            val start = floor(local).toInt() - 1
+            if (start !in 0..bitmap.width - 4) return false
+            columns[x] = start * channels
+            for (i in 0..3) {
+                weights[x * 4 + i] = cubic(local - (start + i))
+            }
+        }
+
+        val stride = xs.size * channels
+        val rows = Array(4) { FloatArray(stride) }
+        val rowIds = IntArray(4) { -1 }
+        val data = bitmap.data
+        val dest = output.data
+        var offset = 0
+        for (y in ys) {
+            val local = y - top
+            val start = floor(local).toInt() - 1
+            if (start !in 0..bitmap.height - 4) return false
+            for (i in 0..3) {
+                val sourceY = start + i
+                val slot = sourceY % 4
+                yWeights[i] = cubic(local - sourceY)
+                if (rowIds[slot] == sourceY) continue
+                rowIds[slot] = sourceY
+                val row = rows[slot]
+                val base = sourceY * bitmap.width * channels
+                var index = 0
+                for (x in columns.indices) {
+                    val w = x * 4
+                    val column = base + columns[x]
+                    for (channel in 0 until channels) {
+                        val pos = column + channel
+                        row[index++] = data[pos] * weights[w] +
+                                data[pos + channels] * weights[w + 1] +
+                                data[pos + 2 * channels] * weights[w + 2] +
+                                data[pos + 3 * channels] * weights[w + 3]
+                    }
+                }
+            }
+            val a = rows[start % 4]
+            val b = rows[(start + 1) % 4]
+            val c = rows[(start + 2) % 4]
+            val d = rows[(start + 3) % 4]
+            for (x in 0 until stride) {
+                val value = a[x] * yWeights[0] + b[x] * yWeights[1] + c[x] * yWeights[2] + d[x] * yWeights[3]
+                if (value.isNaN()) return false
+                dest[offset++] = value
+            }
+        }
+        return true
+    }
+
     private fun cubic(t: Float): Float {
         val tAbs = abs(t).toDouble()
         return when {

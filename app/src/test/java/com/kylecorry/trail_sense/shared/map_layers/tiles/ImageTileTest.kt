@@ -2,13 +2,20 @@ package com.kylecorry.trail_sense.shared.map_layers.tiles
 
 import android.graphics.Bitmap
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
+import org.mockito.kotlin.verify
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -23,6 +30,43 @@ internal class ImageTileTest {
         assertThrows(CancellationException::class.java) { runBlocking { tile.load() } }
         assertEquals(TileState.Stale, tile.state)
         assertTrue(tile.isLoadable())
+    }
+
+    @Test
+    fun cancelledLoadDoesNotOverrideItsReplacement() = runBlocking {
+        val replacementImage = CompletableDeferred<Bitmap>()
+        val tile = ImageTile("replaced", Tile(0, 0, 1)) { CompletableDeferred<Bitmap>().await() }
+        val cancelled = launch(start = CoroutineStart.UNDISPATCHED) { tile.load() }
+        tile.invalidate()
+        tile.setLoader { replacementImage.await() }
+        val replacement = launch(start = CoroutineStart.UNDISPATCHED) { tile.load() }
+
+        cancelled.cancelAndJoin()
+        assertEquals(TileState.Loading, tile.state)
+
+        replacementImage.complete(mock<Bitmap>())
+        replacement.join()
+        assertEquals(TileState.Loaded, tile.state)
+    }
+
+    @Test
+    fun lateLoadDoesNotReplaceTheNewerImage() = runBlocking {
+        val lateImage = CompletableDeferred<Bitmap>()
+        val late = mock<Bitmap>()
+        val latest = mock<Bitmap>()
+        val tile = ImageTile("late", Tile(0, 0, 1)) { lateImage.await() }
+        val superseded = launch(start = CoroutineStart.UNDISPATCHED) { tile.load() }
+        tile.invalidate()
+        tile.setLoader { latest }
+        tile.load()
+
+        lateImage.complete(late)
+        superseded.join()
+
+        tile.withImage { assertSame(latest, it) }
+        assertEquals(TileState.Loaded, tile.state)
+        verify(late).recycle()
+        verify(latest, never()).recycle()
     }
 
     @Test

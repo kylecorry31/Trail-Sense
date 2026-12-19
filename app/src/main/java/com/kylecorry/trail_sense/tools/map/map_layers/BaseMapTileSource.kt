@@ -10,8 +10,6 @@ import android.graphics.RectF
 import android.os.Bundle
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.toColorInt
-import com.kylecorry.andromeda.bitmaps.operations.Convert
-import com.kylecorry.andromeda.bitmaps.operations.applyOperationsOrNull
 import com.kylecorry.luna.concurrency.onIO
 import com.kylecorry.trail_sense.shared.map_layers.tiles.Tile
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.tiles.TileSource
@@ -19,6 +17,8 @@ import com.kylecorry.trail_sense.tools.map.infrastructure.LandModel
 import com.kylecorry.trail_sense.tools.map.infrastructure.LandPolygonRenderer
 
 class BaseMapTileSource : TileSource {
+
+    override val compactOpaqueTiles = true
 
     override suspend fun loadTile(
         context: Context,
@@ -55,7 +55,8 @@ class BaseMapTileSource : TileSource {
         )
         canvas.drawColor(DESTINATION_MAP_COLOR_OCEAN, PorterDuff.Mode.DST_OVER)
 
-        output.applyOperationsOrNull(Convert(Bitmap.Config.RGB_565))
+        output.setHasAlpha(false)
+        output
     }
 
     private fun fillPaint(color: Int): Paint {

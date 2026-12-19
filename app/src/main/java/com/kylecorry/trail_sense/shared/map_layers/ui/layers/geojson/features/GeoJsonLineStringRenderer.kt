@@ -143,18 +143,14 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
 
         val precomputed = features.mapNotNull {
             val geometry = it.geometry as GeoJsonLineString
-            val line = geometry.line
-
-            val geometryBounds =
-                geometry.boundingBox?.bounds
-                    ?: CoordinateBounds.from(line?.map { pos -> pos.coordinate }
-                        ?: emptyList())
-            if (!geometryBounds.intersects(bounds)) {
+            val line = geometry.line ?: return@mapNotNull null
+            val geometryBounds = geometry.boundingBox?.bounds
+            if (line.isEmpty() || geometryBounds?.intersects(bounds) == false) {
                 return@mapNotNull null
             }
 
-            val coordinates = line?.map { pos -> pos.coordinate } ?: emptyList()
-            if (coordinates.isEmpty()) {
+            val coordinates = line.map { pos -> pos.coordinate }
+            if (geometryBounds == null && !CoordinateBounds.from(coordinates).intersects(bounds)) {
                 return@mapNotNull null
             }
 
@@ -193,7 +189,7 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
 
         val zoomLevel = projection.zoom.roundToInt()
 
-        val gridPoints = if (shouldRenderLabels && zoomLevel >= 11) {
+        val gridPoints = if (shouldRenderLabels && zoomLevel >= 11 && precomputed.any { it.name != null }) {
             val resolution = when (zoomLevel) {
                 11 -> 0.192
                 12 -> 0.096
@@ -248,6 +244,7 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
         map: IMapView,
         features: List<GeoJsonFeature>
     ) {
+        if (features.isEmpty()) return
         val scale = map.layerScale
         // WHY: Paths were originally 6px, so that is converted to the default dp size
         val dpScale = 6f / drawer.dp(DEFAULT_LINE_STRING_STROKE_WEIGHT_DP)
@@ -311,7 +308,8 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
         matrix: Matrix
     ) {
         if (shouldRenderLabels && path.name != null) {
-            if (path.points.size < 2) return
+            val placements = path.labelPlacements
+            if (path.points.size < 2 || placements.isEmpty()) return
 
             drawer.textSize(drawer.sp(10f * map.layerScale))
             val strokeWeight = drawer.dp(2.5f * map.layerScale)
@@ -322,9 +320,6 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
             drawer.stroke(Color.WHITE)
             drawer.fill(Color.BLACK)
             drawer.noPathEffect()
-
-            val placements = path.labelPlacements
-            if (placements.isEmpty()) return
 
             labelPoint[0] = 0f
             labelPoint[1] = 0f

@@ -1,7 +1,6 @@
 package com.kylecorry.trail_sense.shared.dem.map_layers
 
 import android.content.Context
-
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Bundle
@@ -11,13 +10,11 @@ import com.kylecorry.andromeda.bitmaps.operations.applyOperations
 import com.kylecorry.sol.math.MathExtensions.toDegrees
 import com.kylecorry.trail_sense.shared.dem.DEM
 import com.kylecorry.trail_sense.shared.dem.SlopeGrid
+import com.kylecorry.trail_sense.shared.dem.SlopeThreshold
 import com.kylecorry.trail_sense.shared.dem.colors.SlopeColorMapFactory
 import com.kylecorry.trail_sense.shared.dem.colors.SlopeColorStrategy
-import com.kylecorry.trail_sense.shared.dem.getCellSizeX
-import com.kylecorry.trail_sense.shared.dem.getCellSizeY
 import com.kylecorry.trail_sense.shared.dem.getElevationTileSize
 import com.kylecorry.trail_sense.shared.dem.getSlopeAngle
-import com.kylecorry.trail_sense.shared.dem.getSlopeVector
 import com.kylecorry.trail_sense.shared.map_layers.tiles.Tile
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.getPreferences
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.tiles.TileSource
@@ -26,12 +23,16 @@ import kotlin.math.absoluteValue
 
 class SlopeMapTileSource : TileSource {
 
+    private val colors = SlopeColorStrategy.entries.associateWith {
+        lazy { SlopeColorMapFactory().getSlopeColorMap(it) }
+    }
+
     override suspend fun loadTile(context: Context, tile: Tile, params: Bundle): Bitmap? {
         val preferences = params.getPreferences()
         val strategyId = preferences.getString(COLOR)?.toLongOrNull()
-        val colorMap = SlopeColorMapFactory().getSlopeColorMap(
+        val colorMap = colors.getValue(
             SlopeColorStrategy.entries.withId(strategyId ?: 0) ?: DEFAULT_COLOR
-        )
+        ).value
         val smooth = preferences.getBoolean(SMOOTH, DEFAULT_SMOOTH)
         val hideFlatGround =
             preferences.getBoolean(
@@ -45,42 +46,31 @@ class SlopeMapTileSource : TileSource {
         val grid = SlopeGrid.fromZoomLevel(zoomLevel) ?: return null
         val resolution = grid.resolution
 
-        val cellSizeX = getCellSizeX(resolution, bounds)
-        val cellSizeY = getCellSizeY(resolution)
-
         val flatColor = colorMap.getSlopeColor(0f)
 
-        val padding = 2
-        return DEM.getElevationImage(
+        val bands = if (smooth) null else intArrayOf(
+            flatColor,
+            colorMap.getSlopeColor(10f),
+            colorMap.getSlopeColor(20f),
+            colorMap.getSlopeColor(30f),
+            colorMap.getSlopeColor(45f)
+        )
+
+        return DEM.getSlopeImage(
             bounds,
-            resolution,
+            grid,
             if (hideFlatGround) tile.size else getElevationTileSize(resolution, bounds),
-            config = Bitmap.Config.ARGB_8888,
-            padding = padding,
-            neighborDistance = grid.neighborDistance,
-            oceanColor = flatColor,
-            inlandWaterColor = flatColor
-        ) { x, y, getElevation ->
-            val vector = getSlopeVector(cellSizeX, cellSizeY, x, y, getElevation, grid.neighborDistance)
-            val slopeDegrees = getSlopeAngle(vector).toDegrees().absoluteValue
-
-            if (hideFlatGround && slopeDegrees <= 10f) {
-                return@getElevationImage flatColor
-            }
-
-            val actualDegrees = if (smooth) {
-                slopeDegrees
-            } else {
-                when {
-                    slopeDegrees <= 10f -> 0f
-                    slopeDegrees <= 20f -> 10f
-                    slopeDegrees <= 30f -> 20f
-                    slopeDegrees <= 45f -> 30f
-                    else -> 45f
+            flatColor
+        ) { dx, dy ->
+            val magnitudeSquared = dx * dx + dy * dy
+            when {
+                bands != null -> bands[slopeBand(dx, dy, magnitudeSquared)]
+                FLAT_LIMIT.compare(dx, dy, magnitudeSquared) < 0 -> flatColor
+                else -> {
+                    val degrees = getSlopeAngle(dx, dy).toDegrees().absoluteValue
+                    if (hideFlatGround && degrees <= 10f) flatColor else colorMap.getSlopeColor(degrees)
                 }
             }
-
-            colorMap.getSlopeColor(actualDegrees)
         }.applyOperations(
             Conditional(
                 hideFlatGround,
@@ -98,6 +88,16 @@ class SlopeMapTileSource : TileSource {
     }
 
     companion object {
+        private val FLAT_LIMIT = SlopeThreshold(5f)
+        private val BAND_LIMITS = arrayOf(SlopeThreshold(10f), SlopeThreshold(20f), SlopeThreshold(30f), SlopeThreshold(45f))
+
+        internal fun slopeBand(dx: Float, dy: Float, magnitudeSquared: Float): Int {
+            for (i in BAND_LIMITS.indices) {
+                if (BAND_LIMITS[i].compare(dx, dy, magnitudeSquared) <= 0) return i
+            }
+            return BAND_LIMITS.size
+        }
+
         const val SOURCE_ID = "slope"
         const val COLOR = "color"
         const val SMOOTH = "smooth"

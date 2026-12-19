@@ -17,7 +17,8 @@ object TileMath {
 
     fun getTiles(
         bounds: CoordinateBounds,
-        zoom: Int
+        zoom: Int,
+        previous: List<Tile> = emptyList()
     ): List<Tile> {
         if (Coordinate.toLongitude(bounds.west) > Coordinate.toLongitude(bounds.east)) {
             val leftBounds = CoordinateBounds(
@@ -51,14 +52,28 @@ object TileMath {
             return emptyList()
         }
 
-        val tiles = mutableListOf<Tile>()
-        for (x in min(xMin, xMax)..max(xMin, xMax)) {
-            for (y in min(yMin, yMax)..max(yMin, yMax)) {
+        val left = min(xMin, xMax)
+        val right = max(xMin, xMax)
+        val top = min(yMin, yMax)
+        val bottom = max(yMin, yMax)
+        val count = (right - left + 1) * (bottom - top + 1)
+        if (previous.size == count && previous.first().matches(left, top, zoom) &&
+            previous.last().matches(right, bottom, zoom)
+        ) {
+            return previous
+        }
+
+        val tiles = ArrayList<Tile>(count)
+        for (x in left..right) {
+            for (y in top..bottom) {
                 tiles.add(Tile(x, y, zoom))
             }
         }
-
         return tiles
+    }
+
+    private fun Tile.matches(column: Int, row: Int, zoom: Int): Boolean {
+        return x == column && y == row && z == zoom
     }
 
     fun snapToTiles(

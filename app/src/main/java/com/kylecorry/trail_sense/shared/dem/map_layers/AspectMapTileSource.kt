@@ -1,9 +1,7 @@
 package com.kylecorry.trail_sense.shared.dem.map_layers
 
 import android.content.Context
-
 import android.graphics.Bitmap
-import android.graphics.Color
 import android.os.Bundle
 import com.kylecorry.andromeda.core.ui.Colors
 import com.kylecorry.andromeda.core.ui.colormaps.RgbInterpolationColorMap
@@ -12,16 +10,11 @@ import com.kylecorry.sol.math.trigonometry.Trigonometry
 import com.kylecorry.trail_sense.shared.colors.AppColor
 import com.kylecorry.trail_sense.shared.dem.DEM
 import com.kylecorry.trail_sense.shared.dem.SlopeGrid
-import com.kylecorry.trail_sense.shared.dem.getCellSizeX
-import com.kylecorry.trail_sense.shared.dem.getCellSizeY
+import com.kylecorry.trail_sense.shared.dem.SlopeThreshold
 import com.kylecorry.trail_sense.shared.dem.getElevationTileSize
-import com.kylecorry.trail_sense.shared.dem.getSlopeAngle
 import com.kylecorry.trail_sense.shared.dem.getSlopeAspect
-import com.kylecorry.trail_sense.shared.dem.getSlopeVector
 import com.kylecorry.trail_sense.shared.map_layers.tiles.Tile
-import com.kylecorry.trail_sense.shared.map_layers.ui.layers.getPreferences
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.tiles.TileSource
-import kotlin.math.absoluteValue
 
 class AspectMapTileSource : TileSource {
     private val colorMap = RgbInterpolationColorMap(
@@ -39,37 +32,25 @@ class AspectMapTileSource : TileSource {
     )
 
     override suspend fun loadTile(context: Context, tile: Tile, params: Bundle): Bitmap? {
-        val preferences = params.getPreferences()
-
         val zoomLevel = tile.z.coerceIn(DEM.IMAGE_MIN_ZOOM_LEVEL, DEM.IMAGE_MAX_ZOOM_LEVEL)
         val bounds = tile.getBounds()
 
         val grid = SlopeGrid.fromZoomLevel(zoomLevel) ?: return null
         val resolution = grid.resolution
 
-        val cellSizeX = getCellSizeX(resolution, bounds)
-        val cellSizeY = getCellSizeY(resolution)
-
-        val padding = 2
-        return DEM.getElevationImage(
+        return DEM.getSlopeImage(
             bounds,
-            resolution,
+            grid,
             getElevationTileSize(resolution, bounds),
-            config = Bitmap.Config.ARGB_8888,
-            padding = padding,
-            neighborDistance = grid.neighborDistance,
-            oceanColor = AppColor.Gray.color,
-            inlandWaterColor = AppColor.Gray.color
-        ) { x, y, getElevation ->
-            val vector = getSlopeVector(cellSizeX, cellSizeY, x, y, getElevation, grid.neighborDistance)
-            val slopeDegrees = getSlopeAngle(vector).toDegrees().absoluteValue
-
-            if (slopeDegrees < 1f) {
-                return@getElevationImage AppColor.Gray.color
+            AppColor.Gray.color
+        ) { dx, dy ->
+            val squared = dx * dx + dy * dy
+            if (FLAT_LIMIT.compare(dx, dy, squared) < 0) {
+                return@getSlopeImage AppColor.Gray.color
             }
 
             val aspect = Trigonometry.remapAngle(
-                getSlopeAspect(vector).toDegrees(),
+                getSlopeAspect(dx, dy).toDegrees(),
                 180f,
                 false,
                 90f,
@@ -82,6 +63,7 @@ class AspectMapTileSource : TileSource {
     }
 
     companion object {
+        private val FLAT_LIMIT = SlopeThreshold(1f)
         const val SOURCE_ID = "aspect"
     }
 

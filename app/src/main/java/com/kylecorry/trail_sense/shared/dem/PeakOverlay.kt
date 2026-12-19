@@ -158,7 +158,10 @@ class PeakOverlay private constructor(private val summits: GeoPointFile, private
         }
 
         fun combine(): FloatArray {
-            return FloatArray(sums.size) { max(sums[it], highest[it]) }
+            for (i in sums.indices) {
+                sums[i] = max(sums[i], highest[i])
+            }
+            return sums
         }
     }
 

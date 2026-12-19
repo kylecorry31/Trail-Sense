@@ -69,7 +69,7 @@ internal class LayerTileCacheTest {
         val otherCache = LayerTileCache(otherOwner, 1)
         val clearedCache = LayerTileCache(clearedOwner, 1)
         val sharedTile = Tile(0, 0, 9)
-        val otherTiles = listOf(sharedTile) + (1..256).map { x -> Tile(x, 0, 9) }
+        val otherTiles = listOf(sharedTile) + (1..LayerTileCache.SHARED_CACHE_SIZE).map { x -> Tile(x, 0, 9) }
         val shared = otherCache.getOrPut(otherTiles) { tile, key ->
             loadedTile(key, tile, otherOwner)
         }.first()

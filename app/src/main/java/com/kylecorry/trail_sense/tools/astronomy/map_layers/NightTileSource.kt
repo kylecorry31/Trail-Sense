@@ -37,23 +37,27 @@ class NightTileSource : TileSource {
         val time = Instant.ofEpochMilli(params.getLong(MapLayerParams.PARAM_TIME))
             .toZonedDateTime()
         val bounds = tile.getBounds()
-        val isNight = arrayOf(
-            bounds.northWest,
-            bounds.southWest,
-            bounds.center,
-            bounds.northEast,
-            bounds.southEast
-        ).any {
-            astronomy.getSunPosition(it, time).altitude < 1
+        val centerAltitude = astronomy.getSunPosition(bounds.center, time).altitude
+        // WHY: Solar altitude changes by at most the angular distance travelled. Two tile widths cover the padded sample grid, with an extra degree for refraction.
+        val margin = 2 * bounds.widthDegrees() + 1
+        if (centerAltitude + margin < AstronomyService.SUN_MIN_ALTITUDE_ASTRONOMICAL) {
+            return Bitmap.createBitmap(tile.size.width, tile.size.height, Bitmap.Config.ARGB_8888).apply {
+                eraseColor(colorMap.getColor(1f))
+            }
         }
-
-        if (!isNight) {
+        if (centerAltitude - margin >= 1) {
             return null
+        }
+        if (centerAltitude >= 1) {
+            val corners = arrayOf(bounds.northWest, bounds.southWest, bounds.northEast, bounds.southEast)
+            if (corners.none { astronomy.getSunPosition(it, time).altitude < 1 }) {
+                return null
+            }
         }
 
         val resolution = TileImageUtils.getRequiredResolution(tile, 128)
         return TileImageUtils.getSampledImage(
-            tile.getBounds(),
+            bounds,
             resolution,
             tile.size,
             Bitmap.Config.ARGB_8888,
@@ -63,8 +67,7 @@ class NightTileSource : TileSource {
                 ParallelCoordinateGridValueProvider { lat, lon ->
                     astronomy.getSunPosition(Coordinate(lat, lon), time).altitude
                 })
-        ) { x, y, getValue ->
-            val value = getValue(x, y)
+        ) { value ->
             if (smooth) {
                 val pct =
                     Interpolation.norm(value, 0f, AstronomyService.SUN_MIN_ALTITUDE_ASTRONOMICAL, true)
@@ -76,7 +79,7 @@ class NightTileSource : TileSource {
                     5f,
                     true
                 )).toInt()
-                return@getSampledImage Color.argb(gray, 0, 0, 0)
+                Color.argb(gray, 0, 0, 0)
             }
         }.applyOperationsOrNull(
             Conditional(

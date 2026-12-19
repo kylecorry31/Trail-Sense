@@ -26,15 +26,23 @@ class LazyPriorityQueue<T : Any>(initialCapacity: Int, comparator: Comparator<T>
         prioritiesChanged = true
     }
 
-    fun dequeue(count: Int = 1): List<T> = priorityQueueLock.withLock {
-        val stagedItems = (0 until stagedCount.get()).mapNotNull {
-            val item = stagingQueue.poll()
-            if (item != null) {
-                stagedCount.decrementAndGet()
-            }
-            item
-        }
+    fun dequeueOne(): T? = priorityQueueLock.withLock {
+        prepareQueue()
+        poll()
+    }
 
+    fun dequeue(count: Int = 1): List<T> = priorityQueueLock.withLock {
+        prepareQueue()
+        (0 until count).mapNotNull { poll() }
+    }
+
+    private fun poll(): T? {
+        val item = priorityQueue.poll() ?: return null
+        count.decrementAndGet()
+        return item
+    }
+
+    private fun prepareQueue() {
         if (prioritiesChanged) {
             // WHY: Clear the flag first so changes made during the rebuild are picked up on the next dequeue
             prioritiesChanged = false
@@ -43,14 +51,10 @@ class LazyPriorityQueue<T : Any>(initialCapacity: Int, comparator: Comparator<T>
             priorityQueue.addAll(originalItems)
         }
 
-        priorityQueue.addAll(stagedItems)
-
-        return (0 until count).mapNotNull {
-            val item = priorityQueue.poll()
-            if (item != null) {
-                this.count.decrementAndGet()
-            }
-            item
+        repeat(stagedCount.get()) {
+            val item = stagingQueue.poll() ?: return
+            stagedCount.decrementAndGet()
+            priorityQueue.add(item)
         }
     }
 

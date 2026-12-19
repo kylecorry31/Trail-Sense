@@ -16,6 +16,7 @@ import kotlinx.coroutines.CancellationException
 abstract class FeatureRenderer : IGeoJsonFeatureRenderer {
 
     protected var isInvalid = true
+    @Volatile
     private var features: List<GeoJsonFeature> = emptyList()
     private var updateListener: (() -> Unit)? = null
 
@@ -65,7 +66,9 @@ abstract class FeatureRenderer : IGeoJsonFeatureRenderer {
 
     override fun onViewChanged(state: MapViewState) {
         viewState = state
-        requestUpdate(state)
+        if (features.isNotEmpty()) {
+            requestUpdate(state)
+        }
     }
 
     private fun requestUpdate(state: MapViewState) {

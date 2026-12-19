@@ -6,6 +6,9 @@ import android.os.Bundle
 import com.kylecorry.trail_sense.shared.map_layers.tiles.Tile
 
 interface TileSource {
+    val compactOpaqueTiles: Boolean
+        get() = false
+
     suspend fun loadTile(
         context: Context,
         tile: Tile,

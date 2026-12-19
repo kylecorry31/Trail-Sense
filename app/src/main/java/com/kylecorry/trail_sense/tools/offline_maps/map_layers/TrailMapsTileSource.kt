@@ -22,6 +22,8 @@ import kotlinx.coroutines.withContext
 
 class TrailMapsTileSource : TileSource {
 
+    override val compactOpaqueTiles = true
+
     @Volatile
     private var rendererHolder: MapsforgeRendererHolder? = null
     private val rendererMutex = Mutex()

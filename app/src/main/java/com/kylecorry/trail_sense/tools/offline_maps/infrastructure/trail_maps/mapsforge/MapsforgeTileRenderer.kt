@@ -3,8 +3,6 @@ package com.kylecorry.trail_sense.tools.offline_maps.infrastructure.trail_maps.m
 import android.app.Application
 import android.content.Context
 import android.graphics.Bitmap
-import com.kylecorry.andromeda.bitmaps.operations.Convert
-import com.kylecorry.andromeda.bitmaps.operations.applyOperationsOrNull
 import com.kylecorry.andromeda.core.system.Resources
 import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.FormatService
@@ -19,7 +17,6 @@ import org.mapsforge.core.model.Tile
 import org.mapsforge.core.util.Parameters
 import org.mapsforge.map.android.graphics.AndroidGraphicFactory
 import org.mapsforge.map.datastore.MapDataStore
-import org.mapsforge.map.layer.cache.TileCache
 import org.mapsforge.map.layer.renderer.DatabaseRenderer
 import org.mapsforge.map.layer.renderer.RendererJob
 import org.mapsforge.map.model.DisplayModel
@@ -65,11 +62,9 @@ class MapsforgeTileRenderer(
             false
         )
 
-        val bitmap = holder.renderer.executeJob(job)?.let { AndroidGraphicFactory.getBitmap(it) } ?: return null
-        return if (hasTransparentAreas) {
-            bitmap
-        } else {
-            bitmap.applyOperationsOrNull(Convert(Bitmap.Config.RGB_565))
+        val bitmap = holder.renderer.executeJob(job) ?: return null
+        return AndroidGraphicFactory.getBitmap(bitmap).apply {
+            setHasAlpha(hasTransparentAreas)
         }
     }
 
@@ -114,7 +109,6 @@ class MapsforgeTileRenderer(
             displayModel
         )
         newRenderThemeFuture.run()
-        val newTileCache = MapsforgeMockTileCache(100)
         val modifiers = listOf(
             JoinedWayLabelMapReadResultModifier(AndroidGraphicFactory.INSTANCE, displayModel, getTextScale(context)),
             PeakElevationMapReadResultModifier(prefs.baseDistanceUnits, formatter),
@@ -132,7 +126,8 @@ class MapsforgeTileRenderer(
         val newRenderer = DatabaseRenderer(
             newMapDataStore,
             AndroidGraphicFactory.INSTANCE,
-            newTileCache,
+            // WHY: Mapsforge only consults its tile cache for label placement without a MapDataStoreLabelStore.
+            null,
             ModifiedMapDataStoreLabelStore(
                 newMapDataStore,
                 newRenderThemeFuture,
@@ -150,7 +145,6 @@ class MapsforgeTileRenderer(
         return MapsforgeRendererHolder(
             newRenderer,
             newMapDataStore,
-            newTileCache,
             newRenderThemeFuture
         )
     }
@@ -178,12 +172,10 @@ class MapsforgeTileRenderer(
     private class MapsforgeRendererHolder(
         val renderer: DatabaseRenderer,
         val dataStore: MapDataStore,
-        private val tileCache: TileCache,
         val renderThemeFuture: RenderThemeFuture,
     ) {
         fun destroy() {
             renderer.interruptAndDestroy()
-            tileCache.destroy()
             renderThemeFuture.decrementRefCount()
             dataStore.close()
         }
