@@ -58,7 +58,7 @@ class ForecastCardView(context: Context, attrs: AttributeSet?) : MaterialCardVie
     }
 
     /**
-     * @param history the span of pressure readings the forecast used, or null when it only used logged clouds
+     * @param history the available pressure history, or null when fewer than two readings are available
      * @param lastReading the time of the last pressure reading, or null when there are none
      */
     fun show(forecast: WeatherForecast, history: Duration?, lastReading: Instant?, maxReadingAge: Duration) {
@@ -68,7 +68,7 @@ class ForecastCardView(context: Context, attrs: AttributeSet?) : MaterialCardVie
         showAlerts(forecast.issuedAt, forecast.alerts)
         timeline.isVisible = forecast.periods.isNotEmpty()
         timeline.show(forecast)
-        showFooter(history, lastReading)
+        showFooter(forecast.pressureHistoryUsed, lastReading)
     }
 
     private fun showHeadline(

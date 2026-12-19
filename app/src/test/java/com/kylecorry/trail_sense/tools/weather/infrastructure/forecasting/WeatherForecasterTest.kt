@@ -187,6 +187,7 @@ internal class WeatherForecasterTest {
         val weather = forecaster().forecast(observations, emptyList(), temperateLocation)
 
         assertEquals(observations.last().time, weather.issuedAt)
+        assertEquals(Duration.ofHours(12), weather.pressureHistoryUsed)
         val hours = weather.periods.map {
             Duration.between(weather.issuedAt, it.validFrom).toHours() to
                     Duration.between(weather.issuedAt, it.validTo).toHours()
@@ -417,6 +418,21 @@ internal class WeatherForecasterTest {
         val weather = forecaster().forecast(observations, emptyList(), temperateLocation)
 
         assertTrue(WeatherCondition.Rain in weather.hourly, weather.hourly.toString())
+    }
+
+    @Test
+    fun cloudOnlyForecastDoesNotCreditShortOrStalePressureHistory() = runBlocking {
+        val cloud = Reading<CloudGenus?>(CloudGenus.Nimbostratus, now.minus(Duration.ofMinutes(30)))
+        val histories = listOf(
+            fallingPressure(Duration.ofHours(1), 1010f, 990f, temperateLocation),
+            fallingPressure(Duration.ofHours(12), 1010f, 995f, temperateLocation, Duration.ofHours(4))
+        )
+        for (history in histories) {
+            val weather = forecaster().forecast(history, listOf(cloud), temperateLocation)
+
+            assertTrue(weather.periods.isNotEmpty())
+            assertNull(weather.pressureHistoryUsed)
+        }
     }
 
     @Test

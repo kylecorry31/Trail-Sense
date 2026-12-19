@@ -61,7 +61,8 @@ internal class WeatherForecaster(
             current,
             temperatureRange,
             prediction?.periods.orEmpty(),
-            alertGenerator.getAlerts(now, issuedAt, temperatureRange, prediction?.stormAlertProbability)
+            alertGenerator.getAlerts(now, issuedAt, temperatureRange, prediction?.stormAlertProbability),
+            prediction?.pressureHistoryUsed
         )
     }
 

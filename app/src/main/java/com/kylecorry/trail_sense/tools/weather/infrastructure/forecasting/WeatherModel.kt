@@ -42,13 +42,14 @@ internal class WeatherModel(
             return null
         }
         val time = if (pressureFeatures != null) pressures.last().time else now
-        val features = getClimateFeatures(time) + getSkyFeatures(sky) + (pressureFeatures ?: NO_PRESSURE_FEATURES)
+        val features = getClimateFeatures(time) + getSkyFeatures(sky) + (pressureFeatures?.values ?: NO_PRESSURE_FEATURES)
         val chances = loadNetworksAndPredict(FEATURES.map { features.getValue(it) }, sky.isLogged)
         val stormAlert = chances.getValue("storm_alert")
         return WeatherModelPrediction(
             time,
             WINDOWS.map { getPeriod(chances, it, time) },
-            stormAlert.chance.takeIf { isPredicted(stormAlert, stormSensitivity) }
+            stormAlert.chance.takeIf { isPredicted(stormAlert, stormSensitivity) },
+            pressureFeatures?.duration
         )
     }
 
@@ -94,19 +95,23 @@ internal class WeatherModel(
         return chance.chance >= threshold
     }
 
-    private fun getPressureFeatures(pressures: List<Reading<Pressure>>): Map<String, Float>? {
+    private data class PressureFeatures(val duration: Duration, val values: Map<String, Float>)
+
+    private fun getPressureFeatures(pressures: List<Reading<Pressure>>): PressureFeatures? {
         val current = pressures.lastOrNull() ?: return null
         val recent = pressures.filter { Duration.between(it.time, current.time) <= HISTORY_WINDOW }
-        val historyHours = Duration.between(recent.first().time, current.time).toMillis() / MILLIS_PER_HOUR
+        val duration = Duration.between(recent.first().time, current.time)
+        val historyHours = duration.toMillis() / MILLIS_PER_HOUR
         if (historyHours < MINIMUM_HISTORY_HOURS) {
             return null
         }
-        return mapOf(
+        val values = mapOf(
             "pressure_from_standard" to current.value.hpa().value - STANDARD_PRESSURE_HPA,
             "has_pressure" to 1f,
             "pressure_history_hours" to historyHours
         ) +
                 DIFFERENCE_HOURS.associate { "pressure_difference_${it}h" to getPressureDifference(recent, it) }
+        return PressureFeatures(duration, values)
     }
 
     private fun getClimateFeatures(now: Instant): Map<String, Float> {

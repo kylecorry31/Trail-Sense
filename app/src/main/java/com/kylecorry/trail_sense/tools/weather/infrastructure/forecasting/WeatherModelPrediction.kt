@@ -1,6 +1,7 @@
 package com.kylecorry.trail_sense.tools.weather.infrastructure.forecasting
 
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.ForecastPeriod
+import java.time.Duration
 import java.time.Instant
 
 /**
@@ -11,5 +12,6 @@ import java.time.Instant
 internal data class WeatherModelPrediction(
     val issuedAt: Instant,
     val periods: List<ForecastPeriod>,
-    val stormAlertProbability: Float?
+    val stormAlertProbability: Float?,
+    val pressureHistoryUsed: Duration?
 )

@@ -2,6 +2,7 @@ package com.kylecorry.trail_sense.tools.weather.domain.forecasting
 
 import com.kylecorry.sol.math.Range
 import com.kylecorry.sol.units.Temperature
+import java.time.Duration
 import java.time.Instant
 
 /**
@@ -14,5 +15,6 @@ data class WeatherForecast(
     val current: CurrentConditions,
     val dailyTemperatureRange: Range<Temperature>?,
     val periods: List<ForecastPeriod>,
-    val alerts: List<WeatherAlert>
+    val alerts: List<WeatherAlert>,
+    val pressureHistoryUsed: Duration? = null
 )
