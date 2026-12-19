@@ -33,11 +33,17 @@ class BeaconSharesheet(private val context: Context) : IBeaconSender {
         val coordinateString =
             formatService.formatLocation(coordinate, BuiltInCoordinateFormat.DecimalDegrees)
         val coordinateUser = formatService.formatLocation(coordinate)
-        return "${name}\n\n${coordinateString}\n\n${formatService.formatCoordinateType(prefs.coordinateFormat)}: ${coordinateUser}\n\n${
-            context.getString(
-                R.string.maps
-            )
-        }: $mapUrl"
+        val coordinateType = formatService.formatCoordinateType(prefs.coordinateFormat)
+        val mapsLabel = context.getString(R.string.maps)
+        return """
+            $name
+
+            $coordinateString
+
+            $coordinateType: $coordinateUser
+
+            $mapsLabel: $mapUrl
+        """.trimIndent()
     }
 
 }

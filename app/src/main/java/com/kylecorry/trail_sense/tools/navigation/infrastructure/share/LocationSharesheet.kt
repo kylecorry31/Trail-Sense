@@ -42,11 +42,15 @@ class LocationSharesheet(private val context: Context) : ILocationSender {
         }
 
         val coordinateUser = formatService.formatLocation(coordinate, format)
-        return "${location}\n\n${formatService.formatCoordinateType(format)}: ${coordinateUser}\n\n${
-            context.getString(
-                R.string.maps
-            )
-        }: $mapUrl"
+        val coordinateType = formatService.formatCoordinateType(format)
+        val mapsLabel = context.getString(R.string.maps)
+        return """
+            $location
+
+            $coordinateType: $coordinateUser
+
+            $mapsLabel: $mapUrl
+        """.trimIndent()
     }
 
 }

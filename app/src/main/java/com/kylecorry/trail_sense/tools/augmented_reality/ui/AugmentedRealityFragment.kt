@@ -417,10 +417,11 @@ class AugmentedRealityFragment : BoundFragment<FragmentToolAugmentedRealityBindi
 
     private fun onStarFocused(star: Star): Boolean {
         val constellations = astronomyService.getConstellationsForStar(star)
+        val separator = "\n".repeat(3)
         val constellationString =
-            constellations.joinToString("\n\n\n") { "${getString(R.string.constellation)}\n${it.name}" }
+            constellations.joinToString(separator) { "${getString(R.string.constellation)}\n${it.name}" }
         binding.arView.focusText =
-            "${getString(R.string.star)}\n${star.name}\n\n\n$constellationString".trim()
+            "${getString(R.string.star)}\n${star.name}$separator$constellationString".trim()
         return true
     }
 

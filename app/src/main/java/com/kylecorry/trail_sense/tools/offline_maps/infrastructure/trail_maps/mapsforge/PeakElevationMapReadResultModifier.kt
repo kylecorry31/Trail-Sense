@@ -60,6 +60,6 @@ class PeakElevationMapReadResultModifier(
         private const val NATURAL = "natural"
         private const val PEAK = "peak"
         private val PROCESSED_TAG = Tag("trail_sense_peak_elevation", "yes")
-        private val elevationRegex = Regex("[-+]?\\d+(?:\\.\\d+)?")
+        private val elevationRegex = Regex("""[-+]?\d+(?:\.\d+)?""")
     }
 }

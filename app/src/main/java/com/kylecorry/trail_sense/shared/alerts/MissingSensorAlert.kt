@@ -40,7 +40,17 @@ class MissingSensorAlert(private val context: Context) : IValueAlerter<String> {
             val part3Title = context.getString(R.string.why_missing_sensor)
             val part3 = context.getString(R.string.missing_sensor_explanation)
 
-            val markdown = "$part1\n\n## $part2Title\n\n$part2\n\n## $part3Title\n\n$part3"
+            val markdown = """
+                $part1
+
+                ## $part2Title
+
+                $part2
+
+                ## $part3Title
+
+                $part3
+            """.trimIndent()
 
             return DependencyRegistry.get<MarkdownService>().toMarkdown(markdown)
         }

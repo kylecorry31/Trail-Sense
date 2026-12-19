@@ -130,7 +130,11 @@ class Logger(context: Context) {
     }
 
     private fun formatLog(type: String, tag: String?, message: String, throwable: Throwable?): String {
-        return "${Instant.now()} $tag\t\t[$type] $message\n${throwable?.stackTraceToString() ?: ""}".trim()
+        val stackTrace = throwable?.stackTraceToString() ?: ""
+        return """
+            ${Instant.now()} $tag		[$type] $message
+            $stackTrace
+        """.trimIndent().trim()
     }
 
     companion object {

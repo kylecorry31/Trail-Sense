@@ -880,12 +880,14 @@ class PathOverviewFragment : BoundFragment<FragmentPathOverviewBinding>() {
                 val quantile90 = Statistics.quantile(readings, 0.9f).roundPlaces(2)
                 onMain {
                     @Suppress("SetTextI18n")
-                    binding.pathsTiming.text = "Mean: $mean\n" +
-                            "Stdev: $stdev\n" +
-                            "Max: $max\n" +
-                            "Median: $median\n" +
-                            "75th: $quantile75\n" +
-                            "90th: $quantile90"
+                    binding.pathsTiming.text = """
+                        Mean: $mean
+                        Stdev: $stdev
+                        Max: $max
+                        Median: $median
+                        75th: $quantile75
+                        90th: $quantile90
+                    """.trimIndent()
                 }
             }
         }

@@ -27,7 +27,7 @@ class SimpleWordTokenizer(preservedWords: Set<String> = emptySet()) : Tokenizer 
     }
 
     companion object {
-        private val separatorRegex = Regex("[^\\p{L}\\p{M}\\p{N}'’]+")
+        private val separatorRegex = Regex("""[^\p{L}\p{M}\p{N}'’]+""")
         private const val PRESERVED_TOKEN_PREFIX = "PRESERVED00000"
 
         private fun split(text: String): List<String> {
