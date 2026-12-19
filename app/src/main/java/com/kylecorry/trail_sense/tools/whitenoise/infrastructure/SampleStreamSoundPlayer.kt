@@ -17,6 +17,9 @@ private const val SAMPLE_RATE = 44100
  * output, and a large buffer also lets the CPU wake less often */
 private const val BUFFER_FRAMES = SAMPLE_RATE
 
+// WHY: AudioTrack already buffers a full second, so the writer only needs space for the next half second
+private const val WRITE_FRAMES = SAMPLE_RATE / 2
+
 /**
  * @param onFailure called on the main thread if playback ends without being turned off
  */
@@ -59,7 +62,8 @@ class SampleStreamSoundPlayer(
         isStopped = false
         scope.launch {
             tryOrLog {
-                val buffer = ShortArray(track.bufferSizeInFrames * stream.channelCount)
+                val frames = minOf(track.bufferSizeInFrames, WRITE_FRAMES)
+                val buffer = ShortArray(frames * stream.channelCount)
                 while (track.playState == AudioTrack.PLAYSTATE_PLAYING) {
                     for (i in buffer.indices) {
                         val sample = stream.next(SAMPLE_RATE).coerceIn(-1f, 1f)

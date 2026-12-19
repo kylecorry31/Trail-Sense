@@ -1,6 +1,8 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 
@@ -20,6 +22,25 @@ internal class SpectralSampleStreamTest {
         val expectedCrossings = 2.0 * bin * SAMPLE_RATE / size * 2
         assertEquals(expectedCrossings, zeroCrossings(left).toDouble(), expectedCrossings * 0.05 + 10)
         assertEquals(expectedCrossings, zeroCrossings(right).toDouble(), expectedCrossings * 0.05 + 10)
+    }
+
+    @Test
+    fun anEmptyBlockPlaysThePreviousTailOnce() {
+        val stream = object : SpectralSampleStream(1, 64) {
+            private var block = 0
+
+            override fun fillSpectrum(sampleRate: Int) {
+                if (block++ % 3 == 0) addFrequency(5, 1f)
+            }
+        }
+
+        repeat(2) {
+            val attack = FloatArray(64) { stream.next(SAMPLE_RATE) }
+            val tail = FloatArray(64) { stream.next(SAMPLE_RATE) }
+            assertTrue(attack.any { it != 0f })
+            assertTrue(tail.any { it != 0f })
+            repeat(64) { assertEquals(0f, stream.next(SAMPLE_RATE)) }
+        }
     }
 
     private fun zeroCrossings(samples: FloatArray): Int {

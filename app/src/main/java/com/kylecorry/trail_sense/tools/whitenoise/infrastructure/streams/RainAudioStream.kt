@@ -1,373 +1,155 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
+import com.kylecorry.sol.math.random.nextExponential
+import com.kylecorry.sol.math.random.nextRadiusInRing
+import com.kylecorry.sol.science.acoustics.Acoustics
+import com.kylecorry.sol.science.meteorology.Meteorology
+import kotlin.math.PI
+import kotlin.math.exp
+import kotlin.math.sqrt
 import kotlin.random.Random
 
 /**
- * Steady rain
+ * Steady rain landing all around, from the drops close by which are heard one at a time to the countless
+ * drops further away which blur into a hiss
  */
-class RainAudioStream(seed: Int = 0) : BandTextureStream(TEXTURE, seed) {
-    private val clicks = Clicks(
-        WhiteNoiseSource(seed + 2),
-        Random(seed),
-        CLICKS_PER_SECOND,
-        CLICK_LEVEL,
-        CLICK_SPREAD_DECIBELS,
-        CLICK_SECONDS
-    )
-    private val clickTone = BandPass(CLICK_LOWEST_HERTZ, CLICK_HIGHEST_HERTZ)
+class RainAudioStream(seed: Int = 0) : SampleStream {
+    private val random = Random(seed)
+    private val nearNoise = WhiteNoiseSource(seed + 1)
+    private val farNoise = WhiteNoiseSource(seed + 2)
+    private val rainfall = Wander(WhiteNoiseSource(seed + 3), RAINFALL_HERTZ)
+    private val clock = ControlClock()
+    private val dropSizes = DropSizes()
+    private val nearImpacts = typicalImpacts()
+    private val farImpacts = typicalImpacts()
+    private val farAir = LowPass(FAR_AIR_HERTZ)
+    private val drops = VoicePool(Array(MAX_DROPS) { Drop() })
+    private val dropTimes = RandomEvents(random)
+    private var nearLevel = 0f
+    private var farLevel = 0f
+    private var dropsPerSecond = 0f
 
     override fun next(sampleRate: Int): Float {
-        // WHY: The bands are too smooth to make the sharp tick of a drop landing close by
-        return super.next(sampleRate) + clickTone.next(clicks.next(sampleRate), sampleRate)
+        clock.onStep(sampleRate) { seconds -> updateRainfall(seconds, sampleRate) }
+        if (dropTimes.isDue(dropsPerSecond, sampleRate) && dropsPerSecond > 0f) {
+            startDrop(sampleRate)
+        }
+
+        val near = nearImpacts.next(nearNoise.next() * nearLevel, sampleRate)
+        val far = farAir.next(farImpacts.next(farNoise.next() * farLevel, sampleRate), sampleRate)
+        var sum = near + far
+        drops.forEachActive { sum += it.next(sampleRate) }
+        return sum * VOLUME
     }
 
-    private companion object {
-        const val CLICKS_PER_SECOND = 40f
-        const val CLICK_LEVEL = 0.32f
-        const val CLICK_SPREAD_DECIBELS = 12f
-        const val CLICK_SECONDS = 0.001f
-        const val CLICK_LOWEST_HERTZ = 2000f
-        const val CLICK_HIGHEST_HERTZ = 9000f
+    private fun updateRainfall(seconds: Float, sampleRate: Int) {
+        val millimetersPerHour = RAINFALL_MILLIMETERS_PER_HOUR * exp(RAINFALL_SPREAD * rainfall.next(seconds))
+        dropSizes.update(millimetersPerHour)
+        // WHY: Uniform noise has a third of the power of its peak, and each sample stands in for many impacts
+        val impactPower = 3f * dropSizes.impactPower / sampleRate
+        nearLevel = sqrt(impactPower * NEAR_LOUDNESS)
+        farLevel = sqrt(impactPower * FAR_LOUDNESS)
+        dropsPerSecond = dropSizes.largeDropsPerSquareMeter * TICK_AREA
+    }
 
-        // WHY: The numbers below were all fitted to a National Park Service recording of rain
-        val HERTZ = floatArrayOf(
-            152.94f, 214.4f, 285.75f, 368.59f, 464.76f, 576.42f, 706.06f, 856.56f,
-            1031.3f, 1234.1f, 1469.7f, 1743.1f, 2060.5f, 2429.1f, 2857f, 3353.8f,
-            3930.5f, 4600.1f, 5377.5f, 6280f, 7327.8f, 8544.3f, 9956.6f, 11596f
-        )
+    private fun startDrop(sampleRate: Int) {
+        val diameter = (LARGE_DROP_MILLIMETERS + random.nextExponential(1f / dropSizes.falloff))
+            .coerceAtMost(LARGEST_DROP_MILLIMETERS)
+        val meters = random.nextRadiusInRing(NEAREST_METERS, TICK_METERS)
+        drops.startIdle { it.start(diameter, meters, sampleRate) }
+    }
 
-        val DAMPING = floatArrayOf(
-            0.40417f, 0.33472f, 0.29157f, 0.26243f, 0.24163f, 0.22618f, 0.21438f, 0.20516f,
-            0.19783f, 0.19193f, 0.18712f, 0.18316f, 0.17989f, 0.17716f, 0.17488f, 0.17296f,
-            0.17133f, 0.16996f, 0.1688f, 0.16781f, 0.16696f, 0.16624f, 0.16563f, 0.1651f
-        )
+    /**
+     * One drop landing close enough to be heard alone
+     */
+    private class Drop : Voice() {
+        private val impact = BandPass()
+        private var strike = 0f
+        private var framesLeft = 0
 
-        val LOUDNESS = arrayOf(
-            floatArrayOf(
-                0.00086292f, 0.00087647f, 0.0034437f, 0.024912f, 0.061983f, 0.093433f, 0.12817f, 0.13105f,
-                0.13147f, 0.13152f, 0.13169f, 0.13218f, 0.13272f
-            ),
-            floatArrayOf(
-                0.079312f, 0.079661f, 0.080652f, 0.083874f, 0.12122f, 0.1451f, 0.16426f, 0.16574f,
-                0.16627f, 0.16661f, 0.1669f, 0.22167f, 0.30861f
-            ),
-            floatArrayOf(
-                0.025582f, 0.0278f, 0.042048f, 0.10063f, 0.15692f, 0.1705f, 0.19916f, 0.21305f,
-                0.21722f, 0.2178f, 0.21853f, 0.21891f, 0.219f
-            ),
-            floatArrayOf(
-                0.072713f, 0.074677f, 0.076713f, 0.083605f, 0.16372f, 0.1879f, 0.27053f, 0.27864f,
-                0.27887f, 0.2802f, 0.28259f, 0.28679f, 0.29109f
-            ),
-            floatArrayOf(
-                0.023812f, 0.023914f, 0.041834f, 0.1151f, 0.19041f, 0.25522f, 0.28252f, 0.28943f,
-                0.2968f, 0.31458f, 0.43266f, 0.49688f, 0.50039f
-            ),
-            floatArrayOf(
-                0.028231f, 0.028819f, 0.046485f, 0.12273f, 0.21721f, 0.27551f, 0.31336f, 0.31531f,
-                0.32348f, 0.38052f, 0.51934f, 0.69954f, 0.88401f
-            ),
-            floatArrayOf(
-                0.089594f, 0.092842f, 0.0976f, 0.10308f, 0.16992f, 0.27918f, 0.32651f, 0.32835f,
-                0.33587f, 0.35325f, 0.45222f, 0.66873f, 0.93929f
-            ),
-            floatArrayOf(
-                0.016416f, 0.056566f, 0.11716f, 0.13945f, 0.219f, 0.33732f, 0.33926f, 0.36565f,
-                0.37291f, 0.41478f, 0.63248f, 0.8834f, 1.0657f
-            ),
-            floatArrayOf(
-                0.1755f, 0.17915f, 0.18529f, 0.19551f, 0.24023f, 0.34451f, 0.38554f, 0.38821f,
-                0.38903f, 0.38946f, 1.0376f, 1.5639f, 1.635f
-            ),
-            floatArrayOf(
-                0.091888f, 0.092545f, 0.093251f, 0.094081f, 0.15152f, 0.30507f, 0.40987f, 0.41101f,
-                0.4117f, 0.44869f, 0.45267f, 0.80682f, 1.4934f
-            ),
-            floatArrayOf(
-                0.20536f, 0.20684f, 0.21063f, 0.21698f, 0.24357f, 0.31336f, 0.40148f, 0.40439f,
-                0.40482f, 0.40497f, 0.84775f, 1.1592f, 1.1838f
-            ),
-            floatArrayOf(
-                0.1641f, 0.16622f, 0.17029f, 0.17988f, 0.2002f, 0.35934f, 0.40922f, 0.41249f,
-                0.42015f, 0.46442f, 0.67411f, 1.1018f, 1.6441f
-            ),
-            floatArrayOf(
-                0.1009f, 0.10101f, 0.11861f, 0.16498f, 0.20082f, 0.28388f, 0.35607f, 0.41647f,
-                0.45593f, 0.50777f, 0.79321f, 0.96088f, 0.97851f
-            ),
-            floatArrayOf(
-                0.14105f, 0.14433f, 0.14903f, 0.17886f, 0.27632f, 0.31388f, 0.33302f, 0.35732f,
-                0.39449f, 0.48082f, 0.71793f, 0.94239f, 1.0797f
-            ),
-            floatArrayOf(
-                0.065289f, 0.067707f, 0.079866f, 0.12007f, 0.24365f, 0.29294f, 0.29393f, 0.34534f,
-                0.40469f, 0.48695f, 0.54679f, 0.89954f, 1.4997f
-            ),
-            floatArrayOf(
-                0.0099065f, 0.029961f, 0.075333f, 0.12975f, 0.19678f, 0.24999f, 0.27476f, 0.27844f,
-                0.35774f, 0.41557f, 0.58833f, 0.82096f, 1.0506f
-            ),
-            floatArrayOf(
-                0.0028961f, 0.015853f, 0.05454f, 0.1136f, 0.14962f, 0.20377f, 0.22557f, 0.25094f,
-                0.29555f, 0.36439f, 0.51135f, 0.6339f, 0.69063f
-            ),
-            floatArrayOf(
-                0.096774f, 0.097269f, 0.098237f, 0.10265f, 0.1161f, 0.14567f, 0.20968f, 0.2148f,
-                0.28464f, 0.3009f, 0.41393f, 0.64233f, 0.91688f
-            ),
-            floatArrayOf(
-                0.0012672f, 0.018458f, 0.069071f, 0.091649f, 0.097641f, 0.13276f, 0.158f, 0.17205f,
-                0.20924f, 0.26726f, 0.32021f, 0.46785f, 0.68102f
-            ),
-            floatArrayOf(
-                0.074615f, 0.074765f, 0.075144f, 0.075706f, 0.077042f, 0.091637f, 0.12171f, 0.1384f,
-                0.14631f, 0.19734f, 0.28868f, 0.4416f, 0.61569f
-            ),
-            floatArrayOf(
-                0.0051201f, 0.020227f, 0.04458f, 0.045695f, 0.048426f, 0.059933f, 0.079711f, 0.08991f,
-                0.11666f, 0.12631f, 0.18659f, 0.29277f, 0.4115f
-            ),
-            floatArrayOf(
-                0.0080677f, 0.01846f, 0.03129f, 0.031445f, 0.03217f, 0.037424f, 0.056364f, 0.063141f,
-                0.075857f, 0.095739f, 0.099251f, 0.17788f, 0.32874f
-            ),
-            floatArrayOf(
-                0.0001951f, 0.0044109f, 0.016102f, 0.016213f, 0.016787f, 0.023864f, 0.025384f, 0.031435f,
-                0.040271f, 0.05643f, 0.064145f, 0.068747f, 0.072249f
-            ),
-            floatArrayOf(
-                0.0049182f, 0.0058314f, 0.0066301f, 0.0077098f, 0.010947f, 0.014776f, 0.01638f, 0.016917f,
-                0.019536f, 0.020886f, 0.042336f, 0.085147f, 0.13631f
+        fun start(diameter: Float, meters: Float, sampleRate: Int) {
+            isActive = true
+            impact.tune(Raindrops.impactHertz(diameter), Raindrops.peakForceHertz(diameter))
+            strike = Acoustics.getSphericalSpreading(meters, 1f) * sqrt(Raindrops.impactEnergy(diameter))
+            framesLeft = (sampleRate * 8f * Raindrops.contactSeconds(diameter)).toInt() + 1
+        }
+
+        fun next(sampleRate: Int): Float {
+            val output = impact.next(strike, sampleRate)
+            strike = 0f
+            framesLeft--
+            if (framesLeft <= 0) {
+                isActive = false
+            }
+            return output
+        }
+    }
+
+    /**
+     * The drops falling on each square meter each second, from a Marshall-Palmer spread of sizes
+     */
+    private class DropSizes {
+        var falloff = 0f
+            private set
+        var impactPower = 0f
+            private set
+        var largeDropsPerSquareMeter = 0f
+            private set
+
+        fun update(millimetersPerHour: Float) {
+            falloff = Meteorology.getRaindropSizeFalloff(millimetersPerHour)
+            var power = 0f
+            var largeDrops = 0f
+            for (bin in DIAMETERS.indices) {
+                val density = Meteorology.RAINDROP_SIZE_INTERCEPT * exp(-falloff * DIAMETERS[bin])
+                val flux = density * SPEEDS[bin]
+                power += flux * ENERGIES[bin]
+                if (DIAMETERS[bin] >= LARGE_DROP_MILLIMETERS) {
+                    largeDrops += flux
+                }
+            }
+            impactPower = power * BIN_MILLIMETERS
+            largeDropsPerSquareMeter = largeDrops * BIN_MILLIMETERS
+        }
+
+        private companion object {
+            const val BINS = 24
+            const val SMALLEST_MILLIMETERS = 0.3f
+            const val BIN_MILLIMETERS = (LARGEST_DROP_MILLIMETERS - SMALLEST_MILLIMETERS) / BINS
+            val DIAMETERS = FloatArray(BINS) {
+                SMALLEST_MILLIMETERS + (LARGEST_DROP_MILLIMETERS - SMALLEST_MILLIMETERS) * (it + 0.5f) / BINS
+            }
+            val SPEEDS = FloatArray(BINS) { Meteorology.getRaindropTerminalVelocity(DIAMETERS[it]) }
+            val ENERGIES = FloatArray(BINS) { Raindrops.impactEnergy(DIAMETERS[it]) }
+        }
+    }
+
+    companion object {
+        private const val VOLUME = 0.0566f
+        private const val MAX_DROPS = 8
+        private const val RAINFALL_MILLIMETERS_PER_HOUR = 4f
+        private const val RAINFALL_SPREAD = 0.3f
+        private const val RAINFALL_HERTZ = 0.03f
+        private const val TYPICAL_DIAMETER_MILLIMETERS = 2.5f
+        private const val LARGE_DROP_MILLIMETERS = 3f
+        private const val LARGEST_DROP_MILLIMETERS = 6f
+        private const val NEAREST_METERS = 0.5f
+        private const val TICK_METERS = 1.5f
+        private const val NEAR_SHELL_METERS = 8f
+        private const val FARTHEST_METERS = 128f
+
+        private val TICK_AREA = PI.toFloat() * (TICK_METERS * TICK_METERS - NEAREST_METERS * NEAREST_METERS)
+        private val NEAR_LOUDNESS = Acoustics.getRingSourceLoudness(NEAREST_METERS, NEAR_SHELL_METERS)
+        private val FAR_LOUDNESS = Acoustics.getRingSourceLoudness(NEAR_SHELL_METERS, FARTHEST_METERS)
+
+        // WHY: Drops further than 8 m are heard through about 30 m of air on average, which softens their highest frequencies
+        private val FAR_AIR_HERTZ = Acoustics.getHalfPowerFrequency(meters = 30f, celsius = 15f, humidityPercent = 90f)
+
+        private fun typicalImpacts(): BandPass {
+            return BandPass(
+                Raindrops.impactHertz(TYPICAL_DIAMETER_MILLIMETERS),
+                Raindrops.peakForceHertz(TYPICAL_DIAMETER_MILLIMETERS)
             )
-        )
-
-        val SHARED_WEIGHTS = arrayOf(
-            floatArrayOf(
-                1.0066f, -0.18917f, 0.18778f, -0.1157f, 0.089637f, -0.12391f, 0.098091f, -0.064698f
-            ),
-            floatArrayOf(
-                1.1217f, -0.42762f, 0.26811f, -0.19138f, 0.12734f, -0.11424f, 0.080108f, -0.022888f
-            ),
-            floatArrayOf(
-                0.77368f, -0.1617f, 0.18539f, -0.098808f, 0.11912f, -0.065374f, 0.062296f, -0.037439f
-            ),
-            floatArrayOf(
-                0.97363f, -0.34981f, 0.20844f, -0.17905f, 0.15863f, -0.10396f, 0.085431f, -0.031766f
-            ),
-            floatArrayOf(
-                1.0145f, -0.33156f, 0.23648f, -0.15423f, 0.14582f, -0.10799f, 0.069336f, -0.039472f
-            ),
-            floatArrayOf(
-                0.95528f, -0.17241f, 0.20816f, -0.14684f, 0.13779f, -0.10745f, 0.054224f, -0.042942f
-            ),
-            floatArrayOf(
-                0.94761f, -0.18512f, 0.1773f, -0.12438f, 0.12007f, -0.092115f, 0.050512f, -0.012634f
-            ),
-            floatArrayOf(
-                0.93082f, -0.2037f, 0.1706f, -0.10848f, 0.12595f, -0.095679f, 0.053148f, -0.0098801f
-            ),
-            floatArrayOf(
-                0.75241f, -0.14685f, 0.17008f, -0.074661f, 0.10302f, -0.073541f, 0.049177f, -0.01575f
-            ),
-            floatArrayOf(
-                0.85016f, -0.24483f, 0.1537f, -0.076742f, 0.077472f, -0.063322f, 0.059626f, -0.00077318f
-            )
-        )
-
-        val SHARED_SCALES = floatArrayOf(
-            0.40736f, 0.48275f, 0.66229f, 0.61114f, 0.522f, 0.4392f, 0.47632f, 0.51757f,
-            0.68061f, 0.66633f
-        )
-
-        val SHARED_MIX = arrayOf(
-            floatArrayOf(
-                0.45877f, -0.21935f, 0.30097f, 0.028484f, -0.08346f, 0.3307f, 0.51508f, 0.23537f,
-                -0.014448f, 0.0031069f
-            ),
-            floatArrayOf(
-                0.11395f, -0.081483f, -0.37029f, 0.20877f, 0.18132f, 0.52979f, 0.3415f, 0.24915f,
-                -0.03867f, 0.022709f
-            ),
-            floatArrayOf(
-                -0.58089f, 0.3621f, -0.088816f, 0.01968f, -0.27367f, 0.24021f, 0.42108f, 0.31281f,
-                -0.070379f, 0.12992f
-            ),
-            floatArrayOf(
-                0.24051f, 0.30585f, 0.029161f, -0.36377f, -0.42955f, -0.36293f, 0.23339f, 0.30628f,
-                -0.15031f, 0.13758f
-            ),
-            floatArrayOf(
-                0.0227f, -0.17534f, 0.16948f, -0.074761f, 0.10984f, -0.38797f, 0.15144f, 0.46274f,
-                -0.23645f, 0.15745f
-            ),
-            floatArrayOf(
-                -0.19054f, -0.27034f, 0.079296f, 0.117f, 0.36895f, -0.24528f, 0.050097f, 0.46826f,
-                -0.2772f, 0.16925f
-            ),
-            floatArrayOf(
-                0.010626f, 0.13303f, -0.38342f, 0.02266f, 0.29717f, -0.16572f, -0.094682f, 0.29599f,
-                -0.3413f, 0.18996f
-            ),
-            floatArrayOf(
-                0.24919f, 0.31749f, -0.040432f, 0.20192f, 0.0019932f, 0.12539f, -0.32933f, 0.070984f,
-                -0.42878f, 0.24202f
-            ),
-            floatArrayOf(
-                0.11676f, 0.18543f, 0.12303f, 0.29765f, -0.14674f, 0.14578f, -0.33315f, 0.1883f,
-                -0.44319f, 0.276f
-            ),
-            floatArrayOf(
-                -0.12532f, -0.23448f, 0.21003f, 0.058022f, -0.30415f, 0.21193f, -0.26022f, 0.056601f,
-                -0.42135f, 0.31342f
-            ),
-            floatArrayOf(
-                -0.15212f, -0.3794f, -0.016226f, -0.2888f, -0.15878f, 0.20017f, -0.18139f, -0.059855f,
-                -0.39221f, 0.33914f
-            ),
-            floatArrayOf(
-                0.017087f, -0.063149f, -0.20943f, -0.46293f, 0.0087236f, 0.16416f, 0.066772f, -0.21539f,
-                -0.34346f, 0.39156f
-            ),
-            floatArrayOf(
-                0.074974f, 0.06305f, -0.051143f, -0.33244f, 0.23474f, 0.028267f, 0.16263f, -0.26626f,
-                -0.2923f, 0.41522f
-            ),
-            floatArrayOf(
-                -0.055383f, 0.18142f, 0.12176f, 0.0058813f, 0.33811f, -0.0095455f, 0.19985f, -0.30034f,
-                -0.20174f, 0.43091f
-            ),
-            floatArrayOf(
-                0.00039197f, 0.15923f, 0.24588f, 0.14853f, 0.12154f, -0.017815f, 0.22105f, -0.33658f,
-                -0.12769f, 0.48054f
-            ),
-            floatArrayOf(
-                0.0064744f, 0.097115f, 0.2057f, 0.23656f, -0.010992f, -0.11614f, 0.1697f, -0.21953f,
-                -0.088016f, 0.51545f
-            ),
-            floatArrayOf(
-                -0.1363f, -0.19331f, 0.032432f, 0.23579f, -0.12521f, -0.1612f, 0.20655f, -0.16228f,
-                0.03192f, 0.5255f
-            ),
-            floatArrayOf(
-                -0.035369f, -0.22071f, -0.23311f, 0.22501f, -0.22025f, -0.2067f, 0.086911f, -0.13134f,
-                0.10151f, 0.53129f
-            ),
-            floatArrayOf(
-                0.13682f, -0.050103f, -0.29834f, 0.13711f, -0.19334f, -0.15391f, 0.031213f, -0.049655f,
-                0.17257f, 0.56054f
-            ),
-            floatArrayOf(
-                0.21025f, -0.028198f, -0.25633f, 0.017781f, -0.049856f, -0.046794f, -0.052124f, 0.066746f,
-                0.245f, 0.55972f
-            ),
-            floatArrayOf(
-                0.0095453f, -0.023819f, -0.0856f, -0.032534f, 0.0063045f, 0.040666f, -0.11265f, 0.11125f,
-                0.32499f, 0.56434f
-            ),
-            floatArrayOf(
-                -0.08675f, 0.04265f, 0.11783f, -0.10753f, 0.031671f, 0.14008f, -0.13746f, 0.17612f,
-                0.38434f, 0.56609f
-            ),
-            floatArrayOf(
-                -0.02311f, 0.064172f, 0.18195f, -0.16206f, 0.11292f, 0.15488f, -0.17966f, 0.20894f,
-                0.4141f, 0.53457f
-            ),
-            floatArrayOf(
-                -0.0039857f, 0.093625f, 0.18205f, -0.12289f, 0.1623f, 0.1059f, -0.14871f, 0.21147f,
-                0.38427f, 0.50356f
-            )
-        )
-
-        val OWN_WEIGHTS = arrayOf(
-            floatArrayOf(
-                1.2449f, -0.3956f, 0.22792f, -0.15126f
-            ),
-            floatArrayOf(
-                1.0621f, -0.19256f, 0.16636f, -0.1192f
-            ),
-            floatArrayOf(
-                0.79815f, -0.08962f, 0.15942f, -0.025031f
-            ),
-            floatArrayOf(
-                1.087f, -0.27909f, 0.17028f, -0.095591f
-            ),
-            floatArrayOf(
-                1.5527f, -0.69425f, 0.18986f, -0.12169f
-            ),
-            floatArrayOf(
-                1.2757f, -0.39344f, 0.14906f, -0.14564f
-            ),
-            floatArrayOf(
-                1.2191f, -0.3725f, 0.12293f, -0.098569f
-            ),
-            floatArrayOf(
-                1.3476f, -0.62412f, 0.2455f, -0.12428f
-            ),
-            floatArrayOf(
-                1.462f, -0.79964f, 0.24244f, -0.069125f
-            ),
-            floatArrayOf(
-                1.3235f, -0.69253f, 0.22493f, -0.077859f
-            ),
-            floatArrayOf(
-                1.2971f, -0.71506f, 0.24658f, -0.071152f
-            ),
-            floatArrayOf(
-                1.2424f, -0.73391f, 0.28658f, -0.076063f
-            ),
-            floatArrayOf(
-                1.1617f, -0.70367f, 0.29805f, -0.075539f
-            ),
-            floatArrayOf(
-                1.0096f, -0.59552f, 0.27835f, -0.075905f
-            ),
-            floatArrayOf(
-                0.8881f, -0.50035f, 0.24822f, -0.074848f
-            ),
-            floatArrayOf(
-                0.78459f, -0.42675f, 0.2649f, -0.10285f
-            ),
-            floatArrayOf(
-                0.62087f, -0.31305f, 0.20211f, -0.068894f
-            ),
-            floatArrayOf(
-                0.4615f, -0.19319f, 0.14328f, -0.069659f
-            ),
-            floatArrayOf(
-                0.40026f, -0.13169f, 0.1327f, -0.053659f
-            ),
-            floatArrayOf(
-                0.37902f, -0.11217f, 0.11232f, -0.014857f
-            ),
-            floatArrayOf(
-                0.23508f, -0.075144f, 0.07703f, -0.031599f
-            ),
-            floatArrayOf(
-                0.18535f, -0.052556f, 0.071118f, -0.039703f
-            ),
-            floatArrayOf(
-                0.19091f, -0.049962f, 0.073984f, -0.04717f
-            ),
-            floatArrayOf(
-                0.20599f, -0.066048f, 0.068784f, -0.015959f
-            )
-        )
-
-        val OWN_SCALES = floatArrayOf(
-            0.13836f, 0.19792f, 0.17434f, 0.19203f, 0.14816f, 0.19572f, 0.26384f, 0.25407f,
-            0.23851f, 0.29339f, 0.30535f, 0.33927f, 0.40591f, 0.46465f, 0.49883f, 0.56307f,
-            0.59773f, 0.59837f, 0.62852f, 0.66059f, 0.71421f, 0.64085f, 0.59295f, 0.64673f
-        )
-
-        val TEXTURE = BandTexture(
-            HERTZ,
-            DAMPING,
-            LOUDNESS,
-            SHARED_WEIGHTS,
-            SHARED_SCALES,
-            SHARED_MIX,
-            OWN_WEIGHTS,
-            OWN_SCALES
-        )
+        }
     }
 }

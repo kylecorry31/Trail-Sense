@@ -1,24 +1,53 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
 import com.kylecorry.sol.math.interpolation.Interpolation
-import com.kylecorry.sol.math.statistics.Statistics
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.floor
 import kotlin.math.pow
 import kotlin.math.sign
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.math.tanh
-import kotlin.random.Random
 
 /**
  * @param position from 0 (left) to 1 (right)
  */
 class Pan(position: Float) {
-    val left = cos(position * PI.toFloat() / 2f)
-    val right = sin(position * PI.toFloat() / 2f)
+    var left = 0f
+        private set
+    var right = 0f
+        private set
+
+    val leftPower: Float
+        get() = left * left
+
+    val rightPower: Float
+        get() = right * right
+
+    init {
+        moveTo(position)
+    }
+
+    /**
+     * @param position from 0 (left) to 1 (right)
+     */
+    fun moveTo(position: Float) {
+        left = cos(position * PI.toFloat() / 2f)
+        right = sin(position * PI.toFloat() / 2f)
+    }
+
+    /**
+     * Places the sound in the direction of a point in front of the listener
+     *
+     * @param rightMeters how far the point is to the right, or to the left when negative
+     */
+    fun moveToward(rightMeters: Float, aheadMeters: Float) {
+        moveTo(0.5f + atan2(rightMeters, aheadMeters) / PI.toFloat())
+    }
 }
 
 /**
@@ -27,14 +56,6 @@ class Pan(position: Float) {
 fun FloatArray.interpolate(position: Float): Float {
     val below = floor(position).toInt()
     return Interpolation.lerp(position - below, getOrElse(below) { 0f }, getOrElse(below + 1) { 0f })
-}
-
-/**
- * @return a smooth rise and fall, from 1 when the offset is 0 to 0 when it is half of the width or more
- */
-fun cosineBump(offset: Float, width: Float): Float {
-    val position = offset / width
-    return if (position > -0.5f && position < 0.5f) cos(PI.toFloat() * position) else 0f
 }
 
 /**
@@ -51,38 +72,19 @@ fun FloatArray.scaleToPower(power: Float) {
     }
 }
 
+/**
+ * @return the share of the gap to its input which a one pole low pass filter at this cutoff closes each sample
+ */
+fun onePoleStep(hertz: Float, sampleRate: Int): Float {
+    return 1f - exp(-2f * PI.toFloat() * hertz / sampleRate)
+}
+
 fun decibelsToAmplitude(decibels: Float): Float {
     return 10f.pow(decibels / 20f)
 }
 
 fun decibelsToPower(decibels: Float): Float {
     return 10f.pow(decibels / 10f)
-}
-
-/**
- * @return true when something which happens at random, this often, happens during this time
- */
-fun Random.nextEvent(timesPerSecond: Float, seconds: Float): Boolean {
-    return nextFloat() < timesPerSecond * seconds
-}
-
-/**
- * @return a value from 0 to 1 which is usually close to 0
- */
-fun Random.nextMostlySmall(): Float {
-    val value = nextFloat()
-    return value * value * value
-}
-
-fun Random.nextBetween(from: Float, to: Float): Float {
-    return Interpolation.lerp(nextFloat(), from, to)
-}
-
-/**
- * @param percentiles evenly spaced percentiles of the values to imitate, from lowest to highest
- */
-fun Random.nextFromPercentiles(percentiles: List<Float>): Float {
-    return Statistics.quantile(percentiles, nextFloat())
 }
 
 /**
@@ -108,11 +110,4 @@ class PowerBlend(sharedPower: Float) {
     fun mix(shared: Float, own: Float): Float {
         return shared * sharedGain + own * ownGain
     }
-}
-
-/**
- * @return an amplitude gain which is up to this many decibels louder or quieter
- */
-fun Random.nextGain(decibels: Float): Float {
-    return decibelsToAmplitude(nextBetween(-decibels, decibels))
 }

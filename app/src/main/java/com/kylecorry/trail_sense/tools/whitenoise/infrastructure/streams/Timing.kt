@@ -1,5 +1,7 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
+import kotlin.random.Random
+
 /**
  * Runs slow changes every few frames, as they are too costly to run on every frame
  */
@@ -30,6 +32,31 @@ inline fun ControlClock.onStep(sampleRate: Int, action: (seconds: Float) -> Unit
     val seconds = tick(sampleRate)
     if (seconds > 0f) {
         action(seconds)
+    }
+}
+
+/**
+ * Something which happens at random moments, this often on average, timed to the sample
+ */
+class RandomEvents(private val random: Random) {
+    private var samplesUntilNext = 0
+
+    /**
+     * @return true on the samples on which it happens
+     */
+    fun isDue(timesPerSecond: Float, sampleRate: Int): Boolean {
+        if (--samplesUntilNext > 0) {
+            return false
+        }
+        samplesUntilNext = random.nextWaitSamples(timesPerSecond, sampleRate)
+        return true
+    }
+
+    /**
+     * Makes it happen on the next sample
+     */
+    fun restart() {
+        samplesUntilNext = 0
     }
 }
 

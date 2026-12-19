@@ -12,11 +12,23 @@ abstract class Voice {
  * A fixed number of voices which are reused, as creating them while playing could make the audio stutter
  */
 class VoicePool<T : Voice>(@PublishedApi internal val voices: Array<T>) {
+    @PublishedApi
+    @JvmField
+    internal var activeCount = 0
 
     inline fun forEachActive(action: (T) -> Unit) {
-        for (voice in voices) {
+        var i = 0
+        while (i < activeCount) {
+            val voice = voices[i]
             if (voice.isActive) {
                 action(voice)
+            }
+            if (voice.isActive) {
+                i++
+            } else {
+                activeCount--
+                voices[i] = voices[activeCount]
+                voices[activeCount] = voice
             }
         }
     }
@@ -25,11 +37,13 @@ class VoicePool<T : Voice>(@PublishedApi internal val voices: Array<T>) {
      * Does nothing when every voice is busy
      */
     inline fun startIdle(start: (T) -> Unit) {
-        for (voice in voices) {
-            if (!voice.isActive) {
-                start(voice)
-                return
-            }
+        if (activeCount == voices.size) {
+            return
+        }
+        val voice = voices[activeCount]
+        start(voice)
+        if (voice.isActive) {
+            activeCount++
         }
     }
 }

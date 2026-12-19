@@ -59,6 +59,19 @@ class PrimitivesTest {
     }
 
     @Test
+    fun aResonatorFallsSilentAndCanBeStruckAgain() {
+        val mode = Resonator(5000f, 7f)
+        mode.tune(44100)
+        assertTrue(mode.isSilent)
+        val first = mode.next(1f)
+        assertTrue(first > 0f)
+        assertFalse(mode.isSilent)
+        repeat(1000) { mode.next(0f) }
+        assertTrue(mode.isSilent)
+        assertEquals(first, mode.next(1f))
+    }
+
+    @Test
     fun decaysToAboutAThirdAfterItsTime() {
         val envelope = DecayEnvelope()
         envelope.start(1f, 0.1f, 1000)
@@ -112,45 +125,6 @@ class PrimitivesTest {
     }
 
     @Test
-    fun breakpointEnvelopeFollowsItsPoints() {
-        val envelope = BreakpointEnvelope(floatArrayOf(1f, 2f, 4f), floatArrayOf(10f, 20f, 0f))
-
-        assertEquals(0f, envelope.value(0.5f))
-        assertEquals(15f, envelope.value(1.5f))
-        assertEquals(10f, envelope.value(3f))
-        assertEquals(0f, envelope.value(5f))
-
-        envelope.restart()
-        assertEquals(15f, envelope.value(1.5f))
-    }
-
-    @Test
-    fun tracedToneIsOnlyHeardBetweenItsPoints() {
-        val tone = TracedTone(floatArrayOf(0f, 1f), floatArrayOf(0.5f, 0.5f), floatArrayOf(100f, 200f))
-        tone.scale(0, 2f)
-        tone.scale(1, 2f)
-
-        tone.next(0.5f, 44100)
-        assertEquals(1f, tone.level)
-        assertEquals(150f, tone.hertz)
-
-        assertEquals(0f, tone.next(1.5f, 44100))
-        assertEquals(0f, tone.level)
-    }
-
-    @Test
-    fun toneBurstEndsAfterItsTime() {
-        val burst = ToneBurst()
-        assertEquals(0f, burst.next(1000))
-
-        burst.start(0.01f, 1f, 100f)
-        val heard = List(20) { burst.next(1000) }
-
-        assertTrue(heard.take(10).any { it != 0f })
-        assertTrue(heard.drop(11).all { it == 0f })
-    }
-
-    @Test
     fun toneTailFadesAfterItsInputStops() {
         val tail = ToneTail(
             Random(1),
@@ -168,17 +142,6 @@ class PrimitivesTest {
 
         assertTrue(early > 0.1f)
         assertEquals(0.001f, late / early, 0.0002f)
-    }
-
-    @Test
-    fun flutterWithMoreMemoryChangesMoreSlowly() {
-        fun averageStep(memory: Float): Float {
-            val flutter = Flutter(WhiteNoiseSource(1), memory)
-            val values = List(10000) { flutter.next() }
-            return values.zipWithNext { before, after -> abs(after - before) }.average().toFloat()
-        }
-
-        assertTrue(averageStep(0.96f) < averageStep(0.5f) / 2)
     }
 
     @Test
@@ -201,30 +164,6 @@ class PrimitivesTest {
         }
 
         assertTrue(averageStep(0.2f) < averageStep(2f) / 2)
-    }
-
-    @Test
-    fun autoregressionRingsDownFromEarlierValues() {
-        val autoregression = Autoregression(WhiteNoiseSource(1), floatArrayOf(0.5f, 0.25f), 1f)
-        val silent = Autoregression(WhiteNoiseSource(1), floatArrayOf(0f, 0f), 1f)
-        val noise = List(3) { silent.next() }
-
-        val values = List(3) { autoregression.next() }
-
-        assertEquals(noise[0], values[0], 0.0001f)
-        assertEquals(noise[1] + 0.5f * values[0], values[1], 0.0001f)
-        assertEquals(noise[2] + 0.5f * values[1] + 0.25f * values[0], values[2], 0.0001f)
-    }
-
-    @Test
-    fun clicksAreShortAndNearTheirLevel() {
-        val clicks = Clicks(WhiteNoiseSource(1), Random(1), 20f, 0.5f, 0f, 0.001f)
-
-        val samples = FloatArray(44100) { clicks.next(44100) }
-
-        val loud = samples.count { abs(it) > 0.05f }
-        assertTrue(loud in 200..2000)
-        assertTrue(samples.all { abs(it) <= 0.5f })
     }
 
     private class TestVoice : Voice() {

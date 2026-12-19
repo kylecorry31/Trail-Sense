@@ -1,7 +1,9 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
 import com.kylecorry.sol.math.interpolation.Interpolation
+import com.kylecorry.sol.math.random.nextFloat
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.sqrt
@@ -36,33 +38,23 @@ class SmoothRandom(private val random: Random, private val minSeconds: Float, pr
     }
 
     private fun nextDuration(): Float {
-        return random.nextBetween(minSeconds, maxSeconds)
+        return random.nextFloat(minSeconds, maxSeconds)
     }
 }
 
 /**
  * Moves part of the way to a target on each step, to avoid sudden jumps
  */
-class Smoother(private val fractionPerStep: Float, private var value: Float = 0f) {
+class Smoother(private val fractionPerStep: Float, initialValue: Float = 0f) {
+    var value = initialValue
+        private set
 
     fun next(target: Float): Float {
-        value += (target - value) * fractionPerStep
-        return value
-    }
-}
-
-/**
- * Flutters around 0 with a standard deviation of about 1, where each value stays close to the one before
- *
- * @param memory from 0 to 1, how much of each value carries into the next, so higher values change more slowly
- */
-class Flutter(private val noise: WhiteNoiseSource, private val memory: Float = 0.72f) {
-    private val fresh = sqrt(1f - memory * memory)
-    private var value = 0f
-
-    fun next(): Float {
-        val step = noise.next() + noise.next() + noise.next()
-        value = memory * value + fresh * step
+        if (target != value) {
+            val next = value + (target - value) * fractionPerStep
+            // WHY: A fade can stall due to rounding or decay into expensive subnormal values near silence
+            value = if (next == value || (target == 0f && abs(next) < 1e-8f)) target else next
+        }
         return value
     }
 }
@@ -73,34 +65,21 @@ class Flutter(private val noise: WhiteNoiseSource, private val memory: Float = 0
 class Wander(private val noise: WhiteNoiseSource, private val hertz: Float) {
     private var rough = 0f
     private var smooth = 0f
+    private var stepSeconds = 0f
+    private var memory = 1f
+    private var noiseLevel = 0f
+    private var spread = 1f
 
     fun next(seconds: Float): Float {
-        val memory = exp(-2f * PI.toFloat() * hertz * seconds)
-        rough = memory * rough + sqrt(1f - memory * memory) * (noise.next() + noise.next() + noise.next())
+        if (seconds != stepSeconds) {
+            stepSeconds = seconds
+            memory = exp(-2f * PI.toFloat() * hertz * seconds)
+            noiseLevel = sqrt(1f - memory * memory)
+            spread = sqrt(1f + memory * memory)
+        }
+        rough = memory * rough + noiseLevel * noise.nextUnitVariance()
         smooth += (1f - memory) * (rough - smooth)
         // WHY: Smoothing the rough line again shrinks its spread by this much
-        return smooth * (1f + memory) / sqrt(1f + memory * memory)
-    }
-}
-
-/**
- * Wanders around 0, where each value follows from the few before it
- *
- * @param weights how much of each earlier value carries into the next, the latest first
- * @param scale how much fresh noise, with a standard deviation of 1, each value gets
- */
-class Autoregression(private val noise: WhiteNoiseSource, private val weights: FloatArray, private val scale: Float) {
-    private val history = FloatArray(weights.size)
-
-    fun next(): Float {
-        var value = (noise.next() + noise.next() + noise.next()) * scale
-        for (i in weights.indices) {
-            value += weights[i] * history[i]
-        }
-        for (i in history.lastIndex downTo 1) {
-            history[i] = history[i - 1]
-        }
-        history[0] = value
-        return value
+        return smooth * (1f + memory) / spread
     }
 }

@@ -1,8 +1,11 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
 import com.kylecorry.sol.math.interpolation.Interpolation
+import com.kylecorry.sol.math.interpolation.LookupTable
 import kotlin.math.PI
 import kotlin.math.ceil
+import kotlin.math.exp
+import kotlin.math.ln
 import kotlin.math.pow
 import kotlin.math.sqrt
 import kotlin.random.Random
@@ -20,12 +23,7 @@ class WindAudioStream(seed: Int = 0) : StereoSampleStream() {
     private val clock = ControlClock()
 
     override fun nextFrame(sampleRate: Int) {
-        clock.onStep(sampleRate) { seconds ->
-            speed.advance(seconds)
-            for (whistle in whistles) {
-                whistle.update(speed.value, seconds, sampleRate)
-            }
-        }
+        clock.onStep(sampleRate) { updateWhistles(it, sampleRate) }
         left = hiss.next(sampleRate)
         right = hiss.next(sampleRate)
         for (whistle in whistles) {
@@ -35,78 +33,66 @@ class WindAudioStream(seed: Int = 0) : StereoSampleStream() {
         right *= GAIN
     }
 
+    private fun updateWhistles(seconds: Float, sampleRate: Int) {
+        speed.advance(seconds)
+        val singing = Interpolation.norm(speed.value, SINGS_ABOVE_SPEED, FULL_ABOVE_SPEED, true)
+        val level = WHISTLE_LEVEL * singing * singing * (3f - 2f * singing) * speed.value.pow(3)
+        for (whistle in whistles) {
+            whistle.update(speed.value, level, seconds, sampleRate)
+        }
+    }
+
     /**
      * Noise whose total power is speed^6 times that of the usual wind
      */
     private class Hiss(private val speed: WindSpeed, seed: Int) : SpectralSampleStream(seed) {
-        private var usualPower = 0f
-        private var usualPowerSampleRate = 0
-        private val spectra = arrayOfNulls<FloatArray>(SPEED_STEPS + 1)
+        private var tunedSampleRate = 0
+        private var highPassAmplitudes = FloatArray(0)
+        private var lnCornerRatios = FloatArray(0)
+        private var usualAmplitude = 0f
 
         override fun fillSpectrum(sampleRate: Int) {
-            if (sampleRate != usualPowerSampleRate) {
-                usualPower = totalPower(1f, sampleRate)
-                usualPowerSampleRate = sampleRate
-                spectra.fill(null)
+            if (sampleRate != tunedSampleRate) {
+                tune(sampleRate)
             }
             val speed = speed.value
-            if (speed < MIN_SPEED || speed > MAX_SPEED) {
-                addSpectrum(sampleRate, speed)
-                return
-            }
-            // WHY: The spectrum changes slowly, so interpolating nearby speeds avoids a power calculation per bin
-            val position = (speed - MIN_SPEED) * SPEED_STEPS / (MAX_SPEED - MIN_SPEED)
-            val lower = position.toInt().coerceIn(0, SPEED_STEPS - 1)
-            val blend = position - lower
-            val first = spectrum(lower, sampleRate)
-            val second = spectrum(lower + 1, sampleRate)
-            for (bin in 1 until first.size) {
-                addFrequency(bin, first[bin] + (second[bin] - first[bin]) * blend)
+            // WHY: The eddies shed from objects speed up with the wind, which raises the corner of the spectrum in step
+            val lnSpeed = ln(speed)
+            val level = speed * speed * sqrt(speed) / usualAmplitude
+            for (bin in 1 until highPassAmplitudes.size) {
+                addFrequency(bin, level * highPassAmplitudes[bin] * ROLL_OFF.at(lnCornerRatios[bin] - lnSpeed))
             }
         }
 
-        private fun spectrum(step: Int, sampleRate: Int): FloatArray {
-            return spectra[step] ?: run {
-                val speed = MIN_SPEED + (MAX_SPEED - MIN_SPEED) * step / SPEED_STEPS
-                val bins = ceil(HIGHEST_HERTZ / binFrequency(1, sampleRate)).toInt().coerceAtMost(BINS)
-                FloatArray(bins) { bin ->
-                    if (bin == 0) 0f else sqrt(power(binFrequency(bin, sampleRate), speed) / usualPower)
-                }.also { spectra[step] = it }
+        private fun tune(sampleRate: Int) {
+            val bins = ceil(HIGHEST_HERTZ / binFrequency(1, sampleRate)).toInt().coerceAtMost(BINS)
+            highPassAmplitudes = FloatArray(bins) { bin ->
+                if (bin == 0) 0f else sqrt(highPass(binFrequency(bin, sampleRate)))
             }
+            lnCornerRatios = FloatArray(bins) { bin -> ln(binFrequency(bin, sampleRate) / CORNER_HERTZ) }
+            var usualPower = 0f
+            for (bin in 1 until bins) {
+                val amplitude = highPassAmplitudes[bin] * rollOff(lnCornerRatios[bin])
+                usualPower += amplitude * amplitude
+            }
+            usualAmplitude = sqrt(usualPower)
+            tunedSampleRate = sampleRate
         }
 
-        private fun addSpectrum(sampleRate: Int, speed: Float) {
-            var bin = 1
-            while (bin < BINS && binFrequency(bin, sampleRate) < HIGHEST_HERTZ) {
-                addFrequency(bin, sqrt(power(binFrequency(bin, sampleRate), speed) / usualPower))
-                bin++
-            }
-        }
-
-        private fun totalPower(speed: Float, sampleRate: Int): Float {
-            var total = 0f
-            var bin = 1
-            while (bin < BINS && binFrequency(bin, sampleRate) < HIGHEST_HERTZ) {
-                total += power(binFrequency(bin, sampleRate), speed)
-                bin++
-            }
-            return total
-        }
-
-        /* WHY: Sound from air flowing past objects grows with the sixth power of its speed, and the eddies
-         * shed from them speed up with the wind, which raises the pitch in step */
-        private fun power(hertz: Float, speed: Float): Float {
-            val corner = CORNER_HERTZ * speed
+        private fun highPass(hertz: Float): Float {
             val belowLowest = LOWEST_HERTZ / hertz
-            val highPass = 1f / (1f + belowLowest.pow(4))
-            val aboveCorner = hertz / corner
-            return speed.pow(6) * highPass * (1f + aboveCorner * aboveCorner).pow(-ROLL_OFF) / corner
+            return 1f / (1f + belowLowest.pow(4))
         }
 
         private companion object {
-            const val MIN_SPEED = WindSpeed.CALMEST
-            const val MAX_SPEED = 2.5f
-            const val SPEED_STEPS = 64
+            /* WHY: Sound from air flowing past objects grows with the sixth power of its speed, and falls off above
+             * the frequency of the eddies they shed, so the amplitude is speed^3 / sqrt(corner) times this */
+            fun rollOff(lnAboveCorner: Float): Float {
+                val aboveCorner = exp(lnAboveCorner)
+                return (1f + aboveCorner * aboveCorner).pow(-ROLL_OFF_POWER / 2f)
+            }
+
+            val ROLL_OFF = LookupTable(-8f, 8f, 512, ::rollOff)
         }
     }
 
@@ -119,14 +105,12 @@ class WindAudioStream(seed: Int = 0) : StereoSampleStream() {
         private val filter = ResonantFilter(WHISTLE_DAMPING)
         private var gain = 0f
 
-        fun update(speed: Float, seconds: Float, sampleRate: Int) {
+        fun update(speed: Float, level: Float, seconds: Float, sampleRate: Int) {
             val hertz = usualHertz * speed * (1f + WOBBLE * wobble.next(seconds))
             filter.tune(hertz, sampleRate)
-            val singing = Interpolation.norm(speed, SINGS_ABOVE_SPEED, FULL_ABOVE_SPEED, true)
             // WHY: The filter lets through a band as wide as its pitch, which makes higher tones louder
             val passed = sqrt(PI.toFloat() * hertz * WHISTLE_DAMPING / (3f * sampleRate))
-            gain = WHISTLE_LEVEL * singing * singing * (3f - 2f * singing) * speed.pow(3) /
-                    (passed * sqrt(WHISTLE_HERTZ.size.toFloat()))
+            gain = level / (passed * WHISTLE_NORMALIZATION)
         }
 
         fun next(): Float {
@@ -139,9 +123,10 @@ class WindAudioStream(seed: Int = 0) : StereoSampleStream() {
         const val LOWEST_HERTZ = 120f
         const val HIGHEST_HERTZ = 12000f
         const val CORNER_HERTZ = 300f
-        const val ROLL_OFF = 1.6f
+        const val ROLL_OFF_POWER = 1.6f
 
         val WHISTLE_HERTZ = floatArrayOf(640f, 1020f, 1530f)
+        val WHISTLE_NORMALIZATION = sqrt(WHISTLE_HERTZ.size.toFloat())
         val WHISTLE_PANS = floatArrayOf(0.3f, 0.7f, 0.45f)
         /* WHY: Each whistle is split between the ears while the hiss plays fully in both, so this is the
          * approved level of 0.18 for a single channel, times the square root of 2 */

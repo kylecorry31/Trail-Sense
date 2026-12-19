@@ -1,9 +1,10 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
+import com.kylecorry.sol.math.random.nextExponential
+import com.kylecorry.sol.math.random.nextFloat
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.exp
-import kotlin.math.ln
 import kotlin.math.max
 import kotlin.random.Random
 
@@ -22,9 +23,9 @@ class WindSpeed(private val random: Random, noise: WhiteNoiseSource) {
     private val flutter = Wander(noise, FLUTTER_HERTZ)
     private val gusts = Array(GUST_SLOTS) { Gust() }
     private var nextGust = 0
-    private val untilGust = Countdown(random.nextBetween(0f, GUST_EVERY_SECONDS))
+    private val untilGust = Countdown(random.nextFloat(0f, GUST_EVERY_SECONDS))
     private val lull = Lull()
-    private val untilLull = Countdown(random.nextBetween(0.2f, 0.8f) * LULL_EVERY_SECONDS)
+    private val untilLull = Countdown(random.nextFloat(0.2f, 0.8f) * LULL_EVERY_SECONDS)
 
     fun advance(seconds: Float) {
         if (untilGust.advance(seconds)) {
@@ -61,8 +62,8 @@ class WindSpeed(private val random: Random, noise: WhiteNoiseSource) {
 
         fun start(random: Random) {
             age = 0f
-            build = random.nextBetween(0.8f, 2.5f)
-            fade = random.nextBetween(1.5f, 3.5f)
+            build = random.nextFloat(0.8f, 2.5f)
+            fade = random.nextFloat(1.5f, 3.5f)
             size = GUST_SIZE * exp(0.45f * random.nextNormal())
         }
 
@@ -93,9 +94,9 @@ class WindSpeed(private val random: Random, noise: WhiteNoiseSource) {
 
         fun start(random: Random) {
             age = 0f
-            ramp = random.nextBetween(4f, 7f)
-            seconds = 2 * ramp + random.nextBetween(6f, 14f)
-            depth = random.nextBetween(0.2f, 0.3f)
+            ramp = random.nextFloat(4f, 7f)
+            seconds = 2 * ramp + random.nextFloat(6f, 14f)
+            depth = random.nextFloat(0.2f, 0.3f)
         }
 
         /**
@@ -121,12 +122,5 @@ class WindSpeed(private val random: Random, noise: WhiteNoiseSource) {
         private const val QUIET_AFTER_LULL_SECONDS = 10f
         const val CALMEST = 0.55f
 
-        private fun Random.nextExponential(): Float {
-            return -ln(1f - nextFloat())
-        }
-
-        private fun Random.nextNormal(): Float {
-            return (nextFloat() + nextFloat() + nextFloat()) * 2f - 3f
-        }
     }
 }

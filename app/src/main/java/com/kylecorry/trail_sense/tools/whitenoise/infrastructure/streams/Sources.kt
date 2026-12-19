@@ -1,10 +1,8 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
 import kotlin.math.PI
-import kotlin.math.ln
-import kotlin.math.max
 import kotlin.math.sin
-import kotlin.random.Random
+import kotlin.math.sqrt
 
 class WhiteNoiseSource(seed: Int) {
     private var state = seed * 747796405 + 1
@@ -13,10 +11,50 @@ class WhiteNoiseSource(seed: Int) {
      * Uniform in [-1, 1)
      */
     fun next(): Float {
-        state = state xor (state shl 13)
-        state = state xor (state ushr 17)
-        state = state xor (state shl 5)
-        return state * (1f / Int.MAX_VALUE)
+        var bits = state
+        bits = bits xor (bits shl 13)
+        bits = bits xor (bits ushr 17)
+        bits = bits xor (bits shl 5)
+        state = bits
+        return bits * (1f / Int.MAX_VALUE)
+    }
+
+    // WHY: Three independent uniform draws have unit variance together
+    fun nextUnitVariance(): Float {
+        return next() + next() + next()
+    }
+}
+
+/**
+ * White noise softened above a corner frequency, at an RMS level of 1 whatever the corner
+ */
+class LowPassNoise(seed: Int, hertz: Float) {
+    private val noise = WhiteNoiseSource(seed)
+    private var level = 0f
+    private var step = 0f
+    private var gain = 0f
+    private var tunedSampleRate = 0
+
+    var hertz = hertz
+        set(value) {
+            field = value
+            tunedSampleRate = 0
+        }
+
+    fun next(sampleRate: Int): Float {
+        if (sampleRate != tunedSampleRate) {
+            tune(sampleRate)
+        }
+        level += step * (noise.next() - level)
+        return level * gain
+    }
+
+    private fun tune(sampleRate: Int) {
+        step = onePoleStep(hertz, sampleRate)
+        val kept = 1f - step
+        // WHY: Uniform noise has a third of the power of its peak, and a one pole filter keeps (1 - k) / (1 + k) of it
+        gain = sqrt(3f * (1f + kept) / (1f - kept))
+        tunedSampleRate = sampleRate
     }
 }
 
@@ -32,7 +70,7 @@ object SineTable {
     }
 
     /**
-     * The shape of cosineBump, cheap enough to run on every sample
+     * Half a sine, which rises smoothly from 0 to 1 and falls back
      *
      * @param progress from 0 (the start of the bump) to 1 (the end)
      */
@@ -41,131 +79,22 @@ object SineTable {
     }
 }
 
-class SineOscillator(var frequency: Float = 0f) {
+class SineOscillator(private val frequency: Float) {
     // WHY: A float loses precision quickly, which would let harmonics drift apart
     private var phase = 0.0
-
-    fun start(frequency: Float) {
-        this.frequency = frequency
-        phase = 0.0
-    }
+    private var cyclesPerSample = 0.0
+    private var tunedSampleRate = 0
 
     fun next(sampleRate: Int): Float {
+        if (sampleRate != tunedSampleRate) {
+            cyclesPerSample = frequency / sampleRate.toDouble()
+            tunedSampleRate = sampleRate
+        }
         val sample = SineTable.sine(phase.toFloat())
-        phase += frequency / sampleRate.toDouble()
+        phase += cyclesPerSample
         if (phase >= 1.0) {
             phase -= 1.0
         }
         return sample
-    }
-}
-
-/**
- * A sine whose loudness and pitch follow lines traced from a recording
- *
- * @param times when each point happens, in seconds, from earliest to latest
- */
-class TracedTone(val times: FloatArray, private val shape: FloatArray, hertz: FloatArray) {
-    private val levels = shape.copyOf()
-    private val loudness = BreakpointEnvelope(times, levels)
-    private val pitch = BreakpointEnvelope(times, hertz)
-    private val oscillator = SineOscillator()
-
-    var level = 0f
-        private set
-    var hertz = 0f
-        private set
-
-    fun restart() {
-        loudness.restart()
-        pitch.restart()
-    }
-
-    /**
-     * Makes a point louder or quieter than it was traced, until it is scaled again
-     */
-    fun scale(point: Int, gain: Float) {
-        levels[point] = shape[point] * gain
-    }
-
-    fun next(time: Float, sampleRate: Int): Float {
-        if (time < times.first() || time >= times.last()) {
-            level = 0f
-            return 0f
-        }
-        level = loudness.value(time)
-        hertz = pitch.value(time)
-        oscillator.frequency = hertz
-        return level * oscillator.next(sampleRate)
-    }
-}
-
-/**
- * A short sine which swells and fades, such as a distant chirp or peep
- */
-class ToneBurst {
-    private val oscillator = SineOscillator()
-    private var elapsed = 0f
-    private var seconds = 0f
-    private var volume = 0f
-    private var hertz = 0f
-    private var glide = 0f
-    private var arch = 0f
-
-    /**
-     * @param glide the hertz the pitch rises over the burst, negative to fall
-     * @param arch the hertz the pitch bulges up in the middle, negative to dip
-     */
-    fun start(seconds: Float, volume: Float, hertz: Float, glide: Float = 0f, arch: Float = 0f) {
-        elapsed = 0f
-        this.seconds = seconds
-        this.volume = volume
-        this.hertz = hertz
-        this.glide = glide
-        this.arch = arch
-    }
-
-    fun next(sampleRate: Int): Float {
-        if (elapsed >= seconds) {
-            return 0f
-        }
-        val progress = elapsed / seconds
-        elapsed += 1f / sampleRate
-        val swell = SineTable.bump(progress)
-        oscillator.frequency = hertz + glide * (progress - 0.5f) + arch * (swell - AVERAGE_SWELL)
-        return oscillator.next(sampleRate) * swell * swell * volume
-    }
-
-    private companion object {
-        const val AVERAGE_SWELL = 0.64f
-    }
-}
-
-/**
- * Short sharp hits at random moments, such as drops landing close by
- *
- * @param level the middle strength of a hit
- * @param spreadDecibels how far above or below that strength a hit can be
- * @param seconds the time for a hit to fall to about a third
- */
-class Clicks(
-    private val noise: WhiteNoiseSource,
-    private val random: Random,
-    private val timesPerSecond: Float,
-    private val level: Float,
-    private val spreadDecibels: Float,
-    private val seconds: Float
-) {
-    private val fade = DecayEnvelope()
-    private var samplesUntilHit = 0
-
-    fun next(sampleRate: Int): Float {
-        if (samplesUntilHit == 0) {
-            fade.start(max(fade.level, level * random.nextGain(spreadDecibels)), seconds, sampleRate)
-            // WHY: Waits of this shape make hits land independently of each other, as drops do
-            samplesUntilHit = 1 + (-ln(1f - random.nextFloat()) * sampleRate / timesPerSecond).toInt()
-        }
-        samplesUntilHit--
-        return noise.next() * fade.next()
     }
 }

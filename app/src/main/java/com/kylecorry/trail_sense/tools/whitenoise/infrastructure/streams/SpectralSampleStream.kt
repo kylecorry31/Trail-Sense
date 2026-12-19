@@ -1,9 +1,9 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
+import com.kylecorry.sol.math.analysis.InPlaceFourierTransform
 import com.kylecorry.sol.math.interpolation.Interpolation
 import kotlin.math.PI
 import kotlin.math.ceil
-import kotlin.math.cos
 import kotlin.math.sin
 
 /**
@@ -18,18 +18,13 @@ abstract class SpectralSampleStream(noiseSeed: Int, private val size: Int = SIZE
 
     protected val hop = size / 2
 
+    private val fourier = InPlaceFourierTransform.of(size)
+    private val risingWindow = risingWindow(size)
     private val real = FloatArray(size)
     private val imaginary = FloatArray(size)
-    private val window = FloatArray(size) { sin(PI * (it + 0.5) / size).toFloat() }
-    private val twiddleReal = FloatArray(size / 2) { cos(2 * PI * it / size).toFloat() }
-    private val twiddleImaginary = FloatArray(size / 2) { sin(2 * PI * it / size).toFloat() }
-    private val reversed = IntArray(size) {
-        Integer.reverse(it) ushr (Integer.numberOfLeadingZeros(size) + 1)
-    }
-    private val leftBlock = FloatArray(hop)
-    private val rightBlock = FloatArray(hop)
     private val leftTail = FloatArray(hop)
     private val rightTail = FloatArray(hop)
+    private var hasFrequencies = false
     private var frame = hop
 
     final override fun nextFrame(sampleRate: Int) {
@@ -37,8 +32,9 @@ abstract class SpectralSampleStream(noiseSeed: Int, private val size: Int = SIZE
             synthesize(sampleRate)
             frame = 0
         }
-        left = leftBlock[frame]
-        right = rightBlock[frame]
+        val rising = risingWindow[frame]
+        left = leftTail[frame] + real[frame] * rising
+        right = rightTail[frame] + imaginary[frame] * rising
         frame++
     }
 
@@ -63,6 +59,7 @@ abstract class SpectralSampleStream(noiseSeed: Int, private val size: Int = SIZE
         if (amplitude == 0f) {
             return
         }
+        hasFrequencies = true
         addBin(bin, amplitude)
         addBin(size - bin, amplitude)
     }
@@ -110,8 +107,9 @@ abstract class SpectralSampleStream(noiseSeed: Int, private val size: Int = SIZE
     ) {
         var band = 0
         var bin = 2
-        while (binFrequency(bin, sampleRate) < topHertz) {
+        while (bin < hop) {
             val frequency = binFrequency(bin, sampleRate)
+            if (frequency >= topHertz) break
             while (band < centers.size - 2 && frequency > centers[band + 1]) {
                 band++
             }
@@ -127,53 +125,27 @@ abstract class SpectralSampleStream(noiseSeed: Int, private val size: Int = SIZE
 
     private fun addBin(bin: Int, amplitude: Float) {
         val phase = noise.next() * 0.5f + 0.5f
-        real[bin] = amplitude * SineTable.sine(phase + 0.25f)
-        imaginary[bin] = amplitude * SineTable.sine(phase)
+        // WHY: Writing directly in bit-reversed order avoids rearranging the entire block before the FFT
+        val index = fourier.bitReversedIndex(bin)
+        real[index] = amplitude * SineTable.sine(phase + 0.25f)
+        imaginary[index] = amplitude * SineTable.sine(phase)
     }
 
     /* WHY: The random phases make the real and imaginary parts of the transform independent, so one
      * transform provides both the left and right channels */
     private fun synthesize(sampleRate: Int) {
+        // WHY: The second half of each block fades out under the first half of the next, and the window is symmetric
+        for (i in 0 until hop) {
+            val falling = risingWindow[hop - 1 - i]
+            leftTail[i] = real[i + hop] * falling
+            rightTail[i] = imaginary[i + hop] * falling
+        }
         real.fill(0f)
         imaginary.fill(0f)
+        hasFrequencies = false
         fillSpectrum(sampleRate)
-        transform()
-        for (i in 0 until hop) {
-            leftBlock[i] = leftTail[i] + real[i] * window[i]
-            rightBlock[i] = rightTail[i] + imaginary[i] * window[i]
-            leftTail[i] = real[i + hop] * window[i + hop]
-            rightTail[i] = imaginary[i + hop] * window[i + hop]
-        }
-    }
-
-    private fun transform() {
-        for (i in 1 until size) {
-            val j = reversed[i]
-            if (i < j) {
-                real[i] = real[j].also { real[j] = real[i] }
-                imaginary[i] = imaginary[j].also { imaginary[j] = imaginary[i] }
-            }
-        }
-
-        var length = 2
-        while (length <= size) {
-            val half = length / 2
-            val step = size / length
-            for (start in 0 until size step length) {
-                for (i in 0 until half) {
-                    val cos = twiddleReal[i * step]
-                    val sin = twiddleImaginary[i * step]
-                    val a = start + i
-                    val b = a + half
-                    val r = real[b] * cos - imaginary[b] * sin
-                    val m = real[b] * sin + imaginary[b] * cos
-                    real[b] = real[a] - r
-                    imaginary[b] = imaginary[a] - m
-                    real[a] += r
-                    imaginary[a] += m
-                }
-            }
-            length *= 2
+        if (hasFrequencies) {
+            fourier.inverse(real, imaginary)
         }
     }
 
@@ -181,5 +153,14 @@ abstract class SpectralSampleStream(noiseSeed: Int, private val size: Int = SIZE
         const val SIZE = 2048
         const val HOP = SIZE / 2
         const val BINS = SIZE / 2
+
+        private val risingWindows = HashMap<Int, FloatArray>()
+
+        // WHY: The window is the same for every stream of a size, so it is shared
+        private fun risingWindow(size: Int): FloatArray {
+            return synchronized(risingWindows) {
+                risingWindows.getOrPut(size) { FloatArray(size / 2) { sin(PI * (it + 0.5) / size).toFloat() } }
+            }
+        }
     }
 }

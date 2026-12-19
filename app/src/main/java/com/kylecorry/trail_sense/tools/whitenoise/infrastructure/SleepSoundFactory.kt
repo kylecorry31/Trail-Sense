@@ -28,11 +28,11 @@ class SleepSoundFactory {
         overallVolume: Float = 1f
     ): MixedSampleStream {
         val gains = getGains(sleepSounds, volumes, overallVolume)
-        val layers = sleepSounds.mapIndexed { index, sound ->
+        val streams = Array(sleepSounds.size) { index ->
             // WHY: Streams with the same seed make the same noise, which is heard as interference when mixed
-            getStream(sound, index * SEED_SPACING) to gains[index]
+            getStream(sleepSounds[index], index * SEED_SPACING)
         }
-        return MixedSampleStream(layers)
+        return MixedSampleStream(streams, gains)
     }
 
     /**

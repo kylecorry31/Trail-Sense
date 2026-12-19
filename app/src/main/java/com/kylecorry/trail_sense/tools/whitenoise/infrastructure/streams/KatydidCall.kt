@@ -1,219 +1,156 @@
 package com.kylecorry.trail_sense.tools.whitenoise.infrastructure.streams
 
-import com.kylecorry.sol.math.arithmetic.Arithmetic
-import com.kylecorry.sol.math.interpolation.Interpolation
-import kotlin.math.pow
-import kotlin.math.sqrt
+import com.kylecorry.sol.math.random.nextExponential
+import com.kylecorry.sol.math.random.nextFloat
+import com.kylecorry.sol.science.acoustics.Acoustics
+import kotlin.math.PI
+import kotlin.math.exp
+import kotlin.math.roundToInt
 import kotlin.random.Random
 
 /**
- * The calls of one katydid at a time, described as the loudness of each frequency band over time
+ * The calls of one katydid at a time. Each pulse is one closing of the wings, where the scraper on one wing
+ * strikes the teeth of the file on the other, and every strike sets the wings ringing.
  */
 class KatydidCall(private val random: Random) {
 
-    /**
-     * The amplitude of each band, from LOWEST_CENTER_HERTZ in steps of BAND_HERTZ
-     */
-    val amplitudes = FloatArray(BANDS)
+    val pan = Pan(0.5f)
 
-    var pan = Pan(0.5f)
-        private set
+    private val modes = Array(MODE_HERTZ.size) { Resonator(MODE_HERTZ[it], MODE_QUALITY[it]) }
+    // WHY: The wing pushes air forward and pulls it behind, so like any dipole small enough it sounds weaker by f^2
+    private val dipoleFalloff = HighPass(Acoustics.getRadiationCutoffFrequency(WING_METERS), poles = 2)
+    private val air = LowPass(20000f)
+    private val clock = ControlClock()
+    private var tunedSampleRate = 0
+    private var speed = 0f
+    private var sampleSeconds = 0f
+    private var isRinging = false
 
-    private val pulseTimes = FloatArray(MAXIMUM_PULSES)
-    private val pulseLevels = FloatArray(MAXIMUM_PULSES)
     private var pulses = 0
+    private var periodSeconds = 0f
     private var level = 0f
-
-    // WHY: Measured from the center of the first pulse, so it is negative while waiting for a call
     private var time = -FIRST_WAIT_SECONDS
-    private var isWaiting = true
+    private var isCalling = false
+    private var teethPassed = 0f
+    private var nextTooth = 0f
 
-    fun advance(seconds: Float) {
-        time += seconds
-        if (isWaiting) {
-            if (time < 0f) {
-                return
-            }
-            startCall()
-        } else if (time > pulseTimes[pulses - 1] + RELEASE_SECONDS) {
-            stopCall()
-            return
+    fun next(sampleRate: Int): Float {
+        if (sampleRate != tunedSampleRate) {
+            modes.forEach { it.tune(sampleRate) }
+            tunedSampleRate = sampleRate
+            sampleSeconds = 1f / sampleRate
         }
-        updateAmplitudes()
+        time += sampleSeconds
+        if (!isCalling) {
+            if (time >= 0f) startCall()
+        } else if (time > pulses * periodSeconds) {
+            stopCall()
+        }
+
+        clock.onStep(sampleRate) {
+            speed = if (isCalling) wingSpeed() else 0f
+        }
+
+        val strike = nextStrike()
+        if (strike == 0f && !isRinging) return 0f
+
+        var ringing = 0f
+        for (i in modes.indices) {
+            ringing += modes[i].next(strike) * MODE_STRENGTH[i]
+        }
+        // WHY: The filters' tails fade into subnormal floats, which are many times slower to compute
+        if (ringing == 0f) {
+            isRinging = modes.any { !it.isSilent }
+            return 0f
+        }
+        isRinging = true
+        return air.next(dipoleFalloff.next(ringing, sampleRate), sampleRate)
+    }
+
+    private fun nextStrike(): Float {
+        if (speed <= 0f) return 0f
+        teethPassed += speed * sampleSeconds
+        if (teethPassed < nextTooth) return 0f
+
+        // WHY: The teeth are not evenly spaced, so the strikes are irregular and the call is a rasp, not a buzz
+        nextTooth = teethPassed + random.nextFloat(1f - TOOTH_IRREGULARITY, 1f + TOOTH_IRREGULARITY)
+        return speed / PEAK_TEETH_PER_SECOND * level
+    }
+
+    /**
+     * @return how fast the scraper moves along the file, in teeth per second
+     */
+    private fun wingSpeed(): Float {
+        val progress = time / periodSeconds
+        val pulse = progress.toInt()
+        val phase = progress - pulse
+        val strength = pulseStrength(pulse)
+        return if (phase < CLOSING_SHARE) {
+            PEAK_TEETH_PER_SECOND * strength * SineTable.sine(0.5f * phase / CLOSING_SHARE)
+        } else {
+            // WHY: Opening the wings drags the scraper back over the teeth more lightly
+            val opening = (phase - CLOSING_SHARE) / (1f - CLOSING_SHARE)
+            PEAK_TEETH_PER_SECOND * strength * OPENING_STRENGTH * SineTable.bump(opening)
+        }
+    }
+
+    // WHY: The wing muscles take a stroke to reach full strength, and tire over the last strokes of a call
+    private fun pulseStrength(pulse: Int): Float {
+        val warming = 1f - FIRST_PULSE_WEAKNESS * exp(-pulse.toFloat())
+        val left = pulses - 1 - pulse
+        val tiring = 1f - TIRING * exp(-left.toFloat())
+        return warming * tiring
     }
 
     private fun stopCall() {
-        isWaiting = true
-        time = -random.nextFromPercentiles(SILENCES)
-        amplitudes.fill(0f)
+        isCalling = false
+        time = -random.nextExponential(AVERAGE_SILENCE_SECONDS)
     }
 
     private fun startCall() {
-        isWaiting = false
-        pulses = pickPulseCount()
-        schedulePulses()
-        time = -ATTACK_LEAD_SECONDS
-        level = decibelsToAmplitude(random.nextFromPercentiles(DECIBELS) - LOUDEST_DECIBELS)
-        pan = Pan(random.nextBetween(0.15f, 0.85f))
+        isCalling = true
+        time = 0f
+        teethPassed = 0f
+        nextTooth = 1f
+        pulses = (USUAL_PULSES + PULSE_SPREAD * random.nextNormal()).roundToInt().coerceIn(MINIMUM_PULSES, MAXIMUM_PULSES)
+        periodSeconds = PERIOD_SECONDS * random.nextFloat(1f - PERIOD_SPREAD, 1f + PERIOD_SPREAD)
+        // WHY: Each call comes from a different katydid in the trees, and nearer ones are louder
+        val meters = random.nextFloat(NEAREST_METERS, FARTHEST_METERS)
+        level = Acoustics.getSphericalSpreading(meters, NEAREST_METERS)
+        // WHY: The katydids call from the treetops, so their calls pass through leaves as well as air
+        air.cutoff = Acoustics.getHalfPowerFrequency(meters, celsius = 20f, humidityPercent = 80f, throughFoliage = true)
+        pan.moveTo(random.nextFloat(0.15f, 0.85f))
     }
 
-    private fun pickPulseCount(): Int {
-        val chance = random.nextFloat()
-        return MINIMUM_PULSES + PULSE_CHANCES.indexOfFirst { chance <= it }.coerceAtLeast(0)
-    }
+    private companion object {
+        const val FIRST_WAIT_SECONDS = 0.5f
+        const val USUAL_PULSES = 6.8f
+        const val PULSE_SPREAD = 1.2f
+        const val MINIMUM_PULSES = 3
+        const val MAXIMUM_PULSES = 9
+        const val PERIOD_SECONDS = 0.124f
+        const val PERIOD_SPREAD = 0.05f
+        const val AVERAGE_SILENCE_SECONDS = 1.6f
+        const val NEAREST_METERS = 15f
+        const val FARTHEST_METERS = 40f
 
-    private fun schedulePulses() {
-        val period = random.nextFromPercentiles(PERIODS)
-        var start = 0f
-        for (i in 0 until pulses) {
-            pulseTimes[i] = start
-            pulseLevels[i] = random.nextFromPercentiles(getPulseLevels(i))
-            val wobble = random.nextBetween(1f - PERIOD_WOBBLE, 1f + PERIOD_WOBBLE)
-            start += if (i == pulses - 3) FADING_PERIOD_SECONDS else period * wobble
+        // WHY: The wings close for most of each pulse and open quickly to get ready for the next
+        const val CLOSING_SHARE = 0.7f
+        const val OPENING_STRENGTH = 0.25f
+        const val FIRST_PULSE_WEAKNESS = 0.3f
+        const val TIRING = 0.6f
+
+        // WHY: About 60 teeth pass in each closing stroke
+        const val PEAK_TEETH_PER_SECOND = 60f * PI.toFloat() / 2f / (CLOSING_SHARE * PERIOD_SECONDS)
+        const val TOOTH_IRREGULARITY = 0.35f
+
+        const val WING_METERS = 0.0105f
+
+        // WHY: Measured from a katydid with 7 mm wings, and a wing's modes ring lower in proportion to its size
+        val MODE_HERTZ = floatArrayOf(7650f, 10700f, 14800f).apply {
+            for (i in indices) this[i] = this[i] * 0.007f / WING_METERS
         }
-    }
-
-    private fun getPulseLevels(pulse: Int): List<Float> {
-        return when (pulse) {
-            0 -> FIRST_PULSE_LEVELS
-            pulses - 2 -> FADING_PULSE_LEVELS
-            pulses - 1 -> LAST_PULSE_LEVELS
-            else -> MIDDLE_PULSE_LEVELS
-        }
-    }
-
-    private fun updateAmplitudes() {
-        val betweenPulses = getBetweenPulsePower()
-        val attack = getAttackPower()
-        val lowLimit = getLowLimit()
-        for (band in 0 until BANDS) {
-            val center = LOWEST_CENTER_HERTZ + band * BAND_HERTZ
-            val power = Interpolation.lerp(FLOOR[band], getPulsePower(band, center), betweenPulses)
-            amplitudes[band] = LEVEL[band] * level * sqrt(power * attack * getLowGain(center, lowLimit))
-        }
-    }
-
-    private fun getAttackPower(): Float {
-        val attack = Interpolation.norm(time, -ATTACK_LEAD_SECONDS, ATTACK_SECONDS - ATTACK_LEAD_SECONDS, true)
-        return Arithmetic.square(attack)
-    }
-
-    private fun getPulsePower(band: Int, center: Float): Float {
-        // WHY: The low frequencies of each pulse start more suddenly than the high ones
-        val early = Interpolation.norm(center, EARLY_BELOW_HERTZ, EARLY_BELOW_HERTZ - EARLY_RANGE_HERTZ, true)
-        val attackWidth = PULSE_WIDTH_SECONDS * (1f - early * EARLY_SHORTENING)
-        var total = 0f
-        for (i in 0 until pulses) {
-            val offset = time - pulseTimes[i] - SHIFT[band]
-            val width = if (offset < 0f) attackWidth else DECAY_WIDTH_SECONDS
-            total += Arithmetic.square(pulseLevels[i]) * cosineBump(offset, width).pow(POWER[band])
-        }
-        return total
-    }
-
-    // WHY: The quieter sound between pulses follows the loudness of the pulses around it
-    private fun getBetweenPulsePower(): Float {
-        val fadeIn = Interpolation.norm(time, -CARRY_LEAD_SECONDS, CARRY_ATTACK_SECONDS - CARRY_LEAD_SECONDS, true)
-        val end = pulseTimes[pulses - 1] + RELEASE_SECONDS
-        val fadeOut = Interpolation.norm(time, end, end - CARRY_RELEASE_SECONDS, true)
-
-        var i = 0
-        while (i < pulses - 1 && time > pulseTimes[i + 1]) {
-            i++
-        }
-        var power = Arithmetic.square(pulseLevels[i])
-        if (i < pulses - 1 && time > pulseTimes[i]) {
-            val progress = (time - pulseTimes[i]) / (pulseTimes[i + 1] - pulseTimes[i])
-            power = Interpolation.lerp(progress, power, Arithmetic.square(pulseLevels[i + 1]))
-        }
-        return power * Arithmetic.square(fadeIn) * Arithmetic.square(fadeOut)
-    }
-
-    /**
-     * @return the frequency in hertz below which the sound is currently being cut
-     */
-    private fun getLowLimit(): Float {
-        var nearness = 0f
-        for (i in 0 until pulses) {
-            val offset = time - pulseTimes[i]
-            val width = if (offset < 0f) LOW_ATTACK_SECONDS else LOW_DECAY_SECONDS
-            nearness = maxOf(nearness, Arithmetic.square(cosineBump(offset, width)))
-        }
-        return Interpolation.lerp(nearness, FAR_LIMIT_HERTZ, NEAR_LIMIT_HERTZ)
-    }
-
-    // WHY: The lowest frequencies drop out between the pulses, leaving only a faint uneven grain
-    private fun getLowGain(center: Float, limit: Float): Float {
-        if (center >= limit) {
-            return 1f
-        }
-        val gain = decibelsToPower((center - limit) * LOW_CUT_DECIBELS_PER_HERTZ)
-        if (center <= GRAIN_ABOVE_HERTZ) {
-            return gain
-        }
-        val spread = random.nextBetween(-GRAIN_SPREAD_DECIBELS, GRAIN_SPREAD_DECIBELS)
-        return maxOf(gain, decibelsToPower(GRAIN_DECIBELS + spread))
-    }
-
-    companion object {
-        const val BANDS = 20
-        const val LOWEST_CENTER_HERTZ = 6250f
-        const val BAND_HERTZ = 500f
-
-        private const val FIRST_WAIT_SECONDS = 0.5f
-        private const val MINIMUM_PULSES = 3
-        private const val MAXIMUM_PULSES = 9
-        private const val PULSE_WIDTH_SECONDS = 0.135f
-        private const val DECAY_WIDTH_SECONDS = 0.097f
-        private const val EARLY_BELOW_HERTZ = 8500f
-        private const val EARLY_RANGE_HERTZ = 2000f
-        private const val EARLY_SHORTENING = 0.55f
-        private const val ATTACK_LEAD_SECONDS = 0.07f
-        private const val ATTACK_SECONDS = 0.06f
-        private const val CARRY_LEAD_SECONDS = 0.11f
-        private const val CARRY_ATTACK_SECONDS = 0.09f
-        private const val CARRY_RELEASE_SECONDS = 0.12f
-        private const val RELEASE_SECONDS = 0.14f
-        private const val LOW_ATTACK_SECONDS = 0.05f
-        private const val LOW_DECAY_SECONDS = 0.11f
-        private const val NEAR_LIMIT_HERTZ = 6700f
-        private const val FAR_LIMIT_HERTZ = 8000f
-        private const val LOW_CUT_DECIBELS_PER_HERTZ = 0.01f
-        private const val GRAIN_ABOVE_HERTZ = 6200f
-        private const val GRAIN_DECIBELS = -5f
-        private const val GRAIN_SPREAD_DECIBELS = 3.5f
-        private const val LOUDEST_DECIBELS = 20f
-
-        // WHY: The pulse shapes and levels were fitted to a recording of a katydid, one value per band
-        private val POWER = floatArrayOf(
-            13.75f, 25f, 25f, 7.5f, 5f, 5f, 5f, 7.5f, 7.5f, 7.5f,
-            10f, 13.75f, 10f, 10f, 13.75f, 13.75f, 13.75f, 13.75f, 10f, 13.75f
-        )
-        private val FLOOR = floatArrayOf(
-            0.259f, 0.259f, 0.271f, 0.294f, 0.233f, 0.25f, 0.267f, 0.188f, 0.188f, 0.188f,
-            0.188f, 0.188f, 0.182f, 0.249f, 0.158f, 0.146f, 0.134f, 0.128f, 0.128f, 0.128f
-        )
-        private val SHIFT = floatArrayOf(
-            0.006f, 0.009f, 0.006f, 0.003f, -0.003f, -0.003f, -0.003f, -0.006f, -0.006f, -0.003f,
-            0f, -0.003f, 0f, 0.003f, 0.006f, 0.006f, 0.009f, 0.009f, 0.009f, 0.009f
-        )
-        private val LEVEL = floatArrayOf(
-            0.081f, 0.237f, 0.629f, 0.789f, 0.882f, 0.992f, 0.783f, 0.853f, 1f, 0.961f,
-            0.817f, 0.687f, 0.51f, 0.474f, 0.32f, 0.307f, 0.238f, 0.179f, 0.146f, 0.064f
-        )
-
-        // WHY: The share of recorded calls with at most 3 to 9 pulses
-        private val PULSE_CHANCES = floatArrayOf(0.02f, 0.02f, 0.16f, 0.33f, 0.69f, 0.96f, 1f)
-        private val PERIODS = listOf(0.114f, 0.121f, 0.124f, 0.128f, 0.133f)
-        private val FIRST_PULSE_LEVELS = listOf(0.52f, 0.74f, 0.88f)
-        private val MIDDLE_PULSE_LEVELS = listOf(0.87f, 0.93f, 0.98f)
-        /* WHY: The recorded call tapers off with an early, weaker pulse which blends into the one before it,
-         * leaving a clear gap before the faint last pulse */
-        private const val FADING_PERIOD_SECONDS = 0.085f
-        private const val PERIOD_WOBBLE = 0.05f
-        private val FADING_PULSE_LEVELS = listOf(0.4f, 0.46f, 0.55f)
-        private val LAST_PULSE_LEVELS = listOf(0.22f, 0.26f, 0.32f)
-        private val SILENCES = listOf(0.5f, 1f, 1.6f, 2.5f, 3.3f)
-        private val DECIBELS = listOf(6f, 8.5f, 12f, 15.5f, 20f)
+        val MODE_QUALITY = floatArrayOf(2.74f, 7.2f, 6.9f)
+        val MODE_STRENGTH = floatArrayOf(0.88f, 0.57f, 0.19f)
     }
 }

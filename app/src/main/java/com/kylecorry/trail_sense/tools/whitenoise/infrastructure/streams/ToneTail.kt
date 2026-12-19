@@ -18,6 +18,8 @@ class ToneTail(
     private val flutter = SmoothRandom(random, flutterSeconds, flutterSeconds)
     private val clock = ControlClock()
     private var power = 0f
+    private var tunedSampleRate = 0
+    private var feed = 0f
     private var kept = 0f
     private var gain = 0f
 
@@ -25,11 +27,15 @@ class ToneTail(
      * @param input the loudness of the sound which is feeding the tail
      */
     fun next(input: Float, sampleRate: Int): Float {
+        if (sampleRate != tunedSampleRate) {
+            kept = decibelsToPower(-fadeDecibelsPerSecond / sampleRate)
+            feed = feedPerSecond / sampleRate
+            tunedSampleRate = sampleRate
+        }
         clock.onStep(sampleRate) { seconds ->
             gain = decibelsToAmplitude(flutter.next(seconds, -flutterDecibels, flutterDecibels))
-            kept = decibelsToPower(-fadeDecibelsPerSecond / sampleRate)
         }
-        power = power * kept + input * input * (feedPerSecond / sampleRate)
+        power = power * kept + input * input * feed
         return sqrt(power) * gain * oscillator.next(sampleRate)
     }
 }

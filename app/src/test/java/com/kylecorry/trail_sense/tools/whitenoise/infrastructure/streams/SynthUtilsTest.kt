@@ -18,14 +18,6 @@ class SynthUtilsTest {
     }
 
     @Test
-    fun bumpPeaksAtTheCenterAndEndsAtHalfTheWidth() {
-        assertEquals(1f, cosineBump(0f, 2f))
-        assertEquals(0.7071f, cosineBump(0.5f, 2f), 0.001f)
-        assertEquals(0f, cosineBump(1f, 2f))
-        assertEquals(0f, cosineBump(-3f, 2f))
-    }
-
-    @Test
     fun convertsDecibels() {
         assertEquals(10f, decibelsToAmplitude(20f), 0.001f)
         assertEquals(10f, decibelsToPower(10f), 0.001f)

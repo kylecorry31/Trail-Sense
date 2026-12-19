@@ -1,181 +1,126 @@
 ---
 name: trail-sense-sound-matching
-description: Make a synthesized Trail Sense sleep sound (White Noise tool) match a recording of the real thing, working with the user from spectrograms and per-band line graphs. Use when adding a sleep sound, or when a shipped one sounds unrealistic, off, or unlike the real thing.
+description: Research how a Trail Sense sleep sound is produced, build a real-time physical model for the White Noise tool, and validate it against recordings and the existing synthesis. Use for adding, tuning, reviewing, or optimizing sleep sounds.
 ---
 
-# Sound matching
+# Model a sleep sound
 
-The app ships no audio. Each sleep sound is synthesized by a `SampleStream`, so the job is to find the
-numbers that make the synthesis look and sound like a reference recording. The user provides the
-reference files and is the judge. Ears alone and metrics alone both failed; what worked was the user
-reading pictures and saying what was different, one property at a time.
+Trail Sense generates audio live from Kotlin `SampleStream` implementations in `app/src/main/java/com/kylecorry/trail_sense/tools/whitenoise/infrastructure/streams/`.
+The app ships no recordings.
+Use a recording to test a model of the scene, with the user's listening judgment guiding the result.
+A new sound can start from research alone.
+
+## Research the mechanism
+
+For a new sound or a change in character, search the web before choosing the synthesis method.
+Read primary measurements, physical acoustics papers, standards, and real-time synthesis papers that explain the source.
+Look for the specific species, material, operating speed, environment, and listening position in the request.
+Search for the excitation mechanism, resonant modes, radiation, propagation, and distributions of event sizes and timing.
+Read the equations and their assumptions in the source, including figures and tables when useful.
+Cite the relevant paper or standard and section, equation, or figure alongside the modeling decision in the response.
+Distinguish published measurements from estimates, extrapolations to another setting, and choices made by ear.
+For a pure performance refactor, preserve the established model and research any physical assumptions you plan to change.
+
+Build a short explanation of the path from cause to listener before coding.
+
+1. **Source.** What supplies energy, how often, and over what area or population? Identify the independent variables and their plausible ranges in physical units.
+2. **Response.** What vibrates or moves air? Derive pitch, bandwidth, amplitude, attack, decay, and their relationships from the same physical state where possible.
+3. **Propagation.** Decide what the listener hears directly, what overlaps into a background, and what is delayed, absorbed, scattered, or shared between ears.
+4. **Predictions.** State what a change in size, speed, temperature, distance, or another driver should do to the waveform and spectrum. Turn the most useful predictions into tests.
+
+For example, [van den Doel, section 3, equations 2–3](https://persianney.com/kvdoelcsubc/publications/tap05.pdf) relates bubble radius to both pitch and damping.
+In `Bubbles.kt`, a 1 mm radius gives about 3.26 kHz and the damping formula takes the radius in meters.
+Check that a larger bubble rings lower and longer.
+[Deane and Stokes](https://pdodds.w3.uvm.edu/files/papers/others/2002/deane2002a.pdf) measured bubble populations in breaking waves.
+Using their size distribution for a stream is an approximation whose parameters should reflect local turbulence.
+Check the relevant medium too. Rain hitting a solid surface and drops trapping bubbles underwater excite different sources.
+
+## Choose the closest implementation
+
+Read the relevant stream and its helpers in the working tree before designing another one.
+
+| Sound | Starting point |
+| --- | --- |
+| Stream | `Bubbles`, `BubbleSizes`, `StreamAudioStream` model clustered splashes and rising, damped bubbles nearby. The distant water sums the expected power of many rings over a strip. |
+| Ocean waves | `OceanWavesAudioStream` combines swell and wind waves, breaking power, foam lifetime, and partly shared surf heard along a beach. |
+| Rain | `Raindrops` and `RainAudioStream` use a diameter distribution, terminal speed, impact duration, individual nearby drops, and diffuse impacts over rings of ground. |
+| Thunder | `ThunderAudioStream` traces a branching lightning channel and computes shock spectra, arrival intervals, atmospheric loss, and echoes. |
+| Campfire | `CampfireAudioStream` links pocket size to burst energy, crack frequency, snap, and tail. Heat drives the event rate. |
+| Crickets and katydids | `CricketChirp` models wing loading, strikes, and friction. `KatydidCall` excites wing modes with irregular tooth strikes and applies dipole and foliage losses. |
+| Low and high insects | `NightInsectsAudioStream` combines species pitch distributions with independent calling and resting cycles. |
+| Wind and fan | `WindSpeed` and `WindAudioStream` couple gusts to turbulence and whistles. `FanNoiseAudioStream` ties blade passage, harmonics, and turbulence to shaft speed. |
+| White, pink, and brown noise | Check the power spectrum, low-frequency behavior, and loudness across sample rates. Inspect `WhiteNoiseSource`, the pink noise rows, and `LowPassNoise`. |
+
+Use the simplest approximation that predicts the important audible behavior.
+For sparse events, synthesize individual excitations with `RandomEvents`, `VoicePool`, `DecayEnvelope`, `Resonator`, or `SineOscillator`.
+For dense independent sources, sum power over the population or space, then take the square root for amplitude.
+Use time-domain filters for simple spectra and `SpectralSampleStream` when a changing spectrum needs many bands.
+Derive those bands from the model.
+Keep the near and distant regions consistent so an event's energy is counted once.
+Use `Acoustics` for spreading and absorption, `Pan` for direction, and `PowerBlend` for shared and independent noise.
+Check Sol and the existing math helpers before adding formulas.
+
+Keep physical quantities and units clear in names.
+Check radius versus diameter, hertz versus radians per second, pressure amplitude versus power, and amplitude decay versus energy decay.
+Convert decibels using `decibelsToAmplitude` or `decibelsToPower` as appropriate.
+Explain surprising assumptions with short `WHY:` comments following repository conventions.
+
+## Measure and listen
+
+Capture the original before changing an existing stream.
+Use fixed seeds, equal durations, the same sample rate, and the same gains for comparisons.
+Keep the full stereo render for listening and use a separate channel for analysis when needed.
+If using a real recording, check its license and credit recordings used for tuning in the Sleep sounds entry of `settings/licenses/Licenses.kt`.
+Identify other sources, clipping, automatic gain changes, and background noise before treating a feature as part of the target.
+
+Run the helper from the repository root with Python 3, NumPy, SciPy, Matplotlib, and ffmpeg.
+Ask before installing missing dependencies.
+Load `verify-trail-sense` before rendering or interacting with the app.
+The render command creates a temporary test and runs it through `tsctl`. Run renders serially with other builds and tests.
 
 ```bash
 M=.agents/skills/trail-sense-sound-matching/scripts/soundmatch.py
-python3 $M --help          # isolate events spectrogram envelope bands equalize fit synth render loudness clip
-python3 $M <command> --help
+W=$(mktemp -d)
+python3 "$M" --help
+python3 "$M" render 'KatydidAudioStream(0)' --seconds 60 --mono stereo --out "$W/before.wav"
 ```
 
-Needs `python3` with numpy, scipy, and matplotlib, and `ffmpeg`. Ask before installing anything.
-`render` builds through `tsctl`, so don't run it while another session is running Gradle. Write outputs
-to the scratchpad. Set `--low`/`--high` to the frequency range of the sound on every command (read it off
-a first spectrogram).
-
-## The loop with the user
-
-Every round, send with `SendUserFile`: the reference, the new candidates, and one picture. Then ask one
-question. Always include the reference, so nothing is judged from memory.
-
-- Number variants and never reuse a number (`12`, `13`, ...), so "20 was better" stays meaningful.
-- Offer one or two variants that differ in one stated way. Say what changed in plain words.
-- Keep every picture on one color scale and one loudness (`spectrogram` does this).
-- When the user's words and your metric disagree, believe the user and look for the property your metric
-  missed.
-- Teach the terms as they come up. See the vocabulary below.
-
-## 0. Baseline
-
-For a sound that already ships, render it before changing anything and compare it with the reference.
+Render again after editing, using a new filename.
+For one panned source use `--mono unpan` for analysis. For diffuse stereo use `--mono left`.
+Choose the frequency range from the actual signal. These examples assume a katydid recording at `$W/reference.wav` and a candidate at `$W/01.wav`.
 
 ```bash
-python3 $M render 'KatydidAudioStream()' --seconds 60 --out $W/shipped.wav
+python3 "$M" events "$W/reference.wav" --low 3000 --high 16000
+python3 "$M" spectrogram "$W/reference.wav" "$W/01.wav" --low 3000 --high 16000 --out "$W/spec.png"
+python3 "$M" envelope "$W/reference.wav" "$W/01.wav" --low 3000 --high 16000 --out "$W/envelope.png"
+python3 "$M" bands "$W/reference.wav" "$W/01.wav" --low 3000 --high 16000 --out "$W/bands.png"
 ```
 
-Use `--mono left` for a diffuse stereo sound (rain, wind) and the default `unpan` for one source placed
-left or right.
+- For calls and impacts, align comparable events with `file.wav@N` (zero-based). Check onset, pitch motion, decay, pulse count, gaps, and variation across events. Adjust `--threshold`, `--join`, and `--min-period` if detection merges or splits events. Use `isolate --noise START END` only with a verified background interval.
+- For continuous sounds, use `bands --continuous` for the totals plot. Compare Welch power spectra, octave power, short-window RMS over time, and stereo correlation. Render long enough to capture quiet intervals, swells, and rare peaks.
+- Spectrograms and band plots normalize levels. Check absolute RMS, peaks, clipping, and active versus whole-clip loudness separately. The helper clips saved samples at ±0.99. Use raw stream samples for exact comparisons and clipping tests.
+- Use `fit`, `synth`, or `equalize` as optional offline diagnostics. Trace differences back to a mechanism before changing the app. For example, a narrow peak could reflect damping, while a dull distant source could reflect atmospheric loss. Check one hypothesis at a time.
+- Compare the final Kotlin stream through `SleepSoundFactory` at default and adjusted volumes. Keep existing balance and saved mixes meaningful. Share playable reference and numbered candidate clips, an overlaid comparison, and any uncertainty. When listening feedback and metrics disagree, find a measurement that captures the difference the user hears.
 
-## 1. Isolate the sound
+## Keep playback efficient and verify
+
+Precompute invariant geometry, distributions, and filter coefficients. Retune sample-rate-dependent values when the rate changes.
+Use `ControlClock` for slow changes and sample timing for strikes and oscillation.
+Reuse bounded voices and primitive buffers. Avoid allocations in the audio loop.
+Check long-running phase precision, inaudible tails, aliasing, and smooth gain changes across blocks.
+Profile before adding complexity.
+
+For shared changes, compare every affected stream and representative mixes before and after, including both channels.
+For a refactor, compare fixed-seed samples directly. For a changed model, compare distributions, timing, loudness, and spectra over multiple seeds.
+Measure CPU and allocations separately from the app's playback buffer and distinguish JVM results from emulator observations.
+
+Run focused unit tests and lint, then follow `verify-trail-sense` to play the sound alone and in a mix through the White Noise UI.
+Check for underruns during playback and crashes after stopping.
 
 ```bash
-python3 $M isolate ref.wav --low 6000 --high 16000 --noise 12 14 --out $W/isolated.wav
-python3 $M events $W/isolated.wav --low 6000 --high 16000
+T=.agents/skills/verify-trail-sense/scripts/tsctl
+"$T" test unit 'com.kylecorry.trail_sense.tools.whitenoise.*'
+"$T" lint
+"$T" perf audio --seconds 20
+"$T" logs --crash
 ```
-
-- Listen for and ask about **other sources in the same frequencies**. In the katydid work a second insect
-  made up 5 of the 12 loudest calls and silently spoiled a round of tuning. In `events`, a different
-  `gap_ms`, `peakiness`, or centroid is the clue. Remove it with `--exclude 2.5-4.2`.
-- Check the event list against the recording. Adjust `--threshold`, `--join`, or `--min-period` if it
-  splits or misses events.
-- Send the isolated clip and have the user confirm it is the sound they mean before fitting anything.
-- "Background" for a comparison mix must come from stretches without the sound. Taking it from the wrong
-  side of the event edges once put real calls behind the synthetic ones.
-
-## 2. Match the spectrogram
-
-```bash
-python3 $M fit $W/isolated.wav --low 6000 --high 16000 --out $W/model.json
-python3 $M synth $W/model.json $W/isolated.wav --low 6000 --high 16000 --out $W/12.wav
-python3 $M spectrogram $W/isolated.wav $W/12.wav --low 6000 --high 16000 --out $W/spec.png
-python3 $M envelope $W/isolated.wav $W/12.wav --low 6000 --high 16000 --out $W/envelope.png
-```
-
-The model is what worked for an insect: each pulse is **noise in narrow bands, and each band rises and
-falls on a raised-cosine ramp**, `floor + (1 - floor) * cos^power`, with its own peak time and level.
-`synth` renders it the same way the app will. Treat `fit` as a starting point, then follow the user.
-
-| The user says | Change |
-| --- | --- |
-| "stronger ramp", "brighter in the middle" | `--sharpen` above 1 |
-| "brighter/darker between pulses" | `--floor` |
-| "steeper attack" or "decay" | `--attack`, `--decay` below 1 |
-| one part of the spectrum differs (bottom edge, first pulse) | edit a copy of `render_event` for that band or pulse |
-
-- When an envelope gets steeper, hold the peak level. Re-normalizing loudness raises the peaks and hides
-  the change.
-- `envelope` shows what a spectrogram hides: pulse spacing, an extra pulse, how a call ends.
-- Failed for the katydid, so don't start there: resonant filters, clicks, pitch bend, ringing tones, and
-  replaying fitted sine atoms. Start by looking at what one pulse is in the spectrogram.
-
-A **tonal** call (a thin, steady line in the spectrogram, like a cricket) sounds wrong as noise bands.
-Trace the loudness and pitch of each pulse instead and play it with a sine (`TracedTone`), then add back
-what the sine lacks, one layer at a time: the lingering tail, the hiss, faint sounds between calls.
-
-A **long swelling** sound (thunder) was matched without `fit`: first make noise whose level in each band
-follows the recording over time, so the user can approve the sound itself. Then describe that with a few
-surges plus a level, fade, and flutter per band, randomize the surges, and have them judge new rolls.
-`ThunderAudioStream` is the worked example.
-
-For **running water** and **rain**, don't draw bubbles or drops: single tones sounded like whining, and noise bursts like stock
-wet effects. What worked was copying the texture: split the recording into bands
-spaced for the ear, measure how widely and quickly each band's loudness moves and which bands move
-together, and drive noise in the same bands with random lines that do the same. `BandTextureStream` is the
-shared engine; `StreamAudioStream` and `RainAudioStream` hold their numbers. The bands are
-too smooth for sharp ticks, so rain adds a `Clicks` layer on top. First correct a whole clip
-offline until it measures like the recording and get the user to approve that sound, then build the live
-version toward it.
-
-`fit` and `synth` only fit sounds made of pulses. For a continuous sound (rain, wind, fan), compare with
-`spectrogram` and `bands --continuous`; this path has not been tried on a real sound yet.
-
-## 3. Equalize
-
-Once the shapes look right, compare the energy in every 0.5 kHz band.
-
-```bash
-python3 $M bands $W/isolated.wav $W/28.wav --low 6000 --high 16000 --out $W/bands.png
-python3 $M equalize $W/28.wav $W/isolated.wav --low 6000 --high 16000 --out $W/29.wav
-```
-
-`bands` draws the average pulse per band and the totals. A curve that is **offset** needs a level change,
-which `equalize` computes without touching the envelopes. A curve with a **different shape** needs an
-envelope change (step 2). Send both graphs and ask before adopting the equalized version; it can change
-the character a lot.
-
-## 4. Port to the app
-
-Streams live in `tools/whitenoise/infrastructure/streams/`. `KatydidAudioStream` and `KatydidCall` are
-the worked example for a noisy call, `CricketsAudioStream` and `CricketChirp` for a tonal one.
-
-- Credit every recording the sound was measured or tuned against in the `Sleep sounds` entry of
-  `settings/licenses/Licenses.kt`, and check its license first. Don't use a non-commercial one.
-- **Check Sol before writing math**: `Interpolation.lerp`/`norm`/`map`, `Arithmetic.square`/`clamp`,
-  `Statistics.quantile`. Its source is usually checked out at `../sol`.
-- `SpectralSampleStream(seed, size)` with `addBands(...)` turns band amplitudes into noise (size 256 is
-  about 6 ms, short enough for a pulse attack); `nextMono` and `setPanned` place one source.
-- Build a stream from the shared blocks, so it reads as a description of the sound:
-
-  | File | Blocks |
-  | --- | --- |
-  | `Sources.kt` | `WhiteNoiseSource`, `Clicks` (sharp random hits), `SineOscillator`, `SineTable` (`bump` for per-sample pulse shapes), `TracedTone` (a tonal call traced from a recording), `ToneBurst` (a distant peep) |
-  | `Filters.kt` | `LowPass`, `HighPass`, `BandPass`, `ResonantFilter` (whistle, whoosh) |
-  | `Envelopes.kt` | `DecayEnvelope` (ring of a strike), `AttackDecayEnvelope` (rumble), `BreakpointEnvelope` (straight lines between points) |
-  | `ToneTail.kt` | `ToneTail` (a tone which lingers and fades) |
-  | `Modulators.kt` | `SmoothRandom` (slow wander), `Smoother`, `Flutter`, `Autoregression` (wander at a measured speed) |
-  | `Timing.kt` | `ControlClock.onStep`, `Countdown` |
-  | `VoicePool.kt` | reused short sounds (drops, crackles, waves) |
-  | `StereoSampleStream` | `setPanned`, `addPanned`, `silence` |
-  | `SpectralSampleStream` | `addBands` (even), `addUnevenBands`, `binFrequency` |
-  | `SynthUtils.kt` | `PowerBlend` (shared and own noise per ear), `softLimit`, `cosineBump`, `interpolate`, `scaleToPower`, decibels, `Random.nextBetween`, `nextGain`, `nextEvent`, `nextMostlySmall`, `nextFromPercentiles` |
-- Fold equalizer gains into each band's level: `level *= 10^(dB/20)`. No runtime filter is needed.
-- Take the variation (pulses per call, gap, pulse levels, silences) from `events`. Within one call the gap
-  was steady (about 5%); drawing every gap from the spread across calls made calls sound slow.
-- The call the user has been looking at may not be typical. The katydid's tapering ending came from one
-  call. Say so and let them choose between matching it and varying.
-- Match loudness to the shipped sound (`loudness`), so the balancing gain in `SleepSoundFactory` and users'
-  saved volumes still mean the same thing.
-
-**Then compare again using `render`.** A prototype is not the app: the last pulse, the tempo, and an extra
-pulse were all only caught in the app's own output. When comparing one event, pick a rendered one with the
-same number of full pulses (`render.wav@3` selects event 3).
-
-## 5. Verify
-
-`tsctl test unit 'com.kylecorry.trail_sense.tools.whitenoise.*'`, `tsctl lint`, then follow
-`verify-trail-sense`: play the sound on the emulator, check `tsctl perf audio` for underruns, and check
-`tsctl logs --crash`. When refactoring shared stream code, render every stream before and after and
-compare the samples.
-
-## Vocabulary
-
-| Term | Meaning |
-| --- | --- |
-| pulse | one strike or scrape; a row of bright bars in a call |
-| call (event) | a group of pulses with silence around it |
-| envelope | how loudness rises and falls over time |
-| attack, decay | the rise, and the fall |
-| steep, peaky | rising and falling quickly around the center |
-| floor | the sound left between pulses |
-| band edges | the lowest and highest frequencies with energy |
-| band-limited noise | noise containing only a range of frequencies |
-| grainy, smeared | speckled texture, and blurred outlines |
-| energy, level | "louder in this band"; prefer it to "brighter" |

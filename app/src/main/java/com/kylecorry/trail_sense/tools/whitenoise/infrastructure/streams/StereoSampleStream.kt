@@ -20,6 +20,14 @@ abstract class StereoSampleStream : SampleStream {
 
     protected abstract fun nextFrame(sampleRate: Int)
 
+    internal fun addTo(samples: FloatArray, sampleRate: Int, gain: Float) {
+        for (i in samples.indices step 2) {
+            nextFrame(sampleRate)
+            samples[i] += left * gain
+            samples[i + 1] += right * gain
+        }
+    }
+
     protected fun setPanned(sample: Float, pan: Pan) {
         silence()
         addPanned(sample, pan)
