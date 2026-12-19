@@ -11,12 +11,16 @@ class WhiteNoiseSource(seed: Int) {
      * Uniform in [-1, 1)
      */
     fun next(): Float {
+        return nextBits() * (1f / Int.MAX_VALUE)
+    }
+
+    internal fun nextBits(): Int {
         var bits = state
         bits = bits xor (bits shl 13)
         bits = bits xor (bits ushr 17)
         bits = bits xor (bits shl 5)
         state = bits
-        return bits * (1f / Int.MAX_VALUE)
+        return bits
     }
 
     // WHY: Three independent uniform draws have unit variance together
