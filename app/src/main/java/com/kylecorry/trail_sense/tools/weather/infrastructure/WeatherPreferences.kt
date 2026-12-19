@@ -54,7 +54,7 @@ class WeatherPreferences(private val context: Context) : IWeatherPreferences {
 
     override val shouldShowDailyWeatherNotification: Boolean
         get() = cache.getBoolean(context.getString(R.string.pref_daily_weather_notification))
-            ?: true
+            ?: false
 
     override val shouldShowPressureInNotification: Boolean
         get() = cache.getBoolean(

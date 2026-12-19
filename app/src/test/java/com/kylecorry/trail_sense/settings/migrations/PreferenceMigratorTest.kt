@@ -184,6 +184,25 @@ class PreferenceMigratorTest {
     }
 
     @Test
+    fun keepsDailyWeatherNotificationsOnForReturningUsers() {
+        val cases = listOf(
+            Triple(true, null, true),
+            Triple(true, true, true),
+            Triple(true, false, false),
+            Triple(false, null, null)
+        )
+        for ((isReturningUser, stored, expected) in cases) {
+            val settings = InMemoryPreferences()
+            stored?.let { settings.putBoolean("pref_daily_weather_notification", it) }
+            AppState.isReturningUser = isReturningUser
+
+            PreferenceMigrator.migrations.first { it.fromVersion == 46 }.action(weatherContext(), settings)
+
+            assertEquals(expected, settings.getBoolean("pref_daily_weather_notification"))
+        }
+    }
+
+    @Test
     fun runsEveryMigrationInOrderForANewInstall() {
         val ran = migrate()
 
@@ -347,6 +366,7 @@ class PreferenceMigratorTest {
 
     private fun weatherContext(): Context {
         return mock<Context>().also {
+            whenever(it.getString(R.string.pref_daily_weather_notification)).thenReturn("pref_daily_weather_notification")
             whenever(it.getString(R.string.pref_monitor_weather)).thenReturn("monitor_weather")
             whenever(it.getString(R.string.pref_weather_update_frequency)).thenReturn("weather_frequency")
         }

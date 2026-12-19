@@ -67,7 +67,7 @@
 
         <SwitchPreferenceCompat
             android:dependency="@string/pref_monitor_weather"
-            app:defaultValue="true"
+            app:defaultValue="false"
             app:iconSpaceReserved="false"
             app:key="@string/pref_daily_weather_notification"
             app:singleLineTitle="false"
