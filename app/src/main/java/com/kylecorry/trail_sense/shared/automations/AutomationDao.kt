@@ -15,6 +15,9 @@ interface AutomationDao {
     @Upsert
     suspend fun upsert(automation: AutomationEntity)
 
+    @Upsert
+    suspend fun upsert(automations: List<AutomationEntity>)
+
     @Delete
     suspend fun delete(automations: List<AutomationEntity>)
 

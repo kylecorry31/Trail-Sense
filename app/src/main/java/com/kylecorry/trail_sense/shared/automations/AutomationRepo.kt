@@ -17,6 +17,10 @@ class AutomationRepo private constructor(private val dao: AutomationDao) {
         }
     }
 
+    suspend fun enableAll(automations: List<Automation>) {
+        dao.upsert(automations.map(AutomationEntity::from))
+    }
+
     suspend fun setEnabled(automation: Automation, enabled: Boolean) {
         setSelection(listOf(automation), automation.takeIf { enabled })
     }
