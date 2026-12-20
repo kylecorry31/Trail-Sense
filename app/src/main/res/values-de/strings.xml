@@ -156,7 +156,7 @@
     <string name="error_occurred_message">Ein Fehler ist aufgetreten. Bitte sende eine E-Mail an den Entwickler, um den Fehler beheben zu lassen.</string>
     <string name="error_occurred">Ein Fehler ist aufgetreten</string>
     <string name="access_background_location">Standortseinstellungen aktualisieren</string>
-    <string name="access_background_location_rationale">Trail Sense nutzt Ortungsdaten im Hintergrund zur Kalibrierung des Luftdrucks auf Meereshöhe im Wettermonitor und um Sonnenuntergangsbenachrichtigungen anzubieten. [Datenschutzbestimmungen](https://kylecorry.com/Trail-Sense/privacy_policy.html)</string>
+    <string name="access_background_location_rationale">Trail Sense nutzt Ortungsdaten im Hintergrund, auch wenn die App geschlossen oder nicht in Nutzung ist. Dieser Hintergrundzugang wird zur Kalibrierung des Luftdrucks auf Meereshöhe, zur Rückverfolgung, für Widget-Updates und für genauere Sonnenaufgangs/Sonnenuntergangsbenachrichtigungen. [Datenschutzbestimmungen](https://kylecorry.com/Trail-Sense/privacy_policy.html)</string>
     <string name="pref_adjust_for_temperature_title">Temperatur berücksichtigen</string>
     <string name="navigation_nearby_category">Nahegelegen</string>
     <string name="forecasts_category">Vorhersagen</string>
@@ -1154,9 +1154,9 @@
     <string name="background">Hintergrund</string>
     <string name="wetland">Feuchtgebiet</string>
     <string name="open_photo_map">Fotokarte öffnen</string>
-    <string name="tide_model_auto">Gezeitenmodell (automatisch)</string>
+    <string name="tide_model_auto">Gezeitenmodell</string>
     <string name="tide_estimation_description_tide_clock">Benutzt die Uhr um Gezeiten vorherzusagen. Mindestens eine bekannte Tide notwendig.</string>
-    <string name="tide_estimation_description_lunitidal_interval_auto">Benutzt die Position des Mondes um Gezeiten vorherzusagen. Benötigt mindestens eine bekannte Tide.</string>
+    <string name="tide_estimation_description_lunitidal_interval_auto">Berechnet aus deiner Gezeitenzeiten. Erfordert mindestens eine Flut.</string>
     <string name="cave">Höhle</string>
     <string name="activity_pattern">Aktivitätsmuster</string>
     <string name="above">Über</string>
@@ -1237,7 +1237,7 @@
     <string name="loaded">Geladen</string>
     <string name="climate_ice_cap_description">Das Eis schmilzt während des Jahres nicht und Vegetation fehlt.</string>
     <string name="ar_calibration_disclaimer">Vor jeder Verwendung des Augmented Reality-Tools überprüfen Sie, ob die Ausrichtung der Sonnen- oder Mondsymbole der realen Welt entspricht. Wenn nicht, klicken Sie auf das Kompass-Symbol in der oberen linken Seite des Bildschirms und folgen Sie den Anweisungen zum Kalibrieren.</string>
-    <string name="survival_guide_disclaimer">Dieser Leitfaden ist nur für Informationszwecke vorgesehen, und weder der Autor, Verleger oder alle Mitwirkenden garantieren seine Richtigkeit oder Eignung für jeden Zweck. Durch die Nutzung dieses Leitfadens erkennen Sie an, dass Outdoor-Aktivitäten mit Risiken verbunden sind und dass Sie dies auf eigenes Risiko tun. Sie erklären sich damit einverstanden, den Autor, den Herausgeber und alle Mitwirkenden von jeglichen Ansprüchen oder Schäden freizustellen, die sich aus Ihrer Nutzung dieses Leitfadens ergeben. Wenden Sie sich für eine individuelle Beratung zu Ihrer Situation immer an einen Fachmann, da dieser Leitfaden keine professionelle Beratung ersetzt. Beachten Sie außerdem, dass lokale Gesetze und Vorschriften die legale Anwendung der hier beschriebenen Techniken beeinträchtigen können. Für die Einhaltung dieser Gesetze sind Sie selbst verantwortlich.</string>
+    <string name="survival_guide_disclaimer">Dieser Leitfaden ist nur für Informationszwecke vorgesehen. Es ist kein professionelles Training, medizinische Beratung, Diagnose oder Behandlung, und es ersetzt keine Notfalldienste, qualifizierte Gesundheitsdienstleister, lokale Beratung oder Produkt/Hersteller Anweisungen. In einem Notfall, kontaktieren Sie Notfalldienste so schnell wie möglich, folgen Sie ihren Anweisungen, und zögern Sie nicht Hilfe zu suchen, um diesen Leitfaden zu konsultieren. Beschränken Sie sich nicht auf diesen Leitfaden, Trail Sense oder Ihr Telefon als Ihren einzigen Sicherheitsplan oder Kommunikationsmittel. Bedingungen, Risiken, Gesetze und empfohlene Praktiken variieren je nach Standort und Situation; überprüfen Sie Informationen, bevor Sie handeln und nutzen Sie Ihr Urteililsvermögen.</string>
     <string name="safe_mode_toast">Abstürze erkannt, einige Funktionen werden für einige Sekunden deaktiviert.</string>
     <string name="opacity">Deckkraft</string>
     <string name="delete_all_beacons">Alle Wegpunkte werden gelöscht.</string>
@@ -1275,9 +1275,9 @@
     <string name="signal_finder_description">Nahegelegene Mobilfunkmasten und Signale ansehen.</string>
     <string name="no_cell_towers_found">Keine Mobilfunkmasten gefunden</string>
     <string name="habitat">Lebensraum</string>
-    <string name="tide_estimation_description_lunitidal_interval_local">Nutzt die Position des Mondes zur Schätzung der Gezeiten. Erfordert das lokale Gezeitenintervall und den Standort.</string>
+    <string name="tide_estimation_description_lunitidal_interval_local">Erfordert das lokale Gezeitenintervall und den Standort.</string>
     <string name="digital_elevation_model_abbreviation">DHM</string>
-    <string name="tide_estimation_description_lunitidal_interval_utc">Verwendet die Position des Mondes, um die Gezeiten abzuschätzen. Erfordert das Lunitidenintervall in UTC.</string>
+    <string name="tide_estimation_description_lunitidal_interval_utc">Erfordert das Lunitidenintervall in UTC/Greenwich.</string>
     <string name="plugin_digital_elevation_model">Digitales Höhenmodell (DHM)</string>
     <string name="altimeter_mode_dem_barometer">DHM + Barometer</string>
     <string name="scope_adjustment">Zielfernrohr-Einstellung</string>
@@ -1309,7 +1309,7 @@
     <string name="format_fpe">%s FPE</string>
     <string name="scope">Zielfernrohr</string>
     <string name="ballistic_coefficient">Ballistischer Koeffizient</string>
-    <string name="tide_estimation_description_tide_model">Verwendet ein integriertes Gezeitenmodell, um die Gezeiten für den eingegebenen Standort oder, falls keiner eingegeben wurde, für Ihren aktuellen Standort abzuschätzen.</string>
+    <string name="tide_estimation_description_tide_model">Schätzt Gezeiten für einen Standort. Keine Gezeitentabelle erforderlich.</string>
     <string name="mollusk">Weichtier</string>
     <string name="echinoderm">Stachelhäuter</string>
     <string name="marine">Maritim</string>
@@ -1327,7 +1327,7 @@
     <string name="planet_neptune">Neptun</string>
     <string name="open_settings">Einstellungen öffnen</string>
     <string name="show_labels">Beschriftungen anzeigen</string>
-    <string name="map_tool_disclaimer">Dieses Tool beinhaltet keine eingebauten Straßenkarten, Satellitenbilder oder Wanderwegdaten. Es lädt keine Karten aus dem Internet herunter. Um einen Kartenhintergrund anzuzeigen, müssen Sie ihr eigenes Bild mithilfe des Bilderkarten-Tools importieren. Falls Sie Live- oder vorgeladene Karten brauchen, nutzen Sie stattdessen eine separate Kartenapp.</string>
+    <string name="map_tool_disclaimer">Dieses Tool beinhaltet keine eingebauten Straßenkarten, Satellitenbilder oder Wanderwegdaten. Es lädt keine Karten aus dem Internet herunter. Um einen Kartenhintergrund anzuzeigen, müssen Sie ihr eigenes Bild mithilfe des Offline-Karten-Tools importieren. Falls Sie Live- oder vorgeladene Karten brauchen, nutzen Sie stattdessen eine separate Kartenapp.</string>
     <string name="basemap">Hintergrundkarte</string>
     <string name="load_pdf_tiles">Lade PDF Kacheln</string>
     <string name="load_pdf_tiles_summary">PDF-Karten sind schärfer, aber die Leistung wird verringert</string>
@@ -1485,4 +1485,5 @@
     <string name="map_layer_tides_description">Deine gespeicherten Gezeitentabellen und modellierte Küstengezeiten</string>
     <string name="bubble_level_angles">X: %1$s\nY: %2$s\nWinkel: %3$s</string>
     <string name="stone">Stein</string>
+    <string name="map_calibration_instructions">Wähle einen bekannten Punkt aus, und gebe seine echten Koordinaten ein. Sie können mit einem Klick auf \"Fertig\" speichern.\n \nGute Punkte sind weit auseinander und einfach zu erkennen, wie der Wanderwegstartpunkt, ein Parkplatz, Landmarke, Kartengitterkreuzung oder Wegkreuzung Kartengitterkreuzung oder Wegkreuzung.\n\nWenn beide Punkte gültig sind, tippe auf Kalibrierung abschließen. Wenn du nur ein Punkt hast oder später beenden möchtest, tippe auf Entwurf speichern.</string>
 </resources>
