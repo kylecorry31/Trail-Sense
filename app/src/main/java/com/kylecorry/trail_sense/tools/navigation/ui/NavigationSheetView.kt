@@ -16,7 +16,6 @@ import androidx.core.view.isVisible
 import androidx.core.widget.TextViewCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.findFragment
-import androidx.lifecycle.lifecycleScope
 import androidx.navigation.findNavController
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.progressindicator.LinearProgressIndicator
@@ -57,6 +56,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlin.coroutines.resume
+import kotlin.coroutines.suspendCoroutine
 import java.time.Duration
 import java.time.ZonedDateTime
 import kotlin.math.absoluteValue
@@ -190,18 +191,21 @@ class NavigationSheetView(context: Context, attrs: AttributeSet? = null) :
             return
         }
         val fragment = findFragment<Fragment>()
-        fragment.lifecycleScope.launch {
-            val restore = navigator.cancelAllNavigation()
-            if (!fragment.isAdded) {
-                return@launch
-            }
-            CustomUiUtils.snackbar(
-                fragment,
-                context.getString(R.string.navigation_cancelled),
-                Snackbar.LENGTH_LONG,
-                context.getString(R.string.undo)
-            ) {
-                CoroutineScope(Dispatchers.Default).launch { restore() }
+        CoroutineScope(Dispatchers.Main.immediate).launch {
+            navigator.cancelAllNavigation {
+                if (!fragment.isAdded) return@cancelAllNavigation false
+                suspendCoroutine { continuation ->
+                    CustomUiUtils.snackbar(
+                        fragment,
+                        context.getString(R.string.navigation_cancelled),
+                        Snackbar.LENGTH_LONG,
+                        context.getString(R.string.undo)
+                    ).addCallback(object : Snackbar.Callback() {
+                        override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
+                            continuation.resume(event == DISMISS_EVENT_ACTION)
+                        }
+                    })
+                }
             }
         }
     }

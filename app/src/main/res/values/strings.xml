@@ -539,6 +539,13 @@
     <string name="create_beacon">Create beacon</string>
     <string name="pref_backtrack_enabled" translatable="false">pref_backtrack_enabled</string>
     <string name="waypoint_time_format">%1$s, %2$s</string>
+    <string name="pref_backtrack_start_trigger" translatable="false">pref_backtrack_start_trigger</string>
+    <string name="start_navigation">Navigation started</string>
+    <string name="pref_backtrack_stop_trigger" translatable="false">pref_backtrack_stop_trigger</string>
+    <string name="stop_navigation">Navigation stopped</string>
+    <string name="pref_backtrack_stop_automatic_only" translatable="false">pref_backtrack_stop_automatic_only</string>
+    <string name="backtrack_stop_automatic_only">Only if started automatically</string>
+    <string name="backtrack_automation">Backtrack automation</string>
     <string name="pref_backtrack_enabled_summary">Record location history</string>
     <string name="pref_backtrack_frequency" translatable="false">pref_backtrack_frequency_seconds</string>
     <string name="pref_backtrack_frequency_title">Backtrack interval</string>

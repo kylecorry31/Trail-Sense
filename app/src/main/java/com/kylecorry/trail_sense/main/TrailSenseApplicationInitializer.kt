@@ -11,9 +11,13 @@ import com.kylecorry.trail_sense.shared.logging.Logger
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import com.kylecorry.trail_sense.tools.tools.widgets.WidgetBroadcastManager
 import java.time.Duration
+import kotlinx.coroutines.Job
 
 object TrailSenseApplicationInitializer {
 
+    private var automations: Job? = null
+
+    @Synchronized
     fun initialize(context: Context) {
         TrailSenseServiceRegister.setup(context)
         SafeMode.initialize(context)
@@ -21,11 +25,13 @@ object TrailSenseApplicationInitializer {
         PreferenceMigrator.getInstance().migrate(context)
 
         val tools = Tools.getTools(context, false)
+        if (automations == null) {
+            automations = Automations.setup(context, tools)
+        }
         tools.forEach {
             it.initialize(context)
         }
 
-        Automations.setup(context)
         WidgetBroadcastManager.setup(context)
         NotificationChannels.createChannels(context)
         RepoCleanupWorker.scheduler(context).cancel()

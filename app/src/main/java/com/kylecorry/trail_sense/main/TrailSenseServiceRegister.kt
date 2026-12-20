@@ -13,6 +13,7 @@ import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.GeoidService
 import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.alerts.NotificationSubsystem
+import com.kylecorry.trail_sense.shared.automations.AutomationRepo
 import com.kylecorry.trail_sense.shared.device.DeviceSubsystem
 import com.kylecorry.trail_sense.shared.haptics.HapticSubsystem
 import com.kylecorry.trail_sense.shared.io.FileSubsystem
@@ -55,6 +56,7 @@ object TrailSenseServiceRegister {
         DependencyRegistry.addSingleton(SensorService(appContext))
         DependencyRegistry.addSingleton(FileSubsystem.getInstance(appContext))
         DependencyRegistry.addSingleton(AppDatabase.getInstance(appContext))
+        DependencyRegistry.addSingleton(AutomationRepo.getInstance())
         DependencyRegistry.addSingleton(SensorSubsystem.getInstance(appContext))
         DependencyRegistry.addSingleton(LocationSubsystem.getInstance(appContext))
         DependencyRegistry.addSingleton(DeviceSubsystem(appContext))

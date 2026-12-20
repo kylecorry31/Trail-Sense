@@ -5,7 +5,10 @@ import androidx.test.uiautomator.Direction
 import com.kylecorry.luna.result.Result
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.R
+import com.kylecorry.trail_sense.tools.paths.infrastructure.BacktrackAutomations
+import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.UserPreferences
+import com.kylecorry.trail_sense.shared.automations.AutomationRepo
 import com.kylecorry.trail_sense.shared.io.GpxIOService
 import com.kylecorry.trail_sense.shared.io.UriPicker
 import com.kylecorry.trail_sense.shared.io.UriPickerError
@@ -54,10 +57,12 @@ import com.kylecorry.trail_sense.tools.paths.domain.FullPath
 import com.kylecorry.trail_sense.tools.paths.domain.LineStyle
 import com.kylecorry.trail_sense.tools.paths.domain.PathDirection
 import com.kylecorry.trail_sense.tools.paths.domain.PathGPXConverter
+import com.kylecorry.trail_sense.tools.paths.domain.PathOwner
 import com.kylecorry.trail_sense.tools.paths.domain.PathPoint
 import com.kylecorry.trail_sense.tools.paths.domain.PathPointColoringStyle
 import com.kylecorry.trail_sense.tools.paths.infrastructure.alerts.BacktrackAlerter
 import com.kylecorry.trail_sense.tools.paths.infrastructure.persistence.PathService
+import com.kylecorry.trail_sense.tools.paths.services.BacktrackToolService
 import com.kylecorry.trail_sense.tools.sensors.SensorsToolRegistration
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import java.io.ByteArrayInputStream
@@ -67,6 +72,8 @@ import java.io.OutputStream
 import java.time.Instant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -76,6 +83,63 @@ import org.junit.Assume.assumeFalse
 import org.junit.Test
 
 class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
+
+    @Test
+    fun navigationStartsAndStopsBacktrack() = runBlocking {
+        assumeFalse(isStagingBuild)
+        val context = TestUtils.context
+        val prefs = PreferencesSubsystem.getInstance(context).preferences
+        val paths = PathService.getInstance(context)
+        val navigator = Navigator.getInstance(context)
+        val rules = getAppService<AutomationRepo>()
+        val start = BacktrackAutomations.start
+        val stop = BacktrackAutomations.stop
+        val existing = rules.getAll().first()
+        assertFalse(start in existing || stop in existing)
+        assertTrue(UserPreferences(context).paths.stopOnlyAutomaticBacktrack)
+        rules.setEnabled(start, true)
+        rules.setEnabled(stop, true)
+        assertEquals(existing + start + stop, rules.getAll().first())
+
+        navigator.navigateToBearing(90f)
+        hasText(R.id.play_bar_title, "On - 1m")
+        assertTrue(paths.backtrackStartedAutomatically)
+        isVisible(ListItem.title, waitForTime = GPS_WAIT_FOR_TIMEOUT)
+        val recorded = requireNotNull(paths.getBacktrackPathId())
+        assertEquals(PathOwner.AutomatedBacktrack, paths.getPath(recorded)?.owner)
+        navigator.cancelAllNavigation { true }
+        hasText(R.id.play_bar_title, "On - 1m")
+        assertEquals(recorded, paths.getBacktrackPathId())
+        navigator.cancelAllNavigation()
+        hasText(R.id.play_bar_title, "Off - 1m")
+        assertFalse(paths.backtrackStartedAutomatically)
+        assertEquals(PathOwner.AutomatedBacktrack, paths.getPath(recorded)?.owner)
+
+        rules.setEnabled(start, false)
+        assertEquals(existing + stop, rules.getAll().first())
+        navigator.navigateToBearing(135f)
+        assertNull(withTimeoutOrNull(1000) {
+            while (!paths.backtrackStartedAutomatically) delay(25)
+            true
+        })
+        hasText(R.id.play_bar_title, "Off - 1m")
+        navigator.cancelAllNavigation()
+
+        click(R.id.play_btn)
+        hasText(R.id.play_bar_title, "On - 1m")
+        val service = Tools.getService(context, PathsToolRegistration.SERVICE_BACKTRACK) as BacktrackToolService
+        service.enable(automatic = true)
+        assertFalse(paths.backtrackStartedAutomatically)
+        service.disable(automatic = true)
+        assertTrue(service.isEnabled())
+
+        prefs.putBoolean(string(R.string.pref_backtrack_stop_automatic_only), false)
+        navigator.navigateToBearing(180f)
+        navigator.cancelAllNavigation()
+        hasText(R.id.play_bar_title, "Off - 1m")
+        rules.setEnabled(stop, false)
+        assertEquals(existing, rules.getAll().first())
+    }
 
     @Test
     fun canRecordAPathWithBacktrack() {

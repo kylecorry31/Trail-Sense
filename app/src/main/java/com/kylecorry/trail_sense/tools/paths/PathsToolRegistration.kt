@@ -4,12 +4,11 @@ import android.content.Context
 import com.kylecorry.andromeda.core.cache.DependencyRegistry
 import com.kylecorry.andromeda.notify.Notify
 import com.kylecorry.trail_sense.R
+import com.kylecorry.trail_sense.shared.automations.Automation
 import com.kylecorry.trail_sense.shared.map_layers.preferences.repo.DefaultMapLayerDefinitions
 import com.kylecorry.trail_sense.shared.map_layers.preferences.repo.MapLayerDefinition
 import com.kylecorry.trail_sense.shared.map_layers.preferences.repo.MapLayerPreference
 import com.kylecorry.trail_sense.shared.map_layers.preferences.repo.MapLayerPreferenceType
-import com.kylecorry.trail_sense.tools.paths.actions.PauseBacktrackAction
-import com.kylecorry.trail_sense.tools.paths.actions.ResumeBacktrackAction
 import com.kylecorry.trail_sense.tools.paths.infrastructure.persistence.PathService
 import com.kylecorry.trail_sense.tools.paths.infrastructure.services.BacktrackService
 import com.kylecorry.trail_sense.tools.paths.map_layers.PathGeoJsonSource
@@ -19,6 +18,7 @@ import com.kylecorry.trail_sense.tools.paths.ui.PathBackgroundColor
 import com.kylecorry.trail_sense.tools.paths.widgets.AppWidgetBacktrack
 import com.kylecorry.trail_sense.tools.paths.widgets.BacktrackToolWidgetView
 import com.kylecorry.trail_sense.tools.sensors.SensorsToolRegistration
+import com.kylecorry.trail_sense.tools.tools.infrastructure.Action
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tool
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolAction
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolBroadcast
@@ -34,6 +34,7 @@ import com.kylecorry.trail_sense.tools.tools.infrastructure.diagnostics.ToolDiag
 
 object PathsToolRegistration : ToolRegistration {
     override fun getTool(context: Context): Tool {
+        val backtrack = BacktrackToolService(context)
         return Tool(
             Tools.PATHS,
             context.getString(R.string.paths),
@@ -81,7 +82,7 @@ object PathsToolRegistration : ToolRegistration {
                     groupId = NOTIFICATION_CHANNEL_GROUP_PATHS
                 )
             ),
-            services = listOf(BacktrackToolService(context)),
+            services = listOf(backtrack),
             diagnostics = listOf(
                 ToolDiagnosticFactory.externalStorage(context),
                 ToolDiagnosticFactory.gps(context),
@@ -119,14 +120,25 @@ object PathsToolRegistration : ToolRegistration {
             ),
             actions = listOf(
                 ToolAction(
+                    ACTION_START_BACKTRACK,
+                    "Start backtrack",
+                    Action { _, data -> backtrack.enable(data.getBoolean(Automation.PARAM_AUTOMATED)) }
+                ),
+                ToolAction(
+                    ACTION_STOP_BACKTRACK,
+                    "Stop backtrack",
+                    Action { _, data -> backtrack.disable(data.getBoolean(Automation.PARAM_AUTOMATED)) },
+                    isEnabled = { backtrack.isEnabled() }
+                ),
+                ToolAction(
                     ACTION_RESUME_BACKTRACK,
                     "Resume backtrack",
-                    ResumeBacktrackAction()
+                    Action { _, _ -> backtrack.restart() }
                 ),
                 ToolAction(
                     ACTION_PAUSE_BACKTRACK,
                     "Pause backtrack",
-                    PauseBacktrackAction()
+                    Action { _, _ -> backtrack.stop() }
                 )
             ),
             initialize = {
@@ -168,6 +180,8 @@ object PathsToolRegistration : ToolRegistration {
 
     const val BROADCAST_PARAM_BACKTRACK_FREQUENCY = "paths-broadcast-param-backtrack-frequency"
 
+    const val ACTION_START_BACKTRACK = "paths-action-start-backtrack"
+    const val ACTION_STOP_BACKTRACK = "paths-action-stop-backtrack"
     const val ACTION_PAUSE_BACKTRACK = "paths-action-pause-backtrack"
     const val ACTION_RESUME_BACKTRACK = "paths-action-resume-backtrack"
 

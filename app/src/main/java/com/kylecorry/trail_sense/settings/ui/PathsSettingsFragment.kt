@@ -3,6 +3,7 @@ package com.kylecorry.trail_sense.settings.ui
 import android.os.Bundle
 import android.view.View
 import androidx.lifecycle.lifecycleScope
+import androidx.preference.ListPreference
 import androidx.preference.SwitchPreferenceCompat
 import com.kylecorry.andromeda.fragments.AndromedaPreferenceFragment
 import com.kylecorry.andromeda.pickers.Pickers
@@ -11,11 +12,17 @@ import com.kylecorry.luna.concurrency.onIO
 import com.kylecorry.luna.concurrency.onMain
 import com.kylecorry.sol.units.Distance
 import com.kylecorry.trail_sense.R
+import com.kylecorry.trail_sense.tools.paths.infrastructure.BacktrackAutomations
+import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.CustomUiUtils
 import com.kylecorry.trail_sense.shared.DistanceUtils
 import com.kylecorry.trail_sense.shared.DistanceUtils.toRelativeDistance
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.UserPreferences
+import com.kylecorry.trail_sense.shared.automations.Automation
+import com.kylecorry.trail_sense.shared.automations.AutomationRepo
+import com.kylecorry.trail_sense.shared.permissions.requestBacktrackPermission
+import com.kylecorry.trail_sense.shared.permissions.requestNotifications
 import com.kylecorry.trail_sense.shared.preferences.setupDistanceSetting
 import com.kylecorry.trail_sense.shared.preferences.setupNotificationSetting
 import com.kylecorry.trail_sense.shared.sensors.gps.GPSPowerMode
@@ -112,6 +119,7 @@ class PathsSettingsFragment : AndromedaPreferenceFragment() {
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.paths_preferences, rootKey)
         prefBacktrack = switch(R.string.pref_backtrack_enabled)
+        setupBacktrackAutomation()
 
         seekBar(R.string.pref_elevation_smoothing)?.apply {
             value = (prefs.paths.elevationSmoothing * prefs.paths.elevationSmoothingScale).toInt()
@@ -237,7 +245,60 @@ class PathsSettingsFragment : AndromedaPreferenceFragment() {
         )
     }
 
+    private fun setupBacktrackAutomation() {
+        val repo = getAppService<AutomationRepo>()
+        val triggers = mutableMapOf<ListPreference, List<Automation>>()
+        val stop = list(R.string.pref_backtrack_stop_trigger) ?: return
+        val automaticOnly = switch(R.string.pref_backtrack_stop_automatic_only) ?: return
+        automaticOnly.isEnabled = false
+
+        fun save(options: List<Automation>, selected: Automation?) {
+            lifecycleScope.launch { repo.setSelection(options, selected) }
+        }
+
+        fun setupTrigger(preference: ListPreference, choices: List<Pair<Int, Automation>>, needsLocation: Boolean = false) {
+            val options = choices.map { it.second }
+            val labels = choices.map { getString(it.first) }
+            preference.entries = (listOf(getString(R.string.manual)) + labels).toTypedArray()
+            preference.entryValues = (listOf(MANUAL) + options.map { it.broadcast }).toTypedArray()
+            preference.setOnPreferenceChangeListener { _, value ->
+                val selected = options.firstOrNull { it.broadcast == value }
+                if (selected != null && needsLocation) {
+                    requestBacktrackPermission { granted ->
+                        if (granted) {
+                            save(options, selected)
+                            requestNotifications()
+                        }
+                    }
+                } else {
+                    save(options, selected)
+                }
+                false
+            }
+            triggers[preference] = options
+        }
+
+        setupTrigger(
+            list(R.string.pref_backtrack_start_trigger) ?: return,
+            listOf(R.string.start_navigation to BacktrackAutomations.start),
+            needsLocation = true
+        )
+        setupTrigger(
+            stop,
+            listOf(R.string.stop_navigation to BacktrackAutomations.stop)
+        )
+        lifecycleScope.launch {
+            repo.getAll().collect { rules ->
+                for ((preference, options) in triggers) {
+                    preference.value = options.firstOrNull { it in rules }?.broadcast ?: MANUAL
+                }
+                automaticOnly.isEnabled = stop.value != MANUAL
+            }
+        }
+    }
+
     companion object {
+        private const val MANUAL = "manual"
         private const val MIN_PREVIEW_ELEVATION_CHANGE_METERS = 50f
         private const val MAX_PREVIEW_POINTS = 200
         private const val PREVIEW_DEBOUNCE_MS = 100L

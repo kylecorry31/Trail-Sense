@@ -16,6 +16,7 @@ import com.kylecorry.trail_sense.shared.grouping.count.GroupCounter
 import com.kylecorry.trail_sense.shared.grouping.persistence.GroupDeleter
 import com.kylecorry.trail_sense.shared.grouping.persistence.GroupLoader
 import com.kylecorry.trail_sense.shared.grouping.persistence.IGroupLoader
+import com.kylecorry.trail_sense.shared.preferences.SessionStateSubsystem
 import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
 import com.kylecorry.trail_sense.tools.paths.infrastructure.PathsPreferences
 import com.kylecorry.trail_sense.tools.paths.domain.IPath
@@ -24,6 +25,7 @@ import com.kylecorry.trail_sense.tools.navigation.infrastructure.Navigator
 import com.kylecorry.trail_sense.tools.paths.domain.Path
 import com.kylecorry.trail_sense.tools.paths.domain.PathGroup
 import com.kylecorry.trail_sense.tools.paths.domain.PathMetadata
+import com.kylecorry.trail_sense.tools.paths.domain.PathOwner
 import com.kylecorry.trail_sense.tools.paths.domain.PathPoint
 import com.kylecorry.trail_sense.tools.paths.domain.PathSimplificationQuality
 import com.kylecorry.trail_sense.tools.paths.domain.PathSimplifier
@@ -37,6 +39,7 @@ class PathService(
     private val waypointRepo: IWaypointRepo,
     private val pathPreferences: IPathPreferences,
     private val cache: IPreferences,
+    private val session: IPreferences,
     private val time: IZonedDateTimeProvider = SystemZonedDateTimeProvider()
 ) : IPathService {
 
@@ -58,6 +61,12 @@ class PathService(
             pathRepo.deleteGroup(group as PathGroup)
         }
     }
+
+    var backtrackStartedAutomatically: Boolean
+        get() = session.getBoolean(AUTOMATED_BACKTRACK_KEY) == true
+        set(value) {
+            session.putBoolean(AUTOMATED_BACKTRACK_KEY, value)
+        }
 
     override suspend fun addBacktrackPoint(point: PathPoint) {
         backtrackLock.withLock {
@@ -163,7 +172,8 @@ class PathService(
         val start = getPath(startPathId) ?: return 0L
         val end = getPath(endPathId) ?: return 0L
         val backtrackId = getBacktrackPathId()
-        val wasBacktrack = start.id == backtrackId || end.id == backtrackId
+        val activePath = listOf(start, end).firstOrNull { it.id == backtrackId }
+        val owner = activePath?.owner ?: PathOwner.User
         val style = start.style
         val name = start.name ?: end.name
         val parentId = start.parentId
@@ -171,14 +181,14 @@ class PathService(
         val endPoints = getWaypoints(endPathId)
 
         val newPathId =
-            addPath(getEmptyPath(false).copy(name = name, style = style, parentId = parentId))
+            addPath(getEmptyPath(false).copy(name = name, style = style, parentId = parentId, owner = owner))
 
         val allPoints = (startPoints + endPoints).map {
             it.copy(id = 0)
         }
         addWaypointsToPath(allPoints, newPathId)
 
-        if (wasBacktrack) {
+        if (activePath != null) {
             backtrackLock.withLock {
                 cache.putLong(BACKTRACK_PATH_KEY, newPathId)
             }
@@ -375,7 +385,12 @@ class PathService(
     }
 
     private suspend fun createBacktrackPath(): Long {
-        val path = getEmptyPath(true)
+        val owner = if (backtrackStartedAutomatically) {
+            PathOwner.AutomatedBacktrack
+        } else {
+            PathOwner.Backtrack
+        }
+        val path = getEmptyPath(true).copy(owner = owner)
         return addPath(path)
     }
 
@@ -390,6 +405,7 @@ class PathService(
     }
 
     companion object {
+        private const val AUTOMATED_BACKTRACK_KEY = "backtrack_started_automatically"
         private const val BACKTRACK_PATH_KEY = "last_backtrack_path_id"
         private var instance: PathService? = null
 
@@ -401,7 +417,8 @@ class PathService(
                     PathRepo.getInstance(appContext),
                     WaypointRepo.getInstance(appContext),
                     PathsPreferences(appContext),
-                    PreferencesSubsystem.getInstance(appContext).preferences
+                    PreferencesSubsystem.getInstance(appContext).preferences,
+                    SessionStateSubsystem.getInstance(appContext).preferences
                 )
             }
             return instance!!

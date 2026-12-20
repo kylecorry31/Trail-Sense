@@ -18,11 +18,14 @@ import com.kylecorry.trail_sense.tools.paths.infrastructure.persistence.PathServ
 import com.kylecorry.trail_sense.tools.paths.infrastructure.services.BacktrackService
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolService
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.Duration
 
 class BacktrackToolService(private val context: Context) : ToolService {
 
     private val prefs = UserPreferences(context)
+    private val paths by lazy { PathService.getInstance(context) }
     private val sharedPreferences = PreferencesSubsystem.getInstance(context).preferences
     private val stateChangePrefKeys = listOf(
         R.string.pref_backtrack_enabled,
@@ -58,7 +61,12 @@ class BacktrackToolService(private val context: Context) : ToolService {
         return prefs.isLowPowerModeOn && prefs.lowPowerModeDisablesBacktrack
     }
 
-    override suspend fun enable() {
+    override suspend fun enable() = enable(automatic = false)
+
+    suspend fun enable(automatic: Boolean) = sessionLock.withLock {
+        if (automatic && (isEnabled() || isBlocked())) {
+            return@withLock
+        }
         if (!Permissions.canStartLocationForegroundService(context)) {
             ServiceRestartAlerter(context).alert()
             getAppService<Logger>().warn(
@@ -66,9 +74,10 @@ class BacktrackToolService(private val context: Context) : ToolService {
                 "Cannot start backtrack: missing location permission for foreground service " +
                     "(app in foreground: ${isAppForeground()}, background location: ${Permissions.isBackgroundLocationEnabled(context)})"
             )
-            return
+            return@withLock
         }
 
+        paths.backtrackStartedAutomatically = automatic
         prefs.paths.backtrackEnabled = true
         Tools.broadcast(PathsToolRegistration.BROADCAST_BACKTRACK_ENABLED)
         if (!isBlocked()) {
@@ -76,14 +85,20 @@ class BacktrackToolService(private val context: Context) : ToolService {
         }
     }
 
-    override suspend fun disable() {
+    override suspend fun disable() = disable(automatic = false)
+
+    suspend fun disable(automatic: Boolean) = sessionLock.withLock {
+        if (automatic && prefs.paths.stopOnlyAutomaticBacktrack && !paths.backtrackStartedAutomatically) {
+            return@withLock
+        }
         prefs.paths.backtrackEnabled = false
         Tools.broadcast(PathsToolRegistration.BROADCAST_BACKTRACK_DISABLED)
         stop()
-        PathService.getInstance(context).endBacktrackPath()
+        paths.endBacktrackPath()
+        paths.backtrackStartedAutomatically = false
     }
 
-    override suspend fun restart() {
+    override suspend fun restart() = sessionLock.withLock {
         if (isEnabled() && !isBlocked()) {
             start(false)
         } else {
@@ -131,6 +146,7 @@ class BacktrackToolService(private val context: Context) : ToolService {
     }
 
     companion object {
+        private val sessionLock = Mutex()
         private const val TAG = "BacktrackToolService"
     }
 }

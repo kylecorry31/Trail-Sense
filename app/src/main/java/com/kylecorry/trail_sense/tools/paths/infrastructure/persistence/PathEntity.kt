@@ -12,6 +12,7 @@ import com.kylecorry.trail_sense.shared.data.Identifiable
 import com.kylecorry.trail_sense.tools.paths.domain.LineStyle
 import com.kylecorry.trail_sense.tools.paths.domain.Path
 import com.kylecorry.trail_sense.tools.paths.domain.PathMetadata
+import com.kylecorry.trail_sense.tools.paths.domain.PathOwner
 import com.kylecorry.trail_sense.tools.paths.domain.PathPointColoringStyle
 import com.kylecorry.trail_sense.tools.paths.domain.PathStyle
 import java.time.Instant
@@ -32,7 +33,8 @@ data class PathEntity(
     @ColumnInfo(name = "east") val east: Double,
     @ColumnInfo(name = "south") val south: Double,
     @ColumnInfo(name = "west") val west: Double,
-    @ColumnInfo(name = "parentId") val parentId: Long?
+    @ColumnInfo(name = "parentId") val parentId: Long?,
+    @ColumnInfo(name = "owner", defaultValue = "1") val owner: PathOwner
 ) : Identifiable {
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "_id")
@@ -58,7 +60,8 @@ data class PathEntity(
                 CoordinateBounds(north, east, south, west)
             ),
             temporary,
-            parentId = parentId
+            parentId = parentId,
+            owner = owner
         )
     }
 
@@ -79,7 +82,8 @@ data class PathEntity(
                 path.metadata.bounds.east,
                 path.metadata.bounds.south,
                 path.metadata.bounds.west,
-                path.parentId
+                path.parentId,
+                path.owner
             ).also {
                 it.id = path.id
             }

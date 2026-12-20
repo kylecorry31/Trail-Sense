@@ -83,6 +83,34 @@
     <PreferenceCategory
         app:iconSpaceReserved="false"
         app:singleLineTitle="false"
+        app:title="@string/backtrack_automation">
+        <ListPreference
+            app:iconSpaceReserved="false"
+            app:key="@string/pref_backtrack_start_trigger"
+            app:persistent="false"
+            app:singleLineTitle="false"
+            app:title="@string/start"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            app:iconSpaceReserved="false"
+            app:key="@string/pref_backtrack_stop_trigger"
+            app:persistent="false"
+            app:singleLineTitle="false"
+            app:title="@string/stop"
+            app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="@string/pref_backtrack_stop_automatic_only"
+            app:singleLineTitle="false"
+            app:title="@string/backtrack_stop_automatic_only" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        app:singleLineTitle="false"
         app:title="@string/paths">
         <ListPreference
             app:defaultValue="dotted"

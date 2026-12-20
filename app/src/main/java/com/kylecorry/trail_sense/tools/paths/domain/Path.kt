@@ -6,7 +6,8 @@ data class Path(
     val style: PathStyle,
     val metadata: PathMetadata,
     val temporary: Boolean = false,
-    override val parentId: Long? = null
+    override val parentId: Long? = null,
+    val owner: PathOwner = PathOwner.User
 ) : IPath {
     override val isGroup = false
     override val count: Int? = null

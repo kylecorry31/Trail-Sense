@@ -21,6 +21,8 @@ import com.kylecorry.trail_sense.tools.paths.domain.PathPoint
 import com.kylecorry.trail_sense.tools.paths.domain.PathStyle
 import com.kylecorry.trail_sense.tools.paths.infrastructure.persistence.IPathPreferences
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -81,13 +83,19 @@ internal class NavigatorTest {
         whenever(paths.getPath(1)).thenReturn(path)
         whenever(paths.getWaypoints(1L)).thenReturn(pathPoints)
         val pathPrefs = mock<IPathPreferences> { on { elevationSmoothing } doReturn 0f }
+        val emitter = object : IEventEmitter {
+            override fun broadcast(eventId: String, data: EventData?) {
+                broadcasts.add(eventId)
+            }
+        }
         val pathNavigator = PathNavigator(
             pathPrefs,
             PathNavigationStore(InMemoryPreferences()),
             paths,
             { location },
             { null },
-            FakeEventSubscriber()
+            FakeEventSubscriber(),
+            emitter
         )
 
         Navigator(
@@ -98,11 +106,7 @@ internal class NavigatorTest {
             pathNavigator,
             { location },
             { Distance.meters(0f) },
-            object : IEventEmitter {
-                override fun broadcast(eventId: String, data: EventData?) {
-                    broadcasts.add(eventId)
-                }
-            }
+            emitter
         ) { onLockBearingChanged = it }
     }
 
@@ -242,8 +246,28 @@ internal class NavigatorTest {
     }
 
     @Test
+    fun `an invalid replacement ends the previous navigation`() = runBlocking {
+        navigator.navigateToBearing(120f)
+        navigator.navigateAlongPath(path, PathFollow.ToPoint(99))
+
+        assertNull(navigator.getDestination())
+        assertEquals(listOf(started, stopped), navigationEvents())
+    }
+
+    @Test
+    fun `a valid replacement starts without an intervening stop`() = runBlocking {
+        navigator.navigateTo(5)
+        navigator.navigateAlongPath(path, toEnd)
+
+        assertTrue(navigator.getDestination() is Destination.Path)
+        assertEquals(listOf(started, started), navigationEvents())
+    }
+
+    @Test
     fun `cancelling a path announces a stop only for the navigated path`() {
         runBlocking { navigator.navigateAlongPath(path, toEnd) }
+        destination()
+        assertEquals(listOf(started), navigationEvents())
         broadcasts.clear()
 
         navigator.cancelPathNavigation(99)
@@ -257,36 +281,69 @@ internal class NavigatorTest {
     @Test
     fun `cancelling all navigation clears every destination`() {
         runBlocking { navigator.navigateTo(5) }
+
         runBlocking { navigator.cancelAllNavigation() }
 
         assertNull(destination())
+    }
+
+    @Test
+    fun `cancelling navigation only announces a stop for an active destination`() = runBlocking {
+        navigator.navigateTo(5)
+        navigator.cancelAllNavigation {
+            assertEquals(listOf(started), navigationEvents())
+            false
+        }
+        navigator.cancelAllNavigation()
         assertEquals(listOf(started, stopped), navigationEvents())
     }
 
     @Test
-    fun `cancelling all navigation when not navigating does not announce a stop`() {
-        runBlocking { navigator.cancelAllNavigation() }
+    fun `an earlier cancellation cannot stop a later navigation pending undo`() = runBlocking {
+        navigator.navigateTo(5)
+        val first = CompletableDeferred<Boolean>()
+        val cancelled = CompletableDeferred<Unit>()
+        val job = launch {
+            navigator.cancelAllNavigation {
+                cancelled.complete(Unit)
+                first.await()
+            }
+        }
+        cancelled.await()
+        navigator.navigateTo(6)
+        navigator.cancelAllNavigation {
+            first.complete(false)
+            job.join()
+            true
+        }
+        assertEquals(6L, navigator.getBeaconDestinationId())
+        assertEquals(listOf(started, started), navigationEvents())
+    }
 
-        assertEquals(emptyList<String>(), navigationEvents())
+    @Test
+    fun `restart completes a pending cancellation once`() = runBlocking {
+        navigator.navigateToBearing(90f)
+        navigator.cancelAllNavigation {
+            assertNull(createNavigator().getDestination())
+            false
+        }
+        assertNull(createNavigator().getDestination())
+        assertEquals(listOf(started, stopped), navigationEvents())
     }
 
     @Test
     fun `cancelled navigation to a beacon can be restored`() {
         runBlocking { navigator.navigateTo(5) }
-        val restore = runBlocking { navigator.cancelAllNavigation() }
-
-        runBlocking { restore() }
+        runBlocking { navigator.cancelAllNavigation { true } }
 
         assertEquals(5L, (destination() as Destination.Beacon).beacon.id)
-        assertEquals(listOf(started, stopped, started), navigationEvents())
+        assertEquals(listOf(started), navigationEvents())
     }
 
     @Test
     fun `cancelled navigation to a bearing can be restored`() {
         runBlocking { navigator.navigateToBearing(120f, Coordinate(1.0, 2.0)) }
-        val restore = runBlocking { navigator.cancelAllNavigation() }
-
-        runBlocking { restore() }
+        runBlocking { navigator.cancelAllNavigation { true } }
 
         assertEquals(120f, (destination() as Destination.Bearing).bearing.value)
     }
@@ -294,21 +351,21 @@ internal class NavigatorTest {
     @Test
     fun `cancelled navigation along a path can be restored`() {
         runBlocking { navigator.navigateAlongPath(path, toEnd) }
-        val restore = runBlocking { navigator.cancelAllNavigation() }
-
-        runBlocking { restore() }
+        runBlocking { navigator.cancelAllNavigation { true } }
 
         assertEquals(path, (destination() as Destination.Path).path)
     }
 
     @Test
-    fun `cancelled navigation is not restored over new navigation`() {
+    fun `cancelled navigation is not restored or stopped over new navigation`() {
         runBlocking { navigator.navigateTo(5) }
-        val restore = runBlocking { navigator.cancelAllNavigation() }
-        runBlocking { navigator.navigateTo(6) }
-        broadcasts.clear()
-
-        runBlocking { restore() }
+        runBlocking {
+            navigator.cancelAllNavigation {
+                navigator.navigateTo(6)
+                broadcasts.clear()
+                true
+            }
+        }
 
         assertEquals(6L, (destination() as Destination.Beacon).beacon.id)
         assertEquals(emptyList<String>(), navigationEvents())

@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import java.time.Instant
+import java.util.UUID
 
 internal interface NavigatorSettings {
     val useTrueNorth: Boolean
@@ -107,10 +108,11 @@ class Navigator internal constructor(
         }
 
     suspend fun navigateAlongPath(path: Path, follow: PathFollow) {
-        pathNavigator.navigate(path, follow)
+        val replacing = prefs.getString(PENDING_STOP_KEY) != null || isNavigating()
+        prefs.remove(PENDING_STOP_KEY)
         clearBeaconDestination()
         clearBearing()
-        eventBus.broadcast(NavigationToolRegistration.BROADCAST_NAVIGATION_STARTED)
+        pathNavigator.navigate(path, follow, replacing)
     }
 
     private val listenTask = BackgroundTask {
@@ -120,6 +122,9 @@ class Navigator internal constructor(
     }
 
     init {
+        if (prefs.getString(PENDING_STOP_KEY) != null) {
+            finishCancellation()
+        }
         listenTask.start()
         subscribeToLockBearingChanges {
             bearingInvalidationKey.update { it + 1 }
@@ -164,6 +169,7 @@ class Navigator internal constructor(
     }
 
     suspend fun navigateTo(beaconId: Long) {
+        prefs.remove(PENDING_STOP_KEY)
         pathNavigator.cancel()
         setBeaconDestination(beaconId)
         clearBearing()
@@ -199,35 +205,34 @@ class Navigator internal constructor(
         }
     }
 
-    /**
-     * Cancels all navigation.
-     * @return a function which restores the navigation that was cancelled, unless the user has
-     * started navigating somewhere else since
-     */
-    suspend fun cancelAllNavigation(): suspend () -> Unit {
+    suspend fun cancelAllNavigation(offerUndo: suspend () -> Boolean = { false }) {
         val beaconId = getBeaconDestinationId()
         val bearing = navigationBearing.firstOrNull()
         val pathSession = pathNavigator.currentSession()
+        if (beaconId == null && bearing == null && pathSession == null) return
 
         pathNavigator.cancel()
         clearBeaconDestination()
         clearBearing()
 
-        if (beaconId != null || bearing != null || pathSession != null) {
-            eventBus.broadcast(NavigationToolRegistration.BROADCAST_NAVIGATION_STOPPED)
-        }
+        val cancellation = UUID.randomUUID().toString()
+        prefs.putString(PENDING_STOP_KEY, cancellation)
+        val undo = offerUndo()
+        if (prefs.getString(PENDING_STOP_KEY) != cancellation) return
 
-        return restore@{
-            if (isNavigating()) {
-                return@restore
-            }
+        if (undo) {
+            prefs.remove(PENDING_STOP_KEY)
             beaconId?.let { setBeaconDestination(it) }
             bearing?.let { bearings.setBearing(it) }
             pathSession?.let { pathNavigator.restore(it) }
-            if (beaconId != null || bearing != null || pathSession != null) {
-                eventBus.broadcast(NavigationToolRegistration.BROADCAST_NAVIGATION_STARTED)
-            }
+        } else {
+            finishCancellation()
         }
+    }
+
+    private fun finishCancellation() {
+        prefs.remove(PENDING_STOP_KEY)
+        eventBus.broadcast(NavigationToolRegistration.BROADCAST_NAVIGATION_STOPPED)
     }
 
     private suspend fun isNavigating(): Boolean {
@@ -246,6 +251,7 @@ class Navigator internal constructor(
     }
 
     suspend fun navigateToBearing(bearing: Float, startingLocation: Coordinate? = null) {
+        prefs.remove(PENDING_STOP_KEY)
         pathNavigator.cancel()
         val navigationBearing = NavigationBearing(
             0,
@@ -303,6 +309,7 @@ class Navigator internal constructor(
     }
 
     companion object {
+        private const val PENDING_STOP_KEY = "pending_navigation_stop"
         internal const val BEACON_DESTINATION_ID_KEY = "last_beacon_id_long"
 
         private var instance: Navigator? = null

@@ -13,6 +13,13 @@ To stop Backtrack, do one of the following:
 
 To open the path being recorded, tap the notification. The path shows a recording banner under the map with a stop button.
 
+### Automate Backtrack
+In **Settings > Paths**, under **Backtrack automation**, set **Start** to **Navigation started** to record your path when you start navigation. If you're already recording, Backtrack continues the same recording.
+
+Set **Stop** to **Navigation stopped** to stop recording when you end navigation. By default, this only stops recordings that started automatically. To also stop recordings you started manually, disable **Only if started automatically**.
+
+Both settings default to **Manual**. You can always start and stop Backtrack manually.
+
 ### Change the recording frequency
 To change how often Backtrack records a point, do the following:
 

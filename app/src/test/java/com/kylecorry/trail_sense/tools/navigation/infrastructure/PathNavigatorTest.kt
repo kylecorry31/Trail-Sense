@@ -3,7 +3,10 @@ package com.kylecorry.trail_sense.tools.navigation.infrastructure
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.Distance
 import com.kylecorry.trail_sense.settings.migrations.InMemoryPreferences
+import com.kylecorry.trail_sense.shared.events.EventData
 import com.kylecorry.trail_sense.shared.events.FakeEventSubscriber
+import com.kylecorry.trail_sense.shared.events.IEventEmitter
+import com.kylecorry.trail_sense.tools.navigation.NavigationToolRegistration
 import com.kylecorry.trail_sense.tools.navigation.domain.paths.PathFollow
 import com.kylecorry.trail_sense.tools.navigation.domain.paths.PathNavigationSession
 import com.kylecorry.trail_sense.tools.navigation.domain.paths.PathNavigationSessionProgress
@@ -27,6 +30,8 @@ import org.junit.jupiter.api.Test
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 internal class PathNavigatorTest {
 
@@ -42,6 +47,8 @@ internal class PathNavigatorTest {
     private lateinit var paths: IPathService
     private var location = Coordinate(0.0, 0.0)
     private val events = FakeEventSubscriber()
+    private val stopped = listOf(NavigationToolRegistration.BROADCAST_NAVIGATION_STOPPED)
+    private val broadcasts = mutableListOf<String>()
 
     @BeforeEach
     fun setup(): Unit = runBlocking {
@@ -54,7 +61,12 @@ internal class PathNavigatorTest {
 
     private fun createNavigator(): PathNavigator {
         val prefs = mock<IPathPreferences> { on { elevationSmoothing } doReturn 0f }
-        return PathNavigator(prefs, store, paths, { location }, { null }, events)
+        val emitter = object : IEventEmitter {
+            override fun broadcast(eventId: String, data: EventData?) {
+                broadcasts.add(eventId)
+            }
+        }
+        return PathNavigator(prefs, store, paths, { location }, { null }, events, emitter)
     }
 
     private fun PathNavigator.navigateAndAwait(follow: PathFollow = toEnd) = runBlocking {
@@ -118,6 +130,7 @@ internal class PathNavigatorTest {
 
         assertNull(navigator.currentDestination())
         assertFalse(store.hasSavedRoute())
+        assertEquals(emptyList<String>(), broadcasts)
     }
 
     @Test
@@ -133,6 +146,28 @@ internal class PathNavigatorTest {
     }
 
     @Test
+    fun `a route cancelled while being built announces nothing`() {
+        store.save(PathNavigationSession(1, toEnd, location))
+        val loading = CountDownLatch(1)
+        val cancelled = CountDownLatch(1)
+        runBlocking {
+            whenever(paths.getPath(1)).thenAnswer {
+                loading.countDown()
+                cancelled.await(5, TimeUnit.SECONDS)
+                null
+            }
+        }
+        val navigator = createNavigator()
+        assertTrue(loading.await(5, TimeUnit.SECONDS))
+
+        navigator.cancel()
+        cancelled.countDown()
+        runBlocking { navigator.awaitRestore() }
+
+        assertEquals(emptyList<String>(), broadcasts)
+    }
+
+    @Test
     fun `a saved session is restored when created`() {
         store.save(PathNavigationSession(1, toEnd, location))
 
@@ -140,6 +175,18 @@ internal class PathNavigatorTest {
         runBlocking { navigator.awaitRestore() }
 
         assertEquals(path, navigator.currentDestination()?.path)
+        assertTrue(broadcasts.isEmpty())
+    }
+
+    @Test
+    fun `a saved session whose followed point was removed announces a stop`() {
+        store.save(PathNavigationSession(1, PathFollow.ToPoint(99), location))
+
+        val navigator = createNavigator()
+        runBlocking { navigator.awaitRestore() }
+
+        assertNull(navigator.currentDestination())
+        assertEquals(stopped, broadcasts)
     }
 
     @Test
@@ -152,6 +199,7 @@ internal class PathNavigatorTest {
 
         assertNull(navigator.currentDestination())
         assertFalse(store.hasSavedRoute())
+        assertEquals(stopped, broadcasts)
     }
 
     @Test
@@ -164,6 +212,7 @@ internal class PathNavigatorTest {
         assertNull(navigator.currentDestination())
         assertNull(navigator.currentSession())
         assertFalse(store.hasSavedRoute())
+        assertEquals(listOf(NavigationToolRegistration.BROADCAST_NAVIGATION_STARTED), broadcasts)
     }
 
     @Test

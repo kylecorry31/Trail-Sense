@@ -9,6 +9,7 @@ import com.kylecorry.trail_sense.tools.beacons.domain.BeaconIcon
 import com.kylecorry.trail_sense.tools.beacons.domain.BeaconOwner
 import com.kylecorry.trail_sense.tools.packs.domain.ItemCategory
 import com.kylecorry.trail_sense.tools.paths.domain.LineStyle
+import com.kylecorry.trail_sense.tools.paths.domain.PathOwner
 import com.kylecorry.trail_sense.tools.paths.domain.PathPointColoringStyle
 import com.kylecorry.trail_sense.tools.offline_maps.domain.photo_maps.projections.MapProjectionType
 import java.time.Duration
@@ -66,6 +67,12 @@ class Converters {
     fun toDuration(value: Long): Duration {
         return Duration.ofMillis(value)
     }
+
+    @TypeConverter
+    fun fromPathOwner(value: PathOwner): Int = value.id
+
+    @TypeConverter
+    fun toPathOwner(value: Int): PathOwner = PathOwner.entries.firstOrNull { it.id == value } ?: PathOwner.User
 
     @TypeConverter
     fun fromBeaconOwner(value: BeaconOwner): Int {
