@@ -21,7 +21,7 @@ When the detector finds metal, the phone vibrates and shows a detection indicato
 The screen shows the following:
 
 - **Graph**: Shows the magnetic field strength over time. Metal causes spikes up or down. If spikes occur that don't trigger the detector, lower the threshold to increase sensitivity.
-- **Readings**: The field strength in microteslas (uT), shown at the top of the screen.
+- **Readings**: The field strength in microteslas (µT), shown at the top of the screen.
 - **Badge**: Shows the compass (magnetometer) accuracy. Tap it to see calibration and accuracy tips.
 
 ## Adjust the sensitivity

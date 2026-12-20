@@ -3,17 +3,20 @@ Use the Tides tool to predict the high and low tides at a specific location.
 **Warning:** Tide predictions are estimates, so don't rely on them exclusively. Whenever possible, use an official tide table, and enter its times into Trail Sense for accuracy.
 
 ## View a tide
-When you open the Tides tool, it shows the tide you last selected. If you haven't selected one, it shows the nearby tide.
+What the Tides tool shows when you open it depends on **Settings > Tides > Show closest tide**:
+
+- **On**: Your closest tide within 50 km (~30 miles), or the nearby tide if you don't have one that close.
+- **Off**: The tide you last selected, or the nearby tide if you haven't selected one.
 
 To view a different tide, do the following:
 
 1. Tap the tides button in the top-right corner of the screen. A list of your tides opens.
 2. Tap the tide.
 
-To show the closest tide when you open the tool instead, enable **Settings > Tides > Show closest tide**. Trail Sense then shows your closest tide within 50 km (~30 miles), or the nearby tide if you don't have one that close.
-
 ### View the nearby tide
 The **Nearby** tide estimates the tide at your location from the tide model built into the app, so it works offline and needs no setup. You can't edit, hide, or delete it.
+
+If your location is out of date, **Updating location** appears at the top of the screen while Trail Sense gets a new one. If there is no tide data near you, such as far inland, Trail Sense shows **No tides**.
 
 For most locations, the tides are accurate to within an hour and the heights to within 1 foot (30 cm). The model might be inaccurate in some areas, especially areas with complicated geography. Heights are above mean lower low water, the same reference level that NOAA tide tables use.
 
@@ -41,6 +44,8 @@ To create a tide, do the following:
 5. Enter the fields that the method requires. See the Estimation methods section.
 6. Optional: Add official tide times. See the Add official tide times section.
 7. Tap **Save** in the top-right corner.
+
+The new tide opens after you save it.
 
 Required fields are marked with an asterisk, and they change with the estimation method. If one is missing when you tap **Save**, Trail Sense shows which one.
 
@@ -70,7 +75,7 @@ To add tide times while you create or edit a tide, do the following:
 
 1. If the tide times aren't shown, tap **Add official tide times (optional)**.
 2. Tap **H** or **L** to switch between high tide and low tide.
-3. Tap **Time not set**, select the date, tap **OK**, select the time, and tap **OK**.
+3. Tap **Time not set**, select the date, tap **OK**, select the time, and tap **OK**. After the first tide, the date and time start at the likely time of the next one.
 4. Optional: Tap **-** in the **Height** column, enter the height of the tide, and tap **OK**.
 5. To add another tide, tap the **+** button in the top-left corner of the table, and repeat steps 2 to 4.
 
