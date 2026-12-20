@@ -1697,6 +1697,18 @@
     <string name="sun_moon_chart">Sun &amp; moon chart</string>
     <string name="pressure_chart">Pressure chart</string>
     <string name="tide_chart">Tide chart</string>
+    <string name="nearby">Nearby</string>
+    <string name="navigation_show_hidden_nearby">Show hidden beacons and paths</string>
+    <string name="navigation_show_hidden_nearby_description">In the Nearby list</string>
+    <string name="pref_navigation_show_hidden_nearby" translatable="false">pref_navigation_show_hidden_nearby</string>
+    <string name="on_path">On path</string>
+    <string name="distance_to_path_start">%s to start</string>
+    <string name="distance_to_path_end">%s to end</string>
+    <string name="path_length_description">%s long</string>
+    <string name="nothing_nearby">Nothing nearby</string>
+    <string name="navigation_menu">Show Navigate menu</string>
+    <string name="navigation_menu_description">Otherwise, the navigate button opens Beacons</string>
+    <string name="pref_navigation_show_menu" translatable="false">pref_navigation_show_menu</string>
     <string name="nearby_beacons">Nearby beacons</string>
     <string name="tide_model_auto">Tide model</string>
     <string name="tide_estimation_description_tide_clock">Uses the clock to estimate tides. Requires at least one known tide.</string>

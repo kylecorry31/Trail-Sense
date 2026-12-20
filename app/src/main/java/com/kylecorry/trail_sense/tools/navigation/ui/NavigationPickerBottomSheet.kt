@@ -1,0 +1,247 @@
+package com.kylecorry.trail_sense.tools.navigation.ui
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import com.kylecorry.andromeda.fragments.BoundBottomSheetDialogFragment
+import com.kylecorry.andromeda.fragments.inBackground
+import com.kylecorry.andromeda.views.list.ListItem
+import com.kylecorry.andromeda.views.list.ResourceListIcon
+import com.kylecorry.luna.concurrency.onIO
+import com.kylecorry.luna.concurrency.onMain
+import com.kylecorry.sol.units.CompassDirection
+import com.kylecorry.sol.units.Coordinate
+import com.kylecorry.sol.units.Distance
+import com.kylecorry.trail_sense.R
+import com.kylecorry.trail_sense.databinding.FragmentNavigationPickerBinding
+import com.kylecorry.trail_sense.shared.DistanceUtils.toRelativeDistance
+import com.kylecorry.trail_sense.shared.FeatureState
+import com.kylecorry.trail_sense.shared.FormatService
+import com.kylecorry.trail_sense.shared.Units
+import com.kylecorry.trail_sense.shared.UserPreferences
+import com.kylecorry.trail_sense.tools.beacons.infrastructure.persistence.BeaconRepo
+import com.kylecorry.trail_sense.tools.beacons.ui.list.BeaconListItemMapper
+import com.kylecorry.trail_sense.tools.navigation.domain.NavigationRecommender
+import com.kylecorry.trail_sense.tools.navigation.domain.PathApproach
+import com.kylecorry.trail_sense.tools.paths.PathsToolRegistration
+import com.kylecorry.trail_sense.tools.paths.domain.Path
+import com.kylecorry.trail_sense.tools.paths.domain.PathDirection
+import com.kylecorry.trail_sense.tools.paths.infrastructure.BacktrackScheduler
+import com.kylecorry.trail_sense.tools.paths.infrastructure.persistence.PathService
+import com.kylecorry.trail_sense.tools.paths.ui.PathListItemMapper
+import com.kylecorry.trail_sense.tools.paths.ui.PathNameFactory
+import com.kylecorry.trail_sense.tools.paths.ui.commands.ToggleBacktrackCommand
+import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
+import com.kylecorry.trail_sense.tools.tools.infrastructure.getFeatureState
+import kotlinx.coroutines.flow.first
+import java.time.Duration
+import java.time.Instant
+
+class NavigationPickerBottomSheet : BoundBottomSheetDialogFragment<FragmentNavigationPickerBinding>() {
+
+    var location: Coordinate = Coordinate.zero
+    var hasValidLocation = false
+    var declination = 0f
+    var onChoice: ((NavigationChoice) -> Unit)? = null
+
+    private val recommender = NavigationRecommender()
+    private val formatter by lazy { FormatService.getInstance(requireContext()) }
+    private val prefs by lazy { UserPreferences(requireContext()) }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        binding.navigationPickerBeacons.setOnClickListener { choose(NavigationChoice.PickBeacon) }
+        binding.navigationPickerPaths.setOnClickListener { choose(NavigationChoice.PickPath) }
+        binding.navigationPickerBeacons.setOnLongClickListener {
+            choose(NavigationChoice.OpenTool(Tools.BEACONS))
+            true
+        }
+        binding.navigationPickerPaths.setOnLongClickListener {
+            choose(NavigationChoice.OpenTool(Tools.PATHS))
+            true
+        }
+        binding.navigationPickerBearing.setOnClickListener { choose(NavigationChoice.PickBearing) }
+        binding.navigationPickerList.emptyView = binding.navigationPickerEmpty
+        binding.navigationPickerEmpty.visibility = View.GONE
+
+        binding.navigationPickerBacktrackToggle.setOnClickListener {
+            ToggleBacktrackCommand(this).execute()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Tools.subscribe(PathsToolRegistration.BROADCAST_BACKTRACK_STATE_CHANGED, ::onBacktrackChanged)
+        updateBacktrackState()
+        updateNearby()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        Tools.unsubscribe(PathsToolRegistration.BROADCAST_BACKTRACK_STATE_CHANGED, ::onBacktrackChanged)
+    }
+
+    @Suppress("UnusedParameter")
+    private suspend fun onBacktrackChanged(data: Bundle) = onMain {
+        updateBacktrackState()
+        updateNearby()
+    }
+
+    private fun updateBacktrackState() {
+        val service = Tools.getService(requireContext(), PathsToolRegistration.SERVICE_BACKTRACK) ?: return
+        if (!isBound) {
+            return
+        }
+        val isOn = service.getFeatureState() == FeatureState.On
+        val frequency = service.getFrequency()?.let {
+            formatter.formatDuration(it, short = true, includeSeconds = true)
+        }
+        binding.navigationPickerBacktrackStatus.text = if (isOn) {
+            listOfNotNull(getString(R.string.recording), frequency).joinToString(" · ")
+        } else {
+            getString(R.string.off)
+        }
+        binding.navigationPickerBacktrackToggle.setText(if (isOn) R.string.stop else R.string.start)
+        binding.navigationPickerBacktrackToggle.setIconResource(
+            if (isOn) R.drawable.ic_baseline_stop_24 else R.drawable.ic_baseline_play_arrow_24
+        )
+    }
+
+    private fun updateNearby() {
+        inBackground {
+            val items = onIO { getNearbyPathItems() + getNearbyBeaconItems() }
+            onMain {
+                if (isBound) {
+                    binding.navigationPickerList.setItems(items)
+                }
+            }
+        }
+    }
+
+    private suspend fun getNearbyPathItems(): List<ListItem> {
+        val context = requireContext()
+        val service = PathService.getInstance(context)
+        val paths = service.getPaths().first()
+        val recordingPathId = service.getBacktrackPathId().takeIf { BacktrackScheduler.isOn(context) }
+        val backtrack = recommender.getRecentBacktrackPath(paths, recordingPathId, Instant.now())
+        val candidates = recommender.getNearbyPathCandidates(
+            location,
+            paths.filter { it.id != backtrack?.id },
+            prefs.navigation.showHiddenNearby
+        )
+        val waypoints = service.getWaypoints((candidates + listOfNotNull(backtrack)).map { it.id })
+        val nearby = recommender.getNearbyPaths(location, candidates, waypoints)
+        val backtrackApproach = backtrack?.let {
+            recommender.getPathApproach(location, waypoints[it.id].orEmpty())
+        }
+        val recommended = listOfNotNull(backtrackApproach?.let { backtrack to it }) + nearby
+
+        return recommended.map { (path, approach) ->
+            val isRecording = path.id == recordingPathId
+            val direction = if (isRecording || hasValidLocation) {
+                recommender.getPathDirection(location, waypoints.getValue(path.id), isRecording)
+            } else {
+                null
+            }
+            val description = listOfNotNull(
+                getBacktrackDescription(path, isRecording).takeIf { path.id == backtrack?.id },
+                getLocationDescription(approach).takeIf { !isRecording },
+                getRemainingDescription(approach, direction, isRecording)
+            ).joinToString(" · ")
+            getPathItem(path, direction, description)
+        }
+    }
+
+    private fun getBacktrackDescription(path: Path, isRecording: Boolean): String {
+        val end = path.metadata.times?.end
+        val age = end?.takeIf { !isRecording }?.let {
+            val elapsed = formatter.formatDuration(Duration.between(it, Instant.now()), short = true)
+            getString(R.string.time_ago, elapsed)
+        }
+        return listOfNotNull(getString(R.string.backtrack), age).joinToString(" ")
+    }
+
+    private fun getLocationDescription(approach: PathApproach): String {
+        if (approach.distance <= ON_PATH_DISTANCE_METERS) {
+            return getString(R.string.on_path)
+        }
+        return getDistanceAndDirection(approach.distance, approach.closestPoint)
+    }
+
+    private fun getRemainingDescription(
+        approach: PathApproach,
+        direction: PathDirection?,
+        isRecording: Boolean
+    ): String {
+        // WHY: A recording ends at the user, but an out and back can snap them to its outbound leg
+        val distanceAlong = if (isRecording) approach.length else approach.distanceAlong
+        return when (direction) {
+            PathDirection.ToStart -> getString(R.string.distance_to_path_start, formatDistance(distanceAlong))
+            PathDirection.ToEnd -> getString(
+                R.string.distance_to_path_end,
+                formatDistance(approach.length - distanceAlong)
+            )
+
+            null -> getString(R.string.path_length_description, formatDistance(approach.length))
+        }
+    }
+
+    private fun getDistanceAndDirection(meters: Float, destination: Coordinate): String {
+        val trueBearing = location.bearingTo(destination)
+        val bearing = if (prefs.compass.useTrueNorth) {
+            trueBearing
+        } else {
+            trueBearing.withDeclination(-declination)
+        }
+        val direction = formatter.formatDirection(CompassDirection.nearest(bearing.value))
+        return "${formatDistance(meters)} $direction"
+    }
+
+    private fun getPathItem(path: Path, direction: PathDirection?, description: String): ListItem {
+        return ListItem(
+            path.id,
+            PathNameFactory(requireContext()).getName(path),
+            description,
+            icon = ResourceListIcon(PathListItemMapper.getLineStyleIcon(path.style.line), path.style.color)
+        ) {
+            choose(NavigationChoice.Path(path, direction))
+        }
+    }
+
+    private suspend fun getNearbyBeaconItems(): List<ListItem> {
+        val beacons = BeaconRepo.getInstance(requireContext()).getBeacons().first()
+        return recommender.getNearbyBeacons(location, beacons, prefs.navigation.showHiddenNearby).map { beacon ->
+            ListItem(
+                beacon.id,
+                beacon.name,
+                getDistanceAndDirection(location.distanceTo(beacon.coordinate), beacon.coordinate),
+                icon = BeaconListItemMapper(requireContext(), { location }) { _, _ -> }.map(beacon).icon
+            ) {
+                choose(NavigationChoice.Beacon(beacon))
+            }
+        }
+    }
+
+    private fun formatDistance(meters: Float): String {
+        val distance = Distance.meters(meters).convertTo(prefs.baseDistanceUnits).toRelativeDistance()
+        return formatter.formatDistance(distance, Units.getDecimalPlaces(distance.units), false)
+    }
+
+    private fun choose(choice: NavigationChoice) {
+        val listener = onChoice
+        dismiss()
+        listener?.invoke(choice)
+    }
+
+    private companion object {
+        const val ON_PATH_DISTANCE_METERS = 30f
+    }
+
+    override fun generateBinding(
+        layoutInflater: LayoutInflater,
+        container: ViewGroup?
+    ): FragmentNavigationPickerBinding {
+        return FragmentNavigationPickerBinding.inflate(layoutInflater, container, false)
+    }
+}

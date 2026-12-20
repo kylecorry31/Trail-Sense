@@ -2,6 +2,8 @@ package com.kylecorry.trail_sense.tools.navigation
 
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.R
+import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
+import com.kylecorry.trail_sense.tools.paths.domain.PathPoint
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.OPTIONAL_WAIT_FOR_TIMEOUT
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.any
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.click
@@ -20,6 +22,7 @@ import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollUntil
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.string
 import com.kylecorry.trail_sense.test_utils.TestData
 import com.kylecorry.trail_sense.test_utils.TestUtils.back
+import com.kylecorry.trail_sense.test_utils.TestUtils.context
 import com.kylecorry.trail_sense.test_utils.ToolTestBase
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import org.junit.Assume.assumeFalse
@@ -74,7 +77,7 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
 
     @Test
     fun canNavigateToABeaconCreatedInTheApp() {
-        click(R.id.beaconBtn)
+        openBeaconsWithNavigationButton()
 
         click(R.id.create_btn)
         click("Beacon", exact = true)
@@ -117,6 +120,98 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
 
         cancelNavigation()
         doesNotHaveText("Test Beacon")
+    }
+
+    @Test
+    fun canNavigateToANearbyBeacon() {
+        openWithSavedBeacons()
+
+        click(R.id.beaconBtn)
+        // Summit is beyond the nearby distance
+        doesNotHaveText("Summit")
+        click("Camp")
+
+        hasText(R.id.navigation_sheet_title, "Camp")
+    }
+
+    @Test
+    fun canNavigateToABearingEnteredManually() {
+        click(R.id.beaconBtn)
+        click(R.id.navigation_picker_bearing)
+        click(R.id.manual_bearing)
+        input(R.id.bearing, "90")
+        clickOk()
+        clickOk()
+
+        hasText(R.id.navigation_sheet_title, Regex("90° E"))
+        cancelNavigation()
+    }
+
+    @Test
+    fun canFollowAPathFromThePicker() {
+        assumeFalse(isStagingBuild)
+        relaunchTool {
+            TestData.addPath(
+                "Loop Trail",
+                listOf(
+                    PathPoint(0, 0, Coordinate(42.031, -71.97)),
+                    PathPoint(0, 0, Coordinate(42.04, -71.97))
+                )
+            )
+        }
+
+        click(R.id.beaconBtn)
+        openFromPicker(R.id.navigation_picker_paths)
+        click("Loop Trail")
+        click(R.id.path_direction_to_end)
+        clickOkIfShown()
+
+        hasText(R.id.navigation_sheet_title, "Loop Trail")
+    }
+
+    @Test
+    fun asksForTheDirectionOfANearbyPathWhenNeitherIsMoreLikely() {
+        assumeFalse(isStagingBuild)
+        relaunchTool {
+            TestData.addPath(
+                "Ridge Trail",
+                listOf(
+                    PathPoint(0, 0, Coordinate(42.03, -71.98)),
+                    PathPoint(0, 0, Coordinate(42.03, -71.96))
+                )
+            )
+        }
+
+        click(R.id.beaconBtn)
+        click("Ridge Trail")
+        hasText(R.id.path_direction_to_start, string(R.string.path_direction_to_start))
+        click(R.id.path_direction_to_start)
+        clickOkIfShown()
+
+        hasText(R.id.navigation_sheet_title, "Ridge Trail")
+    }
+
+    @Test
+    fun canOpenTheBeaconsAndPathsToolsFromThePicker() {
+        longPressInPicker(R.id.navigation_picker_beacons)
+        hasText(R.id.beacon_title, string(R.string.beacons))
+
+        back()
+        longPressInPicker(R.id.navigation_picker_paths)
+        hasText(R.id.paths_title, string(R.string.paths))
+    }
+
+    @Test
+    fun canStartAndStopBacktrackFromThePicker() {
+        click(R.id.beaconBtn)
+        hasText(R.id.navigation_picker_backtrack_status, string(R.string.off))
+
+        click(R.id.navigation_picker_backtrack_toggle)
+        clickOkIfShown()
+        hasText(R.id.navigation_picker_backtrack_status, Regex("${string(R.string.recording)}.*"))
+
+        click(R.id.navigation_picker_backtrack_toggle)
+        hasText(R.id.navigation_picker_backtrack_status, string(R.string.off))
     }
 
     @Test
@@ -220,10 +315,31 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
         not(waitForTime = 15000) { hasText(string(R.string.navigation_cancelled)) }
     }
 
+    private fun longPressInPicker(buttonId: Int) {
+        click(R.id.beaconBtn)
+        click(buttonId, holdDuration = 1000)
+    }
+
+    private fun openBeaconsWithNavigationButton() {
+        relaunchTool {
+            PreferencesSubsystem.getInstance(context).preferences.putBoolean(
+                context.getString(R.string.pref_navigation_show_menu),
+                false
+            )
+        }
+        click(R.id.beaconBtn)
+    }
+
+    private fun openFromPicker(buttonId: Int) {
+        click(buttonId)
+        // WHY: The closing sheet's Nearby list can have the same names as the dialog which replaces it
+        not { isVisible(R.id.navigation_picker_list) }
+    }
+
     private fun navigateToBeacon(name: String) {
         click(R.id.beaconBtn)
+        openFromPicker(R.id.navigation_picker_beacons)
         click(name)
-        click(string(R.string.navigate))
         // Calibration reminder (only shown when the compass accuracy is poor)
         clickOkIfShown()
     }

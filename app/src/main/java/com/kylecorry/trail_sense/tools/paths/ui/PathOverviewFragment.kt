@@ -1,6 +1,5 @@
 package com.kylecorry.trail_sense.tools.paths.ui
 
-import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -10,8 +9,6 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.core.view.isVisible
 import androidx.navigation.fragment.findNavController
-import com.google.android.material.button.MaterialButton
-import com.google.android.material.color.MaterialColors
 import com.kylecorry.andromeda.alerts.Alerts
 import com.kylecorry.andromeda.alerts.toast
 import com.kylecorry.andromeda.core.system.Resources
@@ -570,19 +567,8 @@ class PathOverviewFragment : BoundFragment<FragmentPathOverviewBinding>() {
         } else {
             null
         }
-        emphasize(binding.toStartBtn, recommended == PathDirection.ToStart)
-        emphasize(binding.toEndBtn, recommended == PathDirection.ToEnd)
-    }
-
-    private fun emphasize(button: MaterialButton, emphasized: Boolean) {
-        val (background, foreground) = if (emphasized) {
-            androidx.appcompat.R.attr.colorPrimary to com.google.android.material.R.attr.colorOnPrimary
-        } else {
-            com.google.android.material.R.attr.colorSecondaryContainer to
-                    com.google.android.material.R.attr.colorOnSecondaryContainer
-        }
-        button.backgroundTintList = ColorStateList.valueOf(MaterialColors.getColor(button, background))
-        button.setTextColor(MaterialColors.getColor(button, foreground))
+        binding.toStartBtn.setRecommended(recommended == PathDirection.ToStart)
+        binding.toEndBtn.setRecommended(recommended == PathDirection.ToEnd)
     }
 
     private fun onPathChanged() {

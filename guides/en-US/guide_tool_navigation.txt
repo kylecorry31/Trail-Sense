@@ -63,12 +63,31 @@ To use the sighting compass with the linear compass, do the following:
 
 The compass is overlaid on a camera viewfinder. While the sighting compass is on, pinch to zoom the viewfinder.
 
+## Start navigating
+Tap the navigate button in the bottom-right corner to choose where to go. To have the button open the Beacons tool instead, disable **Settings > Navigation > Show Navigate menu**.
+
+In the menu, long-press **Beacons** or **Paths** to open that tool.
+
+The **Nearby** list shows the following. Tap an item to navigate to it.
+
+- Up to 3 beacons within 5 km (~3 mi) of your location.
+- Up to 2 paths within 5 km (~3 mi) of your location.
+- The path Backtrack is recording, or one it recorded in the last 24 hours.
+
+Nearby leaves out beacons and paths that you've hidden from the map and compass. To include them, enable **Settings > Navigation > Show hidden beacons and paths**.
+
+Each item shows its distance and compass direction from you. A nearby path shows **On path** instead if you are on it. It also shows how far it is to the end you would be heading toward, for example **0.5 mi to start**. The path from Backtrack also shows how long ago it was recorded.
+
+For a nearby path, Trail Sense chooses the direction. If neither direction is more likely, the path shows its length instead: tap it and choose a direction.
+
+The same menu controls Backtrack. Tap **Start** to start recording your route, or **Stop** to stop. For more information, see the Paths guide.
+
 ## Navigate to a beacon
 To navigate to a beacon, do the following:
 
-1. Tap the navigate button in the bottom-right corner. The Beacons tool opens.
-2. Tap the beacon to navigate to.
-3. Tap **Navigate**. For more information, see the Beacons guide.
+1. Tap the navigate button in the bottom-right corner.
+2. Tap **Beacons**.
+3. Tap the beacon to navigate to. For more information, see the Beacons guide.
 
 While you navigate, the compass shows the direction to the beacon, and all other nearby beacons become transparent. For information about the navigation panel at the bottom of the screen, see the Navigation panel section.
 
@@ -82,12 +101,21 @@ To navigate with a bearing, tap the compass to set the bearing. The bearing is s
 
 To clear the bearing, tap the compass again or tap the **X** button.
 
+To enter a bearing, tap the navigate button, then tap **Bearing**. Enter the bearing manually or read it from the compass or camera, then tap **OK**.
+
 By default, a bearing doesn't change when you move to a different location. To keep the bearing fixed to your initial location, enable **Settings > Navigation > Lock bearing to location**. This is similar to creating a beacon at a distance and navigating to it.
 
 To change the length of the bearing line, set **Settings > Navigation > Bearing length**.
 
 ## Navigate with a path
-To navigate with a path, use the Paths tool. For more information, see the Paths guide.
+To navigate with a path, do the following:
+
+1. Tap the navigate button in the bottom-right corner.
+2. Tap **Paths**.
+3. Tap the path to follow.
+4. Tap **Follow to start** or **Follow to end**. Trail Sense highlights the recommended direction based on your location.
+
+You can also start from the Paths tool. For more information, see the Paths guide.
 
 ## Navigation panel
 While you navigate, a navigation panel at the bottom of the screen shows the following information:
@@ -138,14 +166,14 @@ Your current location is shown at the top of the screen. To see more details, ta
 To open the share menu quickly, long-press the location.
 
 ## Check your elevation
-Your elevation is shown in the top-left corner of the screen. To see a history of your elevation, tap it.
+Your elevation is shown in the bar below the compass, on the left. To see a history of your elevation, tap it.
 
 The history is available only if Backtrack or the weather monitor is on. For instructions to turn them on, see the Paths guide or the Weather guide.
 
 To change the length of the history, tap the **Last 24h** dropdown at the top of the history panel.
 
 ## Check your speed
-Your speed is shown in the top-right corner of the screen. To choose the source of the speed, set **Settings > Navigation > Speedometer**:
+Your speed is shown in the bar below the compass, in the middle. To choose the source of the speed, set **Settings > Navigation > Speedometer**:
 
 - **Current speed (GPS)**: The speed reported by your GPS.
 - **Average speed (Backtrack)**: The average speed calculated by Backtrack. Backtrack must be running. For more information, see the Paths guide.

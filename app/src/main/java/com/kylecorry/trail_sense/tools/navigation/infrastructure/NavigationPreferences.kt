@@ -69,6 +69,18 @@ class NavigationPreferences(private val context: Context) : ICompassStylePrefere
         false
     )
 
+    val showNavigationMenu by BooleanPreference(
+        cache,
+        context.getString(R.string.pref_navigation_show_menu),
+        true
+    )
+
+    val showHiddenNearby by BooleanPreference(
+        cache,
+        context.getString(R.string.pref_navigation_show_hidden_nearby),
+        false
+    )
+
     val highDetailMode by BooleanPreference(
         cache,
         context.getString(R.string.pref_navigation_high_detail_mode),

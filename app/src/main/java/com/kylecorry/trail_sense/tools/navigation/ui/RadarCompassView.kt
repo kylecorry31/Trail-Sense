@@ -218,7 +218,7 @@ class RadarCompassView : BaseCompassView {
             addCircle(width / 2f, height / 2f, compassSize / 2f, Path.Direction.CW)
         }
         distanceSize = sp(10f)
-        cardinalSize = sp(20f)
+        cardinalSize = sp(20f).coerceAtMost(compassSize * 0.1f)
         primaryColor = Resources.getCardinalDirectionColor(context)
         secondaryColor = Resources.color(context, R.color.colorSecondary)
         textColor = Resources.androidTextColorSecondary(context)
@@ -233,26 +233,26 @@ class RadarCompassView : BaseCompassView {
         east = context.getString(R.string.direction_east)
         west = context.getString(R.string.direction_west)
         centerPixel = PixelCoordinate(width / 2f, height / 2f)
-        compassCircle = Circle(Vector2(centerPixel.x, centerPixel.y), compassSize / 2f)
+        val radius = compassSize / 2f
+        compassCircle = Circle(Vector2(centerPixel.x, centerPixel.y), radius)
         locationStrokeWeight = dp(0.5f)
         dialTickRadius = if (drawDialBezel) {
-            compassSize / 2f + iconSize / 2f + dp(2f)
+            radius + iconSize / 2f + dp(2f)
         } else {
-            (compassSize / 2f) * 0.9f
+            radius - cardinalSize * 0.65f
         }
         dial = CompassDial(
-            centerPixel,
-            dialTickRadius,
-            compassSize / 2f,
-            Color.TRANSPARENT,
-            Color.WHITE,
-            Color.WHITE,
+            center = centerPixel,
+            tickRadius = dialTickRadius,
+            backgroundRadius = radius,
+            backgroundColor = Color.TRANSPARENT,
+            tickColor = Color.WHITE,
             hideTrueCardinalTicks = true,
-            tickLength = dp(6f),
-            cardinalTickLength = dp(10f),
+            tickLength = dp(6f).coerceAtMost(cardinalSize * 0.3f),
+            cardinalTickLength = dp(10f).coerceAtMost(cardinalSize / 2f),
+            showMinorTicks = compassSize >= dp(210f),
             bezelThickness = if (drawDialBezel) (min(height, width) - compassSize) / 2f else 0f,
             bezelColor = secondaryColor
-
         )
         lastWidth = width
         lastHeight = height

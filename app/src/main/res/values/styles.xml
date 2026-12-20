@@ -170,4 +170,10 @@
         <item name="android:paddingBottom">0dp</item>
     </style>
 
+    <style name="SensorStatusBadges">
+        <item name="android:orientation">vertical</item>
+        <item name="android:divider">@drawable/sensor_badge_spacing</item>
+        <item name="android:showDividers">middle</item>
+    </style>
+
 </resources>

@@ -21,7 +21,7 @@ import com.kylecorry.trail_sense.tools.diagnostics.status.SensorStatusBadgeProvi
 class SensorStatusBadgeView(
     context: Context,
     attrs: AttributeSet? = null
-) : LinearLayout(context, attrs) {
+) : LinearLayout(context, attrs, 0, R.style.SensorStatusBadges) {
 
     private val gpsBadge: Badge
     private val compassBadge: Badge
@@ -47,9 +47,6 @@ class SensorStatusBadgeView(
     }
 
     init {
-        orientation = VERTICAL
-        gravity = android.view.Gravity.START
-
         inflate(context, R.layout.view_sensor_status_badges, this)
 
         gpsBadge = findViewById(R.id.gps_status)

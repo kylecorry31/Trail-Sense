@@ -6,7 +6,6 @@
         android:id="@+id/gps_status"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
         app:foregroundTint="@android:color/black"
         app:icon="@drawable/satellite" />
 

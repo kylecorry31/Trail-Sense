@@ -21,6 +21,22 @@
             app:singleLineTitle="false"
             app:title="@string/right_quick_action"
             app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="@string/pref_navigation_show_menu"
+            app:singleLineTitle="false"
+            app:summary="@string/navigation_menu_description"
+            app:title="@string/navigation_menu" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:key="@string/pref_navigation_show_hidden_nearby"
+            app:singleLineTitle="false"
+            app:summary="@string/navigation_show_hidden_nearby_description"
+            app:title="@string/navigation_show_hidden_nearby" />
     </PreferenceCategory>
 
     <PreferenceCategory

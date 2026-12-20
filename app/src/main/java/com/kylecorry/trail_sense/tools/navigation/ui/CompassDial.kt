@@ -18,26 +18,32 @@ class CompassDial(
     private val hideTrueCardinalTicks: Boolean = false,
     tickLength: Float = 1f,
     cardinalTickLength: Float = tickLength,
+    showMinorTicks: Boolean = false,
     private val bezelThickness: Float = 0f,
     @ColorInt private val bezelColor: Int = backgroundColor
 ) {
 
     private val tickThicknessDp = 2f
 
-    private val ticks = tickLines(tickRadius, tickLength, 15)
-    private val cardinalTicks = tickLines(tickRadius, cardinalTickLength, 45)
-    private val trueCardinalTicks = tickLines(tickRadius, cardinalTickLength, 90)
+    private val minorTicks = if (showMinorTicks) tickLines(tickLength / 2, 5, 15) else null
+    private val ticks = tickLines(tickLength, 15, 45)
+    private val cardinalTicks = tickLines(cardinalTickLength, 45)
 
-    private fun tickLines(radius: Float, length: Float, spacing: Int): FloatArray {
-        val angles = (0 until 360 step spacing).filterNot { hideTrueCardinalTicks && it % 90 == 0 }
+    private fun tickLines(length: Float, spacing: Int, skipEvery: Int? = null): FloatArray {
+        val angles = (0 until 360 step spacing).filterNot {
+            (hideTrueCardinalTicks && it % 90 == 0) || (skipEvery != null && it % skipEvery == 0)
+        }
+        val innerRadius = tickRadius - length / 2
+        val outerRadius = tickRadius + length / 2
         val lines = FloatArray(angles.size * 4)
         angles.forEachIndexed { i, angle ->
-            val dx = cos(Math.toRadians(angle.toDouble())).toFloat()
-            val dy = sin(Math.toRadians(angle.toDouble())).toFloat()
-            lines[i * 4] = center.x + dx * (radius - length / 2)
-            lines[i * 4 + 1] = center.y + dy * (radius - length / 2)
-            lines[i * 4 + 2] = center.x + dx * (radius + length / 2)
-            lines[i * 4 + 3] = center.y + dy * (radius + length / 2)
+            val radians = Math.toRadians(angle.toDouble())
+            val dx = cos(radians).toFloat()
+            val dy = sin(radians).toFloat()
+            lines[i * 4] = center.x + dx * innerRadius
+            lines[i * 4 + 1] = center.y + dy * innerRadius
+            lines[i * 4 + 2] = center.x + dx * outerRadius
+            lines[i * 4 + 3] = center.y + dy * outerRadius
         }
         return lines
     }
@@ -48,7 +54,7 @@ class CompassDial(
             return
         }
 
-        val trueCardinalTickSize = tickThicknessDp * 1.5f
+        val cardinalTickThicknessDp = tickThicknessDp * 1.5f
 
         drawer.opacity(255)
         drawer.noStroke()
@@ -70,24 +76,23 @@ class CompassDial(
         drawer.push()
         drawer.strokeCap(StrokeCap.Square)
         drawer.noFill()
+        if (minorTicks != null) {
+            drawer.stroke(tickColor)
+            drawer.strokeWeight(drawer.dp(1f))
+            drawer.lines(minorTicks)
+        }
         drawer.stroke(Color.BLACK)
         drawer.strokeWeight(drawer.dp(tickThicknessDp + 1))
         drawer.lines(ticks)
-        drawer.strokeWeight(drawer.dp(trueCardinalTickSize + 1))
+        drawer.strokeWeight(drawer.dp(cardinalTickThicknessDp + 1))
         drawer.lines(cardinalTicks)
-        if (!hideTrueCardinalTicks) {
-            drawer.lines(trueCardinalTicks)
-        }
 
         drawer.stroke(tickColor)
         drawer.strokeWeight(drawer.dp(tickThicknessDp))
         drawer.lines(ticks)
         drawer.stroke(cardinalTickColor)
-        drawer.strokeWeight(drawer.dp(trueCardinalTickSize))
+        drawer.strokeWeight(drawer.dp(cardinalTickThicknessDp))
         drawer.lines(cardinalTicks)
-        if (!hideTrueCardinalTicks) {
-            drawer.lines(trueCardinalTicks)
-        }
         drawer.pop()
     }
 
