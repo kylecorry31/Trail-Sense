@@ -8,7 +8,7 @@ The weather prediction is shown in the forecast card at the top of the screen. I
 The forecast card shows the following:
 
 - **Primary condition**: The weather that matters most, with its chance and when it's expected.
-- **Secondary condition**: The next most important weather, shown to the right of the primary condition with its chance. When the primary condition isn't the sky, the secondary condition is the sky. Its timing is shown only if it differs from the primary condition's.
+- **Secondary condition**: The next most important weather, shown to the right of the primary condition with its chance.
 - **Forecast timeline**: All of the predicted weather. Each column is labeled with its times, rounded to the hour. You can scroll the timeline horizontally if it doesn't fit on the screen.
 - **Readings**: At the bottom of the card, how many hours of pressure history the prediction used and when the last reading was recorded. The prediction needs at least 2 hours of readings.
 
@@ -86,6 +86,8 @@ If the weather monitor is on, Trail Sense can notify you of storms. To turn on s
 2. Optional: Set **Settings > Weather > Storm sensitivity**. Higher sensitivity might trigger false alerts, and lower sensitivity might miss some storms.
 3. Optional: Enable **Settings > Weather > Use alarm for storm alert** to play the alert on the alarm audio channel, which sounds even if media and notifications are muted.
 4. Optional: Enable **Settings > Weather > Mute alarm at night** to use the alarm only during the day.
+
+The storm alert shows the chance of the storm and when it may arrive.
 
 ## View weather details
 The Weather tool also shows more information about the current and predicted weather.

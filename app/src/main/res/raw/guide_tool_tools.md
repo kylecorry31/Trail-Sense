@@ -44,9 +44,17 @@ To open the app settings, do one of the following:
 - Tap the settings icon in the top-right corner of the tool list.
 - Open the **Settings** tool in the tool list.
 
-## Use quick actions
-To choose which quick actions are available on the Tools tab, open **Settings > Tools > Quick actions**. They are shown at the top of the Tools tab.
+## Choose and reorder quick actions
+To customize the quick actions at the top of the Tools tab, do the following:
 
+1. Open **Settings > Tools > Quick actions**.
+2. Use the checkboxes to add or remove quick actions. New quick actions appear at the end of the **Selected** list.
+3. Under **Selected**, tap the up or down arrow on the left side of a quick action to move it.
+4. Tap **OK**.
+
+The quick actions appear in the same order when you long-press the bottom navigation.
+
+## Use quick actions
 The Navigation, Weather, and Astronomy tabs each have a left and right quick action button at the top of the screen. To change them, open **Settings > Navigation**, **Settings > Weather**, or **Settings > Astronomy**, and set **Left quick action** and **Right quick action**.
 
 To use quick actions, long-press the bottom navigation. In addition to the quick actions you selected, you see contextual quick actions for the active tool, such as the user guide or settings.

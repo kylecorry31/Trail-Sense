@@ -21,7 +21,6 @@ The import options are:
 
 - **File (JPG, PNG, PDF, Mapsforge)**: Choose an image, PDF, or Mapsforge `.map` file from your device. If your PDF contains geospatial data, Trail Sense uses it to calibrate the photo map automatically.
 - **Camera**: Take a picture of a map. Make sure the entire map is in the frame.
-- **Blank**: Generates a blank photo map from a location and a map size. By default, the map is centered on your current location. The size is the distance from the center to the corner. This option doesn't require calibration. Enter the center and size, tap **OK**, and then enter a name for the map.
 - **Group**: Creates a group for organizing maps.
 
 If you import a map from an image or a non-geospatial PDF, Trail Sense opens the calibration screen. See the Calibrate a photo map section.
