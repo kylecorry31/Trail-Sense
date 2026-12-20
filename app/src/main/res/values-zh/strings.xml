@@ -1683,4 +1683,8 @@
     <string name="notification_storm_alert_text_details">暴风雨可能即将到来 （%1$s 的机率，%2$s）</string>
     <string name="weather_no_forecast">无预测</string>
     <string name="weather_forecast_disclaimer">此预测依据的是设备的传感器数据。它不是官方预报，可能不准确。</string>
+    <string name="start_navigation">导航已开始</string>
+    <string name="stop_navigation">导航已停止</string>
+    <string name="backtrack_stop_automatic_only">除非自动开始</string>
+    <string name="backtrack_automation">Backtrack 自动化</string>
 </resources>
