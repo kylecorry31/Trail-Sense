@@ -1704,4 +1704,20 @@
     <string name="notification_storm_alert_text_details">Er is mogelijk een storm op komst (%1$s kans, %2$s)</string>
     <string name="weather_no_forecast">Geen verwachting</string>
     <string name="weather_forecast_disclaimer">Deze voorspelling is gebaseerd op een schatting via de sensoren van je apparaat. Het is geen officiële voorspelling en kan onnauwkeurig zijn.</string>
+    <string name="start_navigation">Navigatie gestart</string>
+    <string name="stop_navigation">Navigatie gestopt</string>
+    <string name="backtrack_stop_automatic_only">Mits automatisch gestart</string>
+    <string name="backtrack_automation">Automatische terugweg</string>
+    <string name="backtrack_automation_prompt_message">Automatisch je route opnemen terwijl je navigeert?</string>
+    <string name="no_thanks">Nee bedankt</string>
+    <string name="nearby">Nabij</string>
+    <string name="navigation_show_hidden_nearby">Verborgen bakens en paden weergeven</string>
+    <string name="navigation_show_hidden_nearby_description">In de lijst Nabij</string>
+    <string name="on_path">Op pad</string>
+    <string name="distance_to_path_start">%s tot begin</string>
+    <string name="distance_to_path_end">%s tot eind</string>
+    <string name="path_length_description">%s lang</string>
+    <string name="nothing_nearby">Niets in de buurt</string>
+    <string name="navigation_menu">Navigatiemenu weergeven</string>
+    <string name="navigation_menu_description">Anderszins opent de navigatieknop Bakens</string>
 </resources>
