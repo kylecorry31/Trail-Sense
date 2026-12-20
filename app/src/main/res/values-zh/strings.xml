@@ -1687,4 +1687,6 @@
     <string name="stop_navigation">导航已停止</string>
     <string name="backtrack_stop_automatic_only">除非自动开始</string>
     <string name="backtrack_automation">Backtrack 自动化</string>
+    <string name="backtrack_automation_prompt_message">导航时用 Backtrack 自动记录你的路线吗？</string>
+    <string name="no_thanks">不，谢了</string>
 </resources>
