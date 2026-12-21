@@ -35,7 +35,6 @@ import com.kylecorry.sol.units.Distance
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.tools.navigation.domain.paths.PathFollow
 import com.kylecorry.trail_sense.tools.navigation.infrastructure.Navigator
-import com.kylecorry.trail_sense.tools.navigation.ui.NavigatorFragment
 import com.kylecorry.trail_sense.databinding.FragmentPathOverviewBinding
 import com.kylecorry.trail_sense.databinding.ListItemWaypointBinding
 import com.kylecorry.trail_sense.main.getAppService
@@ -802,12 +801,7 @@ class PathOverviewFragment : BoundFragment<FragmentPathOverviewBinding>() {
         inBackground {
             navigator.navigateAlongPath(selectedPath, follow)
             onMain {
-                findNavController().navigate(
-                    R.id.action_navigation,
-                    Bundle().apply {
-                        putBoolean(NavigatorFragment.ARG_NAVIGATION_STARTED, true)
-                    }
-                )
+                findNavController().navigate(R.id.action_navigation)
             }
         }
     }

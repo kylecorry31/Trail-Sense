@@ -51,9 +51,6 @@
     <string name="location">定位</string>
     <string name="compass_accuracy_improved">指南针的精确度提升至 %s</string>
     <string name="compass_reported_accuracy">报告的准确度： %s</string>
-    <string name="calibrate_compass_on_navigate_dialog_content">以8字形或全方位旋转手机几次，完成后轻触 %s 。
-\n
-\n该警告可在应用设定内停用。</string>
     <string name="calibrate_compass_dialog_content">以8字形或全方位旋转手机几次，完成后轻触 %s 。</string>
     <string name="calibrate_compass_dialog_title">校准指南针</string>
     <string name="calibrate">校准</string>
@@ -228,7 +225,6 @@
     <string name="pref_forecast_sensitivity_title">预报敏感度</string>
     <string name="pref_monitor_weather_title">监测天气</string>
     <string name="pref_monitor_weather_summary">在后台</string>
-    <string name="pref_show_calibrate_on_navigate_dialog_title">导航前矫正</string>
     <string name="pref_display_multi_beacons_summary">在指南针上显示最近的信标</string>
     <string name="pref_num_visible_beacons_title">附近的信标</string>
     <string name="pref_adjust_for_temperature_summary">使用海平面压强转换中的温度</string>
@@ -1473,7 +1469,6 @@
     <string name="recalibrating">重新校准中</string>
     <string name="packing_list_optional">可选</string>
     <string name="show_low_brightness_objects">显示低亮度恒星/行星</string>
-    <string name="do_not_ask_again">不再询问</string>
     <string name="show_all">显示全部</string>
     <string name="hide_all">隐藏全部</string>
     <string name="pref_default_beacon_color_title">默认信标颜色</string>

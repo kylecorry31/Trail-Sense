@@ -54,7 +54,6 @@ import com.kylecorry.trail_sense.tools.beacons.infrastructure.sort.ClosestBeacon
 import com.kylecorry.trail_sense.tools.beacons.infrastructure.sort.MostRecentBeaconSort
 import com.kylecorry.trail_sense.tools.beacons.infrastructure.sort.NameBeaconSort
 import com.kylecorry.trail_sense.tools.navigation.infrastructure.Navigator
-import com.kylecorry.trail_sense.tools.navigation.ui.NavigatorFragment
 import com.kylecorry.trail_sense.tools.qr.infrastructure.BeaconQREncoder
 import java.time.Instant
 
@@ -409,12 +408,7 @@ class BeaconListFragment : BoundFragment<FragmentBeaconListBinding>() {
     }
 
     private fun openNavigation() {
-        navController.navigate(
-            R.id.action_navigation,
-            Bundle().apply {
-                putBoolean(NavigatorFragment.ARG_NAVIGATION_STARTED, true)
-            }
-        )
+        navController.navigate(R.id.action_navigation)
     }
 
     private fun deleteCurrentGroup() {

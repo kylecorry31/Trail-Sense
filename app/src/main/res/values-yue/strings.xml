@@ -118,9 +118,6 @@
     <string name="calibrate">校正</string>
     <string name="calibrate_compass_dialog_title">校正羅經</string>
     <string name="calibrate_compass_dialog_content">將您部電話打 8 字，或朝四方八面旋轉幾次，搞掂就撳一下「%s」。</string>
-    <string name="calibrate_compass_on_navigate_dialog_content">將您部電話打 8 字，或朝四方八面旋轉幾次，搞掂就撳一下「%s」。
-\n
-\n呢項警報，有得喺 app 設定入面停用。</string>
     <string name="request_permission">攞權限</string>
     <string name="pref_altimeter_calibration_title">高度錶</string>
     <string name="elevation_from_pressure">按照氣壓計設定推翻</string>
@@ -710,7 +707,6 @@
     <string name="i_agree">我同意</string>
     <string name="smoothing_summary">校高啲或者可以遮掩雜訊</string>
     <string name="delete_beacon_group_message">%s 同埋入面嗰啲地標，統統都會剷走晒個囉噃。</string>
-    <string name="pref_show_calibrate_on_navigate_dialog_title">定向之前先校正</string>
     <string name="acceleration_m_s2_format">%s 米每二次方秒</string>
     <string name="coordinate_format_degrees_decimal_minutes">度數、小數點角分</string>
     <string name="location_input_help_title">支援嘅位置格式</string>

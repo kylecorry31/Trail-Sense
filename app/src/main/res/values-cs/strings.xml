@@ -133,9 +133,6 @@
     <string name="request_permission">Vyžádat oprávnění</string>
     <string name="compass_accuracy_improved">Přesnost kompasu se zlepšila na %s</string>
     <string name="compass_reported_accuracy">Uváděná přesnost: %s</string>
-    <string name="calibrate_compass_on_navigate_dialog_content">Několikrát zatočte telefonem ve tvaru osmičky nebo do všech směrů a po dokončení klikněte na tlačítko %s.
-\n
-\nToto upozornění lze vypnout v nastavení aplikace.</string>
     <string name="calibrate_compass_dialog_content">Několikrát zatočte telefonem ve tvaru osmičky nebo do všech směrů a po dokončení klepněte na tlačítko %s.</string>
     <string name="pref_auto_declination_summary">Na základě vaší aktuální polohy</string>
     <string name="declination_override_updated_toast">Přepsání deklinace aktualizováno</string>
@@ -230,7 +227,6 @@
     <string name="water_boil_timer_channel_description">Voda se vaří</string>
     <string name="tool_cliff_height_description">Měření výšky útesu nebo srázu</string>
     <string name="sun_actual">Aktuální</string>
-    <string name="pref_show_calibrate_on_navigate_dialog_title">Kalibrovat před navigací</string>
     <string name="pref_github_title">GitHub</string>
     <string name="pref_monitor_weather_summary">Na pozadí</string>
     <string name="pref_show_pressure_in_notification_title">Ukazovat v oznámení tlak</string>
@@ -1503,5 +1499,4 @@
     <string name="biting_flies_mosquitoes">Pakomárcovití/komárovití</string>
     <string name="ecology">Ekologie</string>
     <string name="pref_ruler_flip_direction_title">Opačný směr pravítka</string>
-    <string name="do_not_ask_again">Znovu se neptat</string>
 </resources>

@@ -46,7 +46,6 @@
     <string name="pressure_4_hours">4 hores</string>
     <string name="pref_storm_alert_sensitivity_title">Sensibilitat a les tempestes</string>
     <string name="pref_max_beacon_distance_title">Radi a les fites properes</string>
-    <string name="pref_show_calibrate_on_navigate_dialog_title">Calibrar abans de navegar</string>
     <string name="pref_display_multi_beacons_summary">Mostrar les fites més properes a la brúixola</string>
     <string name="pref_num_visible_beacons_title">Balises properes</string>
     <string name="pref_show_linear_compass_summary">Quan el dispositiu està vertical</string>
@@ -142,7 +141,6 @@
     <string name="gps">GPS</string>
     <string name="compass_accuracy_improved">Precisió de brúixola millorada en %s</string>
     <string name="compass_reported_accuracy">Precisió reportada: %s</string>
-    <string name="calibrate_compass_on_navigate_dialog_content">Gireu el dispositiu en un patró de 8 (o en totes les direccions) diverses vegades; toqueu %s quan acabeu. \n \nAquesta alerta es pot desactivar als paràmetres de l’aplicació.</string>
     <string name="calibrate_compass_dialog_content">Gireu el dispositiu en un patró de 8 (o en totes les direccions) diverses vegades; toqueu %s quan acabeu.</string>
     <string name="calibrate_compass_dialog_title">Calibra la brúixola</string>
     <string name="calibrate">Calibra</string>

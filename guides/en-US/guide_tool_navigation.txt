@@ -10,8 +10,6 @@ Phone compasses aren't always accurate, so calibrate your compass frequently. To
 
 For detailed instructions and a visual, tap the status icons in the bottom-left corner of the Navigation tool. The instructions guide you through calibrating your compass, and the status icons also show details about your location accuracy.
 
-If your compass accuracy is low when you start navigating to a beacon, Trail Sense reminds you to calibrate. To stop the reminder, select **Do not ask again** in the reminder, or disable **Settings > Navigation > Calibrate before navigating**.
-
 ### Choose the north reference
 By default, the compass points to true north. To point it to magnetic north, change the compass settings. For more information, see the Sensors guide. The north reference is shown at the bottom of the screen.
 

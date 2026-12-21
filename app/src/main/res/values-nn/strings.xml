@@ -169,7 +169,6 @@
     <string name="calibrate">Still inn</string>
     <string name="calibrate_compass_dialog_title">Still inn kompasset</string>
     <string name="calibrate_compass_dialog_content">Vrid mobilen i eit åttetal eller i alle retningar fleire gonger og trykk %s når du er ferdig.</string>
-    <string name="do_not_ask_again">Ikkje spør oppatt</string>
     <string name="compass_accuracy_improved">Kompassgrannsemd betra til %s</string>
     <string name="gps">GPS</string>
     <string name="location">Stad</string>
@@ -190,7 +189,6 @@
     <string name="pref_show_linear_compass_summary">Når mobilen er loddbein</string>
     <string name="pref_num_visible_beacons_title">Vardar i nærleiken</string>
     <string name="pref_display_multi_beacons_summary">Syn næraste vardane på kompasset</string>
-    <string name="pref_show_calibrate_on_navigate_dialog_title">Still inn før du byrjar å finna fram</string>
     <string name="pref_max_beacon_distance_title">Fråstand til vardar i nærleiken</string>
     <string name="pref_storm_alert_sensitivity_title">Stormvarleik</string>
     <string name="pressure_4_hours">4 timar</string>

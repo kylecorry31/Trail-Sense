@@ -42,9 +42,6 @@
     <string name="yesterday">昨日</string>
     <string name="pressure_4_hours">四時間</string>
     <string name="tools">ツール</string>
-    <string name="calibrate_compass_on_navigate_dialog_content">スマートフォンを数回八の字に回した後、 %sをタップしてください。
-\n
-\nこの警告はアプリの設定で無効にできます。</string>
     <string name="pref_ruler_calibration_summary">調整方法:
 \n- この値を 1 に設定する。
 \n- Trail Sense のものさしの長さを実際のものさしで測る。
@@ -64,7 +61,6 @@
     <string name="pref_forecast_sensitivity_title">予報の感度</string>
     <string name="pref_monitor_weather_title">天気を監視</string>
     <string name="pref_monitor_weather_summary">バックグラウンドで動作します</string>
-    <string name="pref_show_calibrate_on_navigate_dialog_title">ナビゲーションする前にキャリブレーションする</string>
     <string name="pref_display_multi_beacons_summary">近くのビーコンをコンパス上に表示</string>
     <string name="pref_elevation_override_sea_level_title">Using a known sea level pressure</string>
     <string name="pref_elevation_override_sea_level_dialog_title">Enter sea level pressure</string>

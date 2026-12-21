@@ -2,10 +2,8 @@ package com.kylecorry.trail_sense.tools.navigation.ui
 
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
-import com.kylecorry.andromeda.core.sensors.Quality
 import com.kylecorry.andromeda.fragments.inBackground
 import com.kylecorry.andromeda.fragments.show
-import com.kylecorry.andromeda.sense.compass.ICompass
 import com.kylecorry.andromeda.sense.location.IGPS
 import com.kylecorry.luna.concurrency.onIO
 import com.kylecorry.luna.concurrency.onMain
@@ -30,7 +28,6 @@ class NavigationPicker(
     private val navigator: Navigator,
     private val prefs: UserPreferences,
     private val gps: IGPS,
-    private val compass: ICompass,
     private val declination: Float
 ) {
 
@@ -122,11 +119,6 @@ class NavigationPicker(
     private fun navigate(start: suspend () -> Unit) {
         fragment.inBackground {
             start()
-            onMain {
-                if (compass.quality == Quality.Poor) {
-                    CompassCalibrationPrompt(context, prefs.navigation).show()
-                }
-            }
         }
     }
 }

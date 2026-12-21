@@ -50,7 +50,6 @@
     <string name="location">Locatie</string>
     <string name="compass_accuracy_improved">Nauwkeurigheid kompas verbeterd naar %s</string>
     <string name="compass_reported_accuracy">Vastgestelde nauwkeurigheid: %s</string>
-    <string name="calibrate_compass_on_navigate_dialog_content">Draai je telefoon een paar keer in een 8-vormige figuur of in alle richtingen. Druk op %s als je klaar bent. \n \nDeze melding kun je in de instellingen uitzetten.</string>
     <string name="calibrate_compass_dialog_content">Draai je telefoon een paar keer in een 8-vormig patroon in alle richtingen en klik %s als je klaar bent.</string>
     <string name="calibrate_compass_dialog_title">Kompas kalibreren</string>
     <string name="calibrate">Kalibreren</string>
@@ -412,7 +411,6 @@
     <string name="solar_panel_instructions">Plaats je telefoon op de voorkant van het zonnepaneel om te beginnen.</string>
     <string name="tool_solar_panel_title">Zonnepaneeluitlijner</string>
     <string name="tool_solar_panel_summary">Zonnepanelen plaatsen voor optimale energiewinning</string>
-    <string name="pref_show_calibrate_on_navigate_dialog_title">Kalibreren voordat je navigeert</string>
     <string name="unit_yards">Yard</string>
     <string name="units">Eenheden</string>
     <string name="unit_centimeters">Centimeter</string>
@@ -1489,7 +1487,6 @@
     <string name="recalibrating">Herkalibreren</string>
     <string name="packing_list_optional">Optioneel</string>
     <string name="show_low_brightness_objects">Sterren/planeten met een lage helderheid weergeven</string>
-    <string name="do_not_ask_again">Vraag niet opnieuw</string>
     <string name="show_all">Alles weergeven</string>
     <string name="hide_all">Alles verbergen</string>
     <string name="pref_default_beacon_color_title">Kleur standaardbaken</string>

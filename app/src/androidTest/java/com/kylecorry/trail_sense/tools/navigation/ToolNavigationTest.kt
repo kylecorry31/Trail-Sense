@@ -93,7 +93,6 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
         click("Test Beacon")
         hasText(R.id.beacon_title, "Test Beacon")
         click(string(R.string.navigate))
-        clickOkIfShown()
 
         hasText("Test Beacon")
         hasText("1.000000°,  -1.000000°")
@@ -166,7 +165,6 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
         openFromPicker(R.id.navigation_picker_paths)
         click("Loop Trail")
         click(R.id.path_direction_to_end)
-        clickOkIfShown()
 
         hasText(R.id.navigation_sheet_title, "Loop Trail")
     }
@@ -188,7 +186,6 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
         click("Ridge Trail")
         hasText(R.id.path_direction_to_start, string(R.string.path_direction_to_start))
         click(R.id.path_direction_to_start)
-        clickOkIfShown()
 
         hasText(R.id.navigation_sheet_title, "Ridge Trail")
     }
@@ -209,7 +206,6 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
 
         click(R.id.beaconBtn)
         click(string(R.string.retrace_your_steps))
-        clickOkIfShown()
 
         hasText(R.id.navigation_sheet_title, "Morning Walk")
     }
@@ -363,7 +359,5 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
         click(R.id.beaconBtn)
         openFromPicker(R.id.navigation_picker_beacons)
         click(name)
-        // Calibration reminder (only shown when the compass accuracy is poor)
-        clickOkIfShown()
     }
 }

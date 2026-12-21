@@ -193,7 +193,6 @@
     <string name="pref_monitor_weather_title">Monitorizar previsão meteorológica</string>
     <string name="pref_monitor_weather_summary">Em segundo plano</string>
     <string name="pref_max_beacon_distance_title">Distância ao ponto de orientação mais próximo</string>
-    <string name="pref_show_calibrate_on_navigate_dialog_title">Calibrar antes de navegar</string>
     <string name="pref_display_multi_beacons_summary">Mostrar alfinetes mais próximos na bússola</string>
     <string name="pref_num_visible_beacons_title">Alfinetes por perto</string>
     <string name="pref_adjust_for_temperature_summary">Usar a temperatura em conversões de pressão ao nível do mar</string>
@@ -211,9 +210,6 @@
     <string name="location">Localização</string>
     <string name="compass_accuracy_improved">Precisão da bússola melhorada para %s</string>
     <string name="compass_reported_accuracy">Precisão reportada: %s</string>
-    <string name="calibrate_compass_on_navigate_dialog_content">Rode o seu telemóvel num padrão do número 8 ou em todas as direções várias vezes, clique em %s quando terminar.
-\n
-\nEste alerta pode ser desativado nas configurações da aplicação.</string>
     <string name="calibrate_compass_dialog_content">Rode o seu telemóvel num padrão do número 8 ou em todas as direções várias vezes, clique em %s quando terminar.</string>
     <string name="calibrate_compass_dialog_title">Calibrar a bússola</string>
     <string name="calibrate">Calibrar</string>
@@ -1373,7 +1369,6 @@
     <string name="pref_night_mode_fullscreen_title">Ecrã cheio no modo noturno</string>
     <string name="pref_night_mode_fullscreen_summary">Ocultar a interface do sistema para melhor preservação da visão noturna</string>
     <string name="pref_ruler_flip_direction_title">Inverter direção da régua</string>
-    <string name="do_not_ask_again">Não perguntar novamente</string>
     <string name="quick_action_recalibrate_altimeter">Recalibrar altímetro</string>
     <string name="recalibrating">A recalibrar</string>
     <string name="pref_nearby_linear_only_title">Mostrar apenas pontos de orientação próximos na bússola linear</string>

@@ -151,9 +151,6 @@
     <string name="compass_declination">Magnetisk deklination</string>
     <string name="calibrate">Kalibrer</string>
     <string name="calibrate_compass_dialog_content">Drej din telefon i et 8-talsmønster eller i alle retninger flere gange, og klik på %s, når du er færdig.</string>
-    <string name="calibrate_compass_on_navigate_dialog_content">Drej din telefon i et 8-talsmønster eller i alle retninger flere gange, og klik på %s, når du er færdig.
-\n
-\nDenne advarsel kan deaktiveres i appens indstillinger.</string>
     <string name="location">Placering</string>
     <string name="pref_auto_declination_summary">Baseret på din nuværende placering</string>
     <string name="compass_reported_accuracy">Rapporteret nøjagtighed: %s</string>
@@ -235,7 +232,6 @@
     <string name="never">Aldrig</string>
     <string name="pref_show_linear_compass_summary">Når mobilen er lodret</string>
     <string name="pref_display_multi_beacons_summary">Vis nærmeste beacons på kompasset</string>
-    <string name="pref_show_calibrate_on_navigate_dialog_title">Kalibrer før navigation</string>
     <string name="pref_show_linear_compass_title">Vis lineært kompas</string>
     <string name="pref_forecast_sensitivity_title">Prognosefølsomhed</string>
     <string name="sun_astronomical">Astronomisk</string>

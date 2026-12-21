@@ -138,7 +138,6 @@
     <string name="precise_feet_format">%s ft</string>
     <string name="pref_monitor_weather_title">Controllo meteo</string>
     <string name="pref_monitor_weather_summary">In background</string>
-    <string name="pref_show_calibrate_on_navigate_dialog_title">Calibra prima della navigazione</string>
     <string name="pref_display_multi_beacons_summary">Mostra sulla bussola i Segnaposto più vicini</string>
     <string name="pref_adjust_for_temperature_title">Considera la temperatura</string>
     <string name="altimeter_mode_gps_barometer">GPS + Barometro</string>
@@ -338,9 +337,6 @@
     <string name="stratocumulus">Stratocumulo</string>
     <string name="cumulus">Cumulo</string>
     <string name="theme_sunset_sunrise">Alba/tramonto</string>
-    <string name="calibrate_compass_on_navigate_dialog_content">Ruota il tuo telefono seguendo una forma ad 8 oppure in tutte le direzioni varie volte, premi %s una volta finito.
-\n
-\nQuesto avviso può essere disabilitato nelle impostazioni dell\'app.</string>
     <string name="precise_centimeters_format">%s cm</string>
     <string name="clock_waiting_for_gps">Aggiornamento orario dal GPS…</string>
     <string name="contents">Contenuto</string>
@@ -1201,7 +1197,6 @@
     <string name="scientific_name">Nome scientifico</string>
     <string name="common_name">Nome comune</string>
     <string name="both_names">Entrambi i nomi</string>
-    <string name="do_not_ask_again">Non chiedere più</string>
     <string name="quick_action_recalibrate_altimeter">Ricalibra l\'altimetro</string>
     <string name="recalibrating">Ricalibrazione</string>
     <string name="plugin_name">Plugin: %s</string>

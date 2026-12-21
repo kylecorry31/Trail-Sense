@@ -215,9 +215,6 @@
     <string name="pref_display_multi_beacons_title">Tampilkan suar terdekat</string>
     <string name="set_inclination_instructions">Ketuk atau tahan di mana saja untuk mengunci atau membuka kunci</string>
     <string name="altimeter_mode_gps_barometer">GPS + Barometer</string>
-    <string name="calibrate_compass_on_navigate_dialog_content">Putar telepon Anda dalam pola angka 8 atau ke segala arah beberapa kali, klik %s setelah selesai.
-\n
-\nPeringatan ini dapat dinonaktifkan di pengaturan aplikasi.</string>
     <string name="gps">GPS</string>
     <string name="waning_gibbous">Cembung tua</string>
     <string name="pref_ruler_calibration_summary">Protokol kalibrasi:
@@ -282,7 +279,6 @@
     <string name="delete_beacon_group_message">%s dan semua suar akan dihapus.</string>
     <string name="pref_max_beacon_distance_title">Jarak mercusuar terdekat</string>
     <string name="pref_display_multi_beacons_summary">Tampilkan suar terdekat di kompas</string>
-    <string name="pref_show_calibrate_on_navigate_dialog_title">Kalibrasi sebelum menavigasi</string>
     <string name="pref_monitor_weather_title">Pantauan cuaca</string>
     <string name="height">Tinggi</string>
     <string name="todays_forecast">Perkiraan hari ini</string>
@@ -883,7 +879,6 @@
     <string name="imperial_pints">Imperial pint</string>
     <string name="imperial_quarts">Imperial kuart</string>
     <string name="pref_ruler_flip_direction_title">Balik arah penggaris</string>
-    <string name="do_not_ask_again">Jangan tanya lagi</string>
     <string name="quick_action_recalibrate_altimeter">Kalibrasi ulang altimeter</string>
     <string name="recalibrating">Sedang mengkalibrasi ulang</string>
     <string name="pref_nearby_linear_only_title">Hanya tampilkan mercusuar terdekat di kompas linear</string>

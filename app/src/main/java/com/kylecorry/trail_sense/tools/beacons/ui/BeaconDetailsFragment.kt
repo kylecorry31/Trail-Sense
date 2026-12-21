@@ -30,7 +30,6 @@ import com.kylecorry.trail_sense.tools.beacons.infrastructure.commands.DeleteBea
 import com.kylecorry.trail_sense.tools.beacons.infrastructure.persistence.BeaconService
 import com.kylecorry.trail_sense.tools.beacons.infrastructure.share.BeaconSender
 import com.kylecorry.trail_sense.tools.navigation.infrastructure.Navigator
-import com.kylecorry.trail_sense.tools.navigation.ui.NavigatorFragment
 import com.kylecorry.trail_sense.tools.tides.subsystem.TidesSubsystem
 import com.kylecorry.trail_sense.tools.tides.ui.TideFormatService
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
@@ -212,10 +211,7 @@ class BeaconDetailsFragment : TrailSenseReactiveFragment(R.layout.fragment_beaco
                 if (beacon != null) {
                     inBackground {
                         navigator.navigateTo(beacon)
-                        val bundle = Bundle().apply {
-                            putBoolean(NavigatorFragment.ARG_NAVIGATION_STARTED, true)
-                        }
-                        navController.openTool(Tools.NAVIGATION, bundle)
+                        navController.openTool(Tools.NAVIGATION)
                     }
                 }
             }

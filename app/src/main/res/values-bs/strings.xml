@@ -534,7 +534,6 @@
     <string name="pref_monitor_weather_title">Nadgledanje vremena</string>
     <string name="pref_monitor_weather_summary">U pozadini</string>
     <string name="pref_max_beacon_distance_title">Opseg obližnjeg svjetionika</string>
-    <string name="pref_show_calibrate_on_navigate_dialog_title">Kalibrirajte prije navigacije</string>
     <string name="pref_display_multi_beacons_summary">Pokažite najbliže svjetionike na kompasu</string>
     <string name="pref_num_visible_beacons_title">Obližnji svjetionici</string>
     <string name="pref_adjust_for_temperature_summary">Koristite temperaturu u pretvorbama pritiska na razini mora</string>
@@ -551,9 +550,6 @@
     <string name="location">Lokacija</string>
     <string name="compass_accuracy_improved">Preciznost kompasa poboljšana na %s</string>
     <string name="compass_reported_accuracy">Prijavljena preciznost: %s</string>
-    <string name="calibrate_compass_on_navigate_dialog_content">Rotirajte telefon u obliku broja 8 ili u svim smjerovima nekoliko puta, kliknite %s kada završite.
-\n
-\nOvo upozorenje možete isključiti u aplikacijskim postavkama.</string>
     <string name="calibrate_compass_dialog_content">Rotirajte telefon u obliku broja 8 ili u svim smjerovima nekoliko puta, kliknite %s kada završite.</string>
     <string name="calibrate_compass_dialog_title">Kalibrirajte kompas</string>
     <string name="calibrate">Kalibracija</string>

@@ -49,7 +49,6 @@
     <string name="always">Всегда</string>
     <string name="pref_weather_update_frequency_title">Частота обновления погоды</string>
     <string name="pref_monitor_weather_title">Следить за погодой</string>
-    <string name="pref_show_calibrate_on_navigate_dialog_title">Калибровка перед навигацией</string>
     <string name="never">Никогда</string>
     <string name="altimeter_mode_gps_barometer">GPS и барометр</string>
     <string name="pref_altimeter_calibration_title">Высотомер</string>
@@ -127,9 +126,6 @@
     <string name="request_permission">Запрос разрешения</string>
     <string name="compass_accuracy_improved">Точность компаса поднялась: %s</string>
     <string name="compass_reported_accuracy">Текущая точность: %s</string>
-    <string name="calibrate_compass_on_navigate_dialog_content">Проведите ваше устройство восьмеркой или во всех направлениях несколько раз и нажмите %s.
-\n
-\nЭто сообщение можно отключить в настройках.</string>
     <string name="calibrate_compass_dialog_content">Проведите ваше устройство восьмеркой или во всех направлениях несколько раз и нажмите %s.</string>
     <string name="pref_auto_declination_summary">На основе текущего местоположения</string>
     <string name="declination_override_updated_toast">Смещение компаса обновлено</string>

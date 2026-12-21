@@ -124,7 +124,6 @@
     <string name="tool_user_guide_summary">Poradnik korzystania z Trail Sense</string>
     <string name="pref_monitor_weather_title">Monitoruj pogodę</string>
     <string name="pref_max_beacon_distance_title">Odległość pobliskich punktów nawigacyjnych</string>
-    <string name="pref_show_calibrate_on_navigate_dialog_title">Skalibruj przed nawigacją</string>
     <string name="pref_display_multi_beacons_summary">Pokaż najbliższe punkty nawigacjne na kompasie</string>
     <string name="pref_num_visible_beacons_title">Pobliskie punkty nawigacyjne</string>
     <string name="never">Nigdy</string>
@@ -216,7 +215,6 @@
     <string name="delete_beacon_group_message">%s oraz wszystkie zawarte punkty nawigacyjne zostaną usunięte.</string>
     <string name="pref_center_sun_and_moon_title">Utrzymuj wyśrodkowane słońce/księżyc</string>
     <string name="compass_accuracy_improved">Dokładność kompasu zwiększona do %s</string>
-    <string name="calibrate_compass_on_navigate_dialog_content">Obróć telefon kilkakrotnie, wykonując ruch ósemkowy lub we wszystkich kierunkach, po zakończeniu kliknij %s. \n\nWskazówkę można wyłączyć w ustawieniach aplikacji.</string>
     <string name="calibrate_compass_dialog_content">Obróć telefon kilkukrotnie, wykonując ruch ósemkowy lub we wszystkich kierunkach, po zakończeniu kliknij %s.</string>
     <string name="override_from_gps">Ustaw nadpisanie z GPS</string>
     <string name="tool_clock_title">Zegar</string>
@@ -1436,7 +1434,6 @@
     <string name="pref_flashlight_control_screen_with_volume_title">Kontroluj jasność światła ekranu przyciskami głośności</string>
     <string name="show_low_brightness_objects">Pokaż słabo świecące gwiazdy/planety</string>
     <string name="map_trace_instructions">Przejdź do zacienionego miejsca lub zasłoń słońce materiałem oraz połóż kartkę papieru na ekranie, aby widzieć mapę przez kartkę. Użyj długopisu lub ołówka, aby zaznaczyć ślady na mapie. Unikaj markerów, które przebiją się przez papier.\n\nPasek nawigacji będzie ukryty, dopóki nie wyłączysz funkcji Ślad.</string>
-    <string name="do_not_ask_again">Nie pytaj ponownie</string>
     <string name="show_all">Pokaż wszystko</string>
     <string name="hide_all">Ukryj wszystko</string>
     <string name="pref_default_beacon_color_title">Domyślny kolor punktu nawigacyjnego</string>

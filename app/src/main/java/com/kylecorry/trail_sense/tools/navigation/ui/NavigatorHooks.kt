@@ -2,7 +2,6 @@ package com.kylecorry.trail_sense.tools.navigation.ui
 
 import androidx.fragment.app.Fragment
 import com.kylecorry.andromeda.core.coroutines.BackgroundMinimumState
-import com.kylecorry.andromeda.core.sensors.Quality
 import com.kylecorry.andromeda.core.system.Resources
 import com.kylecorry.andromeda.core.ui.ReactiveComponent
 import com.kylecorry.andromeda.core.ui.useService
@@ -10,7 +9,6 @@ import com.kylecorry.andromeda.fragments.useBackgroundEffect
 import com.kylecorry.andromeda.fragments.useBackgroundMemo
 import com.kylecorry.andromeda.fragments.useFlow
 import com.kylecorry.andromeda.sense.clinometer.Clinometer
-import com.kylecorry.andromeda.sense.compass.ICompass
 import com.kylecorry.andromeda.sense.location.IGPS
 import com.kylecorry.andromeda.sense.orientation.IOrientationSensor
 import com.kylecorry.luna.concurrency.onDefault
@@ -231,23 +229,6 @@ fun <T> T.useNavigatorErrors(
 
     usePauseEffect(errors) {
         errors.reset()
-    }
-}
-
-fun ReactiveComponent.useCompassCalibrationPrompt(shouldCheck: Boolean, compass: ICompass) {
-    val context = useAndroidContext()
-    val prefs = useService<UserPreferences>()
-    val hasChecked = useRef(false)
-    val quality = useDistinctTopic(compass, compass.quality) { it.quality }
-
-    useEffect(shouldCheck, quality) {
-        if (!shouldCheck || hasChecked.current || quality == Quality.Unknown) {
-            return@useEffect
-        }
-        hasChecked.current = true
-        if (quality == Quality.Poor) {
-            CompassCalibrationPrompt(context, prefs.navigation).show()
-        }
     }
 }
 

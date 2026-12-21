@@ -69,7 +69,6 @@
     <string name="precise_meters_format">%s m</string>
     <string name="distance_to">Ebbe</string>
     <string name="distance_from">Ebből</string>
-    <string name="pref_show_calibrate_on_navigate_dialog_title">Navigálás előtt kalibrálás</string>
     <string name="solar_panel_instructions">Helyezd a telefont a napelem felületére a kezdéshez.</string>
     <string name="tool_solar_panel_title">Napelem beállító</string>
     <string name="tool_solar_panel_summary">Napelemek beállítása a megfelelő energiatermeléshez</string>
@@ -375,9 +374,6 @@
     <string name="celsius">Celsius</string>
     <string name="temperature">Hőmérséklet</string>
     <string name="override_from_gps">Felülírás beállítása GPS-ből</string>
-    <string name="calibrate_compass_on_navigate_dialog_content">Forgasd a készüléket 8-as alakban vagy minden irányba néhányszor, nyomd meg a(z) %s-t ha végeztél.
-\n
-\nEz a figyelmeztetés az app beállításaiban kikapcsolható.</string>
     <string name="compass_accuracy_improved">Iránytű pontossága ilyenre javult: %s</string>
     <string name="gps">GPS</string>
     <string name="request_permission">Hozzáférés kérése</string>
@@ -1302,7 +1298,6 @@
     <string name="pref_night_mode_fullscreen_title">Teljes képernyő éjszakai módban</string>
     <string name="pref_night_mode_fullscreen_summary">A rendszer felületének elrejtése az éjjellátás jobb megőrzéséhez</string>
     <string name="pref_ruler_flip_direction_title">Vonalzó irányának megfordítása</string>
-    <string name="do_not_ask_again">Ne kérdezd újra</string>
     <string name="quick_action_recalibrate_altimeter">Magasságmérő újrakalibrálása</string>
     <string name="recalibrating">Újrakalibrálás</string>
     <string name="pref_nearby_linear_only_title">Közeli jelzőpontok mutatása csak a lineáris iránytűn</string>

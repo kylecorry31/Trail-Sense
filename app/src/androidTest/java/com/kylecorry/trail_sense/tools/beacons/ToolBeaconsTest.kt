@@ -5,7 +5,6 @@ import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.click
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.clickOk
-import com.kylecorry.trail_sense.test_utils.AutomationLibrary.clickOkIfShown
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.clickRightToolbarButton
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.deleteListItem
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.doesNotHaveText
@@ -377,7 +376,6 @@ class ToolBeaconsTest : ToolTestBase(Tools.BEACONS, Coordinate(42.03, -71.97)) {
 
         click("Summit")
         click(string(R.string.navigate))
-        clickOkIfShown()
 
         hasText(R.id.navigation_sheet_title, "Summit")
         hasText(R.id.navigation_primary_stat, "40.41 mi", childId = R.id.stat_value)

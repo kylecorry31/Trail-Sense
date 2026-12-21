@@ -220,7 +220,6 @@
     <string name="pressure_4_hours">4 години</string>
     <string name="pref_storm_alert_sensitivity_title">Чутливість до шторму</string>
     <string name="pref_max_beacon_distance_title">Щонайбільший радіус для найближчих</string>
-    <string name="pref_show_calibrate_on_navigate_dialog_title">Калібрування перед навігацією</string>
     <string name="pref_display_multi_beacons_summary">Показувати найближчі маячки на компасі</string>
     <string name="pref_num_visible_beacons_title">Найближчих маячків</string>
     <string name="pref_show_linear_compass_summary">Коли телефон розташовано вертикально</string>
@@ -240,9 +239,6 @@
     <string name="compass_accuracy_improved">Точність компаса поліпшено: %s</string>
     <string name="gps">GPS</string>
     <string name="compass_reported_accuracy">Поточна точність: %s</string>
-    <string name="calibrate_compass_on_navigate_dialog_content">Проведіть ваш пристрій за траєкторією вісімки чи всіма іншими напрямами кілька разів і натисніть %s.
-\n
-\nЦе повідомлення можна вимкнути в налаштуваннях.</string>
     <string name="calibrate_compass_dialog_content">Проведіть ваш пристрій за траєкторією вісімки чи всіма іншими напрямами кілька разів і натисніть %s.</string>
     <string name="pref_auto_declination_summary">З використанням вашого поточного місцеперебування</string>
     <string name="compass_declination">Магнітне схилення</string>

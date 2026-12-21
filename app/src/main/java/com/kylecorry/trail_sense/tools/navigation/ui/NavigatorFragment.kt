@@ -193,11 +193,6 @@ class NavigatorFragment : TrailSenseReactiveFragment(R.layout.activity_navigator
 
         useNavigatorErrors(gps, showAccuracyTips, resetOnResume)
 
-        val wasNavigationStarted = useMemo {
-            arguments?.getBoolean(ARG_NAVIGATION_STARTED) ?: false
-        }
-        useCompassCalibrationPrompt(wasNavigationStarted, compass)
-
         val toggleDestinationBearing =
             useToggleDestinationBearing(destination, hasCompass, compass, gps, navigationSheet)
 
@@ -291,7 +286,7 @@ class NavigatorFragment : TrailSenseReactiveFragment(R.layout.activity_navigator
     ) {
         val navController = useNavController()
         val prefs = useService<UserPreferences>()
-        val showNavigationPicker = useNavigationPicker(gps, compass, declination)
+        val showNavigationPicker = useNavigationPicker(gps, declination)
         useEffect(button, navController, gps, altimeter, prefs, showNavigationPicker) {
             button.setOnClickListener {
                 if (!prefs.navigation.showNavigationMenu) {
@@ -321,12 +316,12 @@ class NavigatorFragment : TrailSenseReactiveFragment(R.layout.activity_navigator
         }
     }
 
-    private fun useNavigationPicker(gps: IGPS, compass: ICompass, declination: Float): () -> Unit {
+    private fun useNavigationPicker(gps: IGPS, declination: Float): () -> Unit {
         val context = useAndroidContext()
         val prefs = useService<UserPreferences>()
         val navigator = useService<Navigator>()
-        return useCallback<Unit>(context, gps, compass, declination, prefs, navigator) {
-            val picker = NavigationPicker(this, navigator, prefs, gps, compass, declination)
+        return useCallback<Unit>(context, gps, declination, prefs, navigator) {
+            val picker = NavigationPicker(this, navigator, prefs, gps, declination)
             picker.show()
         }
     }
@@ -392,7 +387,6 @@ class NavigatorFragment : TrailSenseReactiveFragment(R.layout.activity_navigator
     }
 
     companion object {
-        const val ARG_NAVIGATION_STARTED = "navigation_started"
         private const val RADAR_INVALIDATION_INTERVAL = 1000L
     }
 }

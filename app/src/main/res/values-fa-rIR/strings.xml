@@ -396,7 +396,6 @@
     <string name="pick_file">فایل را انتخاب کنید</string>
     <string name="disclaimer_message_title">سلب مسئولیت</string>
     <string name="pref_compass_sensor_title">قطب نما</string>
-    <string name="pref_show_calibrate_on_navigate_dialog_title">کالیبره کردم قبل از ناوبری</string>
     <string name="pref_max_beacon_distance_title">شعاع بیکن نزدیک</string>
     <string name="forecasts_category">پیش بینی ها</string>
     <string name="no_group">بدون گروه</string>
@@ -587,9 +586,6 @@
     <string name="celsius">سانتیگراد</string>
     <string name="override_from_gps">تنظیم نادیده گرفتن از GPS</string>
     <string name="calibrate_compass_dialog_content">تلفن خود را در الگوی شکل 8 یا در همه جهات چندین بار بچرخانید، پس از اتمام روی %s کلیک کنید.</string>
-    <string name="calibrate_compass_on_navigate_dialog_content">تلفن خود را در الگوی شکل 8 یا در همه جهات چندین بار بچرخانید، پس از اتمام روی %s کلیک کنید.
-\n
-\n این هشدار را می توان در تنظیمات برنامه غیرفعال کرد.</string>
     <string name="compass_reported_accuracy">دقت گزارش شده: %s</string>
     <string name="pref_elevation_override_sea_level_dialog_msg">فشار فعلی در سطح دریا را بر حسب hPa وارد کنید</string>
     <string name="pref_elevation_override_sea_level_title">با استفاده از فشار سطح دریا شناخته شده</string>
@@ -794,7 +790,6 @@
     <string name="sunrise_alert_channel_title">هشدار طلوع خورشید</string>
     <string name="theme_system_black">سیستم (مشکی)</string>
     <string name="pref_night_mode_fullscreen_title">تمام صفحه در حالت شب</string>
-    <string name="do_not_ask_again">دوباره نپرس</string>
     <string name="pref_sunrise_alert_time_title">زمان هشدار طلوع خورشید</string>
     <string name="guide_map_layers">لایه‌های نقشه</string>
     <string name="clock_source_device">زمان دستگاه</string>

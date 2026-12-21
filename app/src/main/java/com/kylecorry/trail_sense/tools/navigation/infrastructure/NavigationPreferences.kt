@@ -20,18 +20,6 @@ class NavigationPreferences(private val context: Context) : ICompassStylePrefere
     private val cache by lazy { PreferencesSubsystem.getInstance(context).preferences }
     private val sensors by lazy { SensorService(context) }
 
-    private var _showCalibrationOnNavigateDialog by BooleanPreference(
-        cache,
-        context.getString(R.string.pref_show_calibrate_on_navigate_dialog),
-        true
-    )
-
-    var showCalibrationOnNavigateDialog: Boolean
-        get() = sensors.hasCompass() && _showCalibrationOnNavigateDialog
-        set(value) {
-            _showCalibrationOnNavigateDialog = value
-        }
-
     private val screenLockMode by StringEnumPreference(
         cache,
         context.getString(R.string.pref_navigation_lock_screen_mode),

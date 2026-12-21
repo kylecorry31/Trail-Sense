@@ -43,13 +43,6 @@
         app:iconSpaceReserved="false"
         app:singleLineTitle="false"
         app:title="@string/navigation">
-        <SwitchPreferenceCompat
-            android:title="@string/pref_show_calibrate_on_navigate_dialog_title"
-            app:defaultValue="true"
-            app:iconSpaceReserved="false"
-            app:key="@string/pref_show_calibrate_on_navigate_dialog"
-            app:singleLineTitle="false" />
-
         <ListPreference
             app:defaultValue="never"
             app:entries="@array/navigation_lock_screen_entries"

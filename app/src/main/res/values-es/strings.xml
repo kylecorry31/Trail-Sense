@@ -186,7 +186,6 @@
     <string name="pref_show_pressure_in_notification_title">Mostrar presión en notificación</string>
     <string name="pref_forecast_sensitivity_title">Sensibilidad pronóstico</string>
     <string name="pref_max_beacon_distance_title">Distancia de balizas cercanas</string>
-    <string name="pref_show_calibrate_on_navigate_dialog_title">Calibrar antes de navegar</string>
     <string name="pref_adjust_for_temperature_summary">Usar temperatura en conversiones de presión a nivel del mar</string>
     <string name="pref_adjust_for_temperature_title">Considerar la temperatura</string>
     <string name="never">Nunca</string>
@@ -194,7 +193,6 @@
     <string name="pref_altimeter_calibration_title">Altímetro</string>
     <string name="compass_accuracy_improved">Precisión de brújula mejorada a %s</string>
     <string name="compass_reported_accuracy">Precisión informada: %s</string>
-    <string name="calibrate_compass_on_navigate_dialog_content">Gire varias veces el teléfono en forma de 8 (o en todas las direcciones), pulse %s cuando termine. \n \nEsta alerta puede desactivarse en la configuración de la aplicación.</string>
     <string name="calibrate_compass_dialog_content">Gire varias veces el teléfono en forma de 8 (o en todas las direcciones); pulse %s cuando haya terminado.</string>
     <string name="calibrate">Calibrar</string>
     <string name="pref_auto_declination_summary">Basado en la ubicación actual</string>
@@ -1443,7 +1441,6 @@
     <string name="pref_navigation_show_azimuth_indicator_title">Mostrar indicador de acimut</string>
     <string name="pref_navigation_show_azimuth_indicator_summary">Resaltar rumbo actual en la brújula</string>
     <string name="large_location_indicator">Indicador de ubicación grande</string>
-    <string name="do_not_ask_again">No volver a preguntar</string>
     <string name="quick_action_recalibrate_altimeter">Recalibrar altímetro</string>
     <string name="recalibrating">Recalibrando</string>
     <string name="packing_list_optional">Opcional</string>

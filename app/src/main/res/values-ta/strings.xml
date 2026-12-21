@@ -126,7 +126,6 @@
     <string name="pref_auto_declination_summary">உங்கள் தற்போதைய இருப்பிடத்தின் அடிப்படையில்</string>
     <string name="calibrate_compass_dialog_title">திசைகாட்டி அளவீடு செய்யுங்கள்</string>
     <string name="calibrate_compass_dialog_content">உங்கள் தொலைபேசியை படம் 8 வடிவத்தில் அல்லது எல்லா திசைகளிலும் பல முறை சுழற்றுங்கள், முடிந்ததும் %s ஐக் சொடுக்கு செய்க.</string>
-    <string name="calibrate_compass_on_navigate_dialog_content">உங்கள் தொலைபேசியை படம் 8 வடிவத்தில் அல்லது எல்லா திசைகளிலும் பல முறை சுழற்றுங்கள், முடிந்ததும் %s ஐக் சொடுக்கு செய்க.\n\n பயன்பாட்டு அமைப்புகளில் இந்த எச்சரிக்கை முடக்கப்படலாம்.</string>
     <string name="gps">உலக இடம் காட்டும் அமைப்பு</string>
     <string name="request_permission">இசைவு கோருங்கள்</string>
     <string name="pref_altimeter_calibration_title">உயரமானி</string>
@@ -144,7 +143,6 @@
     <string name="pref_display_multi_beacons_title">அருகிலுள்ள பீக்கான்களைக் காட்டு</string>
     <string name="pref_show_linear_compass_title">நேரியல் திசைகாட்டி காட்டு</string>
     <string name="pref_show_linear_compass_summary">தொலைபேசி செங்குத்தாக இருக்கும்போது</string>
-    <string name="pref_show_calibrate_on_navigate_dialog_title">வழிநடத்தும் முன் அளவீடு செய்யுங்கள்</string>
     <string name="pref_max_beacon_distance_title">அருகிலுள்ள பெக்கான் ஆரம்</string>
     <string name="pref_storm_alert_sensitivity_title">புயல் உணர்திறன்</string>
     <string name="pref_forecast_sensitivity_title">முன்னறிவிப்பு உணர்திறன்</string>

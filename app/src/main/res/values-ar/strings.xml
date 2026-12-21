@@ -203,7 +203,6 @@
     <string name="pref_auto_declination_summary">بناءً على موقعك الحالي</string>
     <string name="calibrate_compass_dialog_title">معايرة البوصلة</string>
     <string name="calibrate_compass_dialog_content">قم بتدوير هاتفك على شكل رقم 8 أو في جميع الاتجاهات عدة مرات، انقر على %s عند الانتهاء.</string>
-    <string name="calibrate_compass_on_navigate_dialog_content">قم بتدوير هاتفك على شكل رقم 8 أو في جميع الاتجاهات عدة مرات، انقر على %s عند الانتهاء. \n \nيمكن تعطيل هذا التنبيه في إعدادات التطبيق.</string>
     <string name="compass_accuracy_improved">تحسنت دقة البوصلة إلى %s</string>
     <string name="pref_altimeter_calibration_title">مقياس الارتفاع</string>
     <string name="elevation_from_pressure">تعيين التجاوز من البارومتر</string>
@@ -213,7 +212,6 @@
     <string name="pref_adjust_for_temperature_title">أخذ درجة الحرارة في الاعتبار</string>
     <string name="pref_adjust_for_temperature_summary">استخدام درجة الحرارة في تحويلات ضغط مستوى البحر</string>
     <string name="pref_num_visible_beacons_title">المنارات القريبة</string>
-    <string name="pref_show_calibrate_on_navigate_dialog_title">المعايرة قبل الملاحة</string>
     <string name="pref_forecast_sensitivity_title">حساسية التوقعات</string>
     <string name="pref_show_pressure_in_notification_title">إظهار الضغط في الإشعار</string>
     <string name="pref_weather_update_frequency_title">تكرار تحديث الطقس</string>

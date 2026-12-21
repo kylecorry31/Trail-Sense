@@ -230,7 +230,6 @@
     <string name="pressure_4_hours">4 saat</string>
     <string name="pref_storm_alert_sensitivity_title">Fırtına hassasiyeti</string>
     <string name="pref_max_beacon_distance_title">Yakındaki işaret dairesel alanı</string>
-    <string name="pref_show_calibrate_on_navigate_dialog_title">Yön belirlemeden önce kalibre et</string>
     <string name="pref_display_multi_beacons_summary">En yakındaki işareti pusulada göster</string>
     <string name="pref_num_visible_beacons_title">Yakındaki işaretler</string>
     <string name="pref_show_linear_compass_summary">Telefon dik durumdayken</string>
@@ -253,9 +252,6 @@
     <string name="gps">GPS</string>
     <string name="compass_accuracy_improved">Pusula verisi doğruluğu %s\'a yükseltildi</string>
     <string name="compass_reported_accuracy">Bildirilen doğruluk: %s</string>
-    <string name="calibrate_compass_on_navigate_dialog_content">Telefonunuzu havada 8 çizecek şekilde veya tüm yönlerde birkaç kez döndürün, işlemi bitirdiğinizde %s\'a tıklayın.
-\n
-\nBu uyarı uygulama ayarlarında devre dışı bırakılabilir.</string>
     <string name="calibrate_compass_dialog_content">Telefonunuzu havada 8 çizecek şekilde veya tüm yönlerde birkaç kez döndürün, işlemi bitirdiğinizde %s\'a tıklayın.</string>
     <string name="calibrate_compass_dialog_title">Pusulayı kalibre et</string>
     <string name="calibrate">Kalibre et</string>

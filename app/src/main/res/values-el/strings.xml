@@ -42,9 +42,6 @@
     <string name="pref_compass_sensor_title">Πυξίδα</string>
     <string name="miles_per_hour_format">%s mph</string>
     <string name="clinometer_rotate_device">Κρατήστε τη συσκευή σας κάθετα</string>
-    <string name="calibrate_compass_on_navigate_dialog_content">Περιστρέφετε τη συσκευή σας διαγράφοντας το σχήμα 8 στον αέρα, ή προς όλες τις κατευθύνσεις επανειλλημένα, επιλέξτε %s όταν ολοκληρώσετε.
-\n
-\nΑυτή η ειδοποίηση μπορεί να απενεργοποιηθεί στις ρυθμίσεις της εφαρμογής.</string>
     <string name="charging_slow">Αργή φόρτιση (%s)</string>
     <string name="calibrate_compass_dialog_content">Περιστρέφετε τη συσκευή σας διαγράφοντας το σχήμα 8 στον αέρα, ή προς όλες κατευθύνσεις επανειλημμένα, και επιλέξτε %s όταν ολοκληρώσετε.</string>
     <string name="duration_hour_format">%dh</string>
@@ -154,7 +151,6 @@
     <string name="coordinate_format_degrees_decimal_minutes">Μοίρες Λεπτά ως Δεκαδικός Αριθμός</string>
     <string name="celsius">Κελσίου</string>
     <string name="sun_up_no_set">Ο ήλιος ανέτειλε</string>
-    <string name="pref_show_calibrate_on_navigate_dialog_title">Βαθμονομήστε πριν την πλοήγηση</string>
     <string name="degree_format">%.0f°</string>
     <string name="category">Κατηγορία</string>
     <string name="access_background_location">Ενημέρωση ρυθμίσεων τοποθεσίας</string>

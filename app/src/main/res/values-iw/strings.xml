@@ -332,9 +332,6 @@
     <string name="pref_forecast_sensitivity_title">רגישות התחזית</string>
     <string name="sun_moon_compass_when_up">כאשר למעלה</string>
     <string name="pref_elevation_override_sea_level_title">שימוש בלחץ ידוע בגובה פני הים</string>
-    <string name="calibrate_compass_on_navigate_dialog_content">יש לסובב את הטלפון בתבנית איור 8 או בכל הכיוונים מספר פעמים, וללחוץ על %s בסיום.
-\n
-\nניתן להשבית התראה זו בהגדרות היישום.</string>
     <string name="pref_use_sea_level_pressure_title">לחץ בגובה פני הים</string>
     <string name="pref_adjust_for_temperature_title">גורם בטמפרטורה</string>
     <string name="pref_adjust_for_temperature_summary">שימוש בטמפרטורה בהמרות לחץ בגובה פני הים</string>
@@ -345,7 +342,6 @@
     <string name="delete_beacon_group_message">%s וכל המשואות שלו יימחקו.</string>
     <string name="pref_elevation_override_title">עקיפת גבוה</string>
     <string name="temp_c_short">°C</string>
-    <string name="pref_show_calibrate_on_navigate_dialog_title">כיול לפני ניווט</string>
     <string name="pref_storm_alert_sensitivity_title">רגישות לסערה</string>
     <string name="pressure_4_hours">4 שעות</string>
     <string name="pref_monitor_weather_summary">ברקע</string>
