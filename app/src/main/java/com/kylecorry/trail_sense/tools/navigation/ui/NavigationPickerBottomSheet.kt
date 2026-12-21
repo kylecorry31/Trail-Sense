@@ -4,6 +4,9 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isVisible
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.kylecorry.andromeda.fragments.BoundBottomSheetDialogFragment
 import com.kylecorry.andromeda.fragments.inBackground
 import com.kylecorry.andromeda.views.list.ListItem
@@ -27,6 +30,7 @@ import com.kylecorry.trail_sense.tools.navigation.domain.PathApproach
 import com.kylecorry.trail_sense.tools.paths.PathsToolRegistration
 import com.kylecorry.trail_sense.tools.paths.domain.Path
 import com.kylecorry.trail_sense.tools.paths.domain.PathDirection
+import com.kylecorry.trail_sense.tools.paths.domain.PathPoint
 import com.kylecorry.trail_sense.tools.paths.infrastructure.BacktrackScheduler
 import com.kylecorry.trail_sense.tools.paths.infrastructure.persistence.PathService
 import com.kylecorry.trail_sense.tools.paths.ui.PathListItemMapper
@@ -51,6 +55,11 @@ class NavigationPickerBottomSheet : BoundBottomSheetDialogFragment<FragmentNavig
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        // WHY: A recreated sheet has lost the location and choice listener which the picker gave it
+        if (savedInstanceState != null) {
+            dismiss()
+            return
+        }
         binding.navigationPickerBeacons.setOnClickListener { choose(NavigationChoice.PickBeacon) }
         binding.navigationPickerPaths.setOnClickListener { choose(NavigationChoice.PickPath) }
         binding.navigationPickerBeacons.setOnLongClickListener {
@@ -62,6 +71,10 @@ class NavigationPickerBottomSheet : BoundBottomSheetDialogFragment<FragmentNavig
             true
         }
         binding.navigationPickerBearing.setOnClickListener { choose(NavigationChoice.PickBearing) }
+        (dialog as? BottomSheetDialog)?.behavior?.let {
+            it.skipCollapsed = true
+            it.state = BottomSheetBehavior.STATE_EXPANDED
+        }
         binding.navigationPickerList.emptyView = binding.navigationPickerEmpty
         binding.navigationPickerEmpty.visibility = View.GONE
 
@@ -110,56 +123,88 @@ class NavigationPickerBottomSheet : BoundBottomSheetDialogFragment<FragmentNavig
 
     private fun updateNearby() {
         inBackground {
-            val items = onIO { getNearbyPathItems() + getNearbyBeaconItems() }
+            val (retrace, nearby) = onIO {
+                val context = requireContext()
+                val service = PathService.getInstance(context)
+                val paths = service.getPaths().first()
+                val recordingPathId = service.getBacktrackPathId().takeIf { BacktrackScheduler.isOn(context) }
+                val backtrack = recommender.getRecentBacktrackPath(paths, recordingPathId, Instant.now())
+                val retrace = backtrack?.let { getRetrace(it, it.id == recordingPathId) }
+                val nearby = getNearbyPathItems(paths.filter { it.id != backtrack?.id }) + getNearbyBeaconItems()
+                retrace to nearby.sortedBy { it.first }.map { it.second }
+            }
             onMain {
                 if (isBound) {
-                    binding.navigationPickerList.setItems(items)
+                    showRetrace(retrace)
+                    binding.navigationPickerList.setItems(nearby)
                 }
             }
         }
     }
 
-    private suspend fun getNearbyPathItems(): List<ListItem> {
-        val context = requireContext()
-        val service = PathService.getInstance(context)
-        val paths = service.getPaths().first()
-        val recordingPathId = service.getBacktrackPathId().takeIf { BacktrackScheduler.isOn(context) }
-        val backtrack = recommender.getRecentBacktrackPath(paths, recordingPathId, Instant.now())
-        val candidates = recommender.getNearbyPathCandidates(
-            location,
-            paths.filter { it.id != backtrack?.id },
-            prefs.navigation.showHiddenNearby
-        )
-        val waypoints = service.getWaypoints((candidates + listOfNotNull(backtrack)).map { it.id })
-        val nearby = recommender.getNearbyPaths(location, candidates, waypoints)
-        val backtrackApproach = backtrack?.let {
-            recommender.getPathApproach(location, waypoints[it.id].orEmpty())
-        }
-        val recommended = listOfNotNull(backtrackApproach?.let { backtrack to it }) + nearby
+    private suspend fun getRetrace(path: Path, isRecording: Boolean): Retrace? {
+        val points = PathService.getInstance(requireContext()).getWaypoints(path.id)
+        val approach = recommender.getPathApproach(location, points) ?: return null
+        val direction = getDirection(points, isRecording)
+        val description = listOfNotNull(
+            getLocationDescription(approach)
+                .takeIf { !isRecording && approach.distance > ON_PATH_DISTANCE_METERS },
+            getRemainingDescription(approach, direction, isRecording),
+            getRecordedDescription(path).takeIf { !isRecording }
+        ).joinToString(" · ")
+        return Retrace(path, direction, description)
+    }
 
-        return recommended.map { (path, approach) ->
-            val isRecording = path.id == recordingPathId
-            val direction = if (isRecording || hasValidLocation) {
-                recommender.getPathDirection(location, waypoints.getValue(path.id), isRecording)
+    private fun showRetrace(retrace: Retrace?) {
+        binding.navigationPickerRetrace.isVisible = retrace != null
+        binding.navigationPickerRetraceDescription.isVisible = retrace != null
+        if (retrace == null) {
+            return
+        }
+        binding.navigationPickerRetraceDescription.text = retrace.description
+        binding.navigationPickerRetrace.setText(
+            if (retrace.direction == PathDirection.ToStart) {
+                R.string.retrace_your_steps
             } else {
-                null
+                R.string.follow_backtrack_path
             }
-            val description = listOfNotNull(
-                getBacktrackDescription(path, isRecording).takeIf { path.id == backtrack?.id },
-                getLocationDescription(approach).takeIf { !isRecording },
-                getRemainingDescription(approach, direction, isRecording)
-            ).joinToString(" · ")
-            getPathItem(path, direction, description)
+        )
+        binding.navigationPickerRetrace.setOnClickListener {
+            choose(NavigationChoice.Path(retrace.path, retrace.direction))
         }
     }
 
-    private fun getBacktrackDescription(path: Path, isRecording: Boolean): String {
-        val end = path.metadata.times?.end
-        val age = end?.takeIf { !isRecording }?.let {
-            val elapsed = formatter.formatDuration(Duration.between(it, Instant.now()), short = true)
-            getString(R.string.time_ago, elapsed)
+    private fun getDirection(points: List<PathPoint>, isRecording: Boolean): PathDirection? {
+        if (!isRecording && !hasValidLocation) {
+            return null
         }
-        return listOfNotNull(getString(R.string.backtrack), age).joinToString(" ")
+        return recommender.getPathDirection(location, points, isRecording)
+    }
+
+    private fun getRecordedDescription(path: Path): String? {
+        val end = path.metadata.times?.end ?: return null
+        val elapsed = formatter.formatDuration(Duration.between(end, Instant.now()), short = true)
+        return getString(R.string.recorded_time_ago, elapsed)
+    }
+
+    private suspend fun getNearbyPathItems(paths: List<Path>): List<Pair<Float, ListItem>> {
+        val context = requireContext()
+        val service = PathService.getInstance(context)
+        val candidates = recommender.getNearbyPathCandidates(location, paths, prefs.navigation.showHiddenNearby)
+        val waypoints = service.getWaypoints(candidates.map { it.id })
+
+        return recommender.getNearbyPaths(location, candidates, waypoints).map { (path, approach) ->
+            val direction = getDirection(waypoints.getValue(path.id), false)
+            approach.distance to ListItem(
+                path.id,
+                PathNameFactory(context).getName(path),
+                getRemainingDescription(approach, direction, false),
+                icon = ResourceListIcon(PathListItemMapper.getLineStyleIcon(path.style.line), path.style.color),
+                trailingText = getLocationDescription(approach)
+            ) {
+                choose(NavigationChoice.Path(path, direction))
+            }
+        }
     }
 
     private fun getLocationDescription(approach: PathApproach): String {
@@ -198,25 +243,15 @@ class NavigationPickerBottomSheet : BoundBottomSheetDialogFragment<FragmentNavig
         return "${formatDistance(meters)} $direction"
     }
 
-    private fun getPathItem(path: Path, direction: PathDirection?, description: String): ListItem {
-        return ListItem(
-            path.id,
-            PathNameFactory(requireContext()).getName(path),
-            description,
-            icon = ResourceListIcon(PathListItemMapper.getLineStyleIcon(path.style.line), path.style.color)
-        ) {
-            choose(NavigationChoice.Path(path, direction))
-        }
-    }
-
-    private suspend fun getNearbyBeaconItems(): List<ListItem> {
+    private suspend fun getNearbyBeaconItems(): List<Pair<Float, ListItem>> {
         val beacons = BeaconRepo.getInstance(requireContext()).getBeacons().first()
         return recommender.getNearbyBeacons(location, beacons, prefs.navigation.showHiddenNearby).map { beacon ->
-            ListItem(
+            val distance = location.distanceTo(beacon.coordinate)
+            distance to ListItem(
                 beacon.id,
                 beacon.name,
-                getDistanceAndDirection(location.distanceTo(beacon.coordinate), beacon.coordinate),
-                icon = BeaconListItemMapper(requireContext(), { location }) { _, _ -> }.map(beacon).icon
+                icon = BeaconListItemMapper(requireContext(), { location }) { _, _ -> }.map(beacon).icon,
+                trailingText = getDistanceAndDirection(distance, beacon.coordinate)
             ) {
                 choose(NavigationChoice.Beacon(beacon))
             }
@@ -233,6 +268,8 @@ class NavigationPickerBottomSheet : BoundBottomSheetDialogFragment<FragmentNavig
         dismiss()
         listener?.invoke(choice)
     }
+
+    private data class Retrace(val path: Path, val direction: PathDirection?, val description: String)
 
     private companion object {
         const val ON_PATH_DISTANCE_METERS = 30f

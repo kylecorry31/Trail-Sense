@@ -68,19 +68,20 @@ Tap the navigate button in the bottom-right corner to choose where to go. To hav
 
 In the menu, long-press **Beacons** or **Paths** to open that tool.
 
-The **Nearby** list shows the following. Tap an item to navigate to it.
+The **Nearby** list shows the following, closest first. Tap an item to navigate to it.
 
 - Up to 3 beacons within 5 km (~3 mi) of your location.
 - Up to 2 paths within 5 km (~3 mi) of your location.
-- The path Backtrack is recording, or one it recorded in the last 24 hours.
 
 Nearby leaves out beacons and paths that you've hidden from the map and compass. To include them, enable **Settings > Navigation > Show hidden beacons and paths**.
 
-Each item shows its distance and compass direction from you. A nearby path shows **On path** instead if you are on it. It also shows how far it is to the end you would be heading toward, for example **0.5 mi to start**. The path from Backtrack also shows how long ago it was recorded.
+The right side of each item shows its distance and compass direction from you. A nearby path shows **On path** instead if you are on it. Under its name, it shows how far it is to the end you would be heading toward, for example **0.5 mi to start**.
 
 For a nearby path, Trail Sense chooses the direction. If neither direction is more likely, the path shows its length instead: tap it and choose a direction.
 
 The same menu controls Backtrack. Tap **Start** to start recording your route, or **Stop** to stop. For more information, see the Paths guide.
+
+If Backtrack is recording, or recorded a path in the last 24 hours, **Retrace your steps** appears under it. Tap it to follow that path back to where it started. If Trail Sense can't tell that you're heading back, it's labeled **Follow Backtrack path** instead.
 
 ## Navigate to a beacon
 To navigate to a beacon, do the following:

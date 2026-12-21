@@ -43,6 +43,7 @@ import com.kylecorry.trail_sense.tools.offline_maps.domain.photo_maps.calibratio
 import com.kylecorry.trail_sense.tools.paths.domain.Path
 import com.kylecorry.trail_sense.tools.paths.domain.PathGroup
 import com.kylecorry.trail_sense.tools.paths.domain.PathMetadata
+import com.kylecorry.trail_sense.tools.paths.domain.PathOwner
 import com.kylecorry.trail_sense.tools.paths.domain.PathPoint
 import com.kylecorry.trail_sense.tools.paths.domain.PathStyle
 import com.kylecorry.trail_sense.tools.paths.infrastructure.persistence.PathService
@@ -134,11 +135,12 @@ object TestData {
         name: String,
         points: List<PathPoint>,
         groupId: Long? = null,
-        temporary: Boolean = false
+        temporary: Boolean = false,
+        owner: PathOwner = PathOwner.User
     ): Long = runBlocking {
         val service = PathService.getInstance(context)
         val id = service.addPath(
-            Path(0, name, PathStyle.default(), PathMetadata.empty, temporary, groupId)
+            Path(0, name, PathStyle.default(), PathMetadata.empty, temporary, groupId, owner)
         )
         service.addWaypointsToPath(points, id)
         id

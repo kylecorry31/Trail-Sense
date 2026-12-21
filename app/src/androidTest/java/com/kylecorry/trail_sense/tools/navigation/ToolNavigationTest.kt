@@ -3,6 +3,7 @@ package com.kylecorry.trail_sense.tools.navigation
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
+import com.kylecorry.trail_sense.tools.paths.domain.PathOwner
 import com.kylecorry.trail_sense.tools.paths.domain.PathPoint
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.OPTIONAL_WAIT_FOR_TIMEOUT
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.any
@@ -27,6 +28,7 @@ import com.kylecorry.trail_sense.test_utils.ToolTestBase
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import org.junit.Assume.assumeFalse
 import org.junit.Test
+import java.time.Instant
 
 class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.97)) {
     @Test
@@ -189,6 +191,27 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
         clickOkIfShown()
 
         hasText(R.id.navigation_sheet_title, "Ridge Trail")
+    }
+
+    @Test
+    fun canRetraceStepsFromThePicker() {
+        assumeFalse(isStagingBuild)
+        relaunchTool {
+            TestData.addPath(
+                "Morning Walk",
+                listOf(
+                    PathPoint(0, 0, Coordinate(42.04, -71.97), time = Instant.now().minusSeconds(3600)),
+                    PathPoint(0, 0, Coordinate(42.03, -71.97), time = Instant.now().minusSeconds(60))
+                ),
+                owner = PathOwner.Backtrack
+            )
+        }
+
+        click(R.id.beaconBtn)
+        click(string(R.string.retrace_your_steps))
+        clickOkIfShown()
+
+        hasText(R.id.navigation_sheet_title, "Morning Walk")
     }
 
     @Test
