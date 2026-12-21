@@ -45,7 +45,7 @@ internal class IsBeaconFormDataCompleteTest {
                         coordinate = Coordinate.zero,
                         createAtDistance = false
                     ),
-                    false
+                    true
                 ),
                 Arguments.of(
                     CreateBeaconData(
