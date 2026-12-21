@@ -7,6 +7,7 @@
 - Weather: pressure chart duration can be changed on the card (6h, 12h, 24h, 48h) instead of in settings
 - Weather: banner to turn on the weather monitor when it is off
 - Weather: removed the "Show pressure forecast on chart" and "Pressure history" settings
+- Weather: the daily forecast notification is now off by default
 - Barometer: automatic smoothing of pressure readings (new recommended smoothing value)
 - Clouds: improved the cloud classification model
 - Climate: wind and cloud cover charts
@@ -17,8 +18,15 @@
 - Navigation: view the elevation profile of the path you are following by tapping the elevation gain and loss
 - Navigation: ETA now uses your average walking speed
 - Navigation: performance improvements
+- Navigation: redesigned layout, with elevation and speed in a top bar and more degree marks on the compass
+- Navigation: new Navigate menu to choose beacons, paths, or a bearing, start or stop Backtrack, retrace your steps, and pick from nearby beacons and paths (the menu can be turned off in Settings > Navigation)
+- Navigation: removed the reminder to calibrate the compass when you start navigating
+- Paths: Backtrack can start and stop automatically with navigation (automatically started paths are temporary unless you choose to keep them)
+- Beacons: attach photos to beacons
+- Beacons: a name is no longer required
+- Augmented reality: the sun and moon are hidden below the horizon when "Show below horizon" is off (thanks to @islam-engineer for the contribution)
 - Map: increased basemap resolution
-- Map: faster loading and drawing of map layers, especially the elevation, hillshade, slope, contour, and lunar eclipse layers
+- Map: faster loading, lower memory use, and faster drawing of map layers, especially the elevation, hillshade, slope, contour, and lunar eclipse layers
 - Map: slope, aspect, and ruggedness layers are more accurate when zoomed in and only show when zoomed in enough to be useful, and their High resolution setting was removed
 - Map: slope colors now match set angles (yellow at 10°, orange at 20°, red at 30°, and dark red at 45° or more)
 - Map: elevation and hillshade layers can be shown when zoomed out further
@@ -29,7 +37,7 @@
 - Offline maps: removed creating blank maps
 - Packing lists: clear packed amounts from a list's menu on the Packing Lists screen (thanks to @Aerososec for the contribution)
 - Quick actions: reorder your selected quick actions in Settings > Tools > Quick actions (thanks to @Aerososec for the contribution)
-- White noise: new sleep sounds (katydids, low insects, high insects, rain, thunder, wind, campfire, stream), more natural crickets and ocean waves, and balanced volumes ("Crickets (no chirping)" is now low and high insects)
+- White noise: new sleep sounds (katydids, low insects, high insects, rain, thunder, wind, campfire, stream), more natural crickets and ocean waves, improved pink noise, and balanced volumes ("Crickets (no chirping)" is now low and high insects)
 - White noise: play several sounds together with a volume for each, and a new volume slider
 - White noise: reduced battery usage
 - White noise: save mixes of sounds, with a few included to start
