@@ -546,6 +546,9 @@
     <string name="pref_backtrack_stop_automatic_only" translatable="false">pref_backtrack_stop_automatic_only</string>
     <string name="backtrack_stop_automatic_only">Only if started automatically</string>
     <string name="backtrack_automation">Backtrack automation</string>
+    <string name="pref_backtrack_keep_automated" translatable="false">pref_backtrack_keep_automated</string>
+    <string name="pref_backtrack_keep_automated_title">Keep automatic paths</string>
+    <string name="pref_backtrack_keep_automated_summary">Otherwise, paths started automatically are deleted after the Backtrack history</string>
     <string name="pref_show_backtrack_automation_prompt" translatable="false">pref_show_backtrack_automation_prompt</string>
     <string name="backtrack_automation_prompt_message">Automatically record your route with Backtrack while navigating?</string>
     <string name="no_thanks">No thanks</string>

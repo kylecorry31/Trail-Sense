@@ -37,7 +37,7 @@ class MoveIPathCommand(
             if (path is PathGroup) {
                 pathService.addGroup(path.copy(parentId = newGroup))
             } else {
-                pathService.addPath((path as Path).copy(parentId = newGroup))
+                pathService.addPath((path as Path).copy(parentId = newGroup, temporary = false))
             }
 
             result.second

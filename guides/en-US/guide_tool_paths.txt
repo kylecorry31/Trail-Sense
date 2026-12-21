@@ -42,11 +42,13 @@ Backtrack can record the cell signal strength at each point. To turn this on, en
 If **Settings > Paths > Last signal beacon** is also enabled, Trail Sense creates a beacon at the last known location where you had a cell signal.
 
 ### Keep or delete Backtrack paths
-When you stop Backtrack, the path is kept forever. To make Backtrack paths temporary instead, disable **Settings > Paths > Keep path when stopped**.
+When you stop Backtrack, a path you started manually is kept forever. To make these paths temporary instead, disable **Settings > Paths > Keep path when stopped**.
+
+A path that **Backtrack automation** started is temporary. To keep these paths forever, enable **Settings > Paths > Keep automatic paths**.
 
 Temporary paths, and the points of a path that is still being recorded, are deleted after the number of days set in **Settings > Paths > Backtrack history**. The default is 7 days.
 
-To keep a temporary path forever, tap the menu button on the Backtrack path's row, and select **Keep forever**.
+To keep a temporary path forever, tap the menu button on the Backtrack path's row, and select **Keep forever**. Renaming a temporary path or moving it to a group also keeps it forever.
 
 ## Create a path
 To create a path manually, do the following:

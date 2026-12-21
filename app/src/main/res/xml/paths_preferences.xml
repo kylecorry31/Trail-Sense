@@ -106,6 +106,14 @@
             app:key="@string/pref_backtrack_stop_automatic_only"
             app:singleLineTitle="false"
             app:title="@string/backtrack_stop_automatic_only" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:key="@string/pref_backtrack_keep_automated"
+            app:singleLineTitle="false"
+            app:summary="@string/pref_backtrack_keep_automated_summary"
+            app:title="@string/pref_backtrack_keep_automated_title" />
     </PreferenceCategory>
 
     <PreferenceCategory

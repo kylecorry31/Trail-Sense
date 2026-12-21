@@ -61,6 +61,12 @@ class PathsPreferences(private val context: Context) : IPathPreferences {
         true
     )
 
+    override val keepAutomatedBacktrackPathOnStop by BooleanPreference(
+        cache,
+        context.getString(R.string.pref_backtrack_keep_automated),
+        false
+    )
+
     val backtrackKeepDeviceAwake by BooleanPreference(
         cache,
         context.getString(R.string.pref_backtrack_keep_awake),

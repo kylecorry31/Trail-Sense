@@ -28,7 +28,7 @@ class RenamePathCommand(
             if (it != null) {
                 lifecycleOwner.inBackground {
                     withContext(Dispatchers.IO) {
-                        pathService.addPath(path.copy(name = it.ifBlank { null }))
+                        pathService.addPath(path.copy(name = it.ifBlank { null }, temporary = false))
                     }
                 }
 

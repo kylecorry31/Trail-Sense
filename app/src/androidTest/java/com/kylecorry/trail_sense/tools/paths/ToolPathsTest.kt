@@ -114,6 +114,22 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
         hasText(R.id.play_bar_title, "Off - 1m")
         assertFalse(paths.backtrackStartedAutomatically)
         assertEquals(PathOwner.AutomatedBacktrack, paths.getPath(recorded)?.owner)
+        assertEquals(true, paths.getPath(recorded)?.temporary)
+
+        prefs.putBoolean(string(R.string.pref_backtrack_keep_automated), true)
+        navigator.navigateToBearing(120f)
+        hasText(R.id.play_bar_title, "On - 1m")
+        val kept = requireNotNull(withTimeoutOrNull(GPS_WAIT_FOR_TIMEOUT) {
+            var id = paths.getBacktrackPathId()
+            while (id == null) {
+                delay(100)
+                id = paths.getBacktrackPathId()
+            }
+            id
+        })
+        navigator.cancelAllNavigation()
+        hasText(R.id.play_bar_title, "Off - 1m")
+        assertEquals(false, paths.getPath(kept)?.temporary)
 
         rules.setEnabled(start, false)
         assertEquals(existing + stop, rules.getAll().first())
@@ -262,7 +278,10 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
     fun canRenameAndHideAPathFromTheList() {
         assumeFalse(isStagingBuild)
         var id = 0L
-        relaunchTool { id = TestData.addPathFromGpx("Sprague", "paths/sprague.gpx") }
+        relaunchTool {
+            id = TestData.addPathFromGpx("Sprague", "paths/sprague.gpx")
+            makeTemporary(id)
+        }
         val service = PathService.getInstance(TestUtils.context)
 
         clickListItemMenu("Sprague", string(R.string.rename))
@@ -270,6 +289,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
         clickOk()
         hasTitlesInOrder("Test Path")
         waitFor { assertEquals("Test Path", runBlocking { service.getPath(id) }!!.name) }
+        assertFalse(runBlocking { service.getPath(id) }!!.temporary)
 
         click(ListItem.trailingIconButton)
         waitFor { assertFalse(runBlocking { service.getPath(id) }!!.style.visible) }
@@ -307,10 +327,12 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
         clickOk()
         waitFor { assertTrue(runBlocking { service.getWaypoints(merged.id) }.size < 96) }
 
+        makeTemporary(merged.id)
         clickListItemMenu("Durfee Loop", string(R.string.move_to))
         click("Test Group")
         click(string(R.string.move))
         waitFor { assertEquals(groupId, pathNamed("Durfee Loop").parentId) }
+        assertFalse(pathNamed("Durfee Loop").temporary)
         doesNotHaveText("Durfee Loop")
         click("Test Group")
         hasTitlesInOrder("Durfee Loop")
@@ -485,6 +507,11 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
         clickRightToolbarButton(R.id.path_title)
         click("Show")
         waitFor { assertTrue(path().style.visible) }
+    }
+
+    private fun makeTemporary(pathId: Long) = runBlocking<Unit> {
+        val service = PathService.getInstance(TestUtils.context)
+        service.addPath(service.getPath(pathId)!!.copy(temporary = true))
     }
 
     private fun changePointStyle(previousStyle: String, newStyle: String) {
