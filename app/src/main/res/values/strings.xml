@@ -1387,6 +1387,7 @@
     <string name="astronomy_set">Set</string>
     <!--    as in sun / moon rise-->
     <string name="astronomy_rise">Rise</string>
+    <string name="astronomy_rise_set_direction">Rise / set direction</string>
     <string name="horizon">Horizon</string>
     <string name="offline_maps_summary">Use photos, PDFs, and map files offline</string>
     <string name="photo_map_disclaimer">Always carry a physical map for backup and verify the accuracy of Trail Sense.\n\nMap files are not included with Trail Sense and must be downloaded or calibrated from a photo. You can find maps to download at https://kylecorry.com/Trail-Sense/offline_maps.html</string>

@@ -35,6 +35,9 @@ class SunListItemProducer(context: Context) : BaseAstroListItemProducer(context)
             DeclinationUtils.fromTrueNorthBearing(it.azimuth, declination)
         }
         val altitude = currentPosition?.altitude
+        val riseSetDirections = riseSetDirections(actual, declination) {
+            astronomyService.getSunPosition(location, it).azimuth
+        }
         list(
             1,
             context.getString(R.string.sun),
@@ -50,12 +53,13 @@ class SunListItemProducer(context: Context) : BaseAstroListItemProducer(context)
                 context.getString(R.string.sun_civil) to riseSetTransit(civil),
                 context.getString(R.string.sun_nautical) to riseSetTransit(nautical),
                 context.getString(R.string.sun_astronomical) to riseSetTransit(astronomical),
+                context.getString(R.string.astronomy_rise_set_direction) to riseSetDirections,
                 context.getString(R.string.astronomy_altitude_peak) to peak?.let { degrees(it) },
                 context.getString(R.string.daylight) to duration(daylight),
                 context.getString(R.string.night) to duration(night),
                 context.getString(R.string.season) to data(formatter.formatSeason(season)),
                 context.getString(R.string.astronomy_altitude) to altitude?.let { degrees(it) },
-                context.getString(R.string.direction) to azimuth?.let { degrees(it.value) }
+                context.getString(R.string.direction) to azimuth?.let { degreesDirection(it) }
             )
 
             showAdvancedData(context.getString(R.string.sun), advancedData)

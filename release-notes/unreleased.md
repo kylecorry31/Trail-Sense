@@ -10,6 +10,7 @@
 - Weather: the daily forecast notification is now off by default
 - Barometer: automatic smoothing of pressure readings (new recommended smoothing value)
 - Clouds: improved the cloud classification model
+- Astronomy: see the direction of sunrise, sunset, moonrise, and moonset in the sun and moon details, and compass directions next to the current sun and moon bearing
 - Climate: wind and cloud cover charts
 - Tides: new tide model (TICON) with river gauges
 - Tides: heights are now shown above mean lower low water (MLLW), matching NOAA tide tables

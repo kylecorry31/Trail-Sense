@@ -32,12 +32,13 @@ To see more details about the sun for the selected date, tap the sun section bel
 - **Civil**: The time of sunrise, sunset, and noon when the sun is between 0 and 6 degrees below the horizon. There is enough light to see objects clearly.
 - **Nautical**: The time of sunrise, sunset, and noon when the sun is between 6 and 12 degrees below the horizon. The horizon is still visible, but it is too dark to see objects clearly.
 - **Astronomical**: The time of sunrise, sunset, and noon when the sun is between 12 and 18 degrees below the horizon. It is completely dark, which is ideal for stargazing.
+- **Rise / set direction**: The direction of the sun at actual sunrise and sunset, in degrees and as a compass direction. This is where it appears and disappears on a flat horizon.
 - **Peak altitude**: The highest point the sun reaches in the sky, in degrees above the horizon.
 - **Daylight**: The amount of time the sun is up.
 - **Night**: The amount of time the sun is down.
 - **Season**: The astronomical season, based on the Earth's position around the sun (spring, summer, fall, or winter).
 - **Altitude**: The current angle of the sun above the horizon, in degrees.
-- **Direction**: The current direction of the sun, in degrees.
+- **Direction**: The current direction of the sun, in degrees and as a compass direction.
 
 ## Moon
 The time of moonrise, moonset, and lunar noon, the current moon phase, and the illumination percentage are shown below the chart.
@@ -45,10 +46,13 @@ The time of moonrise, moonset, and lunar noon, the current moon phase, and the i
 To see more details about the moon for the selected date, tap the moon section below the chart:
 
 - **Times**: The time of moonrise, moonset, and lunar noon.
+- **Rise / set direction**: The direction of the moon at moonrise and moonset, in degrees and as a compass direction.
 - **Moon phase**: The current phase of the moon as it appears in the sky.
 - **Illumination**: The percentage of the moon that is illuminated. A full moon is 100% illuminated, and a new moon is 0% illuminated.
 - **Peak altitude**: The highest point the moon reaches in the sky, in degrees above the horizon.
 - **Supermoon**: Indicates that the moon is closer to the Earth than normal, which makes it appear larger and brighter.
+- **Altitude**: The current angle of the moon above the horizon, in degrees.
+- **Direction**: The current direction of the moon, in degrees and as a compass direction.
 
 ## Meteor showers
 If a meteor shower peaks on the selected date at your location, it appears in the list with its start, peak, and end times and the average number of meteors per hour.

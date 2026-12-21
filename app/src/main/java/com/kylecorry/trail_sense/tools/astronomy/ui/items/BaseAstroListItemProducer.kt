@@ -21,6 +21,7 @@ import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.CustomUiUtils
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.UserPreferences
+import com.kylecorry.trail_sense.shared.declination.DeclinationUtils
 import com.kylecorry.trail_sense.tools.astronomy.domain.AstronomyService
 import java.time.Duration
 import java.time.LocalDate
@@ -126,6 +127,29 @@ abstract class BaseAstroListItemProducer(protected val context: Context) :
 
     protected fun direction(bearing: Bearing): List<ListItemData> {
         return data(formatter.formatDirection(bearing.direction))
+    }
+
+    protected fun degreesDirection(bearing: Bearing): List<ListItemData> {
+        return data(formatDegreesDirection(bearing))
+    }
+
+    protected fun riseSetDirections(
+        times: RiseSetTransitTimes,
+        declination: Float,
+        getAzimuth: (ZonedDateTime) -> Bearing
+    ): List<ListItemData>? {
+        return listOfNotNull(
+            times.rise?.let { context.getString(R.string.astronomy_rise) to it },
+            times.set?.let { context.getString(R.string.astronomy_set) to it }
+        ).sortedBy { it.second }.map { (label, time) ->
+            val azimuth = DeclinationUtils.fromTrueNorthBearing(getAzimuth(time), declination)
+            datapoint(formatDegreesDirection(azimuth), label)
+        }.ifEmpty { null }
+    }
+
+    private fun formatDegreesDirection(bearing: Bearing): String {
+        val degrees = formatter.formatDegrees(bearing.value, replace360 = true)
+        return "$degrees ${formatter.formatDirection(bearing.direction)}"
     }
 
     protected fun decimal(value: Float, places: Int): List<ListItemData> {

@@ -42,6 +42,9 @@ class MoonListItemProducer(context: Context) : BaseAstroListItemProducer(context
             DeclinationUtils.fromTrueNorthBearing(it.azimuth, declination)
         }
         val altitude = currentPosition?.altitude
+        val riseSetDirections = riseSetDirections(times, declination) {
+            astronomyService.getMoonPosition(location, it).azimuth
+        }
         list(
             2,
             context.getString(R.string.moon),
@@ -58,6 +61,7 @@ class MoonListItemProducer(context: Context) : BaseAstroListItemProducer(context
         ) {
             val advancedData = listOf(
                 context.getString(R.string.times) to riseSetTransit(times),
+                context.getString(R.string.astronomy_rise_set_direction) to riseSetDirections,
                 context.getString(R.string.moon_phase) to data(formatter.formatMoonPhase(phase.phase)),
                 context.getString(R.string.illumination) to percent(phase.illumination),
                 context.getString(R.string.astronomy_altitude_peak) to peak?.let { degrees(it) },
@@ -67,7 +71,7 @@ class MoonListItemProducer(context: Context) : BaseAstroListItemProducer(context
                     )
                 ),
                 context.getString(R.string.astronomy_altitude) to altitude?.let { degrees(it) },
-                context.getString(R.string.direction) to azimuth?.let { degrees(it.value) }
+                context.getString(R.string.direction) to azimuth?.let { degreesDirection(it) }
             )
 
             showAdvancedData(context.getString(R.string.moon), advancedData)
