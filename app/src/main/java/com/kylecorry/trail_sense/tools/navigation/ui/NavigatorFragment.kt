@@ -4,7 +4,7 @@ import android.os.Bundle
 import android.widget.TextView
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
-import com.google.android.material.button.MaterialButton
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.kylecorry.andromeda.core.sensors.IAltimeter
 import com.kylecorry.andromeda.core.system.GeoUri
 import com.kylecorry.andromeda.core.ui.setTextDistinct
@@ -63,7 +63,7 @@ class NavigatorFragment : TrailSenseReactiveFragment(R.layout.activity_navigator
         val linearCompass = useView<LinearSightingCompassView>(R.id.linear_compass)
         val attributionView = useView<TextView>(R.id.map_attribution)
         val northReferenceBadge = useView<NorthReferenceBadge>(R.id.north_reference_indicator)
-        val navigationButton = useView<MaterialButton>(R.id.beaconBtn)
+        val navigationButton = useView<FloatingActionButton>(R.id.beaconBtn)
         val sensorStatusBadges = useView<SensorStatusBadgeView>(R.id.accuracy_view)
         val navigationSheet = useView<NavigationSheetView>(R.id.navigation_sheet)
 
@@ -283,7 +283,7 @@ class NavigatorFragment : TrailSenseReactiveFragment(R.layout.activity_navigator
     }
 
     private fun useNavigationButton(
-        button: MaterialButton,
+        button: FloatingActionButton,
         gps: IGPS,
         compass: ICompass,
         altimeter: IAltimeter,

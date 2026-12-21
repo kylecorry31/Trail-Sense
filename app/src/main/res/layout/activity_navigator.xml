@@ -17,27 +17,70 @@
         tools:subtitle="10.0, 180.0"
         tools:title="180 S" />
 
+    <LinearLayout
+        android:id="@+id/navigation_grid"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:gravity="center"
+        android:orientation="horizontal"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/navigation_title">
+
+        <com.kylecorry.trail_sense.shared.views.DataPointView
+            android:id="@+id/altitude"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="15dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            app:dataPointTint="?android:attr/textColorPrimary"
+            app:dataPointDescription="@string/elevation"
+            app:dataPointIcon="@drawable/ic_altitude" />
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="20dp"
+            android:background="?attr/colorOutlineVariant" />
+
+        <com.kylecorry.trail_sense.shared.views.DataPointView
+            android:id="@+id/speed"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            app:dataPointTint="?android:attr/textColorPrimary"
+            app:dataPointDescription="@string/speed"
+            app:dataPointIcon="@drawable/ic_speed" />
+
+    </LinearLayout>
+
     <com.kylecorry.trail_sense.tools.navigation.ui.RadarCompassMapView
         android:id="@+id/radar_compass"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginStart="8dp"
-        android:layout_marginEnd="8dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp"
         android:visibility="gone"
-        app:layout_constraintBottom_toTopOf="@id/map_attribution"
-        app:layout_constraintDimensionRatio="1:1"
+        app:layout_constraintBottom_toTopOf="@id/spacer"
+        app:layout_constraintDimensionRatio="W,1:1"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/navigation_title" />
+        app:layout_constraintTop_toBottomOf="@id/navigation_grid"
+        app:layout_constraintVertical_bias="0" />
+
 
     <com.kylecorry.trail_sense.tools.navigation.ui.LinearSightingCompassView
         android:id="@+id/linear_compass"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:layout_constraintBottom_toBottomOf="@id/radar_compass"
+        app:layout_constraintBottom_toBottomOf="@+id/radar_compass"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@id/radar_compass" />
+        app:layout_constraintTop_toTopOf="@+id/radar_compass" />
 
     <TextView
         android:id="@+id/map_attribution"
@@ -52,95 +95,56 @@
         android:textSize="8sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/navigation_status"
+        app:layout_constraintTop_toBottomOf="@id/radar_compass"
         tools:text="Map Attribution" />
 
-    <LinearLayout
-        android:id="@+id/navigation_status"
+    <View
+        android:id="@+id/spacer"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toTopOf="@id/bottom_details"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/bottom_details"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="24dp"
-        android:layout_marginEnd="24dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        app:layout_constraintBottom_toTopOf="@id/navigation_readings"
+        app:layout_constraintBottom_toTopOf="@id/navigation_sheet"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
-
-        <com.kylecorry.trail_sense.shared.views.SensorStatusBadgeView
-            android:id="@+id/accuracy_view"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center_vertical"
-            android:minHeight="40dp"
-            android:orientation="horizontal" />
 
         <com.kylecorry.trail_sense.shared.views.NorthReferenceBadge
             android:id="@+id/north_reference_indicator"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/navigation_readings"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="8dp"
-        android:background="@drawable/navigation_readings"
-        android:padding="4dp"
-        android:gravity="center"
-        android:orientation="horizontal"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/navigation_sheet">
-
-        <com.kylecorry.trail_sense.shared.views.DataPointView
-            android:id="@+id/altitude"
-            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:minHeight="48dp"
-            android:gravity="center"
-            app:dataPointTint="?android:attr/textColorPrimary"
-            app:dataPointDescription="@string/elevation"
-            app:dataPointIcon="@drawable/ic_altitude" />
+            android:layout_marginBottom="@dimen/default_bottom_margin"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
 
-        <View
-            android:layout_width="1dp"
-            android:layout_height="32dp"
-            android:background="?attr/colorOutlineVariant" />
-
-        <com.kylecorry.trail_sense.shared.views.DataPointView
-            android:id="@+id/speed"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:minHeight="48dp"
-            android:gravity="center"
-            app:dataPointTint="?android:attr/textColorPrimary"
-            app:dataPointDescription="@string/speed"
-            app:dataPointIcon="@drawable/ic_speed" />
-
-        <com.google.android.material.button.MaterialButton
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
             android:id="@+id/beaconBtn"
-            style="@style/Widget.Material3.Button.IconButton.Filled"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
-            android:contentDescription="@string/navigate"
-            android:insetLeft="0dp"
-            android:insetTop="0dp"
-            android:insetRight="0dp"
-            android:insetBottom="0dp"
-            android:padding="0dp"
-            app:cornerRadius="16dp"
-            app:icon="@drawable/ic_navigate"
-            app:iconGravity="textStart"
-            app:iconPadding="0dp"
-            app:iconSize="24dp" />
-    </LinearLayout>
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="@dimen/default_bottom_margin"
+            android:clickable="true"
+            android:focusable="true"
+            android:src="@drawable/ic_beacon"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <com.kylecorry.trail_sense.shared.views.SensorStatusBadgeView
+            android:id="@+id/accuracy_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginBottom="@dimen/default_bottom_margin"
+            android:alpha="0.6"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <com.kylecorry.trail_sense.tools.navigation.ui.NavigationSheetView
         android:id="@+id/navigation_sheet"

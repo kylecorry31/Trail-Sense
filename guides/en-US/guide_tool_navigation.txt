@@ -166,14 +166,14 @@ Your current location is shown at the top of the screen. To see more details, ta
 To open the share menu quickly, long-press the location.
 
 ## Check your elevation
-Your elevation is shown in the bar below the compass, on the left. To see a history of your elevation, tap it.
+Your elevation is shown in the bar at the top of the screen, on the left. To see a history of your elevation, tap it.
 
 The history is available only if Backtrack or the weather monitor is on. For instructions to turn them on, see the Paths guide or the Weather guide.
 
 To change the length of the history, tap the **Last 24h** dropdown at the top of the history panel.
 
 ## Check your speed
-Your speed is shown in the bar below the compass, in the middle. To choose the source of the speed, set **Settings > Navigation > Speedometer**:
+Your speed is shown in the bar at the top of the screen, on the right. To choose the source of the speed, set **Settings > Navigation > Speedometer**:
 
 - **Current speed (GPS)**: The speed reported by your GPS.
 - **Average speed (Backtrack)**: The average speed calculated by Backtrack. Backtrack must be running. For more information, see the Paths guide.
