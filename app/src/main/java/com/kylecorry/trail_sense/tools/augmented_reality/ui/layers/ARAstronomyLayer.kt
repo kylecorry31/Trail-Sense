@@ -350,8 +350,8 @@ class ARAstronomyLayer(
                 sunLayer.setMarkers(sunPointsToDraw.flatten())
                 moonLayer.setMarkers(moonPointsToDraw.flatten())
 
-                currentSunLayer.setMarkers(listOf(sun))
-                currentMoonLayer.setMarkers(listOf(moon))
+                currentSunLayer.setMarkers(listOfNotNull(sun.takeIf { shouldDraw(sunAltitude) }))
+                currentMoonLayer.setMarkers(listOfNotNull(moon.takeIf { shouldDraw(moonAltitude) }))
             }
         }
     }
@@ -515,6 +515,10 @@ class ARAstronomyLayer(
             )
         }
         meteorShowerLayer.setMarkers(markers)
+    }
+
+    private fun shouldDraw(altitude: Float): Boolean {
+        return drawBelowHorizon || altitude >= 0
     }
 
     private fun getMarkersAboveHorizon(points: List<ARMarker>): List<List<ARMarker>> {
