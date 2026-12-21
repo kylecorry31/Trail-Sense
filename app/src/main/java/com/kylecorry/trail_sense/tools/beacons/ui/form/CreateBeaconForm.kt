@@ -29,6 +29,10 @@ class CreateBeaconForm {
         updateData(data.copy(icon = icon))
     }
 
+    fun onImagesChanged(images: List<String>) {
+        updateData(data.copy(images = images))
+    }
+
     fun bind(binding: FragmentCreateBeaconBinding) {
         binding.beaconName.setOnTextChangeListener { updateData(data.copy(name = getName(binding))) }
         binding.beaconElevation.setOnElevationChangeListener {

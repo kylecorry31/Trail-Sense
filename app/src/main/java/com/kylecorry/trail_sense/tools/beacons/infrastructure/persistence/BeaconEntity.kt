@@ -28,7 +28,8 @@ data class BeaconEntity(
     @ColumnInfo(name = "temporary") val temporary: Boolean,
     @ColumnInfo(name = "owner") val owner: BeaconOwner,
     @ColumnInfo(name = "color") val color: AppColor,
-    @ColumnInfo(name = "icon") val icon: BeaconIcon?
+    @ColumnInfo(name = "icon") val icon: BeaconIcon?,
+    @ColumnInfo(name = "images") val images: String?
 ) {
 
     @PrimaryKey(autoGenerate = true)
@@ -37,6 +38,9 @@ data class BeaconEntity(
 
     val coordinate: Coordinate
         get() = Coordinate(latitude, longitude)
+
+    val imagePaths: List<String>
+        get() = images?.split(',')?.filter { it.isNotBlank() } ?: emptyList()
 
     fun toBeacon(): Beacon {
         return Beacon(
@@ -50,7 +54,8 @@ data class BeaconEntity(
             temporary = temporary,
             color = color.color,
             owner = owner,
-            icon = icon
+            icon = icon,
+            images = imagePaths
         )
     }
 
@@ -68,7 +73,8 @@ data class BeaconEntity(
                 beacon.temporary,
                 beacon.owner,
                 AppColor.values().firstOrNull { it.color == beacon.color } ?: AppColor.Orange,
-                beacon.icon
+                beacon.icon,
+                beacon.images.joinToString(",").ifEmpty { null }
             ).also {
                 it.id = beacon.id
             }

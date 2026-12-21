@@ -9,7 +9,6 @@ import androidx.core.text.method.LinkMovementMethodCompat
 import androidx.core.text.toSpannable
 import androidx.core.text.util.LinkifyCompat
 import androidx.core.view.isVisible
-import androidx.viewpager2.widget.ViewPager2
 import com.google.android.flexbox.FlexboxLayout
 import com.kylecorry.andromeda.core.system.Resources
 import com.kylecorry.andromeda.core.ui.Colors
@@ -25,7 +24,7 @@ import com.kylecorry.trail_sense.shared.extensions.TrailSenseReactiveFragment
 import com.kylecorry.trail_sense.shared.extensions.useNavController
 import com.kylecorry.trail_sense.shared.extensions.useToolEventListener
 import com.kylecorry.trail_sense.shared.extensions.useTrigger
-import com.kylecorry.trail_sense.shared.views.PhotoPagerAdapter
+import com.kylecorry.trail_sense.shared.views.PhotoCarouselView
 import com.kylecorry.trail_sense.shared.views.Toolbar
 import com.kylecorry.trail_sense.tools.field_guide.FieldGuideToolRegistration
 import com.kylecorry.trail_sense.tools.field_guide.domain.FieldGuidePage
@@ -38,17 +37,12 @@ class FieldGuidePageFragment : TrailSenseReactiveFragment(R.layout.fragment_fiel
     override fun update() {
         val titleView = useView<Toolbar>(R.id.field_guide_page_title)
         val notesView = useView<TextView>(R.id.notes)
-        val imagesView = useView<ViewPager2>(R.id.images)
-        val photoCarouselView = useView<View>(R.id.photo_carousel)
-        val photoPositionView = useView<TextView>(R.id.photo_position)
-        val previousPhotoButton = useView<View>(R.id.previous_photo_button)
-        val nextPhotoButton = useView<View>(R.id.next_photo_button)
+        val photoCarouselView = useView<PhotoCarouselView>(R.id.photo_carousel)
         val tagsView = useView<FlexboxLayout>(R.id.tags)
         val sightingsView = useView<TextView>(R.id.sightings_title)
         val navController = useNavController()
 
         val page = usePage()
-        val (photoPosition, setPhotoPosition) = useState(0)
 
         val prefs = useService<UserPreferences>()
         val fieldGuideFormatter = useService<FieldGuideFormatService>()
@@ -57,38 +51,10 @@ class FieldGuidePageFragment : TrailSenseReactiveFragment(R.layout.fragment_fiel
             notesView.movementMethod = LinkMovementMethodCompat.getInstance()
         }
 
-        useEffect(imagesView, previousPhotoButton, nextPhotoButton) {
-            imagesView.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
-                override fun onPageSelected(position: Int) {
-                    setPhotoPosition(position)
-                }
-            })
-
-            previousPhotoButton.setOnClickListener {
-                imagesView.setCurrentItem(imagesView.currentItem - 1, true)
-            }
-
-            nextPhotoButton.setOnClickListener {
-                imagesView.setCurrentItem(imagesView.currentItem + 1, true)
-            }
-        }
-
         val images = page?.images ?: emptyList()
 
-        useEffect(images, imagesView, photoCarouselView) {
-            photoCarouselView.isVisible = images.isNotEmpty()
-            setPhotoPosition(0)
-            imagesView.adapter = PhotoPagerAdapter(images)
-        }
-
-        useEffect(images, photoPosition, photoPositionView, previousPhotoButton, nextPhotoButton) {
-            val hasMultiplePhotos = images.size > 1
-            previousPhotoButton.isVisible = hasMultiplePhotos
-            nextPhotoButton.isVisible = hasMultiplePhotos
-            previousPhotoButton.isEnabled = photoPosition > 0
-            nextPhotoButton.isEnabled = photoPosition < images.size - 1
-            photoPositionView.isVisible = hasMultiplePhotos
-            photoPositionView.text = getString(R.string.image_index, photoPosition + 1, images.size)
+        useEffect(images, photoCarouselView) {
+            photoCarouselView.setPhotos(images)
         }
 
         useEffect(page, titleView, notesView, tagsView, navController, fieldGuideFormatter) {

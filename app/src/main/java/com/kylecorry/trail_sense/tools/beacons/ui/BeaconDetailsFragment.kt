@@ -22,6 +22,7 @@ import com.kylecorry.trail_sense.shared.extensions.useNavController
 import com.kylecorry.trail_sense.shared.openTool
 import com.kylecorry.trail_sense.shared.toRelativeDistance
 import com.kylecorry.trail_sense.shared.views.DataPointView
+import com.kylecorry.trail_sense.shared.views.PhotoCarouselView
 import com.kylecorry.trail_sense.shared.views.Toolbar
 import com.kylecorry.trail_sense.tools.astronomy.domain.AstronomyService
 import com.kylecorry.trail_sense.tools.beacons.domain.Beacon
@@ -46,6 +47,7 @@ class BeaconDetailsFragment : TrailSenseReactiveFragment(R.layout.fragment_beaco
 
         val titleView = useView<Toolbar>(R.id.beacon_title)
         val commentView = useView<TextView>(R.id.comment_text)
+        val photosView = useView<PhotoCarouselView>(R.id.beacon_photos)
 
         val formatter = useService<FormatService>()
         val beaconService = useService<BeaconService>()
@@ -67,6 +69,11 @@ class BeaconDetailsFragment : TrailSenseReactiveFragment(R.layout.fragment_beaco
 
         useEffect(commentView, beacon) {
             commentView.text = beacon?.comment ?: ""
+        }
+
+        val images = beacon?.images ?: emptyList()
+        useEffect(photosView, images) {
+            photosView.setPhotos(images)
         }
 
         useLocationDataPoints(beacon)

@@ -37,6 +37,7 @@ import com.kylecorry.trail_sense.shared.sensors.SensorService
 import com.kylecorry.trail_sense.tools.beacons.domain.Beacon
 import com.kylecorry.trail_sense.tools.beacons.domain.BeaconGroup
 import com.kylecorry.trail_sense.tools.beacons.domain.IBeacon
+import com.kylecorry.trail_sense.tools.beacons.infrastructure.commands.BeaconCleanupCommand
 import com.kylecorry.trail_sense.tools.beacons.infrastructure.commands.CreateBeaconGroupCommand
 import com.kylecorry.trail_sense.tools.beacons.infrastructure.commands.DeleteBeaconCommand
 import com.kylecorry.trail_sense.tools.beacons.infrastructure.commands.MoveBeaconCommand
@@ -99,6 +100,10 @@ class BeaconListFragment : BoundFragment<FragmentBeaconListBinding>() {
         super.onViewCreated(view, savedInstanceState)
 
         navController = findNavController()
+
+        inBackground {
+            BeaconCleanupCommand(requireContext()).execute()
+        }
 
         sort = prefs.beacons.beaconSort
 

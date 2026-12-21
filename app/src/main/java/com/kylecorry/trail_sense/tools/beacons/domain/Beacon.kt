@@ -16,7 +16,8 @@ data class Beacon(
     val temporary: Boolean = false,
     val owner: BeaconOwner = BeaconOwner.User,
     @ColorInt val color: Int = Color.BLACK,
-    val icon: BeaconIcon? = null
+    val icon: BeaconIcon? = null,
+    val images: List<String> = emptyList()
 ) : IBeacon {
     override val isGroup = false
     override val count: Int? = null

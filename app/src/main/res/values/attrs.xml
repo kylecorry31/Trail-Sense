@@ -26,6 +26,14 @@
         <attr name="rangeDegrees" format="float" />
     </declare-styleable>
 
+    <declare-styleable name="BasePhotoCarouselView">
+        <attr name="photoHeight" format="dimension" />
+    </declare-styleable>
+
+    <declare-styleable name="PhotoUploadCarouselView">
+        <attr name="photoFolder" format="string" />
+    </declare-styleable>
+
     <declare-styleable name="DistanceInputView">
         <attr name="hint" format="string" />
     </declare-styleable>

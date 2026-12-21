@@ -71,8 +71,38 @@ import com.kylecorry.trail_sense.tools.whitenoise.infrastructure.persistence.Sle
 
 @Suppress("LocalVariableName")
 @Database(
-    entities = [PackItemEntity::class, Note::class, WaypointEntity::class, PressureReadingEntity::class, BeaconEntity::class, BeaconGroupEntity::class, PhotoMapEntity::class, BatteryReadingEntity::class, PackEntity::class, CloudReadingEntity::class, PathEntity::class, TideSourceEntity::class, TideSourceRowEntity::class, PathGroupEntity::class, LightningStrikeEntity::class, MapGroupEntity::class, FieldGuidePageEntity::class, FieldGuideSightingEntity::class, DigitalElevationModelEntity::class, NavigationBearingEntity::class, CachedTileEntity::class, PluginEntity::class, PluginRegistrationEntity::class, TrailMapEntity::class, StepTrackingPeriodEntity::class, StepCountBucketEntity::class, SleepSoundMixEntity::class, SleepSoundMixSoundEntity::class, AutomationEntity::class],
-    version = 64,
+    entities = [
+        PackItemEntity::class,
+        Note::class,
+        WaypointEntity::class,
+        PressureReadingEntity::class,
+        BeaconEntity::class,
+        BeaconGroupEntity::class,
+        PhotoMapEntity::class,
+        BatteryReadingEntity::class,
+        PackEntity::class,
+        CloudReadingEntity::class,
+        PathEntity::class,
+        TideSourceEntity::class,
+        TideSourceRowEntity::class,
+        PathGroupEntity::class,
+        LightningStrikeEntity::class,
+        MapGroupEntity::class,
+        FieldGuidePageEntity::class,
+        FieldGuideSightingEntity::class,
+        DigitalElevationModelEntity::class,
+        NavigationBearingEntity::class,
+        CachedTileEntity::class,
+        PluginEntity::class,
+        PluginRegistrationEntity::class,
+        TrailMapEntity::class,
+        StepTrackingPeriodEntity::class,
+        StepCountBucketEntity::class,
+        SleepSoundMixEntity::class,
+        SleepSoundMixSoundEntity::class,
+        AutomationEntity::class
+    ],
+    version = 65,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -624,6 +654,12 @@ abstract class AppDatabase : RoomDatabase() {
                 }
             }
 
+            val MIGRATION_64_65 = object : Migration(64, 65) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE `beacons` ADD COLUMN `images` TEXT DEFAULT NULL")
+                }
+            }
+
             return Room.databaseBuilder(context, AppDatabase::class.java, "trail_sense")
                 .addMigrations(*withLogging(
                     MIGRATION_1_2,
@@ -688,7 +724,8 @@ abstract class AppDatabase : RoomDatabase() {
                     MIGRATION_60_61,
                     MIGRATION_61_62,
                     MIGRATION_62_63,
-                    MIGRATION_63_64
+                    MIGRATION_63_64,
+                    MIGRATION_64_65
                 ))
                 .build()
         }

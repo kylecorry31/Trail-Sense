@@ -19,11 +19,13 @@ import com.kylecorry.andromeda.fragments.BoundFragment
 import com.kylecorry.andromeda.fragments.inBackground
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.databinding.FragmentCreateBeaconBinding
+import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.CustomUiUtils
 import com.kylecorry.trail_sense.shared.DistanceUtils
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.extensions.promptIfUnsavedChanges
+import com.kylecorry.trail_sense.shared.io.FileSubsystem
 import com.kylecorry.trail_sense.tools.beacons.domain.Beacon
 import com.kylecorry.trail_sense.tools.beacons.infrastructure.BeaconPickers
 import com.kylecorry.trail_sense.tools.beacons.infrastructure.persistence.BeaconService
@@ -49,6 +51,8 @@ class PlaceBeaconFragment : BoundFragment<FragmentCreateBeaconBinding>() {
     private var hasChanges = DoesBeaconFormDataHaveChanges(CreateBeaconData.empty)
 
     private val form = CreateBeaconForm()
+    private val files = getAppService<FileSubsystem>()
+    private var originalImages = emptyList<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,6 +71,7 @@ class PlaceBeaconFragment : BoundFragment<FragmentCreateBeaconBinding>() {
     private fun setEditingBeaconValues(beacon: Beacon) {
         val data = CreateBeaconData.from(beacon)
         hasChanges = DoesBeaconFormDataHaveChanges(data)
+        originalImages = data.images
         fill(data)
     }
 
@@ -87,6 +92,8 @@ class PlaceBeaconFragment : BoundFragment<FragmentCreateBeaconBinding>() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         form.bind(binding)
+        binding.beaconPhotos.setOnPhotosChangedListener(this::onPhotosChanged)
+        binding.beaconPhotos.setPhotos(form.data.images)
         updateIcon()
         updateColor()
         updateBeaconGroupName()
@@ -180,6 +187,15 @@ class PlaceBeaconFragment : BoundFragment<FragmentCreateBeaconBinding>() {
         super.onPause()
     }
 
+    private fun onPhotosChanged(images: List<String>) {
+        val discarded = form.data.images - images.toSet() - originalImages.toSet()
+        inBackground {
+            onIO { discarded.forEach { files.delete(it) } }
+        }
+        form.onImagesChanged(images)
+        binding.beaconPhotos.setPhotos(images)
+    }
+
     private fun autofillElevationIfEmpty() {
         if (binding.beaconElevation.elevation == null) {
             binding.beaconElevation.autofill()
@@ -239,6 +255,7 @@ class PlaceBeaconFragment : BoundFragment<FragmentCreateBeaconBinding>() {
         binding.beaconLocation.coordinate = data.coordinate
         binding.beaconElevation.elevation = data.elevation?.convertTo(units)
         binding.comment.setText(data.notes)
+        binding.beaconPhotos.setPhotos(data.images)
         updateBeaconGroupName()
         updateColor()
         updateIcon()

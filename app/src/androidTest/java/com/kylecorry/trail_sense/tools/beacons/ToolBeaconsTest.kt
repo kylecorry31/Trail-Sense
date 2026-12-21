@@ -18,10 +18,12 @@ import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isNotChecked
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isVisible
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollToEnd
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.string
+import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollUntil
 import com.kylecorry.trail_sense.test_utils.TestData
 import com.kylecorry.trail_sense.test_utils.TestUtils.back
 import com.kylecorry.trail_sense.test_utils.TestUtils.backIfPossible
 import com.kylecorry.trail_sense.test_utils.TestUtils.clickListItemMenu
+import com.kylecorry.trail_sense.test_utils.TestUtils.waitFor
 import com.kylecorry.trail_sense.test_utils.ToolTestBase
 import com.kylecorry.trail_sense.test_utils.views.ListItem
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
@@ -48,13 +50,13 @@ class ToolBeaconsTest : ToolTestBase(Tools.BEACONS, Coordinate(42.03, -71.97)) {
 
         isNotChecked(R.id.create_at_distance)
 
-        scrollToEnd(R.id.create_beacon_scroll)
-
-        hasText(R.id.beacon_group_picker, string(R.string.no_group))
+        scrollUntil(R.id.create_beacon_scroll) {
+            hasText(R.id.beacon_group_picker, string(R.string.no_group))
+        }
         hasText(R.id.beacon_color_picker, string(R.string.color))
         hasText(R.id.beacon_icon_picker, string(R.string.icon))
 
-        input(R.id.comment, "Test notes")
+        scrollUntil(R.id.create_beacon_scroll) { input(R.id.comment, "Test notes") }
 
         clickRightToolbarButton(R.id.create_beacon_title)
 
@@ -114,8 +116,7 @@ class ToolBeaconsTest : ToolTestBase(Tools.BEACONS, Coordinate(42.03, -71.97)) {
         hasText(R.id.beacon_elevation, "1000")
         isNotChecked(R.id.create_at_distance)
 
-        scrollToEnd(R.id.create_beacon_scroll)
-        hasText(R.id.comment, "Test notes")
+        scrollUntil(R.id.create_beacon_scroll) { hasText(R.id.comment, "Test notes") }
         hasText(R.id.beacon_group_picker, string(R.string.no_group))
         hasText(R.id.beacon_color_picker, string(R.string.color))
         hasText(R.id.beacon_icon_picker, string(R.string.icon))
@@ -147,8 +148,7 @@ class ToolBeaconsTest : ToolTestBase(Tools.BEACONS, Coordinate(42.03, -71.97)) {
         input(R.id.beacon_name, "Test beacon 2")
         input(R.id.beacon_location, "42, -72")
 
-        scrollToEnd(R.id.create_beacon_scroll)
-        hasText("Test group")
+        scrollUntil(R.id.create_beacon_scroll) { hasText("Test group") }
 
         clickRightToolbarButton(R.id.create_beacon_title)
 
@@ -221,6 +221,57 @@ class ToolBeaconsTest : ToolTestBase(Tools.BEACONS, Coordinate(42.03, -71.97)) {
         deleteListItem()
         hasText("No beacons")
         doesNotHaveText("Test group 2", exact = true)
+    }
+
+    @Test
+    fun canManageBeaconImages() {
+        openWithATestBeacon()
+
+        click("Test beacon")
+        click(R.id.edit_btn)
+
+        takePhoto()
+        scrollUntil(R.id.create_beacon_scroll) { hasText(R.id.photo_position, "Image 1/1") }
+
+        click(R.id.next_photo_button)
+        takePhoto()
+        scrollUntil(R.id.create_beacon_scroll) { hasText(R.id.photo_position, "Image 2/2") }
+
+        click(R.id.photo_upload_menu_button)
+        click("Set as default")
+        hasText(R.id.photo_position, "Image 1/2")
+
+        clickRightToolbarButton(R.id.create_beacon_title)
+
+        scrollUntil(R.id.beacon_scroll) { hasText(R.id.photo_position, "Image 1/2") }
+        click(R.id.next_photo_button)
+        hasText(R.id.photo_position, "Image 2/2")
+        scrollUntil(R.id.beacon_scroll) { hasText(R.id.comment_text, "Test notes") }
+
+        click(R.id.edit_btn)
+        scrollUntil(R.id.create_beacon_scroll) { hasText(R.id.photo_position, "Image 1/2") }
+        click(R.id.photo_upload_menu_button)
+        click("Delete")
+        clickOk()
+        hasText(R.id.photo_position, "Image 1/1")
+        clickRightToolbarButton(R.id.create_beacon_title)
+
+        hasText(R.id.beacon_title, "Test beacon")
+        doesNotHaveText("Image 1/2")
+    }
+
+    private fun takePhoto() {
+        scrollUntil(R.id.create_beacon_scroll) { click("Take photo") }
+        waitFor {
+            // WHY: The click can land before the list settles, so repeat it until the camera is open
+            try {
+                isVisible(R.id.capture_button, waitForTime = 1)
+            } catch (e: Throwable) {
+                click("Take photo", waitForTime = 1)
+                throw e
+            }
+        }
+        click(R.id.capture_button)
     }
 
     private fun openWithATestBeacon() {

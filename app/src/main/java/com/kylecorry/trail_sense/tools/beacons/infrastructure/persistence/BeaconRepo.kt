@@ -3,7 +3,9 @@ package com.kylecorry.trail_sense.tools.beacons.infrastructure.persistence
 import android.content.Context
 import com.kylecorry.luna.concurrency.onIO
 import com.kylecorry.sol.science.geology.CoordinateBounds
+import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.main.persistence.AppDatabase
+import com.kylecorry.trail_sense.shared.io.FileSubsystem
 import com.kylecorry.trail_sense.tools.beacons.BeaconsToolRegistration
 import com.kylecorry.trail_sense.tools.beacons.domain.Beacon
 import com.kylecorry.trail_sense.tools.beacons.domain.BeaconOwner
@@ -17,6 +19,7 @@ class BeaconRepo private constructor(context: Context) {
 
     private val beaconDao = AppDatabase.getInstance(context).beaconDao()
     private val beaconGroupDao = AppDatabase.getInstance(context).beaconGroupDao()
+    private val files = getAppService<FileSubsystem>()
 
     fun getBeacons(): Flow<List<Beacon>> = beaconDao.getAll()
         .map { it.map { it.toBeacon() } }
@@ -31,13 +34,17 @@ class BeaconRepo private constructor(context: Context) {
         beaconDao.getTemporaryBeacon(owner.id)
 
     suspend fun deleteBeacon(beacon: BeaconEntity) = onIO {
+        val images = beaconDao.get(beacon.id)?.imagePaths ?: emptyList()
         beaconDao.delete(beacon)
+        deleteImages(images)
         Tools.broadcast(BeaconsToolRegistration.BROADCAST_BEACONS_CHANGED)
     }
 
     suspend fun addBeacon(beacon: BeaconEntity): Long = onIO {
         val newId = if (beacon.id != 0L) {
+            val previousImages = beaconDao.get(beacon.id)?.imagePaths ?: emptyList()
             beaconDao.update(beacon)
+            deleteImages(previousImages - beacon.imagePaths.toSet())
             beacon.id
         } else {
             beaconDao.insert(beacon)
@@ -56,7 +63,9 @@ class BeaconRepo private constructor(context: Context) {
     }
 
     suspend fun deleteBeaconGroup(group: BeaconGroupEntity?) {
+        val images = beaconDao.getAllInGroup(group?.id).flatMap { it.imagePaths }
         beaconDao.deleteInGroup(group?.id)
+        deleteImages(images)
         Tools.broadcast(BeaconsToolRegistration.BROADCAST_BEACONS_CHANGED)
 
         val groups = getGroupsWithParent(group?.id)
@@ -67,6 +76,10 @@ class BeaconRepo private constructor(context: Context) {
         if (group != null) {
             beaconGroupDao.delete(group)
         }
+    }
+
+    private suspend fun deleteImages(images: List<String>) = onIO {
+        images.forEach { files.delete(it) }
     }
 
     suspend fun getGroupsWithParent(parent: Long?): List<BeaconGroupEntity> =

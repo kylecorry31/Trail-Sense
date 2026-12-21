@@ -139,6 +139,13 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
+            <com.kylecorry.trail_sense.shared.views.PhotoUploadCarouselView
+                android:id="@+id/beacon_photos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                app:photoFolder="beacons" />
+
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

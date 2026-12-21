@@ -25,7 +25,8 @@ data class CreateBeaconData(
     val color: AppColor = AppColor.Orange,
     val notes: String = "",
     val isVisible: Boolean = true,
-    val icon: BeaconIcon? = null
+    val icon: BeaconIcon? = null,
+    val images: List<String> = emptyList()
 ) {
 
     fun toBeacon(
@@ -54,7 +55,8 @@ data class CreateBeaconData(
             groupId,
             elevation?.meters()?.value,
             color = color.color,
-            icon = icon
+            icon = icon,
+            images = images
         )
     }
 
@@ -90,7 +92,8 @@ data class CreateBeaconData(
                 AppColor.entries.toTypedArray().fromColor(beacon.color) ?: AppColor.Orange,
                 beacon.comment ?: "",
                 beacon.visible,
-                beacon.icon
+                beacon.icon,
+                beacon.images
             )
         }
 
