@@ -1689,4 +1689,14 @@
     <string name="backtrack_automation">Backtrack 自动化</string>
     <string name="backtrack_automation_prompt_message">导航时用 Backtrack 自动记录你的路线吗？</string>
     <string name="no_thanks">不，谢了</string>
+    <string name="nearby">附近</string>
+    <string name="navigation_show_hidden_nearby">显示隐藏信标和路径</string>
+    <string name="navigation_show_hidden_nearby_description">在“附近”列表中</string>
+    <string name="on_path">在路径上</string>
+    <string name="distance_to_path_start">据起点 %s</string>
+    <string name="distance_to_path_end">据终点 %s</string>
+    <string name="path_length_description">%s 长</string>
+    <string name="nothing_nearby">附近没什么</string>
+    <string name="navigation_menu">显示导航菜单</string>
+    <string name="navigation_menu_description">否则，导航菜单打开信标</string>
 </resources>
