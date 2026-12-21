@@ -127,7 +127,6 @@
     <string name="storm_alerts">Alertes de tempête</string>
     <string name="alerts">Alertes</string>
     <string name="beacon_comment">Remarques (Facultatif)</string>
-    <string name="beacon_invalid_name">Nom invalide</string>
     <string name="share_action_send">Envoyer</string>
     <string name="sos">SOS</string>
     <string name="flashlight_title">Lampe torche</string>

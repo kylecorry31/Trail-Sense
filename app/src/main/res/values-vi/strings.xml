@@ -28,7 +28,6 @@
     <string name="no_data">Không có dữ liệu</string>
     <string name="maps">Bản đồ</string>
     <string name="name">Tên</string>
-    <string name="beacon_invalid_name">Tên không hợp lệ</string>
     <string name="beacon_comment">Ghi chú (Tùy chọn)</string>
     <string name="charging_fast">Sạc nhanh (%s)</string>
     <string name="charging_slow">Sạc chậm (%s)</string>

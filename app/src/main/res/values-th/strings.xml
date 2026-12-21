@@ -56,7 +56,6 @@
     <string name="units_psi">ปอนด์ต่อตารางนิ้ว</string>
     <string name="duration_second_format">%dวินาที</string>
     <string name="name">ชื่อ</string>
-    <string name="beacon_invalid_name">ชื่อใช้ไม่ได้</string>
     <string name="units_mbar">มิลลิบาร์</string>
     <string name="onboarding_user_guide">เรียนรู้ฟีเจอร์ต่างๆของ Trail Sense ด้วยคู่มือผู้ใช้ได้จากเมนูใต้แท็บเครื่องมือ \n \nคู่มือต่างๆจะมีเพื่มเติมเร็วๆนี้</string>
     <string name="tool_user_guide_title">คู่มือผู้ใช้</string>

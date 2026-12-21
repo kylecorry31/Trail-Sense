@@ -32,6 +32,18 @@ import org.junit.Test
 class ToolBeaconsTest : ToolTestBase(Tools.BEACONS, Coordinate(42.03, -71.97)) {
 
     @Test
+    fun canCreateABeaconWithoutAName() {
+        click(R.id.create_btn)
+        click(string(R.string.beacon), exact = true)
+        input(R.id.beacon_location, "42, -72")
+        clickRightToolbarButton(R.id.create_beacon_title)
+
+        hasText("42.000000°,  -72.000000°")
+        click("42.000000°,  -72.000000°")
+        hasText(R.id.beacon_title, "42.000000°,  -72.000000°")
+    }
+
+    @Test
     fun canCreateABeaconAndViewItsDetails() {
         hasText(R.id.beacon_title, string(R.string.beacons))
 

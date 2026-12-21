@@ -10,7 +10,8 @@ class BeaconCopy(private val context: Context) : IBeaconSender {
 
     override fun send(beacon: Beacon) {
         val formatService = FormatService.getInstance(context)
-        val text = "${beacon.name}: ${formatService.formatLocation(beacon.coordinate)}"
+        val location = formatService.formatLocation(beacon.coordinate)
+        val text = if (beacon.name.isBlank()) location else "${beacon.name}: $location"
         Clipboard.copy(context, text, context.getString(R.string.copied_to_clipboard_toast))
     }
 

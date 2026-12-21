@@ -44,7 +44,6 @@
     <string name="tool_category_angles">Angolazioni</string>
     <string name="beacon_comment">Note (opzionale)</string>
     <string name="maps">Mappe</string>
-    <string name="beacon_invalid_name">Nome non valido</string>
     <string name="share_action_send">Invia</string>
     <plurals name="beacon_group_summary">
         <item quantity="one">%d segnaposto</item>

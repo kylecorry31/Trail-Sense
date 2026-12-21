@@ -427,7 +427,6 @@
     <string name="maps">الخرائط</string>
     <string name="sun_up_no_set">الشمس مشرقة</string>
     <string name="dialog_item_amount">الكمية</string>
-    <string name="beacon_invalid_name">اسم غير صالح</string>
     <string name="compass_auto_declination">تعديل الانحراف تلقائيًا</string>
     <string name="map_auto_calibrated">تمت معايرة الخريطة تلقائيًا، يرجى التحقق من دقتها</string>
     <string name="unit_nautical_miles">ميل بحري</string>

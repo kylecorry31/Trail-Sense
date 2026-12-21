@@ -17,7 +17,6 @@
     <string name="units_inhg">inHg</string>
     <string name="units_hpa">hPA</string>
     <string name="beacon_comment">Muistiinpanot (Valinnainen)</string>
-    <string name="beacon_invalid_name">Epäkelpo nimi</string>
     <string name="name">Nimi</string>
     <string name="maps">Kartat</string>
     <string name="share_action_send">Lähetä</string>

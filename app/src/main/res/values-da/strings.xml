@@ -91,7 +91,6 @@
     <string name="turn_off">Sluk</string>
     <string name="name">Navn</string>
     <string name="beacon_comment">Bemærkninger (valgfrit)</string>
-    <string name="beacon_invalid_name">Ugyldigt navn</string>
     <string name="pressure_reading_time_ago">%1$s - %2$s siden</string>
     <string name="alerts">Advarsler</string>
     <string name="notification_storm_alert_text">En storm kan være på vej</string>

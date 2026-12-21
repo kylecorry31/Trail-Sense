@@ -471,7 +471,7 @@ class AugmentedRealityFragment : BoundFragment<FragmentToolAugmentedRealityBindi
             Units.getDecimalPlaces(userDistance.units),
             strict = false
         )
-        binding.arView.focusText = beacon.name + "\n" + formattedDistance
+        binding.arView.focusText = formatter.formatBeaconName(beacon) + "\n" + formattedDistance
 
         if (navigator.getBeaconDestinationId() != beacon.id) {
             binding.focusActionButton.setTextDistinct(getString(R.string.navigate))

@@ -436,7 +436,6 @@
     <string name="units_inhg_short">дюйм</string>
     <string name="units_hpa">гПа</string>
     <string name="beacon_comment">Примітки (необов\'язково)</string>
-    <string name="beacon_invalid_name">Неприпустима назва</string>
     <string name="name">Назва</string>
     <string name="maps">Мапи</string>
     <string name="share_action_send">Надіслати</string>

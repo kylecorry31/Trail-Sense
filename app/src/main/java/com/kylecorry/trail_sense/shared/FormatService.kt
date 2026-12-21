@@ -39,6 +39,7 @@ import com.kylecorry.sol.units.WeightUnits
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.domain.BuiltInCoordinateFormat
 import com.kylecorry.trail_sense.shared.domain.Probability
+import com.kylecorry.trail_sense.tools.beacons.domain.Beacon
 import com.kylecorry.trail_sense.tools.paths.domain.hiking.HikingDifficulty
 import com.kylecorry.trail_sense.tools.offline_maps.domain.photo_maps.projections.MapProjectionType
 import java.time.Duration
@@ -491,6 +492,10 @@ class FormatService private constructor(private val context: Context) {
         BuiltInCoordinateFormat.OSGB to OSGBCoordinateFormat(),
         BuiltInCoordinateFormat.USNG to USNGCoordinateFormat()
     )
+
+    fun formatBeaconName(beacon: Beacon): String {
+        return beacon.name.ifBlank { formatLocation(beacon.coordinate) }
+    }
 
     fun formatLocation(
         location: Coordinate,

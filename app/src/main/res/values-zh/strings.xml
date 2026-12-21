@@ -94,7 +94,6 @@
     <string name="alerts">警报</string>
     <string name="units_inhg_short">英寸</string>
     <string name="beacon_comment">备注（可选）</string>
-    <string name="beacon_invalid_name">名称无效</string>
     <string name="maps">地图</string>
     <string name="share_action_send">发送</string>
     <plurals name="beacon_group_summary">

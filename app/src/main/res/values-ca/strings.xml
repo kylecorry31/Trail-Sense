@@ -72,7 +72,6 @@
     <string name="units_inhg">inHg</string>
     <string name="units_hpa">hPa</string>
     <string name="beacon_comment">Notes (opcional)</string>
-    <string name="beacon_invalid_name">El nom no és vàlid</string>
     <string name="name">Nom</string>
     <string name="maps">Mapes</string>
     <string name="share_action_send">Enviar</string>

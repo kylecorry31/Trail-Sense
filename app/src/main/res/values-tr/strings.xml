@@ -339,7 +339,6 @@
     <string name="units_inhg">inç cıva</string>
     <string name="units_hpa">hPa</string>
     <string name="beacon_comment">Notlar (İsteğe bağlı)</string>
-    <string name="beacon_invalid_name">Geçersiz ad</string>
     <string name="name">Ad</string>
     <string name="maps">Haritalar</string>
     <string name="share_action_send">Gönder</string>

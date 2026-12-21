@@ -27,7 +27,7 @@ class BeaconGpxImporter(private val context: Context) {
         val beacons = waypoints.map {
             val name = it.name
                 ?: (if (it.time != null) formatService.formatDateTime(it.time!!.toZonedDateTime()) else null)
-                ?: formatService.formatLocation(it.coordinate)
+                ?: ""
             Beacon(
                 0,
                 name,

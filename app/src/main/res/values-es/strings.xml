@@ -60,7 +60,6 @@
     <string name="pressure_format">%1$s %2$s</string>
     <string name="pressure_tendency_format_2">%s / 3h</string>
     <string name="beacon_comment">Notas (opcional)</string>
-    <string name="beacon_invalid_name">Nombre no válido</string>
     <string name="maps">Mapas</string>
     <string name="share_action_send">Enviar</string>
     <string name="flashlight_title">Linterna</string>

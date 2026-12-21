@@ -67,7 +67,6 @@
     <string name="share_action_send">Enviar</string>
     <string name="maps">Mapas</string>
     <string name="name">Nome</string>
-    <string name="beacon_invalid_name">Nome non válido</string>
     <string name="beacon_comment">Notas (opcional)</string>
     <string name="units_hpa">hPa</string>
     <string name="units_inhg">inHg</string>

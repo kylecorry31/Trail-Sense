@@ -71,7 +71,7 @@ class NearbyBeaconsToolWidgetView : ToolWidgetView {
                     val distance = Distance.meters(location.distanceTo(beacon.coordinate))
                         .convertTo(prefs.baseDistanceUnits)
                         .toRelativeDistance()
-                    itemViews.setTextViewText(R.id.title, beacon.name)
+                    itemViews.setTextViewText(R.id.title, formatter.formatBeaconName(beacon))
                     itemViews.setTextViewText(
                         R.id.description,
                         formatter.formatDistance(distance, Units.getDecimalPlaces(distance.units))

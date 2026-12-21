@@ -345,11 +345,11 @@ class NavigationSheetView(context: Context, attrs: AttributeSet? = null) :
         values: NavigationSensorValues
     ) {
         val beacon = destination.beacon
-        setTitle(R.drawable.ic_location, R.string.beacon, beacon.name)
+        setTitle(R.drawable.ic_location, R.string.beacon, formatter.formatBeaconName(beacon))
         textContainer.setAction { openBeacon(beacon.id) }
         subtitleView.isVisible = true
         subtitleView.text = formatter.join(
-            formatter.formatLocation(beacon.coordinate),
+            if (beacon.name.isBlank()) null else formatter.formatLocation(beacon.coordinate),
             beacon.elevation?.let {
                 context.getString(
                     R.string.navigation_elevation_format,

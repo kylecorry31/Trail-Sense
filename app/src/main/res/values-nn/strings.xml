@@ -78,7 +78,6 @@
     <string name="scientific_name">Vitskapleg namn</string>
     <string name="common_name">Kvardagsnamn</string>
     <string name="both_names">Beggje namna</string>
-    <string name="beacon_invalid_name">Ugildt namn</string>
     <string name="beacon_comment">Merknader (Valfritt)</string>
     <string name="units_hpa">hPa</string>
     <string name="units_inhg">inHg</string>

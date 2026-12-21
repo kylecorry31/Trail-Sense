@@ -113,14 +113,6 @@ class PlaceBeaconFragment : BoundFragment<FragmentCreateBeaconBinding>() {
                 DoesBeaconFormDataHaveChanges(CreateBeaconData.empty.copy(color = defaultColor))
         }
 
-        binding.beaconName.setOnTextFocusChangeListener { hasFocus ->
-            if (!hasFocus) {
-                binding.beaconName.setError(
-                    if (hasValidName()) null else getString(R.string.beacon_invalid_name)
-                )
-            }
-        }
-
         binding.beaconLocation.setOnAutoLocationClickListener { autofillElevationIfEmpty() }
         binding.beaconLocation.setOnBeaconSelectedListener { autofillElevationIfEmpty() }
 
@@ -205,10 +197,6 @@ class PlaceBeaconFragment : BoundFragment<FragmentCreateBeaconBinding>() {
     private fun updateSubmitButton() {
         binding.createBeaconTitle.rightButton.isVisible =
             isComplete.isSatisfiedBy(form.data)
-    }
-
-    private fun hasValidName(): Boolean {
-        return form.data.name.isNotBlank()
     }
 
     private fun updateColor() {

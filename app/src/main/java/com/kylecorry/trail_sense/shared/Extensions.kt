@@ -41,9 +41,10 @@ fun <T : Identifiable> Collection<T>.withId(id: Long): T? {
 }
 
 fun GeoUri.Companion.from(beacon: Beacon): GeoUri {
-    val params = mutableMapOf(
-        "label" to beacon.name
-    )
+    val params = mutableMapOf<String, String>()
+    if (beacon.name.isNotBlank()) {
+        params["label"] = beacon.name
+    }
     if (beacon.elevation != null) {
         params["ele"] = beacon.elevation.roundPlaces(2).toString()
     }

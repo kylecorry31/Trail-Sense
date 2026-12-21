@@ -4,6 +4,8 @@ import android.content.Context
 import com.kylecorry.andromeda.core.cache.DependencyRegistry
 import com.kylecorry.luna.concurrency.onIO
 import com.kylecorry.sol.science.geology.CoordinateBounds
+import com.kylecorry.trail_sense.main.getAppService
+import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.grouping.count.GroupCounter
 import com.kylecorry.trail_sense.shared.grouping.filter.GroupFilter
 import com.kylecorry.trail_sense.shared.grouping.persistence.GroupLoader
@@ -16,6 +18,7 @@ import com.kylecorry.trail_sense.tools.navigation.infrastructure.Navigator
 class BeaconService(context: Context) : IBeaconService {
 
     private val repo = BeaconRepo.getInstance(context)
+    private val formatter by lazy { getAppService<FormatService>() }
 
     private val loaderWithoutCounts =
         GroupLoader(this::getGroupWithoutCount, this::getChildrenWithoutCounts)
@@ -91,7 +94,8 @@ class BeaconService(context: Context) : IBeaconService {
 
     override suspend fun search(nameFilter: String, groupFilter: Long?): List<IBeacon> {
         return filter.filter(groupFilter) {
-            it.name.contains(nameFilter, ignoreCase = true)
+            val name = if (it is Beacon) formatter.formatBeaconName(it) else it.name
+            name.contains(nameFilter, ignoreCase = true)
         }
     }
 

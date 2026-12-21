@@ -21,7 +21,6 @@
     <string name="units_inhg">inHg</string>
     <string name="units_hpa">hPa</string>
     <string name="beacon_comment">Megjegyzés (Nem kötelező)</string>
-    <string name="beacon_invalid_name">Érvénytelen név</string>
     <string name="name">Név</string>
     <string name="maps">Térképek</string>
     <string name="share_action_send">Küldés</string>

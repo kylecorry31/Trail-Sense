@@ -52,7 +52,6 @@
     <string name="units_inhg">inHg</string>
     <string name="units_hpa">hPa</string>
     <string name="beacon_comment">Oharrak (hautazkoa)</string>
-    <string name="beacon_invalid_name">Izen ez balioduna</string>
     <string name="compass_declination">Deklinazio magnetikoa</string>
     <string name="continue_button">JARRAITU</string>
     <string name="pref_github_title">GitHub</string>

@@ -62,8 +62,9 @@ class BeaconDetailsFragment : TrailSenseReactiveFragment(R.layout.fragment_beaco
         }
 
         useEffect(titleView, beacon, formatter) {
-            titleView.title.text = beacon?.name ?: ""
-            titleView.subtitle.text = beacon?.let { formatter.formatLocation(it.coordinate) } ?: ""
+            titleView.title.text = beacon?.let { formatter.formatBeaconName(it) } ?: ""
+            titleView.subtitle.text = beacon?.takeIf { it.name.isNotBlank() }
+                ?.let { formatter.formatLocation(it.coordinate) } ?: ""
         }
 
         useEffect(commentView, beacon) {

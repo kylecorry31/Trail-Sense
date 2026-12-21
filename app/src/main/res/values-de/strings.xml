@@ -84,7 +84,6 @@
     <string name="unknown">Unbekannt</string>
     <string name="share_action_send">Senden</string>
     <string name="maps">Karten</string>
-    <string name="beacon_invalid_name">Ungültiger Name</string>
     <string name="units_inhg_short">in</string>
     <string name="clinometer_title">Neigungsmesser</string>
     <string name="sensors">Sensoren</string>

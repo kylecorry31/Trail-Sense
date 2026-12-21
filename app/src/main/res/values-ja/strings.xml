@@ -119,7 +119,6 @@
     <string name="pressure_format">%1$s %2$s</string>
     <string name="units_inhg_short">in</string>
     <string name="beacon_comment">ノート (オプション)</string>
-    <string name="beacon_invalid_name">不正な名前</string>
     <string name="share_action_send">送信</string>
     <string name="accuracy_info_title">精度を改善するためのヒント</string>
     <string name="accuracy_distance_format">± %s</string>

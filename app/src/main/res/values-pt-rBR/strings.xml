@@ -31,7 +31,6 @@
     <string name="share_action_send">Enviar</string>
     <!--Navigation Tab - Create beacon-->
     <string name="name">Nome</string>
-    <string name="beacon_invalid_name">Nome inválido</string>
     <string name="beacon_comment">Anotações (opcional)</string>
     <!--Weather Tab-->
     <string name="units_hpa">hPa</string>

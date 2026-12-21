@@ -254,7 +254,6 @@
     <string name="category_hydration">הידרציה</string>
     <string name="share_action_send">שלח</string>
     <string name="maps">מפות</string>
-    <string name="beacon_invalid_name">שם לא חוקי</string>
     <string name="units_hpa">hPa</string>
     <string name="weather_storm">סערה</string>
     <string name="units_inhg_short">אינץ\'</string>

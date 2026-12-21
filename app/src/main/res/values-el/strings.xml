@@ -32,7 +32,6 @@
     <string name="compass_declination">Μαγνητική απόκλιση</string>
     <string name="pref_show_linear_compass_title">Εμφάνιση γραμμικής πυξίδας</string>
     <string name="subtract">Αφαίρεση</string>
-    <string name="beacon_invalid_name">Μη έγκυρο όνομα</string>
     <string name="theme_dark">Σκοτεινό</string>
     <string name="coordinate_format_mgrs">MGRS</string>
     <string name="gps_satellites">Δορυφόροι GPS</string>

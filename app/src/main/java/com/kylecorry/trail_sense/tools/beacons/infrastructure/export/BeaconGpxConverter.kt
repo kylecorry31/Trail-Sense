@@ -16,7 +16,7 @@ class BeaconGpxConverter {
         val waypoints = beacons.map {
             GPXWaypoint(
                 it.coordinate,
-                name = it.name,
+                name = it.name.ifBlank { null },
                 elevation = it.elevation,
                 comment = it.comment,
                 group = if (it.parentId == null) null else groupNames[it.parentId]

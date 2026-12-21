@@ -567,7 +567,6 @@
     <string name="gps_accuracy_tip">مطمئن شوید که منظره ای بدون مانع از آسمان دارید و از ساختمان های بلند و درختان دور شوید.</string>
     <string name="gps_elevation_accuracy">دقت ارتفاع GPS</string>
     <string name="gps_satellites">ماهواره ها GPS</string>
-    <string name="beacon_invalid_name">نام نامعتبر</string>
     <string name="beacon_comment">یادداشت ها (اختیاری)</string>
     <string name="pressure_format">%1$s %2$s</string>
     <string name="alerts">هشدارها</string>

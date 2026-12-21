@@ -55,7 +55,6 @@
     <string name="sos">SOS 緊急求救信號</string>
     <string name="share_action_send">發送</string>
     <string name="name">名堂</string>
-    <string name="beacon_invalid_name">個名無效</string>
     <string name="beacon_comment">備註 (選填)</string>
     <string name="pressure_4_hours">4 個鐘</string>
     <string name="pref_open_source_licenses_title">授權協議</string>

@@ -448,7 +448,6 @@
     <string name="pressure_tendency_format_2">%s / 3h</string>
     <string name="units_inhg_short">in</string>
     <string name="beacon_comment">Bilješke (Opcionalno)</string>
-    <string name="beacon_invalid_name">Nevažeće ime</string>
     <string name="maps">Karte</string>
     <string name="share_action_send">Pošalji</string>
     <plurals name="beacon_group_summary">

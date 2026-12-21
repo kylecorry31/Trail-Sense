@@ -154,7 +154,6 @@
         <item quantity="one">%d sida</item>
         <item quantity="other">%d sidor</item>
     </plurals>
-    <string name="beacon_invalid_name">Ogiltigt namn</string>
     <string name="units_inhg">inHg</string>
     <string name="units_mmhg">mmHg</string>
     <string name="units_mbar">mbar</string>

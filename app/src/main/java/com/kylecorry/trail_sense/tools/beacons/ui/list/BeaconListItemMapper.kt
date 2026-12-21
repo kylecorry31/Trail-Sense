@@ -15,6 +15,7 @@ import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.Distance
 import com.kylecorry.sol.units.DistanceUnits
 import com.kylecorry.trail_sense.R
+import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.CustomUiUtils
 import com.kylecorry.trail_sense.shared.DistanceUtils.toRelativeDistance
 import com.kylecorry.trail_sense.shared.FormatService
@@ -56,7 +57,7 @@ class BeaconListItemMapper(
 
         return ListItem(
             id,
-            title = name,
+            title = getAppService<FormatService>().formatBeaconName(this),
             icon = getListIcon(context),
             subtitle = getDescription(context, units, myLocation),
             trailingIcon = if (hasTrailingIcon) {

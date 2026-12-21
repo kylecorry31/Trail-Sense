@@ -279,7 +279,6 @@
     <string name="pressure_tendency_format_2">%s / 3h</string>
     <string name="units_inhg_short">polegadas</string>
     <string name="beacon_comment">Notas (opcional)</string>
-    <string name="beacon_invalid_name">Nome inválido</string>
     <string name="maps">Mapas</string>
     <string name="share_action_send">Enviar</string>
     <plurals name="beacon_group_summary">

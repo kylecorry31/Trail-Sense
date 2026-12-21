@@ -71,7 +71,6 @@
     <string name="alerts">Предупреждения</string>
     <string name="units_inhg_short">д</string>
     <string name="beacon_comment">Примечания (по желанию)</string>
-    <string name="beacon_invalid_name">Неверное имя</string>
     <string name="maps">Карты</string>
     <string name="share_action_send">Отправить</string>
     <string name="sos">СОС</string>

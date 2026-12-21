@@ -249,7 +249,7 @@ class NavigationPickerBottomSheet : BoundBottomSheetDialogFragment<FragmentNavig
             val distance = location.distanceTo(beacon.coordinate)
             distance to ListItem(
                 beacon.id,
-                beacon.name,
+                formatter.formatBeaconName(beacon),
                 icon = BeaconListItemMapper(requireContext(), { location }) { _, _ -> }.map(beacon).icon,
                 trailingText = getDistanceAndDirection(distance, beacon.coordinate)
             ) {

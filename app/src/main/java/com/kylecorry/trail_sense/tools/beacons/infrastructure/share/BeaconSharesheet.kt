@@ -43,7 +43,7 @@ class BeaconSharesheet(private val context: Context) : IBeaconSender {
             $coordinateType: $coordinateUser
 
             $mapsLabel: $mapUrl
-        """.trimIndent()
+        """.trimIndent().trim()
     }
 
 }

@@ -59,7 +59,6 @@
     <string name="units_inhg">inHg</string>
     <string name="units_hpa">hPa</string>
     <string name="beacon_comment">Poznámky (Volitelné)</string>
-    <string name="beacon_invalid_name">Neplatný název</string>
     <string name="name">Název</string>
     <string name="maps">Mapy</string>
     <string name="discharging_fast">Rychle vybíjeno (%s)</string>

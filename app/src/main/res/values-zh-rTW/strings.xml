@@ -71,7 +71,6 @@
     <string name="accuracy_distance_format">± %s</string>
     <string name="unknown">未知</string>
     <string name="dash">-</string>
-    <string name="beacon_invalid_name">無效的名稱</string>
     <string name="name">名稱</string>
     <plurals name="beacon_group_summary">
         <item quantity="other">%d 個信標</item>

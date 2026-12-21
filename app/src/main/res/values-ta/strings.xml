@@ -16,7 +16,6 @@
     <string name="gps_accuracy_tip">உங்களிடம் வானத்தைப் பற்றிய தடையற்ற பார்வை இருப்பதை உறுதிசெய்து, உயரமான கட்டிடங்கள் மற்றும் மரங்களிலிருந்து விலகிச் செல்லுங்கள்.</string>
     <string name="no_beacons">பீக்கான்கள் இல்லை</string>
     <string name="name">பெயர்</string>
-    <string name="beacon_invalid_name">தவறான பெயர்</string>
     <string name="units_psi">Psi</string>
     <string name="stop">நிறுத்து</string>
     <string name="alerts">விழிப்பூட்டல்கள்</string>

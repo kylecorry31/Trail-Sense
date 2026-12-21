@@ -106,7 +106,6 @@
         <item quantity="one">%d lapa</item>
         <item quantity="other">%d lapas</item>
     </plurals>
-    <string name="beacon_invalid_name">Nederīgs nosaukums</string>
     <string name="pressure_format">%1$s %2$s</string>
     <string name="storm_alerts">Brīdinājumi par vētru</string>
     <string name="notification_storm_alert_text">Iespējams, tuvojas vētra</string>

@@ -4,8 +4,7 @@ import com.kylecorry.luna.specifications.Specification
 
 class IsBeaconFormDataComplete : Specification<CreateBeaconData>() {
     override fun isSatisfiedBy(value: CreateBeaconData): Boolean {
-        return value.name.isNotBlank() &&
-                value.coordinate != null &&
+        return value.coordinate != null &&
                 hasValidDistanceTo(value)
     }
 

@@ -40,7 +40,6 @@
     <string name="units_inhg">inHg</string>
     <string name="units_hpa">hPa</string>
     <string name="beacon_comment">Note (opțional)</string>
-    <string name="beacon_invalid_name">Nume nevalid</string>
     <string name="name">Nume</string>
     <string name="maps">Hărți</string>
     <string name="share_action_send">Trimite</string>
