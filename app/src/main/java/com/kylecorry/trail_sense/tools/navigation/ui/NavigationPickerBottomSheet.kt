@@ -9,6 +9,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.kylecorry.andromeda.fragments.BoundBottomSheetDialogFragment
 import com.kylecorry.andromeda.fragments.inBackground
+import com.kylecorry.andromeda.fragments.observeFlow
 import com.kylecorry.andromeda.views.list.ListItem
 import com.kylecorry.andromeda.views.list.ResourceListIcon
 import com.kylecorry.luna.concurrency.onIO
@@ -80,6 +81,10 @@ class NavigationPickerBottomSheet : BoundBottomSheetDialogFragment<FragmentNavig
 
         binding.navigationPickerBacktrackToggle.setOnClickListener {
             ToggleBacktrackCommand(this).execute()
+        }
+
+        observeFlow(PathService.getInstance(requireContext()).getPaths()) {
+            updateNearby()
         }
     }
 
