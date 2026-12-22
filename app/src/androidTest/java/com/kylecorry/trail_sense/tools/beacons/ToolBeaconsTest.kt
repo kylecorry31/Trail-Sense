@@ -127,11 +127,17 @@ class ToolBeaconsTest : ToolTestBase(Tools.BEACONS, Coordinate(42.03, -71.97)) {
         hasText(R.id.beacon_elevation, "1000")
         isNotChecked(R.id.create_at_distance)
 
-        scrollUntil(R.id.create_beacon_scroll) { hasText(R.id.comment, "Test notes") }
-        hasText(R.id.beacon_group_picker, string(R.string.no_group))
-        hasText(R.id.beacon_color_picker, string(R.string.color))
-        hasText(R.id.beacon_icon_picker, string(R.string.icon))
+        scrollUntil(R.id.create_beacon_scroll) {
+            hasText(R.id.beacon_group_picker, string(R.string.no_group))
+        }
+        scrollUntil(R.id.create_beacon_scroll) {
+            hasText(R.id.beacon_color_picker, string(R.string.color))
+        }
+        scrollUntil(R.id.create_beacon_scroll) {
+            hasText(R.id.beacon_icon_picker, string(R.string.icon))
+        }
 
+        scrollUntil(R.id.create_beacon_scroll) { hasText(R.id.comment, "Test notes") }
         input(R.id.comment, "Test notes 2")
 
         clickRightToolbarButton(R.id.create_beacon_title)
