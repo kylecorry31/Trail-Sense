@@ -1699,4 +1699,10 @@
     <string name="nothing_nearby">附近没什么</string>
     <string name="navigation_menu">显示导航菜单</string>
     <string name="navigation_menu_description">否则，导航菜单打开信标</string>
+    <string name="pref_backtrack_keep_automated_title">保持自动路径</string>
+    <string name="pref_backtrack_keep_automated_summary">否则，在 Backtrack 历史记录后将删除自动开始的路径</string>
+    <string name="astronomy_rise_set_direction">升起/设置方向</string>
+    <string name="retrace_your_steps">回溯你走过的路</string>
+    <string name="follow_backtrack_path">跟随 Backtrack 路径</string>
+    <string name="recorded_time_ago">%s 前记录</string>
 </resources>
