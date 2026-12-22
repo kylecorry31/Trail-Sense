@@ -1889,6 +1889,8 @@
     <string name="record_sighting">Record sighting</string>
     <string name="harvested">Harvested</string>
     <string name="sightings">Sightings</string>
+    <string name="recent_sightings">Recent sightings</string>
+    <string name="categories">Categories</string>
     <string name="sightings_count">Sightings (%d)</string>
     <string name="show_on_map">Show on map</string>
     <string name="safe_mode_toast">Crashes detected, disabling some features for a few seconds.</string>

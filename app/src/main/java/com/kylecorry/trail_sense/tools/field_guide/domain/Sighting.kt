@@ -12,5 +12,6 @@ data class Sighting(
     val altitude: Float? = null,
     val harvested: Boolean? = null,
     val notes: String? = null,
-    val showOnMap: Boolean = true
+    val showOnMap: Boolean = true,
+    val updatedOn: Instant = Instant.EPOCH
 ) : Identifiable

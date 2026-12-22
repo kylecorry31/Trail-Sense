@@ -268,6 +268,31 @@ class ToolFieldGuideTest : ToolTestBase(Tools.FIELD_GUIDE) {
     }
 
     @Test
+    fun quickActionShowsRecentSightings() {
+        assumeFalse(isStagingBuild)
+        relaunchTool {
+            TestData.addFieldGuideSighting(TestData.addFieldGuidePage("Ant", listOf(FieldGuidePageTag.Insect)))
+            TestData.addFieldGuidePage("Bee", listOf(FieldGuidePageTag.Insect))
+        }
+        clickOk()
+
+        TestUtils.openQuickActions()
+        clickQuickAction(Tools.QUICK_ACTION_RECORD_SIGHTING)
+        hasText("Recent sightings")
+        hasText("Ant")
+        doesNotHaveText("Bee", waitForTime = 0)
+
+        input(R.id.search, "Bee")
+        doesNotHaveText("Recent sightings")
+        doesNotHaveText("Ant", waitForTime = 0)
+        input(R.id.search, "")
+        hasText("Recent sightings")
+
+        click("Ant")
+        hasText("Created", waitForTime = GPS_WAIT_FOR_TIMEOUT)
+    }
+
+    @Test
     fun canLogAndEditSightings() {
         assumeFalse(isStagingBuild)
         relaunchTool {

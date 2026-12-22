@@ -1,10 +1,17 @@
 package com.kylecorry.trail_sense.tools.field_guide.ui
 
+import android.content.Context
+import android.text.style.TextAppearanceSpan
+import androidx.annotation.StringRes
+import androidx.core.text.buildSpannedString
+import androidx.core.text.inSpans
 import com.kylecorry.andromeda.core.ui.ReactiveComponent
 import com.kylecorry.andromeda.core.ui.useCallback
 import com.kylecorry.andromeda.core.ui.useService
 import com.kylecorry.andromeda.fragments.useBackgroundCallback
 import com.kylecorry.andromeda.views.list.AndromedaListView
+import com.kylecorry.andromeda.views.list.ListItem
+import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.extensions.useSearch
 import com.kylecorry.trail_sense.shared.views.SearchView
 import com.kylecorry.trail_sense.tools.field_guide.domain.FieldGuidePage
@@ -50,6 +57,17 @@ private val headingTags = listOf(
     FieldGuidePageTag.Other
 )
 
+private fun getSectionHeader(context: Context, @StringRes title: Int): ListItem {
+    return ListItem(
+        -title.toLong(),
+        buildSpannedString {
+            inSpans(TextAppearanceSpan(context, com.google.android.material.R.style.TextAppearance_Material3_TitleSmall)) {
+                append(context.getString(title))
+            }
+        }
+    )
+}
+
 data class FieldGuidePageListResult(
     val tagFilter: FieldGuidePageTag?,
     val reload: () -> Unit,
@@ -60,11 +78,13 @@ fun ReactiveComponent.useFieldGuidePageList(
     listView: AndromedaListView,
     searchView: SearchView,
     handleAction: (FieldGuidePageListItemActionType, FieldGuidePage) -> Unit,
-    showMenu: Boolean = true
+    showMenu: Boolean = true,
+    showRecentSightings: Boolean = false
 ): FieldGuidePageListResult {
     val context = useAndroidContext()
     val viewLifecycleOwner = useLifecycleOwner()
     val formatter = useService<FieldGuideFormatService>()
+    val service = useService<FieldGuideService>()
 
     val (tagFilter, setTagFilter) = useState<FieldGuidePageTag?>(null)
     val (filter, setFilter) = useState("")
@@ -80,8 +100,10 @@ fun ReactiveComponent.useFieldGuidePageList(
         context,
         viewLifecycleOwner,
         formatter,
+        service,
         handleAction,
-        showMenu
+        showMenu,
+        showRecentSightings
     ) {
         val tagMapper = FieldGuidePageTagListItemMapper(context, setTagFilter)
 
@@ -98,7 +120,20 @@ fun ReactiveComponent.useFieldGuidePageList(
                 val numPages = pages.count { it.tags.contains(tag) }
                 tag to numPages
             }
-            listView.setItems(items, tagMapper)
+            val categoryItems = items.map(tagMapper::map)
+            val recentItems = if (showRecentSightings) {
+                service.getRecentlySightedPages(pages).map(pageMapper::map)
+            } else {
+                emptyList()
+            }
+            listView.setItems(
+                if (recentItems.isEmpty()) {
+                    categoryItems
+                } else {
+                    listOf(getSectionHeader(context, R.string.recent_sightings)) + recentItems +
+                            getSectionHeader(context, R.string.categories) + categoryItems
+                }
+            )
         } else {
             listView.setItems(pages, pageMapper)
         }

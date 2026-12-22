@@ -39,7 +39,13 @@ class FieldGuidePageListBottomSheetFragment :
             }
         }
 
-        val (_, _, clearFilters) = useFieldGuidePageList(listView, searchView, handleAction, showMenu = false)
+        val (_, _, clearFilters) = useFieldGuidePageList(
+            listView,
+            searchView,
+            handleAction,
+            showMenu = false,
+            showRecentSightings = true
+        )
 
         useBottomSheetBackPressedCallback(clearFilters, searchView) {
             val hadFilters = clearFilters()

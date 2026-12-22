@@ -17,7 +17,8 @@ data class FieldGuideSightingEntity(
     @ColumnInfo(name = "altitude") val altitude: Float? = null,
     @ColumnInfo(name = "harvested") val harvested: Boolean? = null,
     @ColumnInfo(name = "notes") val notes: String? = null,
-    @ColumnInfo(name = "show_on_map") val showOnMap: Boolean = true
+    @ColumnInfo(name = "show_on_map") val showOnMap: Boolean = true,
+    @ColumnInfo(name = "updated_on") val updatedOn: Instant = Instant.EPOCH
 ) {
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "_id")
@@ -36,7 +37,8 @@ data class FieldGuideSightingEntity(
             altitude,
             harvested,
             notes,
-            showOnMap
+            showOnMap,
+            updatedOn
         )
     }
 
@@ -50,7 +52,8 @@ data class FieldGuideSightingEntity(
                 sighting.altitude,
                 sighting.harvested,
                 sighting.notes,
-                sighting.showOnMap
+                sighting.showOnMap,
+                sighting.updatedOn
             ).apply {
                 id = sighting.id
             }

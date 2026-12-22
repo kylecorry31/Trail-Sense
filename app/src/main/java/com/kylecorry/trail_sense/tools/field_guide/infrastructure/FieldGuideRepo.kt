@@ -10,6 +10,7 @@ import com.kylecorry.trail_sense.tools.field_guide.domain.FieldGuidePage
 import com.kylecorry.trail_sense.tools.field_guide.domain.Sighting
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.time.Instant
 
 class FieldGuideRepo private constructor(context: Context) : IFieldGuideRepo {
 
@@ -52,7 +53,8 @@ class FieldGuideRepo private constructor(context: Context) : IFieldGuideRepo {
     }
 
     override suspend fun addSighting(sighting: Sighting): Long = onIO {
-        sightingDao.upsert(FieldGuideSightingEntity.fromSighting(sighting)).getUpsertedId(sighting.id)
+        val entity = FieldGuideSightingEntity.fromSighting(sighting.copy(updatedOn = Instant.now()))
+        sightingDao.upsert(entity).getUpsertedId(sighting.id)
     }
 
     override suspend fun getSighting(id: Long): Sighting? = onIO {

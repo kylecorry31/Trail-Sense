@@ -52,4 +52,15 @@ class FieldGuideService(
         }
     }
 
+    fun getRecentlySightedPages(pages: List<FieldGuidePage>): List<FieldGuidePage> {
+        return pages
+            .filter { it.sightings.isNotEmpty() }
+            .sortedByDescending { page -> page.sightings.maxOf { it.updatedOn } }
+            .take(MAX_RECENTLY_SIGHTED_PAGES)
+    }
+
+    companion object {
+        private const val MAX_RECENTLY_SIGHTED_PAGES = 3
+    }
+
 }

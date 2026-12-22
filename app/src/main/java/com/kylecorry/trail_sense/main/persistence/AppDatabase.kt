@@ -102,7 +102,7 @@ import com.kylecorry.trail_sense.tools.whitenoise.infrastructure.persistence.Sle
         SleepSoundMixSoundEntity::class,
         AutomationEntity::class
     ],
-    version = 65,
+    version = 66,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -660,6 +660,17 @@ abstract class AppDatabase : RoomDatabase() {
                 }
             }
 
+            val MIGRATION_65_66 = object : Migration(65, 66) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE `field_guide_sightings` ADD COLUMN `updated_on` INTEGER NOT NULL DEFAULT 0")
+                    // WHY: Users can enter a sighting time in the future, which would keep the sighting the most recent
+                    db.execSQL(
+                        "UPDATE `field_guide_sightings` SET `updated_on` = MIN(`time`, ?) WHERE `time` IS NOT NULL",
+                        arrayOf<Any>(System.currentTimeMillis())
+                    )
+                }
+            }
+
             return Room.databaseBuilder(context, AppDatabase::class.java, "trail_sense")
                 .addMigrations(*withLogging(
                     MIGRATION_1_2,
@@ -725,7 +736,8 @@ abstract class AppDatabase : RoomDatabase() {
                     MIGRATION_61_62,
                     MIGRATION_62_63,
                     MIGRATION_63_64,
-                    MIGRATION_64_65
+                    MIGRATION_64_65,
+                    MIGRATION_65_66
                 ))
                 .build()
         }

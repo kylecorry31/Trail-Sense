@@ -44,6 +44,7 @@
 - White noise: play several sounds together with a volume for each, and a new volume slider
 - White noise: reduced battery usage
 - White noise: save mixes of sounds, with a few included to start
+- Field guide: the Record Sighting quick action lists the pages with the most recent sightings
 - Field guide: removed the built-in pages (pages with sightings are copied to your own pages)
 - Memory: caches are cleared when Android requests memory to be freed
 - Performance: faster loading of images and photo maps
