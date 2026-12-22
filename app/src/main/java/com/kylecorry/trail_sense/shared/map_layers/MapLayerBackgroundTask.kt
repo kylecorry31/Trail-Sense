@@ -125,17 +125,16 @@ class MapLayerBackgroundTask {
 
     private fun isUpToDate(bounds: CoordinateBounds, zoom: Int, isInvalid: Boolean): Boolean {
         val lastRun = lastRun ?: return false
-        return !isDirty && !isInvalid && zoom == lastRun.zoom && areBoundsEqual(
-            bounds,
-            lastRun.bounds
-        )
+        return !isDirty && !isInvalid && zoom == lastRun.zoom && lastRun.bounds.covers(bounds)
     }
 
-    private fun areBoundsEqual(bounds1: CoordinateBounds, bound2: CoordinateBounds): Boolean {
-        return bounds1.north == bound2.north &&
-                bounds1.south == bound2.south &&
-                bounds1.east == bound2.east &&
-                bounds1.west == bound2.west
+    // WHY: CoordinateBounds.contains rounds the corners to 7 decimal places, so bounds may not contain themselves
+    private fun CoordinateBounds.covers(other: CoordinateBounds): Boolean {
+        return other.north <= north &&
+                other.south >= south &&
+                other.widthDegrees() <= widthDegrees() &&
+                containsLongitude(other.west) &&
+                containsLongitude(other.east)
     }
 
 }

@@ -121,12 +121,14 @@ open class TileMapLayer<T : TileSource>(
         minZoomLevel = level
     }
 
+    private val blendMode = if (shouldMultiply && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        BlendModeCompat.MULTIPLY
+    } else {
+        BlendModeCompat.SRC_OVER
+    }
+
     init {
-        if (shouldMultiply && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            layerPaint.setBlendMode(BlendModeCompat.MULTIPLY)
-        } else {
-            layerPaint.setBlendMode(BlendModeCompat.SRC_OVER)
-        }
+        layerPaint.setBlendMode(blendMode)
     }
 
     fun getCacheKey(): String? {
@@ -155,18 +157,7 @@ open class TileMapLayer<T : TileSource>(
             return
         }
 
-        var shouldSaveLayer = false
-        try {
-            if (shouldMultiply) {
-                drawer.canvas.saveLayer(null, layerPaint)
-                shouldSaveLayer = true
-            }
-            renderTiles(context, drawer.canvas, map)
-        } finally {
-            if (shouldSaveLayer) {
-                drawer.pop()
-            }
-        }
+        renderTiles(context, drawer.canvas, map)
     }
 
     override fun drawOverlay(context: Context, drawer: ICanvasDrawer, map: IMapView) {
@@ -207,12 +198,28 @@ open class TileMapLayer<T : TileSource>(
             settledImages = images?.takeIf { batch -> batch.all { isReadyToRender(it) } }
         }
         if (images != null && settledImages === images) {
-            tileAlpha = layerAlpha
+            // WHY: Settled tiles don't overlap, so they can blend directly without a full screen offscreen buffer
+            tileAlpha = if (shouldMultiply) multiplyAlpha else layerAlpha
             tilePaint.alpha = tileAlpha
+            tilePaint.setBlendMode(blendMode)
             images.forEach { drawImage(it, canvas, projection) }
             return
         }
 
+        tilePaint.setBlendMode(BlendModeCompat.SRC_OVER)
+        if (shouldMultiply) {
+            val checkpoint = canvas.saveLayer(null, layerPaint)
+            try {
+                renderUnsettledTiles(desiredTiles, canvas, projection)
+            } finally {
+                canvas.restoreToCount(checkpoint)
+            }
+        } else {
+            renderUnsettledTiles(desiredTiles, canvas, projection)
+        }
+    }
+
+    private fun renderUnsettledTiles(desiredTiles: List<Tile>, canvas: Canvas, projection: IMapViewProjection) {
         val tilesToRender = getTilesToRender(desiredTiles)
         val groupOpacity = layerAlpha != 255 && hasOverlappingTiles
         tileAlpha = if (groupOpacity) 255 else layerAlpha

@@ -27,9 +27,12 @@ abstract class FeatureRenderer : IGeoJsonFeatureRenderer {
     @Volatile
     private var viewState: MapViewState? = null
 
+    @Volatile
+    private var renderedResolution = 0f
+
     override fun setFeatures(features: List<GeoJsonFeature>) {
         val filtered = filterFeatures(features)
-        if (filtered.isEmpty() && this.features.isEmpty()) {
+        if (filtered == this.features) {
             return
         }
         this.features = filtered
@@ -75,17 +78,20 @@ abstract class FeatureRenderer : IGeoJsonFeatureRenderer {
         if (backgroundAction == null || SafeMode.isEnabled()) {
             return
         }
+        val snapToTiles = state.projection.zoom >= MIN_SNAP_ZOOM
         taskRunner.scheduleUpdate(
             state.context,
             state.viewBounds,
             state.bounds,
             state.projection,
-            isInvalid,
-            snapToTiles = false
+            isInvalid || hasScaleChanged(state.projection, renderedResolution),
+            snapToTiles
         ) { context, viewBounds, bounds, projection ->
             isInvalid = false
+            renderedResolution = projection.resolutionPixels
             try {
-                backgroundAction?.invoke(context, viewBounds, bounds, projection, features)
+                val renderBounds = if (snapToTiles) getPixelBounds(bounds, projection) else viewBounds
+                backgroundAction?.invoke(context, renderBounds, bounds, projection, features)
                 updateListener?.invoke()
             } catch (e: CancellationException) {
                 throw e
@@ -94,6 +100,23 @@ abstract class FeatureRenderer : IGeoJsonFeatureRenderer {
                 isInvalid = true
             }
         }
+    }
+
+    protected fun hasScaleChanged(projection: IMapViewProjection, previousResolution: Float): Boolean {
+        val scaleChange = projection.resolutionPixels / previousResolution
+        return scaleChange !in (1 / MAX_SCALE_CHANGE)..MAX_SCALE_CHANGE
+    }
+
+    private fun getPixelBounds(bounds: CoordinateBounds, projection: IMapViewProjection): Rectangle {
+        val corners = listOf(bounds.northWest, bounds.northEast, bounds.southEast, bounds.southWest)
+            .map { projection.toPixels(it) }
+        // WHY: Canvas bounds are inverted
+        return Rectangle(
+            corners.minOf { it.x },
+            corners.maxOf { it.y },
+            corners.maxOf { it.x },
+            corners.minOf { it.y }
+        )
     }
 
     override fun invalidate() {
@@ -111,5 +134,11 @@ abstract class FeatureRenderer : IGeoJsonFeatureRenderer {
         pixel: PixelCoordinate
     ): Boolean {
         return false
+    }
+
+    companion object {
+        // WHY: Snapped bounds at lower zooms can span more than half the world, which makes the corners wrap around
+        private const val MIN_SNAP_ZOOM = 3f
+        private const val MAX_SCALE_CHANGE = 1.25f
     }
 }

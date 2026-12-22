@@ -181,7 +181,6 @@ class MapView(context: Context, attrs: AttributeSet? = null) : CanvasView(contex
             onScaleChange?.invoke(resolutionPixels)
             invalidate()
         }
-    private var lastScale = 1f
     private var isScaleExplicitlySet = false
     var minScale = 0.0001f
         set(value) {
@@ -349,17 +348,8 @@ class MapView(context: Context, attrs: AttributeSet? = null) : CanvasView(contex
     private fun drawRotatedLayers() {
         push()
         drawer.rotate(-mapAzimuth)
-        drawLayers()
-        pop()
-    }
-
-    private fun drawLayers() {
-        if (scale != lastScale) {
-            lastScale = scale
-            layerManager.invalidate()
-        }
-
         layerManager.draw(context, this, this)
+        pop()
     }
 
     private fun getScale(resolutionPixels: Float): Float {

@@ -67,7 +67,12 @@ open class GeoJsonLayer<T : GeoJsonSource>(
     protected fun refresh() {
         _renderTime = _timeOverride ?: Instant.now()
         isLoaded = false
-        invalidate()
+        reload()
+    }
+
+    private fun reload() {
+        isInvalid = true
+        viewState?.let { requestUpdate(it) }
     }
 
     override fun setFeatureFilter(id: String?) {
@@ -186,9 +191,8 @@ open class GeoJsonLayer<T : GeoJsonSource>(
     }
 
     override fun invalidate() {
-        isInvalid = true
         renderer.invalidate()
-        viewState?.let { requestUpdate(it) }
+        reload()
     }
 
     override fun onClick(
