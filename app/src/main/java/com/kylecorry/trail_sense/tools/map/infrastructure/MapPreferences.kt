@@ -30,4 +30,10 @@ class MapPreferences(context: Context) : PreferenceRepo(context) {
         context.getString(R.string.pref_show_zoom_buttons),
         true
     )
+
+    var snapPathsToTrailMaps by BooleanPreference(
+        cache,
+        context.getString(R.string.pref_map_snap_to_trail_map),
+        false
+    )
 }

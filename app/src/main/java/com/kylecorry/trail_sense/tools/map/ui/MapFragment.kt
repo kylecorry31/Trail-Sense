@@ -10,6 +10,7 @@ import androidx.constraintlayout.widget.Guideline
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.kylecorry.andromeda.alerts.Alerts
 import com.kylecorry.andromeda.core.coroutines.BackgroundMinimumState
@@ -55,12 +56,17 @@ import com.kylecorry.trail_sense.shared.views.DateTimeSliderSheet
 import com.kylecorry.trail_sense.shared.views.SensorStatusBadgeView
 import com.kylecorry.trail_sense.tools.beacons.domain.BeaconOwner
 import com.kylecorry.trail_sense.tools.map.MapToolRegistration
+import com.kylecorry.trail_sense.tools.map.infrastructure.MapPreferences
 import com.kylecorry.trail_sense.tools.navigation.infrastructure.NavigationScreenLock
 import com.kylecorry.trail_sense.tools.navigation.infrastructure.Navigator
 import com.kylecorry.trail_sense.tools.navigation.ui.NavigationSheetView
+import com.kylecorry.trail_sense.tools.offline_maps.infrastructure.trail_maps.mapsforge.TrailMapPathSnapper
+import com.kylecorry.trail_sense.tools.offline_maps.map_layers.TrailMapsTileSource
 import com.kylecorry.trail_sense.tools.offline_maps.ui.photo_maps.MapDistanceSheet
 import com.kylecorry.trail_sense.tools.paths.infrastructure.commands.CreatePathCommand
 import com.kylecorry.trail_sense.tools.paths.infrastructure.persistence.PathService
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import java.time.Instant
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -215,6 +221,7 @@ class MapFragment : TrailSenseReactiveFragment(R.layout.fragment_tool_map) {
                     location
                 )
                 manager.startDistanceMeasurement(initialPoints)
+                setupSnapToTrailMap(mapDistanceSheetView, manager, mapView, prefs.map)
                 mapDistanceSheetView.show()
                 mapDistanceSheetView.cancelListener = {
                     if (createPath && manager.getDistanceEditState().canUndo) {
@@ -473,6 +480,33 @@ class MapFragment : TrailSenseReactiveFragment(R.layout.fragment_tool_map) {
                 ImproveAccuracyAlerter(context).alert(sensorStatusBadges.getSensors())
             }
         }
+    }
+
+    private fun setupSnapToTrailMap(
+        sheet: MapDistanceSheet,
+        manager: MapToolLayerManager,
+        map: MapView,
+        prefs: MapPreferences
+    ) {
+        val hasTrailMaps = map.layerManager.getLayers().any {
+            it.layerId == TrailMapsTileSource.SOURCE_ID && it.opacity > 0
+        }
+        val snapper = TrailMapPathSnapper()
+        var job: Job? = null
+        val addRoute = { start: Coordinate?, destination: Coordinate ->
+            if (job?.isActive != true) {
+                val tolerance = (map.resolution * 16.0).coerceIn(5.0, 40.0)
+                job = viewLifecycleOwner.lifecycleScope.launch {
+                    manager.addRoute(start, snapper.snap(start, destination, tolerance))
+                }
+            }
+        }
+        sheet.snapToTrailMapListener = { isEnabled ->
+            prefs.snapPathsToTrailMaps = isEnabled
+            manager.setOnRouteRequested(addRoute.takeIf { isEnabled })
+        }
+        sheet.setSnapToTrailMap(hasTrailMaps, prefs.snapPathsToTrailMaps)
+        manager.setOnRouteRequested(addRoute.takeIf { hasTrailMaps && prefs.snapPathsToTrailMaps })
     }
 
     private fun switchMapLockMode(

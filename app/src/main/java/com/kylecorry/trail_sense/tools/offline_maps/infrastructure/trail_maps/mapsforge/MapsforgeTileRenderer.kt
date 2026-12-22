@@ -20,7 +20,6 @@ import org.mapsforge.map.datastore.MapDataStore
 import org.mapsforge.map.layer.renderer.DatabaseRenderer
 import org.mapsforge.map.layer.renderer.RendererJob
 import org.mapsforge.map.model.DisplayModel
-import org.mapsforge.map.reader.MapFile
 import org.mapsforge.map.rendertheme.StreamRenderTheme
 import org.mapsforge.map.rendertheme.XmlRenderTheme
 import org.mapsforge.map.rendertheme.rule.RenderThemeFuture
@@ -96,11 +95,11 @@ class MapsforgeTileRenderer(
 
         // WHY: Skia only has fast paths for drawing solid colors onto 32-bit bitmaps
         Parameters.ANDROID_32BIT_COLOR = true
-        MapFile.wayNodeTolerance = WAY_NODE_TOLERANCE_PIXELS
         AndroidGraphicFactory.createInstance(context.applicationContext as Application)
         scaleRenderThemeToTileSize(highDetailMode)
         val newMapDataStore = SmoothedMapDataStore()
         mapFiles.forEachIndexed { index, mapFile ->
+            mapFile.wayNodeTolerance = WAY_NODE_TOLERANCE_PIXELS
             newMapDataStore.addMapDataStore(mapFile, index == 0, index == 0)
         }
         val newRenderThemeFuture = RenderThemeFuture(

@@ -24,6 +24,7 @@ Preconditions:
 - **Open.** Tap the Map tab. Run `$T ui tap desc=Map`. The first open shows a `Map` disclaimer dialog (`text=/^OK$/`). Map controls: `menu_btn`, `time_btn`, `zoom_in_btn`, `zoom_out_btn`, `lock_btn`.
 - **Create beacon.** Long-press the map and create a beacon per the guide. Run `$T ui hold 360 600` (800 ms). A sheet shows the pressed point's coordinates and elevation (`42.359669°,  -71.058899°` on 2026-11-21) with the Beacon / Navigate / Distance actions; tap `text=/^Beacon$/` for the form with that location.
 - **Measure.** Measure a distance per the guide. Tap `id=menu_btn`: the popup lists `Measure`, `Create path`, `Layers` and `Trace`. Tap `text=/^Measure$/`, then tap two map points for the distance sheet.
+- **Snap to trail map.** Needs a visible trail map (see offline_maps.md). After `Measure` or `Create path`, tap `id=snap_to_trail_map`, then tap two points on trails. The line follows the trails and `id=undo_btn` removes the whole leg.
 - **Proof.** Snap each state; for created beacons, `$T db query "select name, latitude, longitude from beacons"`.
 
 ## Gotchas

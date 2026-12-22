@@ -1716,6 +1716,7 @@
     <string name="distance_to_path_end">%s to end</string>
     <string name="path_length_description">%s long</string>
     <string name="nothing_nearby">Nothing nearby</string>
+    <string name="map_snap_to_trail_map">Snap to trail map</string>
     <string name="retrace_your_steps">Retrace your steps</string>
     <string name="follow_backtrack_path">Follow Backtrack path</string>
     <string name="recorded_time_ago">Recorded %s ago</string>
@@ -1898,6 +1899,7 @@
     <string name="pref_high_detail_mode_summary">Loads more tiles for higher quality. Uses more memory.</string>
     <string name="pref_map_keep_unlocked" translatable="false">pref_map_keep_unlocked</string>
     <string name="pref_map_high_detail_mode" translatable="false">pref_map_high_detail_mode</string>
+    <string name="pref_map_snap_to_trail_map" translatable="false">pref_map_snap_to_trail_map</string>
     <string name="pref_show_zoom_buttons" translatable="false">pref_show_zoom_buttons</string>
     <string name="pref_show_zoom_buttons_title">Show zoom buttons</string>
     <string name="pref_navigation_high_detail_mode" translatable="false">pref_navigation_high_detail_mode</string>

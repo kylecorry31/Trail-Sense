@@ -126,7 +126,16 @@ class MapToolLayerManager : IMapLayerManager {
         onDistanceChangedCallback = callback
     }
 
+    fun setOnRouteRequested(listener: ((start: Coordinate?, destination: Coordinate) -> Unit)?) {
+        distanceLayer.onRouteRequested = listener
+    }
+
+    fun addRoute(start: Coordinate?, route: List<Coordinate>) {
+        distanceLayer.addRoute(start, route)
+    }
+
     fun stopDistanceMeasurement() {
+        distanceLayer.onRouteRequested = null
         distanceLayer.isEnabled = false
         distanceLayer.clear()
     }

@@ -3,6 +3,7 @@ package com.kylecorry.trail_sense.tools.offline_maps.ui.photo_maps
 import android.content.Context
 import android.util.AttributeSet
 import android.widget.Button
+import android.widget.CompoundButton
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.view.isVisible
@@ -22,7 +23,9 @@ class MapDistanceSheet(context: Context, attrs: AttributeSet?) : FrameLayout(con
     var undoListener: (() -> Unit)? = null
     var redoListener: (() -> Unit)? = null
     var createPathListener: (() -> Unit)? = null
+    var snapToTrailMapListener: ((Boolean) -> Unit)? = null
 
+    private val snap: CompoundButton
     private val toolbar: Toolbar
     private val undoButton: Button
     private val redoButton: Button
@@ -47,6 +50,9 @@ class MapDistanceSheet(context: Context, attrs: AttributeSet?) : FrameLayout(con
 
         hint = findViewById(R.id.map_distance_hint)
 
+        snap = findViewById(R.id.snap_to_trail_map)
+        snap.setOnCheckedChangeListener { _, isChecked -> snapToTrailMapListener?.invoke(isChecked) }
+
         findViewById<Button>(R.id.create_path_btn).setOnClickListener {
             createPathListener?.invoke()
         }
@@ -58,6 +64,11 @@ class MapDistanceSheet(context: Context, attrs: AttributeSet?) : FrameLayout(con
         undoButton.isEnabled = state.canUndo
         redoButton.isEnabled = state.canRedo
         hint.setText(if (state.hasSelection) R.string.path_edit_hint_selected else R.string.path_edit_hint)
+    }
+
+    fun setSnapToTrailMap(isAvailable: Boolean, isEnabled: Boolean) {
+        snap.isVisible = isAvailable
+        snap.isChecked = isEnabled
     }
 
     fun setDistance(distance: Distance) {

@@ -28,24 +28,20 @@ class PathEditor {
         )
 
     fun add(location: Coordinate) {
-        val selected = selectedIndex
-        val index = when {
-            _points.size < 2 || selected == null || selected == _points.lastIndex -> _points.size
-            selected == 0 -> 0
-            else -> selected + 1
-        }
+        addRoute(listOf(location))
+    }
 
-        if (location == _points.getOrNull(index - 1) || location == _points.getOrNull(index)) {
+    fun addRoute(route: List<Coordinate>) {
+        val isPrepending = _points.size > 1 && selectedIndex == 0
+        val index = if (isPrepending) 0 else (selectedIndex ?: _points.lastIndex) + 1
+        val neighbors = listOfNotNull(_points.getOrNull(index - 1), _points.getOrNull(index))
+        if (route.isEmpty() || route.singleOrNull() in neighbors) {
             return
         }
 
-        insert(index, location)
-    }
-
-    private fun insert(index: Int, location: Coordinate) {
         recordUndo()
-        _points.add(index, location)
-        selectedIndex = index
+        _points.addAll(index, if (isPrepending) route.asReversed() else route)
+        selectedIndex = if (isPrepending) 0 else index + route.lastIndex
     }
 
     fun startMove() {

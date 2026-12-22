@@ -116,6 +116,60 @@ internal class PathEditorTest {
     }
 
     @Test
+    fun insertingRouteIsOneUndoableEdit() {
+        val editor = editorWith(listOf(a, b, c))
+        editor.select(1)
+        val bend = Coordinate(3.0, 4.0)
+
+        editor.addRoute(listOf(bend, d))
+
+        assertEquals(listOf(a, b, bend, d, c), editor.points)
+        assertEquals(3, editor.selectedIndex)
+
+        editor.undo()
+
+        assertEquals(listOf(a, b, c), editor.points)
+        assertEquals(1, editor.selectedIndex)
+
+        editor.redo()
+
+        assertEquals(listOf(a, b, bend, d, c), editor.points)
+        assertEquals(3, editor.selectedIndex)
+    }
+
+    @Test
+    fun prependsRouteInReverseOrderWhenFirstPointIsSelected() {
+        val editor = editorWith(listOf(a, b))
+        editor.select(0)
+
+        editor.addRoute(listOf(c, d))
+
+        assertEquals(listOf(d, c, a, b), editor.points)
+        assertEquals(0, editor.selectedIndex)
+    }
+
+    @Test
+    fun ignoresARouteThatOnlyRepeatsTheSelectedPoint() {
+        val editor = editorWith(listOf(a, b))
+
+        editor.addRoute(listOf(b))
+
+        assertEquals(listOf(a, b), editor.points)
+    }
+
+    @Test
+    fun emptyRoutePreservesRedo() {
+        val editor = editorWith(listOf(a, b))
+        editor.undo()
+
+        editor.addRoute(emptyList())
+
+        assertEquals(listOf(a), editor.points)
+        assertEquals(0, editor.selectedIndex)
+        assertTrue(editor.state.canRedo)
+    }
+
+    @Test
     fun moveReplacesAndSelectsThePoint() {
         val editor = editorWith(listOf(a, b, c))
 

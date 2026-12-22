@@ -28,6 +28,8 @@ class MapDistanceLayer : IAsyncLayer, IDraggableLayer {
 
     var onEditStateChanged: (state: PathEditState) -> Unit = {}
 
+    var onRouteRequested: ((start: Coordinate?, destination: Coordinate) -> Unit)? = null
+
     private val editor = PathEditor()
     private var updateListener: (() -> Unit)? = null
     private var drag: Drag? = null
@@ -48,6 +50,18 @@ class MapDistanceLayer : IAsyncLayer, IDraggableLayer {
     fun add(location: Coordinate) {
         editor.add(location)
         commit()
+    }
+
+    fun addRoute(start: Coordinate?, route: List<Coordinate>) {
+        val isOutdated = onRouteRequested == null || drag != null || start != getRouteStart()
+        if (!isOutdated) {
+            editor.addRoute(route)
+            commit()
+        }
+    }
+
+    private fun getRouteStart(): Coordinate? {
+        return editor.points.getOrNull(editor.selectedIndex ?: editor.points.lastIndex)
     }
 
     fun undo() {
@@ -174,12 +188,13 @@ class MapDistanceLayer : IAsyncLayer, IDraggableLayer {
         val pixels = editor.points.map { map.toPixel(it) }
 
         val point = findPoint(drawer, pixels, pixel)
-        if (point != null) {
-            add(editor.points[point])
-            return true
+        val location = point?.let { editor.points[it] } ?: map.toCoordinate(pixel)
+        val requestRoute = onRouteRequested
+        if (requestRoute == null) {
+            add(location)
+        } else {
+            requestRoute(getRouteStart(), location)
         }
-
-        add(map.toCoordinate(pixel))
         return true
     }
 

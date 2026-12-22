@@ -2,12 +2,10 @@ package com.kylecorry.trail_sense.tools.navigation.domain.paths
 
 import com.kylecorry.sol.math.Vector2
 import com.kylecorry.sol.math.interpolation.Interpolation
-import com.kylecorry.sol.math.trigonometry.Trigonometry
-import com.kylecorry.sol.science.geology.Geology
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.shared.andromeda_temp.BinarySearch
+import com.kylecorry.trail_sense.shared.andromeda_temp.LocalPlane
 import com.kylecorry.trail_sense.tools.paths.domain.hiking.HikingService
-import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.min
 
@@ -138,22 +136,7 @@ internal class RouteGeometry(private val routePoints: List<Coordinate>) {
         return Coordinate(latitude, longitudes[segment] + fraction * longitudeChange)
     }
 
-    // WHY: A flat approximation is accurate over route segment distances and much cheaper than geodesic math
-    private class LocalPlane(origin: Coordinate) {
-        private val originLatitude = origin.latitude
-        private val originLongitude = origin.longitude
-        private val metersPerDegreeLongitude = METERS_PER_DEGREE * Trigonometry.cosDegrees(originLatitude)
-
-        fun toMeters(latitude: Double, longitude: Double): Vector2 {
-            return Vector2(
-                (Coordinate.toLongitude(longitude - originLongitude) * metersPerDegreeLongitude).toFloat(),
-                ((latitude - originLatitude) * METERS_PER_DEGREE).toFloat()
-            )
-        }
-    }
-
     private companion object {
-        const val METERS_PER_DEGREE: Double = Geology.EARTH_AVERAGE_RADIUS * PI / 180.0
         const val ESTIMATE_DISTANCE_WEIGHT = 0.01f
         const val MAX_ESTIMATE_DISTANCE_PENALTY_METERS = 5f
     }

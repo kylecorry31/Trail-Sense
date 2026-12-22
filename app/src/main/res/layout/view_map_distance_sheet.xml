@@ -14,6 +14,15 @@
         app:rightButtonIcon="@drawable/ic_cancel"
         app:title="@string/distance" />
 
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/snap_to_trail_map"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:text="@string/map_snap_to_trail_map"
+        android:visibility="gone"
+        app:switchPadding="12dp" />
+
     <TextView
         android:id="@+id/map_distance_hint"
         android:layout_width="match_parent"
