@@ -1733,4 +1733,23 @@
     <string name="sleep_mix_thunderstorm">Orage</string>
     <string name="sleep_mix_campsite">Camping</string>
     <string name="sleep_mix_summer_night">Nuit d\'été</string>
+    <string name="pref_backtrack_keep_automated_title">Conserver les chemins d\'accès automatiques</string>
+    <string name="pref_backtrack_keep_automated_summary">Sinon, les chemins lancés automatiquement sont supprimés une fois l\'historique Backtrack effacé</string>
+    <string name="navigation_options">Options de navigation</string>
+    <string name="navigation_options_backtrack_description">Enregistrez automatiquement votre itinéraire pendant que vous naviguez</string>
+    <string name="background_navigation">Navigation en arrière-plan</string>
+    <string name="background_navigation_description">Affichez l\'itinéraire dans une notification pendant que vous naviguez. Cela consomme davantage de batterie.</string>
+    <string name="background_navigation_no_permission">La navigation en arrière-plan nécessite l\'autorisation d\'accès à la localisation pour fonctionner</string>
+    <string name="pref_background_navigation_interval_title">Intervalle de mise à jour</string>
+    <string name="pref_low_power_mode_background_navigation_title">Mise en veille en mode économie d\'énergie</string>
+    <string name="waiting_for_location">En attente de la localisation</string>
+    <string name="manual_location">Localisation manuelle</string>
+    <string name="updated_time_format">Mise à jour à %s</string>
+    <string name="astronomy_rise_set_direction">Direction du lever / du coucher du soleil</string>
+    <string name="map_snap_to_trail_map">Afficher la carte des sentiers</string>
+    <string name="retrace_your_steps">Revenez sur vos pas</string>
+    <string name="follow_backtrack_path">Suivre le chemin de retour</string>
+    <string name="recorded_time_ago">Enregistré il y a %s</string>
+    <string name="recent_sightings">Observations récentes</string>
+    <string name="categories">Catégories</string>
 </resources>
