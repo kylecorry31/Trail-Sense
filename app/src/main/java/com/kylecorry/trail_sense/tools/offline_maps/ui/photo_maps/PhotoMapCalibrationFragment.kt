@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
+import androidx.core.os.bundleOf
 import androidx.core.text.buildSpannedString
 import androidx.core.text.color
 import androidx.core.view.isVisible
@@ -42,6 +43,7 @@ import com.kylecorry.trail_sense.tools.offline_maps.domain.photo_maps.calibratio
 import com.kylecorry.trail_sense.tools.offline_maps.domain.photo_maps.calibration.MapCalibrationValidationResult
 import com.kylecorry.trail_sense.tools.offline_maps.domain.photo_maps.calibration.MapCalibrationValidator
 import com.kylecorry.trail_sense.tools.offline_maps.infrastructure.photo_maps.calibration.MapRotationCalculator
+import com.kylecorry.trail_sense.tools.offline_maps.map_layers.PhotoMapTileSource
 import com.kylecorry.trail_sense.tools.paths.map_layers.PathGeoJsonSource
 
 class PhotoMapCalibrationFragment : BoundFragment<FragmentPhotoMapCalibrationBinding>() {
@@ -152,6 +154,11 @@ class PhotoMapCalibrationFragment : BoundFragment<FragmentPhotoMapCalibrationBin
         }
 
 
+        binding.mapCalibrationCoordinate.mapLayerArguments = mapOf(
+            PhotoMapTileSource.SOURCE_ID to bundleOf(
+                PhotoMapTileSource.ARGUMENT_HIDDEN_MAP_ID to mapId
+            )
+        )
         binding.mapCalibrationCoordinate.setOnCoordinateChangeListener {
             manager.calibrate(calibrationIndex, it)
         }

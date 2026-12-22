@@ -97,7 +97,8 @@ suspend fun IMapView.setLayersWithPreferences(
     mapId: String,
     layerIds: List<String>,
     additionalLayers: List<ILayer> = emptyList(),
-    forceReplaceLayers: Boolean = false
+    forceReplaceLayers: Boolean = false,
+    layerArguments: Map<String, Bundle> = emptyMap()
 ) {
     val loader = DependencyRegistry.get<MapLayerLoader>()
     val repo = DependencyRegistry.get<MapLayerPreferenceRepo>()
@@ -119,6 +120,7 @@ suspend fun IMapView.setLayersWithPreferences(
                 bundle.putDefault(preference.id, preference.defaultValue)
             }
         }
+        layerArguments[layerId]?.let { bundle.putBundle(MapLayerParams.PARAM_ARGUMENTS, it) }
     }
 
     val layersToPreference = layers.map { layer ->

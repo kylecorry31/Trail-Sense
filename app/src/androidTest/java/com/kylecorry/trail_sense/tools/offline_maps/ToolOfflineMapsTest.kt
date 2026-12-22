@@ -1,10 +1,14 @@
 package com.kylecorry.trail_sense.tools.offline_maps
 
+import android.os.Bundle
+import androidx.core.os.bundleOf
 import com.kylecorry.sol.science.geology.CoordinateBounds
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.io.FileSubsystem
+import com.kylecorry.trail_sense.shared.map_layers.tiles.TileMath
+import com.kylecorry.trail_sense.shared.map_layers.ui.layers.MapLayerParams
 import com.kylecorry.trail_sense.shared.views.Toolbar
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.EXTERNAL_SCREEN_WAIT_FOR_TIMEOUT
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.backUntil
@@ -40,6 +44,7 @@ import com.kylecorry.trail_sense.tools.offline_maps.domain.OfflineMapFile
 import com.kylecorry.trail_sense.tools.offline_maps.domain.photo_maps.projections.MapProjectionType
 import com.kylecorry.trail_sense.tools.offline_maps.domain.trail_maps.TrailMap
 import com.kylecorry.trail_sense.tools.offline_maps.infrastructure.persistence.MapRepo
+import com.kylecorry.trail_sense.tools.offline_maps.map_layers.PhotoMapTileSource
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import java.time.Instant
 import kotlin.math.atan2
@@ -502,6 +507,34 @@ class ToolOfflineMapsTest : ToolTestBase(Tools.OFFLINE_MAPS, location) {
         hasText(string(R.string.no_maps))
     }
 
+    @Test
+    fun photoMapTilesCanHideAMap() {
+        val hiddenId = openWith {
+            val id = TestData.addPhotoMap("Hidden Map", location)
+            TestData.addPhotoMap("Other Map", otherLocation)
+            id
+        }
+
+        assertTrue(hasPhotoMapTile(location))
+        assertFalse(hasPhotoMapTile(location, hiddenId))
+        assertTrue(hasPhotoMapTile(otherLocation, hiddenId))
+    }
+
+    private fun hasPhotoMapTile(location: Coordinate, hiddenMapId: Long? = null): Boolean {
+        val tile = TileMath.getTiles(CoordinateBounds.from(listOf(location)), 14).first()
+        val arguments = Bundle().apply {
+            hiddenMapId?.let { putLong(PhotoMapTileSource.ARGUMENT_HIDDEN_MAP_ID, it) }
+        }
+        val preferences = bundleOf(MapLayerParams.PARAM_ARGUMENTS to arguments)
+        val params = bundleOf(MapLayerParams.PARAM_PREFERENCES to preferences)
+        return runBlocking {
+            val source = PhotoMapTileSource()
+            val bitmap = source.loadTile(TestUtils.context, tile, params)
+            source.cleanup()
+            bitmap != null
+        }
+    }
+
     private fun <T> openWith(seed: () -> T): T {
         assumeFalse(isStagingBuild)
         var seeded: T? = null
@@ -626,5 +659,6 @@ class ToolOfflineMapsTest : ToolTestBase(Tools.OFFLINE_MAPS, location) {
 
     companion object {
         private val location = Coordinate(42.03, -71.97)
+        private val otherLocation = Coordinate(43.03, -71.97)
     }
 }

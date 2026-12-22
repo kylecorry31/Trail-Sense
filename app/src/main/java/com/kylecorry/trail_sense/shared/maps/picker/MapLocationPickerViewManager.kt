@@ -1,6 +1,7 @@
 package com.kylecorry.trail_sense.shared.maps.picker
 
 import android.graphics.Color
+import android.os.Bundle
 import android.view.View
 import androidx.lifecycle.LifecycleOwner
 import com.kylecorry.andromeda.core.cache.DependencyRegistry
@@ -17,7 +18,9 @@ import com.kylecorry.trail_sense.shared.map_layers.ui.layers.start
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.stop
 import com.kylecorry.trail_sense.tools.map.MapToolRegistration
 
-class MapLocationPickerViewManager {
+class MapLocationPickerViewManager(
+    private val layerArguments: Map<String, Bundle> = emptyMap()
+) {
     private val repo = DependencyRegistry.get<MapLayerPreferenceRepo>()
     private val selectedPointLayer = ConfigurableGeoJsonLayer()
     private var isRunning = false
@@ -31,7 +34,8 @@ class MapLocationPickerViewManager {
             view.setLayersWithPreferences(
                 MapToolRegistration.MAP_ID,
                 repo.getActiveLayerIds(MapToolRegistration.MAP_ID),
-                listOf(selectedPointLayer)
+                listOf(selectedPointLayer),
+                layerArguments = layerArguments
             )
 
             synchronized(runningLock) {

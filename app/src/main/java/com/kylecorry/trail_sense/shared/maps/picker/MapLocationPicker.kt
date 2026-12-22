@@ -2,6 +2,7 @@ package com.kylecorry.trail_sense.shared.maps.picker
 
 import android.content.Context
 import android.graphics.Color
+import android.os.Bundle
 import android.view.View
 import android.widget.TextView
 import androidx.lifecycle.Lifecycle
@@ -24,6 +25,7 @@ class MapLocationPicker {
         owner: LifecycleOwner,
         defaultLocation: Coordinate,
         userLocation: Coordinate? = null,
+        layerArguments: Map<String, Bundle> = emptyMap(),
         onLocationPicked: (Coordinate?) -> Unit
     ) {
         val view = View.inflate(context, R.layout.view_map_location_picker_prompt, null)
@@ -35,7 +37,7 @@ class MapLocationPicker {
         zoomInButton.setOnClickListener { mapView.zoom(2f) }
         zoomOutButton.setOnClickListener { mapView.zoom(0.5f) }
 
-        val manager = MapLocationPickerViewManager()
+        val manager = MapLocationPickerViewManager(layerArguments)
         var selectedLocation = defaultLocation
         manager.setSelectedLocation(defaultLocation)
         locationView.text = formatter.formatLocation(defaultLocation)

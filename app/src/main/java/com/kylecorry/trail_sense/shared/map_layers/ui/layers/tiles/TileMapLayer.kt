@@ -35,6 +35,7 @@ import com.kylecorry.trail_sense.shared.map_layers.tiles.TileState
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.IAsyncLayer
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.IMapView
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.IMapViewProjection
+import com.kylecorry.trail_sense.shared.map_layers.ui.layers.MapLayerParams
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -132,7 +133,7 @@ open class TileMapLayer<T : TileSource>(
     }
 
     fun getCacheKey(): String? {
-        if (cacheKeys == null) {
+        if (cacheKeys == null || layerPreferences.containsKey(MapLayerParams.PARAM_ARGUMENTS)) {
             return null
         }
 

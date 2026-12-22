@@ -1,6 +1,7 @@
 package com.kylecorry.trail_sense.shared.views
 
 import android.content.Context
+import android.os.Bundle
 import android.util.AttributeSet
 import android.view.View
 import android.widget.EditText
@@ -72,6 +73,8 @@ class CoordinateInputView(context: Context?, attrs: AttributeSet? = null) :
                 locationEditHolder.hint = context.getString(R.string.location)
             }
         }
+
+    var mapLayerArguments: Map<String, Bundle> = emptyMap()
 
     private var changeListener: ((coordinate: Coordinate?) -> Unit)? = null
     private var beaconListener: ((beacon: Beacon) -> Unit)? = null
@@ -153,6 +156,7 @@ class CoordinateInputView(context: Context?, attrs: AttributeSet? = null) :
                                 owner,
                                 coordinate ?: lastKnownLocation,
                                 userLocation = lastKnownLocation,
+                                layerArguments = mapLayerArguments,
                                 onLocationPicked = { newLocation ->
                                     if (newLocation != null) {
                                         coordinate = newLocation

@@ -36,6 +36,7 @@
 - Offline maps: fixed a crash when adding a map and leaving the screen before it finished
 - Offline maps: redesigned the trail map style with smoother trails, clearer trail and river names, clearer protected area borders, and new markers for cliffs, bridges, fords, intermittent streams, and fixed ropes
 - Offline maps: faster trail map drawing and tile loading
+- Offline maps: the photo map you are calibrating is hidden when picking a location from the map
 - Offline maps: removed creating blank maps
 - Packing lists: clear packed amounts from a list's menu on the Packing Lists screen (thanks to @Aerososec for the contribution)
 - Quick actions: reorder your selected quick actions in Settings > Tools > Quick actions (thanks to @Aerososec for the contribution)

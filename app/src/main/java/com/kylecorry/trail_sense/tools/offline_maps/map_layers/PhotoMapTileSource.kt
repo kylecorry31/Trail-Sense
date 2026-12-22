@@ -9,6 +9,7 @@ import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.cache.InvalidatableCachedValue
 import com.kylecorry.trail_sense.shared.map_layers.tiles.Tile
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.MapLayerParams
+import com.kylecorry.trail_sense.shared.map_layers.ui.layers.getLayerArguments
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.getPreferences
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.tiles.TileSource
 import com.kylecorry.trail_sense.tools.offline_maps.domain.OfflineMapService
@@ -42,9 +43,14 @@ class PhotoMapTileSource : TileSource {
             DEFAULT_LOAD_PDFS
         )
         val featureId = params.getString(MapLayerParams.PARAM_FEATURE_ID)?.toLongOrNull()
+        val hiddenMapId = params.getLayerArguments()
+            .takeIf { it.containsKey(ARGUMENT_HIDDEN_MAP_ID) }
+            ?.getLong(ARGUMENT_HIDDEN_MAP_ID)
+        val key = SelectorKey(featureId, hiddenMapId, loadPdfs, backgroundColor)
 
-        val selector = selectorCache.getOrLoad(SelectorKey(featureId, loadPdfs, backgroundColor)) {
+        val selector = selectorCache.getOrLoad(key) {
             val maps = service.getRenderablePhotoMaps(featureId)
+                .filter { it.id != hiddenMapId }
             PhotoMapTileSourceSelector(
                 DependencyRegistry.get(),
                 maps,
@@ -57,11 +63,17 @@ class PhotoMapTileSource : TileSource {
         return selector.loadTile(context, tile, params)
     }
 
-    private data class SelectorKey(val featureId: Long?, val loadPdfs: Boolean, val backgroundColor: Int)
+    private data class SelectorKey(
+        val featureId: Long?,
+        val hiddenMapId: Long?,
+        val loadPdfs: Boolean,
+        val backgroundColor: Int
+    )
 
     companion object {
         const val SOURCE_ID = "map"
         const val LOAD_PDFS = "load_pdfs"
         const val DEFAULT_LOAD_PDFS = false
+        const val ARGUMENT_HIDDEN_MAP_ID = "hidden_map_id"
     }
 }
