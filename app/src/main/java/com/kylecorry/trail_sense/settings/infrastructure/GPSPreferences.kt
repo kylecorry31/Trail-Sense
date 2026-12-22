@@ -2,6 +2,7 @@ package com.kylecorry.trail_sense.settings.infrastructure
 
 import android.content.Context
 import com.kylecorry.andromeda.preferences.StringEnumPreference
+import com.kylecorry.andromeda.sense.location.GPSPowerUsage
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.sensors.gps.GPSAccuracyFilter
@@ -61,6 +62,9 @@ class GPSPreferences(context: Context) : PreferenceRepo(context), IGPSPreference
         GPSPowerMode.entries.associateBy { it.id.toString() },
         GPSPowerMode.High
     )
+
+    val powerUsage: GPSPowerUsage
+        get() = powerMode.powerUsage ?: GPSPowerUsage.High
 
     override var locationOverride: Coordinate
         get() {

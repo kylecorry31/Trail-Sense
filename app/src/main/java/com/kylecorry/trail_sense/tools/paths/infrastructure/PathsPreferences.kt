@@ -37,12 +37,6 @@ class PathsPreferences(private val context: Context) : IPathPreferences {
         false
     )
 
-    var showBacktrackAutomationPrompt by BooleanPreference(
-        cache,
-        context.getString(R.string.pref_show_backtrack_automation_prompt),
-        true
-    )
-
     var stopOnlyAutomaticBacktrack by BooleanPreference(
         cache,
         context.getString(R.string.pref_backtrack_stop_automatic_only),
@@ -81,7 +75,7 @@ class PathsPreferences(private val context: Context) : IPathPreferences {
     )
 
     val backtrackGPSPowerUsage: GPSPowerUsage
-        get() = backtrackGPSPowerMode.powerUsage ?: gps.powerMode.powerUsage ?: GPSPowerUsage.High
+        get() = backtrackGPSPowerMode.powerUsage ?: gps.powerUsage
 
     var backtrackRecordFrequency: Duration
         get() = cache.getDuration(context.getString(R.string.pref_backtrack_frequency))

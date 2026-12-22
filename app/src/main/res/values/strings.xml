@@ -542,9 +542,6 @@
     <string name="pref_backtrack_keep_automated" translatable="false">pref_backtrack_keep_automated</string>
     <string name="pref_backtrack_keep_automated_title">Keep automatic paths</string>
     <string name="pref_backtrack_keep_automated_summary">Otherwise, paths started automatically are deleted after the Backtrack history</string>
-    <string name="pref_show_backtrack_automation_prompt" translatable="false">pref_show_backtrack_automation_prompt</string>
-    <string name="backtrack_automation_prompt_message">Automatically record your route with Backtrack while navigating?</string>
-    <string name="no_thanks">No thanks</string>
     <string name="pref_backtrack_enabled_summary">Record location history</string>
     <string name="pref_backtrack_frequency" translatable="false">pref_backtrack_frequency_seconds</string>
     <string name="pref_backtrack_frequency_title">Backtrack interval</string>
@@ -792,6 +789,22 @@
     <string name="moved_to">Moved to %s</string>
     <string name="preview">Preview</string>
     <string name="map_perspective_instructions">Outline the map</string>
+    <string name="pref_show_navigation_options" translatable="false">pref_show_navigation_options</string>
+    <string name="navigation_options">Navigation options</string>
+    <string name="navigation_options_backtrack_description">Record your route automatically while you navigate</string>
+    <string name="background_navigation">Background navigation</string>
+    <string name="background_navigation_description">Show directions in a notification while you navigate. Uses more battery.</string>
+    <string name="background_navigation_no_permission">Background navigation requires location permission to run</string>
+    <string name="pref_background_navigation_enabled" translatable="false">pref_background_navigation_enabled</string>
+    <string name="pref_background_navigation_interval" translatable="false">pref_background_navigation_interval</string>
+    <string name="pref_background_navigation_interval_holder" translatable="false">pref_background_navigation_interval_holder</string>
+    <string name="pref_background_navigation_interval_title">Update interval</string>
+    <string name="pref_low_power_mode_background_navigation" translatable="false">pref_low_power_mode_background_navigation</string>
+    <string name="pref_low_power_mode_background_navigation_title">Pause in power saving mode</string>
+    <string name="waiting_for_location">Waiting for location</string>
+    <string name="manual_location">Manual location</string>
+    <!-- %s is the time of the last GPS fix (ex. 5:00 PM) -->
+    <string name="updated_time_format">Updated %s</string>
     <string name="pref_navigation_lock_screen_mode" translatable="false">pref_navigation_lock_screen_mode</string>
     <string name="pref_navigation_lock_screen_title">Show on lock screen</string>
     <string name="pref_navigation_lock_screen_while_navigating">While navigating</string>

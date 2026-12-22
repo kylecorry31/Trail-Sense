@@ -3,6 +3,7 @@ package com.kylecorry.trail_sense.shared.permissions
 import android.Manifest
 import android.content.Context
 import android.os.Build
+import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -165,6 +166,17 @@ fun Permissions.canGetLocationCustom(context: Context): Boolean {
 }
 
 fun Fragment.requestBacktrackPermission(action: (hasPermission: Boolean) -> Unit) {
+    requestLocationForegroundServicePermission(R.string.backtrack_no_permission, action)
+}
+
+fun Fragment.requestBackgroundNavigationPermission(action: (hasPermission: Boolean) -> Unit) {
+    requestLocationForegroundServicePermission(R.string.background_navigation_no_permission, action)
+}
+
+private fun Fragment.requestLocationForegroundServicePermission(
+    @StringRes deniedMessage: Int,
+    action: (hasPermission: Boolean) -> Unit
+) {
     if (Permissions.canStartLocationForegroundService(requireContext())) {
         action(true)
         return
@@ -178,7 +190,7 @@ fun Fragment.requestBacktrackPermission(action: (hasPermission: Boolean) -> Unit
     ) {
         val hasPermission = Permissions.canStartLocationForegroundService(requireContext())
         if (!hasPermission) {
-            toast(getString(R.string.backtrack_no_permission))
+            toast(getString(deniedMessage))
         }
         action(hasPermission)
     }

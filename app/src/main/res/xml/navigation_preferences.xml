@@ -81,6 +81,35 @@
     <PreferenceCategory
         app:iconSpaceReserved="false"
         app:singleLineTitle="false"
+        app:title="@string/background_navigation">
+
+        <SwitchPreferenceCompat
+            app:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:key="@string/pref_background_navigation_enabled"
+            app:singleLineTitle="false"
+            app:summary="@string/background_navigation_description"
+            app:title="@string/background_navigation" />
+
+        <Preference
+            app:dependency="@string/pref_background_navigation_enabled"
+            app:iconSpaceReserved="false"
+            app:key="@string/pref_background_navigation_interval_holder"
+            app:singleLineTitle="false"
+            app:title="@string/pref_background_navigation_interval_title" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="false"
+            app:dependency="@string/pref_background_navigation_enabled"
+            app:iconSpaceReserved="false"
+            app:key="@string/pref_low_power_mode_background_navigation"
+            app:singleLineTitle="false"
+            app:title="@string/pref_low_power_mode_background_navigation_title" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        app:singleLineTitle="false"
         app:title="@string/pref_compass_sensor_title">
 
         <SwitchPreferenceCompat

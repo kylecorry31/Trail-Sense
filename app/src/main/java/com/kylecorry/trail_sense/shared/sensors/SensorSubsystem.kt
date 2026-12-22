@@ -5,6 +5,7 @@ import android.content.Context
 import com.kylecorry.andromeda.core.time.SystemZonedDateTimeProvider
 import com.kylecorry.andromeda.permissions.Permissions
 import com.kylecorry.andromeda.sense.readAll
+import com.kylecorry.luna.cache.MemoryCachedValue
 import com.kylecorry.sol.math.MathExtensions.real
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.Distance
@@ -24,6 +25,7 @@ import com.kylecorry.trail_sense.tools.paths.infrastructure.persistence.PathServ
 import com.kylecorry.trail_sense.tools.pedometer.domain.StepLengthPaceCalculator
 import com.kylecorry.trail_sense.tools.pedometer.domain.StepTrackerService
 import java.time.Duration
+import java.util.Optional
 
 class SensorSubsystem private constructor(private val context: Context) {
     private val sensorService by lazy { SensorService(context) }
@@ -31,6 +33,8 @@ class SensorSubsystem private constructor(private val context: Context) {
     private val prefs by lazy { PreferencesSubsystem.getInstance(context).preferences }
     private val gpsSourceSelector by lazy { GPSSourceSelector(context) }
     private val timezoneGPS by lazy { TimezoneGPS() }
+
+    private val averageWalkingSpeed = MemoryCachedValue<Optional<Speed>>(duration = Duration.ofMinutes(1))
 
     /**
      * Get the last known location without starting the GPS. May be stale.
@@ -169,6 +173,10 @@ class SensorSubsystem private constructor(private val context: Context) {
     }
 
     suspend fun getAverageWalkingSpeed(): Speed? {
+        return averageWalkingSpeed.getOrPut { Optional.ofNullable(calculateAverageWalkingSpeed()) }.orElse(null)
+    }
+
+    private suspend fun calculateAverageWalkingSpeed(): Speed? {
         val paceCalculator = StepLengthPaceCalculator(userPrefs.pedometer.stepLength)
         val stepTrackerService = getAppService<StepTrackerService>()
         val pathService = getAppService<PathService>()

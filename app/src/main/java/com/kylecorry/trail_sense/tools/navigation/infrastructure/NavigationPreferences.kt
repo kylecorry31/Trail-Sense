@@ -14,6 +14,7 @@ import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
 import com.kylecorry.trail_sense.shared.sensors.SensorService
 import com.kylecorry.trail_sense.tools.navigation.domain.Destination
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
+import java.time.Duration
 
 class NavigationPreferences(private val context: Context) : ICompassStylePreferences {
 
@@ -32,6 +33,31 @@ class NavigationPreferences(private val context: Context) : ICompassStylePrefere
 
     val keepScreenUnlockedWhileOpen: Boolean
         get() = screenLockMode == ScreenLockMode.WhileOpen
+
+    var showNavigationOptions by BooleanPreference(
+        cache,
+        context.getString(R.string.pref_show_navigation_options),
+        true
+    )
+
+    var isBackgroundNavigationEnabled by BooleanPreference(
+        cache,
+        context.getString(R.string.pref_background_navigation_enabled),
+        false
+    )
+
+    var backgroundNavigationInterval: Duration
+        get() = cache.getDuration(context.getString(R.string.pref_background_navigation_interval))
+            ?: Duration.ofMinutes(1)
+        set(value) {
+            cache.putDuration(context.getString(R.string.pref_background_navigation_interval), value)
+        }
+
+    val lowPowerModeDisablesBackgroundNavigation by BooleanPreference(
+        cache,
+        context.getString(R.string.pref_low_power_mode_background_navigation),
+        false
+    )
 
     override val useLinearCompass: Boolean
         get() = cache.getBoolean(context.getString(R.string.pref_show_linear_compass)) ?: true

@@ -181,6 +181,12 @@
             android:foregroundServiceType="location" />
 
         <service
+            android:name=".tools.navigation.infrastructure.background.BackgroundNavigationService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+
+        <service
             android:name=".tools.weather.infrastructure.WeatherMonitorService"
             android:enabled="true"
             android:exported="false"

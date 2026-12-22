@@ -253,7 +253,6 @@ class PathsSettingsFragment : AndromedaPreferenceFragment() {
         automaticOnly.isEnabled = false
 
         fun save(options: List<Automation>, selected: Automation?) {
-            prefs.paths.showBacktrackAutomationPrompt = false
             lifecycleScope.launch { repo.setSelection(options, selected) }
         }
 

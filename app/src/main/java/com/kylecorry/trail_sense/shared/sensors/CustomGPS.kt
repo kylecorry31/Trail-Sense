@@ -8,7 +8,6 @@ import com.kylecorry.andromeda.core.sensors.Quality
 import com.kylecorry.andromeda.core.time.SystemTimeProvider
 import com.kylecorry.andromeda.sense.location.GNSSSatelliteStatusSensor
 import com.kylecorry.andromeda.sense.location.GPS
-import com.kylecorry.andromeda.sense.location.GPSPowerUsage
 import com.kylecorry.andromeda.sense.location.LocationRequestConfig
 import com.kylecorry.andromeda.sense.location.Satellite
 import com.kylecorry.luna.subscriptions.generic.Subscription
@@ -100,10 +99,9 @@ class CustomGPS(
         get() = consumer.reading.isTimedOut
 
     private val baseGPS: GPS by lazy {
-        val powerUsage = UserPreferences(context).gps.powerMode.powerUsage ?: GPSPowerUsage.High
         GPS(
             context.applicationContext,
-            LocationRequestConfig(frequency = gpsFrequency, powerUsage = powerUsage)
+            LocationRequestConfig(frequency = gpsFrequency, powerUsage = UserPreferences(context).gps.powerUsage)
         )
     }
     private val satelliteStatusSensor by lazy {

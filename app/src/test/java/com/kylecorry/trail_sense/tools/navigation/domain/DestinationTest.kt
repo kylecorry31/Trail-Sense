@@ -200,6 +200,23 @@ internal class DestinationTest {
     }
 
     @Test
+    fun `only a bearing without a starting location does not use the location`() {
+        val unlocked = Destination.Bearing(Bearing.from(45f), isTrueNorth = true, declination = 0f)
+        val locked = Destination.Bearing(
+            Bearing.from(45f),
+            isTrueNorth = true,
+            declination = 0f,
+            startingLocation = origin,
+            bearingDistance = Distance.meters(1000f)
+        )
+        val beacon = Destination.Beacon(Beacon(1, "", origin, color = Color.BLACK))
+
+        assertFalse(unlocked.usesLocation)
+        assertTrue(locked.usesLocation)
+        assertTrue(beacon.usesLocation)
+    }
+
+    @Test
     fun `bearing line starts at the starting location`() {
         val destination = Destination.Bearing(
             Bearing.from(90f),

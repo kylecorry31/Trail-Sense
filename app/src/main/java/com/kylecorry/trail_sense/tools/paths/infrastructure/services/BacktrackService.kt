@@ -1,34 +1,23 @@
 package com.kylecorry.trail_sense.tools.paths.infrastructure.services
 
 import android.content.Context
-import android.content.Intent
 import com.kylecorry.andromeda.background.IAlwaysOnTaskScheduler
 import com.kylecorry.andromeda.background.TaskSchedulerFactory
 import com.kylecorry.andromeda.background.services.ForegroundInfo
-import com.kylecorry.andromeda.background.services.IntervalService
-import com.kylecorry.andromeda.sense.location.GPS
-import com.kylecorry.andromeda.sense.location.LocationRequestConfig
-import com.kylecorry.luna.time.CoroutineTimer
-import com.kylecorry.luna.time.FlowableTimer
-import com.kylecorry.luna.time.ITimer
+import com.kylecorry.andromeda.sense.location.GPSPowerUsage
 import com.kylecorry.sol.units.Distance
 import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.UserPreferences
-import com.kylecorry.trail_sense.shared.extensions.tryStartForegroundOrNotify
-import com.kylecorry.trail_sense.shared.logging.Logger
-import com.kylecorry.trail_sense.shared.sensors.gps.GPSSource
-import com.kylecorry.trail_sense.shared.sensors.gps.GPSSourceSelector
+import com.kylecorry.trail_sense.shared.sensors.gps.LocationIntervalService
 import com.kylecorry.trail_sense.tools.paths.PathsToolRegistration
 import com.kylecorry.trail_sense.tools.paths.infrastructure.alerts.BacktrackAlerter
 import com.kylecorry.trail_sense.tools.paths.infrastructure.commands.BacktrackCommand
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import java.time.Duration
 
-class BacktrackService :
-    IntervalService(wakelockDuration = Duration.ofSeconds(60), useOneTimeWorkers = true) {
-    private val prefs by lazy { UserPreferences(applicationContext) }
+class BacktrackService : LocationIntervalService(TAG) {
+    private val prefs by lazy { getAppService<UserPreferences>() }
 
     override val uniqueId: Int
         get() = 7238542
@@ -36,28 +25,11 @@ class BacktrackService :
     override val holdWakelockWhenBelowThreshold: Boolean
         get() = prefs.paths.backtrackKeepDeviceAwake
 
-    override fun getNonWorkerTimer(action: suspend () -> Unit): ITimer {
-        val canWakeWithLocationUpdates = !prefs.paths.backtrackKeepDeviceAwake &&
-                GPSSourceSelector(this).getSource(useCache = false) == GPSSource.Device
+    override val gpsPowerUsage: GPSPowerUsage
+        get() = prefs.paths.backtrackGPSPowerUsage
 
-        if (!canWakeWithLocationUpdates) {
-            getAppService<Logger>().info(TAG, "Using a coroutine timer (keep awake: ${prefs.paths.backtrackKeepDeviceAwake})")
-            return CoroutineTimer { action() }
-        }
-
-        getAppService<Logger>().info(TAG, "Using location updates as the timer")
-
-        return FlowableTimer({ periodMillis ->
-            // WHY: CustomGPS isn't used because the GPS is only a wakeup source here, which also warms it up for backtrack
-            GPS(
-                this,
-                LocationRequestConfig(
-                    frequency = Duration.ofMillis(periodMillis),
-                    powerUsage = prefs.paths.backtrackGPSPowerUsage
-                )
-            )
-        }, action = action)
-    }
+    override val canWakeWithLocationUpdates: Boolean
+        get() = !prefs.paths.backtrackKeepDeviceAwake
 
     override fun getForegroundInfo(): ForegroundInfo {
         val units = prefs.baseDistanceUnits
@@ -73,39 +45,20 @@ class BacktrackService :
 
     private val recordLock = Mutex()
 
-    @Suppress("TooGenericExceptionCaught")
-    override suspend fun doWork() {
+    override suspend fun onInterval() {
         if (!recordLock.tryLock()) {
             return
         }
 
         try {
             BacktrackCommand(this).execute()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            getAppService<Logger>().error(TAG, "Unable to record backtrack point", e)
         } finally {
             recordLock.unlock()
         }
     }
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        getAppService<Logger>().info(
-            TAG,
-            "Started (period: $period, keep awake: ${prefs.paths.backtrackKeepDeviceAwake}, restarted by system: ${intent == null})"
-        )
-        isRunning = true
-        return tryStartForegroundOrNotify {
-            super.onStartCommand(intent, flags, startId)
-        }
-    }
-
-    override fun onDestroy() {
-        getAppService<Logger>().info(TAG, "Stopped")
-        isRunning = false
-        stopService(true)
-        super.onDestroy()
+    override fun onRunningChanged(isRunning: Boolean) {
+        BacktrackService.isRunning = isRunning
     }
 
     companion object {

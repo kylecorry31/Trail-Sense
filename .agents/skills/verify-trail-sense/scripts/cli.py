@@ -27,7 +27,7 @@ REPO = Path(__file__).resolve().parents[4]
 MAIN_ACTIVITY = "com.kylecorry.trail_sense.main.MainActivity"
 OPEN_TOOL_ACTION = "com.kylecorry.trail_sense.OPEN_TOOL"
 DATABASE = "trail_sense"
-DEFAULT_AVD = "Android_16"
+DEFAULT_AVD = "Pixel_9A"
 DEFAULT_GPU = "swiftshader_indirect"
 # With swiftshader the host memory grows ~125 MB per UI session; restart above this.
 RSS_RESTART_MB = 4500

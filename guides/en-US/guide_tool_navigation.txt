@@ -81,6 +81,14 @@ The same menu controls Backtrack. Tap **Start** to start recording your route, o
 
 If Backtrack is recording, or recorded a path in the last 24 hours, **Retrace your steps** appears under it. Tap it to follow that path back to where it started. If Trail Sense can't tell that you're heading back, it's labeled **Follow Backtrack path** instead.
 
+The first time you navigate, the **Navigation options** dialog appears. To change how Trail Sense navigates on this trip and future trips, do the following:
+
+1. Optional: Turn on the **Background navigation** switch to show directions in a notification. For more information, see the Navigate in the background section.
+2. Optional: Turn on the **Backtrack** switch to record your route whenever you navigate. It isn't shown if you already automated Backtrack. For more information, see the Paths guide.
+3. Tap **Done**.
+
+To keep your current settings, tap outside the dialog. The dialog doesn't appear again, but you can change both options in the settings.
+
 ## Navigate to a beacon
 To navigate to a beacon, do the following:
 
@@ -148,6 +156,22 @@ The panel shows the following information when you navigate with a bearing:
 - **Bearing**: The bearing you are following.
 - **Traveled**: The distance you have traveled from your initial location. It is shown only if **Settings > Navigation > Lock bearing to location** is enabled.
 - **Facing**: The direction your phone is facing.
+
+## Navigate in the background
+Background navigation shows directions in a notification while you navigate, even when Trail Sense isn't open. It uses more battery and is off by default. To turn it on, enable **Settings > Navigation > Background navigation**.
+
+The notification shows the following information:
+
+- **Name**: The name of the beacon or path. Tap the notification to open the Navigation tool.
+- **Bearing**: The bearing to the target.
+- **Distance and time**: The remaining distance, the estimated time to get there, and the estimated time of arrival. They are shown only for a beacon or path.
+- **Progress bar**: How far along the path you are. It is shown only for a path.
+- **Updated**: The time of the location used for the directions. If you set your location manually, it shows **Manual location** instead. It isn't shown for a bearing unless the bearing is locked to your location.
+
+The following settings control background navigation:
+
+- **Settings > Navigation > Update interval**: Sets how often your location is updated. The default is 1 minute. The notification also updates when another part of Trail Sense, such as Backtrack, gets a newer location.
+- **Settings > Navigation > Pause in power saving mode**: Pauses background navigation while power saving mode is on.
 
 ## Use the quick action buttons
 The left and right buttons at the top of the screen are quick actions. By default, they open the Paths and Offline Maps tools. To change them, set **Settings > Navigation > Left quick action** and **Right quick action**.

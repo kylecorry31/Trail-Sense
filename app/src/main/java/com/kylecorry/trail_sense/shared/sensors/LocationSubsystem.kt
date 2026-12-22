@@ -28,16 +28,17 @@ class LocationSubsystem private constructor(private val context: Context) {
     val locationAccuracy: Distance?
         get() = sensorSubsystem.lastKnownLocationAccuracy
 
+    /** The time of the last GPS fix, or the epoch if there isn't one. */
+    val locationTime: Instant
+        get() = Instant.ofEpochMilli(CacheGPSModule.getCachedData(prefs)?.updateTimeMillis ?: 0)
+
     val locationAge: Duration
         get() {
             if (isGPSOverridden()) {
                 return Duration.ZERO
             }
 
-            val lastUpdate = Instant.ofEpochMilli(
-                CacheGPSModule.getCachedData(prefs)?.updateTimeMillis ?: 0
-            )
-            return Duration.between(lastUpdate, Instant.now())
+            return Duration.between(locationTime, Instant.now())
         }
 
     val isLocationStale: Boolean

@@ -12,6 +12,8 @@ import kotlin.math.absoluteValue
 
 sealed class Destination : GuidanceProvider {
 
+    open val usesLocation: Boolean = true
+
     /**
      * @param compassUsesTrueNorth whether the compass is set to true north
      * @param trueNorthOverride a north reference to use instead of the compass's, if any
@@ -68,6 +70,10 @@ sealed class Destination : GuidanceProvider {
         override fun usesTrueNorth(compassUsesTrueNorth: Boolean, trueNorthOverride: Boolean?): Boolean {
             return compassUsesTrueNorth
         }
+
+        // WHY: Without a fixed endpoint, the bearing is followed from wherever the user is
+        override val usesLocation: Boolean
+            get() = startingLocation != null
 
         fun getLine(current: Coordinate): Pair<Coordinate, Coordinate> {
             val start = startingLocation ?: current

@@ -60,7 +60,7 @@ Every command declares a risk level, and tsctl enforces it in one place before t
 ## Launch
 
 ```bash
-$T emu start            # reuses a running emulator; otherwise boots AVD Android_16 (API 36) headless, ~40 s
+$T emu start            # reuses a running emulator; otherwise boots AVD Pixel_9A (API 36, 1080x2424) headless, ~40 s
 $T app install          # assembleDebug, then `android install` (--no-build to skip Gradle)
 $T app seed --clear     # empty data dir -> usable app (see below)
 $T doctor               # must end with "doctor: OK"

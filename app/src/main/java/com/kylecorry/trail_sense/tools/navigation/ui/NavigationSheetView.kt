@@ -35,41 +35,31 @@ import com.kylecorry.sol.units.TimeUnits
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.CustomUiUtils
-import com.kylecorry.trail_sense.shared.DistanceUtils.toRelativeDistance
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.Units
 import com.kylecorry.trail_sense.shared.UserPreferences
-import com.kylecorry.trail_sense.shared.automations.AutomationRepo
 import com.kylecorry.trail_sense.shared.colors.AppColor
 import com.kylecorry.trail_sense.shared.declination.DeclinationUtils
 import com.kylecorry.trail_sense.shared.extensions.flatten
 import com.kylecorry.trail_sense.shared.navigateWithAnimation
-import com.kylecorry.trail_sense.shared.permissions.requestBacktrackPermission
-import com.kylecorry.trail_sense.shared.permissions.requestNotifications
 import com.kylecorry.trail_sense.shared.sensors.NavigationSensorValues
 import com.kylecorry.trail_sense.shared.sensors.SensorService
 import com.kylecorry.trail_sense.shared.sensors.SensorSubsystem
 import com.kylecorry.trail_sense.shared.views.StatView
-import com.kylecorry.trail_sense.shared.views.TwoActionSnackbar
 import com.kylecorry.trail_sense.tools.navigation.domain.Destination
 import com.kylecorry.trail_sense.tools.navigation.domain.NavigationService
 import com.kylecorry.trail_sense.tools.navigation.domain.guidance.Guidance
+import com.kylecorry.trail_sense.tools.navigation.infrastructure.NavigationFormatter
 import com.kylecorry.trail_sense.tools.navigation.infrastructure.Navigator
-import com.kylecorry.trail_sense.tools.paths.PathsToolRegistration
 import com.kylecorry.trail_sense.tools.paths.domain.hiking.HikingService
-import com.kylecorry.trail_sense.tools.paths.infrastructure.BacktrackAutomations
-import com.kylecorry.trail_sense.tools.paths.services.BacktrackToolService
 import com.kylecorry.trail_sense.tools.paths.ui.PathElevationChart
-import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 import java.time.Duration
-import java.time.ZonedDateTime
 import kotlin.math.absoluteValue
 import kotlin.math.ceil
 import kotlin.math.roundToInt
@@ -79,6 +69,7 @@ class NavigationSheetView(context: Context, attrs: AttributeSet? = null) :
 
     private val prefs = DependencyRegistry.get<UserPreferences>()
     private val formatter = DependencyRegistry.get<FormatService>()
+    private val navigationFormatter = NavigationFormatter(formatter, prefs)
     private val navigator = DependencyRegistry.get<Navigator>()
     private val hasCompass = DependencyRegistry.get<SensorService>().hasCompass()
 
@@ -89,8 +80,7 @@ class NavigationSheetView(context: Context, attrs: AttributeSet? = null) :
     private var sensorValues: NavigationSensorValues? = null
     private var useTrueNorthOverride: Boolean? = null
     private var restoringJob: Job? = null
-    private var backtrackPromptJob: Job? = null
-    private var backtrackPrompt: TwoActionSnackbar? = null
+    private var navigationOptionsJob: Job? = null
     private var averageWalkingSpeed: Speed? = null
     private val averageWalkingSpeedTimer = CoroutineTimer {
         averageWalkingSpeed = getAppService<SensorSubsystem>().getAverageWalkingSpeed()
@@ -150,7 +140,6 @@ class NavigationSheetView(context: Context, attrs: AttributeSet? = null) :
         restoringJob?.cancel()
         restoringJob = null
         averageWalkingSpeedTimer.stop()
-        dismissBacktrackPrompt()
         super.onDetachedFromWindow()
     }
 
@@ -232,16 +221,13 @@ class NavigationSheetView(context: Context, attrs: AttributeSet? = null) :
             return
         }
         if (destination == null || values == null) {
-            dismissBacktrackPrompt()
             isVisible = false
             return
         }
         isVisible = true
         cancelButton.isVisible = isNavigating
         if (isNavigating) {
-            showBacktrackPrompt()
-        } else {
-            dismissBacktrackPrompt()
+            showNavigationOptions()
         }
 
         textContainer.setAction(null)
@@ -260,56 +246,15 @@ class NavigationSheetView(context: Context, attrs: AttributeSet? = null) :
         }
     }
 
-    private fun showBacktrackPrompt() {
-        if (!isAttachedToWindow || !prefs.paths.showBacktrackAutomationPrompt || backtrackPromptJob?.isActive == true) return
+    private fun showNavigationOptions() {
+        if (!isAttachedToWindow || !prefs.navigation.showNavigationOptions || navigationOptionsJob?.isActive == true) {
+            return
+        }
 
         val fragment = findFragment<Fragment>()
-        backtrackPromptJob = fragment.inBackground(cancelWhenBelowState = false) {
-            val enabled = getAppService<AutomationRepo>().getAll().first()
-            if (!isAttachedToWindow || !isNavigating || !prefs.paths.showBacktrackAutomationPrompt) return@inBackground
-
-            prefs.paths.showBacktrackAutomationPrompt = false
-            if (BacktrackAutomations.start in enabled || BacktrackAutomations.stop in enabled) return@inBackground
-
-            backtrackPrompt = TwoActionSnackbar.show(
-                anchorView = this@NavigationSheetView,
-                message = context.getString(R.string.backtrack_automation_prompt_message),
-                durationMillis = BACKTRACK_PROMPT_DURATION_MS,
-                primaryAction = TwoActionSnackbar.Action(context.getString(R.string.turn_on)) {
-                    acceptBacktrackPrompt()
-                },
-                secondaryAction = TwoActionSnackbar.Action(context.getString(R.string.no_thanks))
-            )
+        navigationOptionsJob = fragment.inBackground(cancelWhenBelowState = false) {
+            NavigationOptionsDialog.showOnce(fragment)
         }
-    }
-
-    private fun acceptBacktrackPrompt() {
-        backtrackPrompt = null
-        val fragment = findFragment<Fragment>()
-        fragment.requestBacktrackPermission { granted ->
-            if (granted) {
-                fragment.inBackground {
-                    enableBacktrackAutomation()
-                    fragment.requestNotifications()
-                }
-            }
-        }
-    }
-
-    private suspend fun enableBacktrackAutomation() {
-        prefs.paths.stopOnlyAutomaticBacktrack = true
-        getAppService<AutomationRepo>().enableAll(listOf(BacktrackAutomations.start, BacktrackAutomations.stop))
-        if (navigator.getDestination() != null) {
-            val backtrack = Tools.getService(context, PathsToolRegistration.SERVICE_BACKTRACK) as? BacktrackToolService
-            backtrack?.enable(automatic = true)
-        }
-    }
-
-    private fun dismissBacktrackPrompt() {
-        backtrackPromptJob?.cancel()
-        backtrackPromptJob = null
-        backtrackPrompt?.dismiss()
-        backtrackPrompt = null
     }
 
     private fun showLoading() {
@@ -385,17 +330,17 @@ class NavigationSheetView(context: Context, attrs: AttributeSet? = null) :
         setTitle(
             R.drawable.ic_compass_icon,
             R.string.bearing,
-            formatBearing(guidance.targetBearing.value)
+            navigationFormatter.formatBearing(guidance.targetBearing.value)
         )
 
         primaryStat.show(
-            guidance.traveledDistance?.let { formatRelativeDistance(it) },
+            guidance.traveledDistance?.let { navigationFormatter.formatDistance(it) },
             context.getString(R.string.navigation_traveled)
         )
         secondaryStat.hide()
         if (hasCompass) {
             tertiaryStat.show(
-                formatBearing(facingBearing),
+                navigationFormatter.formatBearing(facingBearing),
                 context.getString(R.string.navigation_facing)
             )
         } else {
@@ -461,7 +406,7 @@ class NavigationSheetView(context: Context, attrs: AttributeSet? = null) :
     private fun updateDirection(guidance: Guidance, facingBearing: Float) {
         arrowView.isVisible = true
         targetBearingView.isVisible = true
-        targetBearingView.text = formatBearing(guidance.targetBearing.value)
+        targetBearingView.text = navigationFormatter.formatBearing(guidance.targetBearing.value)
 
         if (!hasCompass) {
             arrowView.setImageResource(R.drawable.ic_compass_unavailable)
@@ -486,21 +431,16 @@ class NavigationSheetView(context: Context, attrs: AttributeSet? = null) :
 
     private fun updateRemainingStat(guidance: Guidance) {
         primaryStat.show(
-            guidance.remainingDistance?.let { formatRelativeDistance(it) },
+            guidance.remainingDistance?.let { navigationFormatter.formatDistance(it) },
             context.getString(R.string.navigation_remaining)
         )
     }
 
     private fun updateEtaStat(guidance: Guidance, values: NavigationSensorValues) {
         val duration = navigationService.eta(guidance, averageWalkingSpeed ?: values.speed)
-        val arrival = duration?.let {
-            formatter.formatTime(
-                ZonedDateTime.now().plus(it).toLocalTime(),
-                includeSeconds = false
-            )
-        }
+        val arrival = duration?.let { navigationFormatter.formatArrival(it) }
         secondaryStat.show(
-            duration?.let { formatter.formatDuration(it, it.toHours() >= LONG_DURATION_HOURS) },
+            duration?.let { navigationFormatter.formatDuration(it) },
             context.getString(R.string.navigation_arrive_format, arrival)
         )
     }
@@ -509,21 +449,6 @@ class NavigationSheetView(context: Context, attrs: AttributeSet? = null) :
         titleView.text = text
         titleView.contentDescription = "${context.getString(typeRes)}: $text"
         titleView.setStartIcon(icon, TITLE_ICON_SIZE_RATIO)
-    }
-
-    private fun formatBearing(degrees: Float): String {
-        return formatter.formatDegrees(degrees, replace360 = true) + " " +
-                formatter.formatDirection(CompassDirection.nearest(degrees))
-    }
-
-    private fun formatRelativeDistance(distance: Distance): String {
-        val relative = distance.convertTo(prefs.baseDistanceUnits).toRelativeDistance()
-        val decimalPlaces = if (relative.value >= LARGE_DISTANCE_THRESHOLD) {
-            0
-        } else {
-            Units.getDecimalPlaces(relative.units)
-        }
-        return formatter.formatDistance(relative, decimalPlaces, false)
     }
 
     private fun formatElevationChange(distance: Distance): String {
@@ -553,18 +478,12 @@ class NavigationSheetView(context: Context, attrs: AttributeSet? = null) :
     }
 
     companion object {
-        private const val BACKTRACK_PROMPT_DURATION_MS = 10000
-
         private const val ON_TARGET_DEGREES = 5f
 
         private const val WRONG_DIRECTION_DEGREES = 45f
 
         // WHY: 888 is three digits of the widest glyph
         private const val WIDEST_BEARING_DEGREES = 888f
-
-        private const val LARGE_DISTANCE_THRESHOLD = 100f
-
-        private const val LONG_DURATION_HOURS = 100L
 
         private const val NON_BREAKING_SPACE = ' '
 
