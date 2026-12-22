@@ -46,7 +46,7 @@ To delete a page, do the following:
 3. Confirm the deletion.
 
 ## Record a sighting
-To view and record the sightings of a page, tap the **Sightings** link under the image on the page. The sightings list shows the time and notes of each sighting. The total number of sightings is shown next to the link.
+To view and record the sightings of a page, tap the **Sightings** link under the image on the page. The sightings list shows the time and notes of each sighting. The total number of sightings is shown next to the link. The chart below the link shows the total number of sightings in each month, across all years. Sightings without a time aren't included in the chart.
 
 To record a sighting, do the following:
 

@@ -17,6 +17,7 @@ import com.kylecorry.andromeda.fragments.useArgument
 import com.kylecorry.andromeda.fragments.useBackgroundEffect
 import com.kylecorry.andromeda.fragments.useCoroutineQueue
 import com.kylecorry.andromeda.views.badge.Badge
+import com.kylecorry.andromeda.views.chart.Chart
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.colors.AppColor
@@ -40,6 +41,7 @@ class FieldGuidePageFragment : TrailSenseReactiveFragment(R.layout.fragment_fiel
         val photoCarouselView = useView<PhotoCarouselView>(R.id.photo_carousel)
         val tagsView = useView<FlexboxLayout>(R.id.tags)
         val sightingsView = useView<TextView>(R.id.sightings_title)
+        val sightingsChartView = useView<Chart>(R.id.sightings_chart)
         val navController = useNavController()
 
         val page = usePage()
@@ -90,6 +92,16 @@ class FieldGuidePageFragment : TrailSenseReactiveFragment(R.layout.fragment_fiel
                 )
             }
             sightingsView.text = getString(R.string.sightings_count, page.sightings.size)
+        }
+
+        val sightingsChart = useMemo(sightingsChartView) {
+            MonthlySightingsChart(sightingsChartView)
+        }
+
+        useEffect(sightingsChart, sightingsChartView, page) {
+            val sightingCounts = page?.getSightingCountsByMonth() ?: emptyMap()
+            sightingsChartView.isVisible = sightingCounts.isNotEmpty()
+            sightingsChart.plot(sightingCounts)
         }
 
     }

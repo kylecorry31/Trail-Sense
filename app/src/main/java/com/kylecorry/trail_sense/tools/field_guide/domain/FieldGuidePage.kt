@@ -2,6 +2,8 @@ package com.kylecorry.trail_sense.tools.field_guide.domain
 
 import com.kylecorry.trail_sense.shared.data.Identifiable
 import com.kylecorry.trail_sense.shared.withId
+import java.time.Month
+import java.time.ZoneId
 
 data class FieldGuidePage(
     override val id: Long,
@@ -33,5 +35,12 @@ data class FieldGuidePage(
         }
 
         tags
+    }
+
+    fun getSightingCountsByMonth(zone: ZoneId = ZoneId.systemDefault()): Map<Month, Int> {
+        return sightings
+            .mapNotNull { it.time?.atZone(zone)?.month }
+            .groupingBy { it }
+            .eachCount()
     }
 }

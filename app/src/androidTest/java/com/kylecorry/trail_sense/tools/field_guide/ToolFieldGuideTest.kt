@@ -15,6 +15,7 @@ import com.kylecorry.trail_sense.test_utils.AutomationLibrary.hasText
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.input
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isChecked
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isNotChecked
+import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isNotVisible
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isVisible
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollToEnd
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollToStart
@@ -302,6 +303,8 @@ class ToolFieldGuideTest : ToolTestBase(Tools.FIELD_GUIDE) {
 
         click("Animal")
         click("Ant")
+        hasText("Sightings (0)")
+        isNotVisible(R.id.sightings_chart)
         click("Sightings (0)")
         hasText("No sightings")
         hasText(R.id.toolbar_subtitle, "Ant", exact = true)
@@ -346,8 +349,9 @@ class ToolFieldGuideTest : ToolTestBase(Tools.FIELD_GUIDE) {
         hasText("Test 3")
 
         backUntil {
-            click("Sightings (1)")
+            isVisible(R.id.sightings_chart)
         }
+        click("Sightings (1)")
     }
 
     @Test
