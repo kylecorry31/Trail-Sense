@@ -307,6 +307,19 @@ class PathRouteTest {
     }
 
     @Test
+    fun `walking away from a route trimmed to its destination updates the distance`() {
+        val destination = points.first().coordinate
+        val route = route(listOf(destination, destination))
+        route.navigate(destination)
+
+        val location = points.last().coordinate
+        val guidance = route.navigate(location)
+        assertEquals(destination, guidance.target)
+        assertEquals(location.distanceTo(destination), guidance.offRouteDistance.meters().value, 1f)
+        assertEquals(guidance.offRouteDistance, guidance.remainingDistance)
+    }
+
+    @Test
     fun `duplicate points are complete without a segment`() {
         for (path in listOf(List(2) { points[0] }, List(3) { points[0] })) {
             val route = createRoute(path)

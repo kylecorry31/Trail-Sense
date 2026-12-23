@@ -173,8 +173,8 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
             TestData.addPath(
                 "Loop Trail",
                 listOf(
-                    PathPoint(0, 0, Coordinate(42.031, -71.97)),
-                    PathPoint(0, 0, Coordinate(42.04, -71.97))
+                    PathPoint(0, 0, Coordinate(42.04, -71.97)),
+                    PathPoint(0, 0, Coordinate(42.031, -71.97))
                 )
             )
         }

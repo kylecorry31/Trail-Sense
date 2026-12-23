@@ -85,7 +85,7 @@ class PathRoute(
 
     // WHY: The match lags behind when rejoining the route further along, so it can be far away while on the route
     private fun getOffRouteDistance(location: Coordinate, match: Snap): Float {
-        if (match.offset <= ROUTING_SAME_PLACE_TOLERANCE_METERS) return match.offset
+        if (length <= 0f || match.offset <= ROUTING_SAME_PLACE_TOLERANCE_METERS) return match.offset
         return geometry.candidateSnaps(location).minOf { it.offset }
     }
 
