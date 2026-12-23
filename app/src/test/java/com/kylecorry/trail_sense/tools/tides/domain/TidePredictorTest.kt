@@ -235,6 +235,8 @@ internal class TidePredictorTest {
                 tide(2022, 8, 3, 21, 33, false, 0.99f),
             )
 
+            val maineDec31Low = tide(2022, 12, 31, 23, 56, false, 0.69f)
+
             val maineJan1 = listOf(
                 tide(2023, 1, 1, 6, 14, true, 10.95f),
                 tide(2023, 1, 1, 12, 39, false, 0.43f),
@@ -338,7 +340,7 @@ internal class TidePredictorTest {
                 listOf(
                     maineJune1 + maineJune2 + maineAug + maineJan,
                     dates(2022, 6, 1, 2) + dates(2022, 8, 1, 3) + dates(2023, 1, 1, 2),
-                    maineJune1 + maineJune2 + maineAug + maineJan,
+                    maineJune1 + maineJune2 + maineAug + maineDec31Low + maineJan,
                     true
                 ),
                 listOf(

@@ -56,9 +56,7 @@ class AstronomyService(private val clock: Clock = Clock.systemDefaultZone()) {
     fun getMoonTimes(location: Coordinate, date: LocalDate): RiseSetTransitTimes {
         return Astronomy.getMoonEvents(
             date.atStartOfDay().toZonedDateTime(),
-            location,
-            withRefraction = true,
-            withParallax = true
+            location
         )
     }
 
@@ -106,9 +104,7 @@ class AstronomyService(private val clock: Clock = Clock.systemDefaultZone()) {
     fun getMoonAboveHorizonTimes(location: Coordinate, time: ZonedDateTime): Range<ZonedDateTime>? {
         return Astronomy.getMoonAboveHorizonTimes(
             location,
-            time,
-            withRefraction = true,
-            withParallax = true
+            time
         )
     }
 
@@ -139,8 +135,7 @@ class AstronomyService(private val clock: Clock = Clock.systemDefaultZone()) {
         return Astronomy.getSunEvents(
             date.atStartOfDay().toZonedDateTime(),
             location,
-            sunTimesMode,
-            true
+            sunTimesMode
         )
     }
 
@@ -152,8 +147,7 @@ class AstronomyService(private val clock: Clock = Clock.systemDefaultZone()) {
         return Astronomy.getDaylightLength(
             date.atStartOfDay().toZonedDateTime(),
             location,
-            sunTimesMode,
-            true
+            sunTimesMode
         )
     }
 
@@ -195,7 +189,7 @@ class AstronomyService(private val clock: Clock = Clock.systemDefaultZone()) {
         sunTimesMode: SunTimesMode,
         time: ZonedDateTime = ZonedDateTime.now(clock)
     ): LocalDateTime? {
-        return Astronomy.getNextSunset(time, location, sunTimesMode, true)
+        return Astronomy.getNextSunset(time, location, sunTimesMode)
             ?.toLocalDateTime()
     }
 
@@ -204,7 +198,7 @@ class AstronomyService(private val clock: Clock = Clock.systemDefaultZone()) {
         sunTimesMode: SunTimesMode,
         time: ZonedDateTime = ZonedDateTime.now(clock)
     ): LocalDateTime? {
-        return Astronomy.getNextSunrise(time, location, sunTimesMode, true)
+        return Astronomy.getNextSunrise(time, location, sunTimesMode)
             ?.toLocalDateTime()
     }
 
@@ -220,10 +214,7 @@ class AstronomyService(private val clock: Clock = Clock.systemDefaultZone()) {
     }
 
     fun getSunAboveHorizonTimes(location: Coordinate, time: ZonedDateTime): Range<ZonedDateTime>? {
-        return Astronomy.getSunAboveHorizonTimes(
-            location, time,
-            withRefraction = true
-        )
+        return Astronomy.getSunAboveHorizonTimes(location, time)
     }
 
     fun getMeteorShower(
