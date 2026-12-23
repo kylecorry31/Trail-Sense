@@ -24,7 +24,7 @@ class ToolClimateTest : ToolTestBase(Tools.CLIMATE, Coordinate(42.0, -72.0)) {
     }
 
     @Test
-    fun showsTheTemperatureAndPrecipitationForADate() {
+    fun showsTheClimateForADate() {
         selectLocationAndDate()
 
         hasText("83 °F / 60 °F")
@@ -32,11 +32,6 @@ class ToolClimateTest : ToolTestBase(Tools.CLIMATE, Coordinate(42.0, -72.0)) {
         scrollUntil {
             hasText("Precipitation: 3.7 in monthly total")
         }
-    }
-
-    @Test
-    fun showsTheWindAndCloudCoverForADate() {
-        selectLocationAndDate()
 
         scrollUntil {
             hasText("Wind: 1.1 mph from SW")
@@ -45,11 +40,6 @@ class ToolClimateTest : ToolTestBase(Tools.CLIMATE, Coordinate(42.0, -72.0)) {
         scrollUntil {
             hasText("Cloud cover: 42%")
         }
-    }
-
-    @Test
-    fun showsTheClimateZoneAndEcologyForADate() {
-        selectLocationAndDate()
 
         scrollUntil {
             hasText(string(R.string.climate_continental))

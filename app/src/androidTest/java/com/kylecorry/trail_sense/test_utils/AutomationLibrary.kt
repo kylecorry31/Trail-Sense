@@ -647,7 +647,7 @@ object AutomationLibrary {
     const val BACK_WAIT_FOR_TIMEOUT = 1000L
     // System pickers can take a couple of seconds to appear on a slow emulator
     const val EXTERNAL_SCREEN_WAIT_FOR_TIMEOUT = 10000L
-    const val SCROLL_WAIT_FOR_TIMEOUT = 1000L
+    const val SCROLL_WAIT_FOR_TIMEOUT = 500L
     const val SCROLLED_WAIT_FOR_TIMEOUT = 300L
     const val OPTIONAL_WAIT_FOR_TIMEOUT = 2000L
     const val DEFAULT_WAIT_FOR_TIMEOUT = 7000L

@@ -16,6 +16,7 @@ import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isVisible
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.longClick
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollUntil
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.string
+import com.kylecorry.trail_sense.test_utils.ManualLaunch
 import com.kylecorry.trail_sense.test_utils.TestUtils.back
 import com.kylecorry.trail_sense.test_utils.TestUtils.backIfPossible
 import com.kylecorry.trail_sense.test_utils.TestUtils.closeQuickActions
@@ -44,8 +45,9 @@ class ToolsTabTest : ToolTestBase(0L) {
     }
 
     @Test
+    @ManualLaunch
     fun canSortTools() {
-        unpinTheCoreTools()
+        openWithoutPinnedTools()
 
         hasText(string(R.string.tool_category_signaling))
         hasText(string(R.string.flashlight_title))
@@ -74,6 +76,7 @@ class ToolsTabTest : ToolTestBase(0L) {
     }
 
     @Test
+    @ManualLaunch
     fun canReorderQuickActions() {
         assumeFalse(isStagingBuild)
         val prefs = UserPreferences(context)
@@ -133,8 +136,9 @@ class ToolsTabTest : ToolTestBase(0L) {
     }
 
     @Test
+    @ManualLaunch
     fun canSearchOpenAndConfigureTools() {
-        unpinTheCoreTools()
+        openWithoutPinnedTools()
 
         input(R.id.tool_searchbox, "Sett")
         hasText(string(R.string.settings))
@@ -160,6 +164,11 @@ class ToolsTabTest : ToolTestBase(0L) {
         click(R.id.settings_btn)
         hasText(string(R.string.general))
         back()
+    }
+
+    private fun openWithoutPinnedTools() {
+        assumeFalse(isStagingBuild)
+        relaunchTool { UserPreferences(context).toolPinnedIds = emptyList() }
     }
 
     private fun unpinTheCoreTools() {

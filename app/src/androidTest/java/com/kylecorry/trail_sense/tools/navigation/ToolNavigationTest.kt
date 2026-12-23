@@ -28,6 +28,7 @@ import com.kylecorry.trail_sense.test_utils.AutomationLibrary.not
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.optional
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollUntil
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.string
+import com.kylecorry.trail_sense.test_utils.ManualLaunch
 import com.kylecorry.trail_sense.test_utils.TestUtils.waitFor
 import com.kylecorry.trail_sense.test_utils.TestData
 import com.kylecorry.trail_sense.test_utils.TestUtils.back
@@ -96,6 +97,7 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
     }
 
     @Test
+    @ManualLaunch
     fun canNavigateToABeaconCreatedInTheApp() {
         openBeaconsWithNavigationButton()
 
@@ -142,6 +144,7 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
     }
 
     @Test
+    @ManualLaunch
     fun canNavigateToANearbyBeacon() {
         openWithSavedBeacons()
 
@@ -167,6 +170,7 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
     }
 
     @Test
+    @ManualLaunch
     fun canFollowAPathFromThePicker() {
         assumeFalse(isStagingBuild)
         relaunchTool {
@@ -188,6 +192,7 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
     }
 
     @Test
+    @ManualLaunch
     fun asksForTheDirectionOfANearbyPathWhenNeitherIsMoreLikely() {
         assumeFalse(isStagingBuild)
         relaunchTool {
@@ -209,6 +214,7 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
     }
 
     @Test
+    @ManualLaunch
     fun canRetraceStepsFromThePicker() {
         assumeFalse(isStagingBuild)
         relaunchTool {
@@ -305,6 +311,7 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
     }
 
     @Test
+    @ManualLaunch
     fun showsTheCurrentLocation() {
         openWithSavedBeacons()
 
@@ -314,6 +321,7 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
     }
 
     @Test
+    @ManualLaunch
     fun canNavigateToABeaconFromTheList() {
         openWithSavedBeacons()
 
@@ -330,6 +338,7 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
     }
 
     @Test
+    @ManualLaunch
     fun canSwitchTheDestination() {
         openWithSavedBeacons()
 
@@ -337,6 +346,7 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
         hasText(R.id.navigation_primary_stat, "40.41 mi", childId = R.id.stat_value)
 
         cancelNavigation()
+        waitForUndoToClose()
         doesNotHaveText("Summit")
 
         navigateToBeacon("Camp")
@@ -346,6 +356,7 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
     }
 
     @Test
+    @ManualLaunch
     fun canTurnOnBackgroundNavigationAndBacktrackOnTheFirstNavigation() {
         openWithNavigationOptions()
 
@@ -365,6 +376,7 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
         cancelNavigation()
         not(waitForTime = 10000) { notification(BackgroundNavigationAlerter.NOTIFICATION_ID) }
         not(waitForTime = 10000) { notification(BacktrackAlerter.NOTIFICATION_ID) }
+        waitForUndoToClose()
 
         navigateToBeacon("Camp")
         hasBackgroundGuidance("Camp", Regex("0° N • 0\\.69 mi • .+"))
@@ -373,6 +385,7 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
     }
 
     @Test
+    @ManualLaunch
     fun dismissingTheNavigationOptionsKeepsTheSettings() {
         openWithNavigationOptions()
 
@@ -387,6 +400,7 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
         assertFalse(UserPreferences(context).navigation.isBackgroundNavigationEnabled)
         assertEquals(0, enabledBacktrackAutomations())
         cancelNavigation()
+        waitForUndoToClose()
 
         navigateToBeacon("Camp")
         hasText(R.id.navigation_sheet_title, "Camp")
@@ -394,6 +408,7 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
     }
 
     @Test
+    @ManualLaunch
     fun navigationOptionsHideBacktrackWhenItIsAlreadyAutomated() {
         openWithNavigationOptions {
             UserPreferences(context).navigation.isBackgroundNavigationEnabled = true
@@ -412,6 +427,7 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
     }
 
     @Test
+    @ManualLaunch
     fun backgroundNavigationOnlyShowsTheDirectionOfABearing() {
         assumeFalse(isStagingBuild)
         relaunchTool { UserPreferences(context).navigation.isBackgroundNavigationEnabled = true }
@@ -433,6 +449,7 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
     }
 
     @Test
+    @ManualLaunch
     fun backgroundNavigationFollowsAPathAsTheManualLocationChanges() {
         assumeFalse(isStagingBuild)
         relaunchTool {
@@ -460,6 +477,7 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
     }
 
     @Test
+    @ManualLaunch
     fun alertsWhenOffTrackAndOnArrival() {
         assumeFalse(isStagingBuild)
         relaunchTool {
@@ -556,8 +574,11 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
 
     private fun cancelNavigation() {
         click(R.id.navigation_cancel)
-        // The undo snackbar covers the beacon button until it times out
         hasText(string(R.string.navigation_cancelled))
+    }
+
+    // The undo snackbar covers the beacon button until it times out
+    private fun waitForUndoToClose() {
         not(waitForTime = 15000) { hasText(string(R.string.navigation_cancelled)) }
     }
 

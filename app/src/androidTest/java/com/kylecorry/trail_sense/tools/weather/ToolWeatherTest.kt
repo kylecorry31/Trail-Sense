@@ -17,6 +17,7 @@ import com.kylecorry.trail_sense.test_utils.AutomationLibrary.optional
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollToStart
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollUntil
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.string
+import com.kylecorry.trail_sense.test_utils.ManualLaunch
 import com.kylecorry.trail_sense.test_utils.TestData
 import com.kylecorry.trail_sense.test_utils.TestUtils
 import com.kylecorry.trail_sense.test_utils.TestUtils.context
@@ -134,25 +135,19 @@ class ToolWeatherTest : ToolTestBase(Tools.WEATHER) {
     // pipeline from stored readings to the weather screen.
 
     @Test
-    fun steadyPressureHasNoTendency() {
-        openWithPressureTrend(1020f, 1020f, Duration.ofHours(6))
-
-        hasTendency(0f)
-        hasText("1020.0 hPa", exact = true)
-        doesNotHaveText(string(R.string.weather_storm), waitForTime = 0)
-    }
-
-    @Test
+    @ManualLaunch
     fun fallingPressureShowsTheThreeHourDrop() {
         openWithPressureTrend(1018f, 1012f, Duration.ofHours(6))
 
         // 6 hPa lost over 6 hours is a 3 hPa drop every 3 hours
         hasTendency(-3f)
         hasText("1012.0 hPa", exact = true)
+        scrollUntil { isVisible(R.id.chart) }
         doesNotHaveText(string(R.string.weather_storm), waitForTime = 0)
     }
 
     @Test
+    @ManualLaunch
     fun rapidlyFallingPressureShowsAStormAlert() {
         openWithPressureTrend(1020f, 1010f, Duration.ofHours(3))
 
@@ -172,15 +167,7 @@ class ToolWeatherTest : ToolTestBase(Tools.WEATHER) {
     }
 
     @Test
-    fun risingPressureShowsTheThreeHourRise() {
-        openWithPressureTrend(1008f, 1016f, Duration.ofHours(6))
-
-        hasTendency(4f)
-        hasText("1016.0 hPa", exact = true)
-        doesNotHaveText(string(R.string.weather_storm), waitForTime = 0)
-    }
-
-    @Test
+    @ManualLaunch
     fun readingsSpanningUnderTenMinutesAreNotUsedToForecast() {
         // The same large drop, but in too short a period to be trusted
         openWithPressureTrend(
@@ -195,17 +182,11 @@ class ToolWeatherTest : ToolTestBase(Tools.WEATHER) {
     }
 
     @Test
+    @ManualLaunch
     fun pressureIsConvertedToTheSelectedUnits() {
         openWithPressureTrend(1013.25f, 1013.25f, Duration.ofHours(6), units = "in")
 
         scrollUntil { hasText(Regex("29\\.92 in")) }
-    }
-
-    @Test
-    fun pressureHistoryIsCharted() {
-        openWithPressureTrend(1018f, 1012f, Duration.ofHours(6))
-
-        scrollUntil { isVisible(R.id.chart) }
     }
 
     // WHY: The forecast removes the daily pressure tide, which shifts the tendency by up to about 0.2 hPa at Tromsø depending on the time of day

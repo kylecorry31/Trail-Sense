@@ -7,6 +7,7 @@ import com.kylecorry.trail_sense.test_utils.AutomationLibrary.deleteListItem
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.hasText
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.input
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.string
+import com.kylecorry.trail_sense.test_utils.ManualLaunch
 import com.kylecorry.trail_sense.test_utils.TestData
 import com.kylecorry.trail_sense.test_utils.TestUtils
 import com.kylecorry.trail_sense.test_utils.TestUtils.backIfPossible
@@ -42,6 +43,7 @@ class ToolNotesTest : ToolTestBase(Tools.NOTES) {
     }
 
     @Test
+    @ManualLaunch
     fun canEditANote() {
         openWithANote()
 
@@ -59,6 +61,7 @@ class ToolNotesTest : ToolTestBase(Tools.NOTES) {
     }
 
     @Test
+    @ManualLaunch
     fun canDeleteANote() {
         openWithANote()
 
@@ -68,6 +71,7 @@ class ToolNotesTest : ToolTestBase(Tools.NOTES) {
     }
 
     @Test
+    @ManualLaunch
     fun canCreateAQRCodeForANote() {
         openWithANote()
 

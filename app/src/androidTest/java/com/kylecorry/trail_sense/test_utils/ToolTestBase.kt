@@ -26,7 +26,9 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.rules.ExternalResource
 import org.junit.rules.RuleChain
+import org.junit.rules.TestWatcher
 import org.junit.rules.Timeout
+import org.junit.runner.Description
 import java.util.TimeZone
 import java.util.concurrent.TimeUnit
 
@@ -63,6 +65,15 @@ open class ToolTestBase(
     @get:Rule(order = 1)
     val screenshotRule = ScreenshotFailureRule()
 
+    private var isManualLaunch = false
+
+    @get:Rule(order = 2)
+    val manualLaunchRule = object : TestWatcher() {
+        override fun starting(description: Description) {
+            isManualLaunch = description.getAnnotation(ManualLaunch::class.java) != null
+        }
+    }
+
     protected lateinit var scenario: ActivityScenario<MainActivity>
     protected lateinit var navController: NavController
 
@@ -76,13 +87,17 @@ open class ToolTestBase(
     protected open fun seedData() {}
 
     /**
-     * Reopen the tool with different data. The tool is closed while [beforeLaunch] runs so
+     * Open the tool, or reopen it with different data. The tool is closed while [beforeLaunch] runs so
      * background updates can't race with the seeded data.
      */
     protected fun relaunchTool(beforeLaunch: () -> Unit = {}) {
         finishCurrentActivity()
         TestData.clear()
         beforeLaunch()
+        openTool()
+    }
+
+    private fun openTool() {
         scenario = TestUtils.startWithTool(toolId) {
             navController = it.findNavController()!!
         }
@@ -131,8 +146,8 @@ open class ToolTestBase(
         TestUtils.listenForTorchUsage()
         volume = TestUtils.mute()
         if (packageName == null) {
-            scenario = TestUtils.startWithTool(toolId) {
-                navController = it.findNavController()!!
+            if (!isManualLaunch) {
+                openTool()
             }
         } else {
             clearAppData(packageName)
