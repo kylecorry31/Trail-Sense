@@ -1705,4 +1705,26 @@
     <string name="retrace_your_steps">回溯你走过的路</string>
     <string name="follow_backtrack_path">跟随 Backtrack 路径</string>
     <string name="recorded_time_ago">%s 前记录</string>
+    <string name="navigation_options">导航选项</string>
+    <string name="navigation_options_backtrack_description">在导航时自动记录路线</string>
+    <string name="background_navigation">后台导航</string>
+    <string name="background_navigation_description">导航时在通知中显示方向。更耗电。</string>
+    <string name="background_navigation_no_permission">后台导航需要位置权限</string>
+    <string name="pref_background_navigation_interval_title">更新间隔</string>
+    <string name="pref_low_power_mode_background_navigation_title">省电模式下暂停</string>
+    <string name="navigation_arrived">已抵达</string>
+    <string name="navigation_arrival_distance">抵达距离</string>
+    <string name="navigation_arrival_distance_description">需离目的地有多近才算到达</string>
+    <string name="navigation_off_track">偏离路线</string>
+    <string name="navigation_off_track_distance">偏离路线距离</string>
+    <string name="navigation_off_track_distance_description">你偏离路径或锁定的方位多远后算作偏离路线</string>
+    <string name="navigation_alerts_background_description">要在本应用未开启时获取警报，打开后台导航</string>
+    <string name="alert_mode_notification">发送通知</string>
+    <string name="alert_mode_alarm">声音警报</string>
+    <string name="waiting_for_location">正等待位置</string>
+    <string name="manual_location">手动输入位置</string>
+    <string name="updated_time_format">%s 更新</string>
+    <string name="map_snap_to_trail_map">拍摄至路线地图</string>
+    <string name="recent_sightings">最近目击</string>
+    <string name="categories">类别</string>
 </resources>
