@@ -29,6 +29,7 @@ import com.kylecorry.trail_sense.shared.map_layers.MapViewLayerManager
 import com.kylecorry.trail_sense.shared.map_layers.tiles.TileMath
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.IMapView
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.IMapViewProjection
+import com.kylecorry.trail_sense.shared.map_layers.ui.layers.getBounds
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.toCoordinate
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.toPixel
 import kotlin.math.absoluteValue
@@ -117,12 +118,12 @@ class MapView(context: Context, attrs: AttributeSet? = null) : CanvasView(contex
             }
 
             val corners = listOf(
-                toCoordinate(PixelCoordinate(rotated.left, rotated.bottom)),
-                toCoordinate(PixelCoordinate(rotated.right, rotated.bottom)),
-                toCoordinate(PixelCoordinate(rotated.left, rotated.top)),
-                toCoordinate(PixelCoordinate(rotated.right, rotated.top))
+                PixelCoordinate(rotated.left, rotated.bottom),
+                PixelCoordinate(rotated.right, rotated.bottom),
+                PixelCoordinate(rotated.left, rotated.top),
+                PixelCoordinate(rotated.right, rotated.top)
             )
-            val bounds = CoordinateBounds.from(corners)
+            val bounds = mapProjection.getBounds(PixelCoordinate(width / 2f, height / 2f), corners)
             bounds.copy(
                 north = bounds.north.coerceIn(-85.0, 85.0),
                 south = bounds.south.coerceIn(-85.0, 85.0)
