@@ -7,6 +7,7 @@ import com.kylecorry.trail_sense.shared.sensors.gps.GPSLocationSource
 import com.kylecorry.trail_sense.shared.views.LocationDataPointView
 import android.widget.TextView
 import androidx.constraintlayout.widget.Guideline
+import androidx.core.view.doOnLayout
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
@@ -14,6 +15,7 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.kylecorry.andromeda.alerts.Alerts
 import com.kylecorry.andromeda.core.coroutines.BackgroundMinimumState
+import com.kylecorry.luna.concurrency.onIO
 import com.kylecorry.luna.concurrency.onMain
 import com.kylecorry.andromeda.core.system.GeoUri
 import com.kylecorry.andromeda.core.ui.useCallback
@@ -24,6 +26,7 @@ import com.kylecorry.andromeda.fragments.useClickCallback
 import com.kylecorry.andromeda.fragments.useFlow
 import com.kylecorry.andromeda.pickers.Pickers
 import com.kylecorry.andromeda.torch.ScreenTorch
+import com.kylecorry.sol.science.geography.Geography
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.Distance
 import com.kylecorry.trail_sense.R
@@ -63,7 +66,9 @@ import com.kylecorry.trail_sense.tools.navigation.ui.NavigationSheetView
 import com.kylecorry.trail_sense.tools.offline_maps.infrastructure.trail_maps.mapsforge.TrailMapPathSnapper
 import com.kylecorry.trail_sense.tools.offline_maps.map_layers.TrailMapsTileSource
 import com.kylecorry.trail_sense.tools.offline_maps.ui.photo_maps.MapDistanceSheet
+import com.kylecorry.trail_sense.tools.paths.infrastructure.PathElevationLookup
 import com.kylecorry.trail_sense.tools.paths.infrastructure.commands.CreatePathCommand
+import com.kylecorry.trail_sense.tools.paths.infrastructure.commands.UpdatePathPointsCommand
 import com.kylecorry.trail_sense.tools.paths.infrastructure.persistence.PathService
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -206,50 +211,56 @@ class MapFragment : TrailSenseReactiveFragment(R.layout.fragment_tool_map) {
             }
         }
 
+        val showDistanceSheet = useCallback(
+            mapDistanceSheetView,
+            manager,
+            mapView,
+            setHasUnsavedPath
+        ) { warnBeforeDiscarding: Boolean, onCancel: () -> Unit ->
+            setupSnapToTrailMap(mapDistanceSheetView, manager, mapView, prefs.map)
+            mapDistanceSheetView.show()
+            mapDistanceSheetView.cancelListener = {
+                if (warnBeforeDiscarding && manager.getDistanceEditState().canUndo) {
+                    CustomUiUtils.confirmDiscardChanges(requireContext(), onCancel)
+                } else {
+                    onCancel()
+                }
+            }
+            mapDistanceSheetView.undoListener = {
+                manager.undoLastDistanceMeasurement()
+            }
+            mapDistanceSheetView.redoListener = {
+                manager.redoDistanceMeasurement()
+            }
+            manager.setOnDistanceEditStateChangedCallback {
+                mapDistanceSheetView.setEditState(it)
+                setHasUnsavedPath(warnBeforeDiscarding && it.canUndo)
+            }
+            mapDistanceSheetView.setEditState(manager.getDistanceEditState())
+        }
+
         val startDistanceMeasurement =
             useCallback(
                 mapDistanceSheetView,
                 stopDistanceMeasurement,
+                showDistanceSheet,
                 navController,
                 manager,
                 pathService,
-                navigation.location,
-                setHasUnsavedPath
+                navigation.location
             ) { location: Coordinate?, startWithUserLocation: Boolean, createPath: Boolean ->
                 val initialPoints = listOfNotNull(
                     if (startWithUserLocation) navigation.location else null,
                     location
                 )
                 manager.startDistanceMeasurement(initialPoints)
-                setupSnapToTrailMap(mapDistanceSheetView, manager, mapView, prefs.map)
-                mapDistanceSheetView.show()
-                mapDistanceSheetView.cancelListener = {
-                    if (createPath && manager.getDistanceEditState().canUndo) {
-                        CustomUiUtils.confirmDiscardChanges(
-                            requireContext(),
-                            stopDistanceMeasurement
-                        )
-                    } else {
-                        stopDistanceMeasurement()
-                    }
-                }
-                mapDistanceSheetView.createPathListener = {
+                showDistanceSheet(createPath, stopDistanceMeasurement)
+                mapDistanceSheetView.setSaveButtonText(R.string.create_path)
+                mapDistanceSheetView.savePathListener = {
                     inBackground {
-                        val skipElevations = AtomicBoolean(false)
-                        var id = 0L
-                        Alerts.withCancelableLoading(
-                            requireContext(),
-                            getString(R.string.loading),
-                            cancelText = getString(R.string.skip_elevations),
-                            onCancel = { skipElevations.set(true) }
-                        ) {
-                            id = CreatePathCommand(
-                                pathService,
-                                prefs.paths,
-                                null,
-                                manager.getDistanceMeasurementElevations(),
-                                skipElevations::get
-                            ).execute(manager.getDistanceMeasurementPoints())
+                        val id = withElevationLookup(manager) { elevations ->
+                            CreatePathCommand(pathService, prefs.paths, null, elevations)
+                                .execute(manager.getDistanceMeasurementPoints())
                         }
 
                         onMain {
@@ -263,18 +274,50 @@ class MapFragment : TrailSenseReactiveFragment(R.layout.fragment_tool_map) {
                         }
                     }
                 }
-                mapDistanceSheetView.undoListener = {
-                    manager.undoLastDistanceMeasurement()
-                }
-                mapDistanceSheetView.redoListener = {
-                    manager.redoDistanceMeasurement()
-                }
-                manager.setOnDistanceEditStateChangedCallback {
-                    mapDistanceSheetView.setEditState(it)
-                    setHasUnsavedPath(createPath && it.canUndo)
-                }
-                mapDistanceSheetView.setEditState(manager.getDistanceEditState())
             }
+
+        val startPathEdit = useCallback(
+            mapDistanceSheetView,
+            mapView,
+            stopDistanceMeasurement,
+            showDistanceSheet,
+            navController,
+            manager,
+            pathService
+        ) { pathId: Long ->
+            val returnToPath = {
+                stopDistanceMeasurement()
+                navController.popBackStack()
+                Unit
+            }
+            inBackground {
+                val points = onIO { pathService.getWaypoints(pathId).sortedBy { it.id } }
+                onMain {
+                    manager.startPathEdit(points)
+                    showDistanceSheet(true, returnToPath)
+                    if (points.isNotEmpty()) {
+                        val bounds = Geography.getBounds(points.map { it.coordinate })
+                        mapView.doOnLayout { mapView.fitIntoView(bounds, PATH_EDIT_PADDING) }
+                    }
+                    mapDistanceSheetView.setSaveButtonText(R.string.save)
+                    mapDistanceSheetView.savePathListener = {
+                        inBackground {
+                            withElevationLookup(manager) { elevations ->
+                                UpdatePathPointsCommand(pathService, pathId, elevations)
+                                    .execute(manager.getEditedPathPoints())
+                            }
+                            onMain { returnToPath() }
+                        }
+                    }
+                }
+            }
+        }
+
+        useEffect(layers.key) {
+            if (manager.isMeasuringDistance()) {
+                setupSnapToTrailMap(mapDistanceSheetView, manager, mapView, prefs.map)
+            }
+        }
 
         useEffect(mapView, navigation.location, navigation.locationAccuracy) {
             mapView.userLocation = navigation.location
@@ -465,6 +508,14 @@ class MapFragment : TrailSenseReactiveFragment(R.layout.fragment_tool_map) {
             }
         }
 
+        val editPathId = useArgument<Long>(ARG_EDIT_PATH_ID) ?: 0L
+        useEffect(manager, editPathId) {
+            if (editPathId != 0L) {
+                setLockMode(MapLockMode.Free)
+                startPathEdit(editPathId)
+            }
+        }
+
         useEffect(context) {
             CustomUiUtils.disclaimer(
                 context,
@@ -479,6 +530,25 @@ class MapFragment : TrailSenseReactiveFragment(R.layout.fragment_tool_map) {
             sensorStatusBadges.setOnClickListener {
                 ImproveAccuracyAlerter(context).alert(sensorStatusBadges.getSensors())
             }
+        }
+    }
+
+    private suspend fun <T> withElevationLookup(
+        manager: MapToolLayerManager,
+        action: suspend (PathElevationLookup) -> T
+    ): T {
+        val skipElevations = AtomicBoolean(false)
+        val lookup = PathElevationLookup(
+            manager.getDistanceMeasurementElevations(),
+            skipElevations::get
+        )
+        return Alerts.withCancelableLoading(
+            requireContext(),
+            getString(R.string.loading),
+            cancelText = getString(R.string.skip_elevations),
+            onCancel = { skipElevations.set(true) }
+        ) {
+            action(lookup)
         }
     }
 
@@ -644,6 +714,10 @@ class MapFragment : TrailSenseReactiveFragment(R.layout.fragment_tool_map) {
 
     companion object {
         const val ARG_START_PATH_CREATION = "start_path_creation"
+        const val ARG_EDIT_PATH_ID = "edit_path_id"
+
+        // WHY: Points under the map buttons can't be dragged
+        private const val PATH_EDIT_PADDING = 1.6f
     }
 
     private enum class MapLockMode(val id: Int) {

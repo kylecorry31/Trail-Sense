@@ -257,6 +257,20 @@ class PathService(
         }
     }
 
+    override suspend fun updateWaypoints(path: Long, points: List<PathPoint>) {
+        waypointLock.withLock {
+            if (getPath(path) == null) {
+                return
+            }
+            val lastId = points.maxOfOrNull { it.id } ?: 0L
+            val recordedSince = waypointRepo.getAllInPaths(listOf(path))
+                .filter { it.id > lastId }
+                .sortedBy { it.id }
+            waypointRepo.saveInOrder(points.map { it.copy(pathId = path) } + recordedSince)
+            updatePathMetadata(path)
+        }
+    }
+
     override suspend fun updateWaypointElevations(path: Long, elevations: Map<Long, Float>) {
         waypointLock.withLock {
             val updated = waypointRepo.getAllInPaths(listOf(path)).mapNotNull { point ->

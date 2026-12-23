@@ -127,6 +127,25 @@ A key below the path map explains the colors.
 
 To set the defaults, use **Settings > Paths > Default path style** for the line style and **Settings > Paths > Default path color** for the line color.
 
+## Edit the points of a path
+To move or add points on a path, do the following:
+
+1. Open the path.
+2. Tap the menu button in the top-right corner.
+3. Select **Edit on map**. The Map tool opens and shows the path.
+4. Edit the path in any of the following ways:
+    - **Move a point**: Drag the point.
+    - **Add a point to the end**: Tap the map.
+    - **Add a point between two points**: Long-press the first of the two points to select it, and then tap the map.
+    - **Add a point to the start**: Long-press the start of the path to select it, and then tap the map.
+5. Tap **Save** at the bottom of the screen.
+
+To close the editor without saving, tap the **X** button at the bottom of the screen. For more editing options, such as undo, see the Edit the points of a measurement section of the Map guide.
+
+Moved and added points use elevations from the digital elevation model (DEM). Added points don't have a time or cell signal. If you add a point to the start or end of a recorded path, the duration of the path is estimated instead of recorded.
+
+To delete a point, see the View the points of a path section.
+
 ## Simplify a path
 Simplifying a path reduces the number of points in it. This can improve the performance of the path rendering, and it can improve the accuracy of the path by removing GPS errors.
 

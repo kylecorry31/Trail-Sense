@@ -23,6 +23,7 @@ Preconditions:
 - **Backtrack.** Start Backtrack per Start and stop Backtrack. Run `$T open paths`, `$T ui find Backtrack`. Backtrack status shows running; a notification appears.
 - **Move.** Walk a route. Run `$T env geo 42.3601 -71.0589`, wait, `$T env geo 42.3611 -71.0579`, .... Points accumulate after each recording interval.
 - **Side effect.** Stored points. Run `$T db query "select count(*) from waypoints"`. Count grows.
+- **Edit on map.** Open a path, tap `id=toolbar_right_button`, tap `text=/^Edit on map$/`. The Map tool zooms to the path. Drag a point with `$T ui dragxy`, hold one to select it, tap to add, then tap `text=/^Save$/`. Check the order with `$T db query "select _id, latitude, longitude, createdOn from waypoints order by _id"`.
 - **Proof.** Snap the path view; save the db output. Stop Backtrack afterwards.
 
 ## Gotchas

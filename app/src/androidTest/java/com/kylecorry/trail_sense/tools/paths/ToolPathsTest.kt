@@ -1,6 +1,8 @@
 package com.kylecorry.trail_sense.tools.paths
 
+import android.graphics.Point
 import android.net.Uri
+import android.os.SystemClock
 import androidx.test.uiautomator.Direction
 import com.kylecorry.luna.result.Result
 import com.kylecorry.sol.units.Coordinate
@@ -47,6 +49,8 @@ import com.kylecorry.trail_sense.test_utils.notifications.hasTitle
 import com.kylecorry.trail_sense.test_utils.notifications.notification
 import com.kylecorry.trail_sense.test_utils.views.ListItem
 import com.kylecorry.trail_sense.test_utils.views.view
+import com.kylecorry.trail_sense.shared.map_layers.ui.layers.toPixel
+import com.kylecorry.trail_sense.tools.map.ui.MapView
 import com.kylecorry.trail_sense.tools.navigation.domain.Destination
 import com.kylecorry.trail_sense.tools.navigation.domain.paths.PathFollow
 import com.kylecorry.trail_sense.tools.navigation.domain.paths.PathRoute
@@ -272,6 +276,57 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
         clickRightToolbarButton(R.id.map_distance_title)
         click(string(R.string.dialog_leave))
         backUntil { isVisible(R.id.paths_title) }
+    }
+
+    @Test
+    fun canEditASavedPathOnTheMap() {
+        assumeFalse(isStagingBuild)
+        val start = Coordinate(42.0325, -71.9715)
+        val middle = Coordinate(42.0325, -71.9685)
+        val end = Coordinate(42.0305, -71.9685)
+        val time = Instant.ofEpochMilli(1_700_000_000_000)
+        var id = 0L
+        relaunchTool {
+            id = TestData.addPath(
+                "Test Path",
+                listOf(start, middle, end).mapIndexed { index, location ->
+                    PathPoint(0, 0, location, 100f + index, time.plusSeconds(60L * index))
+                }
+            )
+        }
+        val service = PathService.getInstance(TestUtils.context)
+        fun points() = runBlocking { service.getWaypoints(id) }.sortedBy { it.id }
+        val original = points()
+
+        click("Test Path")
+        clickRightToolbarButton(R.id.path_title)
+        click(string(R.string.edit_path_on_map))
+        clickOkIfShown()
+        hasText(string(R.string.save))
+
+        val moved = Coordinate(42.0318, -71.9675)
+        val inserted = Coordinate(42.0318, -71.9700)
+        val beforeStart = Coordinate(42.0315, -71.9715)
+        dragOnMap(end, moved)
+        longPressOnMap(start)
+        tapOnMap(beforeStart)
+        longPressOnMap(start)
+        tapOnMap(inserted)
+        click(string(R.string.save))
+
+        isVisible(R.id.path_title)
+        waitFor { assertEquals(5, points().size) }
+        val edited = points()
+        listOf(beforeStart, start, inserted, middle, moved).zip(edited).forEach { (expected, actual) ->
+            assertEquals(0f, expected.distanceTo(actual.coordinate), 10f)
+        }
+        assertEquals(original[0].copy(id = edited[1].id), edited[1])
+        assertEquals(original[1].copy(id = edited[3].id), edited[3])
+        assertEquals(original[2].time, edited[4].time)
+        assertNull(edited[0].time)
+        assertNull(edited[2].time)
+        assertTrue(edited.none { it.elevation == null })
+        assertEquals(5, runBlocking { service.getPath(id) }!!.metadata.waypoints)
     }
 
     @Test
@@ -507,6 +562,37 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
         clickRightToolbarButton(R.id.path_title)
         click("Show")
         waitFor { assertTrue(path().style.visible) }
+    }
+
+    private fun tapOnMap(location: Coordinate) {
+        val point = getMapScreenPoint(location)
+        TestUtils.device.click(point.x, point.y)
+        // WHY: Taps close together are a double tap, which zooms
+        SystemClock.sleep(DOUBLE_TAP_PAUSE_MS)
+    }
+
+    private fun longPressOnMap(location: Coordinate) {
+        val point = getMapScreenPoint(location)
+        // WHY: Holding a swipe in place for a second is a long press
+        TestUtils.device.swipe(point.x, point.y, point.x, point.y, 200)
+    }
+
+    private fun dragOnMap(from: Coordinate, to: Coordinate) {
+        val start = getMapScreenPoint(from)
+        val end = getMapScreenPoint(to)
+        TestUtils.device.swipe(start.x, start.y, end.x, end.y, 20)
+    }
+
+    private fun getMapScreenPoint(location: Coordinate): Point {
+        var point = Point()
+        scenario.onActivity {
+            val map = it.findViewById<MapView>(R.id.map)
+            val pixel = map.toPixel(location)
+            val origin = IntArray(2)
+            map.getLocationOnScreen(origin)
+            point = Point(origin[0] + pixel.x.toInt(), origin[1] + pixel.y.toInt())
+        }
+        return point
     }
 
     private fun makeTemporary(pathId: Long) = runBlocking<Unit> {
@@ -988,6 +1074,8 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
     }
 
     companion object {
+        private const val DOUBLE_TAP_PAUSE_MS = 500L
+
         // A loop (the start and end are 9 m apart)
         private const val LOOP = "paths/durfee short.gpx"
 

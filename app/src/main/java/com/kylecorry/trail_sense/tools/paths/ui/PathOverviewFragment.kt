@@ -57,6 +57,7 @@ import com.kylecorry.trail_sense.shared.map_layers.ui.layers.stop
 import com.kylecorry.trail_sense.shared.navigation.NavControllerAppNavigation
 import com.kylecorry.trail_sense.shared.sensors.SensorService
 import com.kylecorry.trail_sense.shared.sensors.compass.getTrueNorthBearing
+import com.kylecorry.trail_sense.shared.navigateWithAnimation
 import com.kylecorry.trail_sense.shared.toRelativeDistance
 import com.kylecorry.trail_sense.tools.beacons.infrastructure.BeaconNavigator
 import com.kylecorry.trail_sense.tools.beacons.infrastructure.IBeaconNavigator
@@ -64,6 +65,7 @@ import com.kylecorry.trail_sense.tools.beacons.infrastructure.persistence.Beacon
 import com.kylecorry.trail_sense.tools.beacons.domain.BeaconIcon
 import com.kylecorry.trail_sense.tools.map.map_layers.MyLocationGeoJsonSource
 import com.kylecorry.trail_sense.tools.map.map_layers.ScaleBarLayer
+import com.kylecorry.trail_sense.tools.map.ui.MapFragment
 import com.kylecorry.trail_sense.tools.paths.PathsToolRegistration
 import com.kylecorry.trail_sense.tools.paths.domain.Path
 import com.kylecorry.trail_sense.tools.paths.domain.PathDirection
@@ -456,6 +458,10 @@ class PathOverviewFragment : BoundFragment<FragmentPathOverviewBinding>() {
                 exportPath(path)
                 true
             },
+            MenuItem(getString(R.string.edit_path_on_map)) {
+                editPathOnMap(path)
+                true
+            },
             MenuItem(getString(R.string.simplify)) {
                 simplifyPath(path)
                 true
@@ -471,6 +477,15 @@ class PathOverviewFragment : BoundFragment<FragmentPathOverviewBinding>() {
         )
 
         Pickers.menu(binding.pathTitle.rightButton, menuItems)
+    }
+
+    private fun editPathOnMap(path: Path) {
+        findNavController().navigateWithAnimation(
+            R.id.mapFragment,
+            Bundle().apply {
+                putLong(MapFragment.ARG_EDIT_PATH_ID, path.id)
+            }
+        )
     }
 
     private fun simplifyPath(path: Path) {

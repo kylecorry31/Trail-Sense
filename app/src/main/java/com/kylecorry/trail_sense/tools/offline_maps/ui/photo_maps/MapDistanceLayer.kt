@@ -3,6 +3,7 @@ package com.kylecorry.trail_sense.tools.offline_maps.ui.photo_maps
 import android.content.Context
 import android.graphics.Color
 import android.os.Bundle
+import androidx.core.graphics.toRectF
 import com.kylecorry.andromeda.canvas.ICanvasDrawer
 import com.kylecorry.andromeda.core.units.PixelCoordinate
 import com.kylecorry.sol.units.Coordinate
@@ -18,6 +19,7 @@ import com.kylecorry.trail_sense.shared.map_layers.ui.layers.geojson.markers.Cir
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.geojson.markers.MapMarker
 import com.kylecorry.trail_sense.tools.paths.domain.PathEditState
 import com.kylecorry.trail_sense.tools.paths.domain.PathEditor
+import com.kylecorry.trail_sense.tools.paths.domain.PathPoint
 import kotlin.math.hypot
 
 class MapDistanceLayer : IAsyncLayer, IDraggableLayer {
@@ -61,7 +63,7 @@ class MapDistanceLayer : IAsyncLayer, IDraggableLayer {
     }
 
     private fun getRouteStart(): Coordinate? {
-        return editor.points.getOrNull(editor.selectedIndex ?: editor.points.lastIndex)
+        return editor.points.getOrNull(editor.selectedIndex ?: editor.points.lastIndex)?.coordinate
     }
 
     fun undo() {
@@ -86,12 +88,22 @@ class MapDistanceLayer : IAsyncLayer, IDraggableLayer {
         commit()
     }
 
+    fun load(points: List<PathPoint>) {
+        drag = null
+        editor.load(points)
+        commit()
+    }
+
     fun getPoints(): List<Coordinate> {
-        return editor.points
+        return editor.coordinates
+    }
+
+    fun getPathPoints(): List<PathPoint> {
+        return editor.points.toList()
     }
 
     private fun commit() {
-        onPathChanged(editor.points.toList())
+        onPathChanged(editor.coordinates)
         onEditStateChanged(editor.state)
         updateListener?.invoke()
     }
@@ -106,7 +118,7 @@ class MapDistanceLayer : IAsyncLayer, IDraggableLayer {
     }
 
     override fun draw(context: Context, drawer: ICanvasDrawer, map: IMapView) {
-        val points = editor.points
+        val points = editor.coordinates
         if (!isEnabled || points.isEmpty()) {
             return
         }
@@ -118,19 +130,25 @@ class MapDistanceLayer : IAsyncLayer, IDraggableLayer {
     }
 
     private fun drawLine(drawer: ICanvasDrawer, pixels: List<PixelCoordinate>) {
+        val segments = getSegments(pixels)
         drawer.noFill()
         drawer.strokeWeight(drawer.dp(LINE_WIDTH_DP + LINE_OUTLINE_DP))
         drawer.stroke(Color.WHITE)
-        drawSegments(drawer, pixels)
+        drawer.lines(segments)
         drawer.strokeWeight(drawer.dp(LINE_WIDTH_DP))
         drawer.stroke(PATH_COLOR)
-        drawSegments(drawer, pixels)
+        drawer.lines(segments)
     }
 
-    private fun drawSegments(drawer: ICanvasDrawer, pixels: List<PixelCoordinate>) {
-        for (i in 0 until pixels.size - 1) {
-            drawer.line(pixels[i].x, pixels[i].y, pixels[i + 1].x, pixels[i + 1].y)
+    private fun getSegments(pixels: List<PixelCoordinate>): FloatArray {
+        val segments = FloatArray((pixels.size - 1) * 4)
+        for (i in 0 until pixels.lastIndex) {
+            segments[i * 4] = pixels[i].x
+            segments[i * 4 + 1] = pixels[i].y
+            segments[i * 4 + 2] = pixels[i + 1].x
+            segments[i * 4 + 3] = pixels[i + 1].y
         }
+        return segments
     }
 
     private fun drawPoints(drawer: ICanvasDrawer, map: IMapView, pixels: List<PixelCoordinate>) {
@@ -143,7 +161,7 @@ class MapDistanceLayer : IAsyncLayer, IDraggableLayer {
             marker.draw(drawer, pixels[index], map.layerScale, rotation, map.resolutionPixels)
         }
 
-        (pixels.indices.filter { it != last } + last).forEach { index ->
+        getVisibleMarkers(drawer, pixels).forEach { index ->
             val sizeScale = if (index == selected) SELECTED_SCALE else 1f
             if (index == selected) {
                 draw(circle(PATH_COLOR, null, HALO_SIZE_DP, 0f, HALO_OPACITY), index)
@@ -158,6 +176,28 @@ class MapDistanceLayer : IAsyncLayer, IDraggableLayer {
                 draw(circle(PATH_COLOR, Color.WHITE, POINT_SIZE_DP * sizeScale, OUTLINE_DP), index)
             }
         }
+    }
+
+    private fun getVisibleMarkers(
+        drawer: ICanvasDrawer,
+        pixels: List<PixelCoordinate>
+    ): List<Int> {
+        val size = drawer.dp(POINT_SIZE_DP)
+        val visible = drawer.canvas.clipBounds.toRectF().apply { inset(-size, -size) }
+        val last = pixels.lastIndex
+        var previous: PixelCoordinate? = null
+
+        val markers = (0 until last).filter { index ->
+            val pixel = pixels[index]
+            val isOverlapping = previous?.let { distance(it, pixel) < size } == true
+            val isShown = index == editor.selectedIndex ||
+                    (visible.contains(pixel.x, pixel.y) && !isOverlapping)
+            if (isShown) {
+                previous = pixel
+            }
+            isShown
+        }
+        return markers + last
     }
 
     private fun circle(
@@ -185,10 +225,10 @@ class MapDistanceLayer : IAsyncLayer, IDraggableLayer {
             return false
         }
 
-        val pixels = editor.points.map { map.toPixel(it) }
+        val pixels = editor.coordinates.map { map.toPixel(it) }
 
         val point = findPoint(drawer, pixels, pixel)
-        val location = point?.let { editor.points[it] } ?: map.toCoordinate(pixel)
+        val location = point?.let { editor.points[it].coordinate } ?: map.toCoordinate(pixel)
         val requestRoute = onRouteRequested
         if (requestRoute == null) {
             add(location)
@@ -207,7 +247,7 @@ class MapDistanceLayer : IAsyncLayer, IDraggableLayer {
             return false
         }
 
-        val point = findPoint(drawer, editor.points.map { map.toPixel(it) }, pixel) ?: return false
+        val point = findPoint(drawer, editor.coordinates.map { map.toPixel(it) }, pixel) ?: return false
         editor.select(if (editor.selectedIndex == point) null else point)
         onEditStateChanged(editor.state)
         updateListener?.invoke()
@@ -223,7 +263,7 @@ class MapDistanceLayer : IAsyncLayer, IDraggableLayer {
             return false
         }
 
-        val point = findPoint(drawer, editor.points.map { map.toPixel(it) }, pixel) ?: return false
+        val point = findPoint(drawer, editor.coordinates.map { map.toPixel(it) }, pixel) ?: return false
         drag = Drag(pixel, point)
         return true
     }
@@ -239,7 +279,7 @@ class MapDistanceLayer : IAsyncLayer, IDraggableLayer {
         }
 
         editor.move(drag.pointIndex, map.toCoordinate(pixel))
-        onPathDragged(editor.points.toList())
+        onPathDragged(editor.coordinates)
         updateListener?.invoke()
     }
 

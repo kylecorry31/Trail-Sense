@@ -18,15 +18,15 @@ import com.kylecorry.trail_sense.receivers.ServiceRestartAlerter
 import com.kylecorry.trail_sense.shared.logging.Logger
 import com.kylecorry.trail_sense.shared.safeRoundToInt
 
-inline fun Alerts.withCancelableLoading(
+inline fun <T> Alerts.withCancelableLoading(
     context: Context,
     title: String,
     cancelText: CharSequence = context.getString(android.R.string.cancel),
     noinline onCancel: () -> Unit,
-    action: () -> Unit
-) {
+    action: () -> T
+): T {
     val loadingAlert = cancelableLoading(context, title, cancelText, onCancel)
-    try {
+    return try {
         action()
     } finally {
         loadingAlert.dismiss()

@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.time.Instant
 
 internal class PathEditorTest {
 
@@ -22,7 +23,7 @@ internal class PathEditorTest {
     fun addAppendsAndSelectsTheNewPoint() {
         val editor = editorWith(listOf(a, b))
 
-        assertEquals(listOf(a, b), editor.points)
+        assertEquals(listOf(a, b), editor.coordinates)
         assertEquals(1, editor.selectedIndex)
     }
 
@@ -32,7 +33,7 @@ internal class PathEditorTest {
 
         editor.add(b)
 
-        assertEquals(listOf(a, b), editor.points)
+        assertEquals(listOf(a, b), editor.coordinates)
     }
 
     @Test
@@ -42,7 +43,7 @@ internal class PathEditorTest {
 
         editor.add(b)
 
-        assertEquals(listOf(a, b, c), editor.points)
+        assertEquals(listOf(a, b, c), editor.coordinates)
         assertFalse(editor.state.canRedo)
     }
 
@@ -53,7 +54,7 @@ internal class PathEditorTest {
 
         editor.add(a)
 
-        assertEquals(listOf(a, b, c), editor.points)
+        assertEquals(listOf(a, b, c), editor.coordinates)
     }
 
     @Test
@@ -63,14 +64,14 @@ internal class PathEditorTest {
 
         editor.add(c)
 
-        assertEquals(listOf(a, b, c), editor.points)
+        assertEquals(listOf(a, b, c), editor.coordinates)
     }
 
     @Test
     fun addAllowsReturningToEarlierPoint() {
         val editor = editorWith(listOf(a, b, a))
 
-        assertEquals(listOf(a, b, a), editor.points)
+        assertEquals(listOf(a, b, a), editor.coordinates)
     }
 
     @Test
@@ -80,7 +81,7 @@ internal class PathEditorTest {
 
         editor.add(d)
 
-        assertEquals(listOf(a, b, c, d), editor.points)
+        assertEquals(listOf(a, b, c, d), editor.coordinates)
     }
 
     @Test
@@ -90,7 +91,7 @@ internal class PathEditorTest {
 
         editor.add(d)
 
-        assertEquals(listOf(d, a, b, c), editor.points)
+        assertEquals(listOf(d, a, b, c), editor.coordinates)
         assertEquals(0, editor.selectedIndex)
     }
 
@@ -101,7 +102,7 @@ internal class PathEditorTest {
 
         editor.add(d)
 
-        assertEquals(listOf(a, b, d, c), editor.points)
+        assertEquals(listOf(a, b, d, c), editor.coordinates)
         assertEquals(2, editor.selectedIndex)
     }
 
@@ -112,7 +113,7 @@ internal class PathEditorTest {
 
         editor.add(b)
 
-        assertEquals(listOf(a, b), editor.points)
+        assertEquals(listOf(a, b), editor.coordinates)
     }
 
     @Test
@@ -123,17 +124,17 @@ internal class PathEditorTest {
 
         editor.addRoute(listOf(bend, d))
 
-        assertEquals(listOf(a, b, bend, d, c), editor.points)
+        assertEquals(listOf(a, b, bend, d, c), editor.coordinates)
         assertEquals(3, editor.selectedIndex)
 
         editor.undo()
 
-        assertEquals(listOf(a, b, c), editor.points)
+        assertEquals(listOf(a, b, c), editor.coordinates)
         assertEquals(1, editor.selectedIndex)
 
         editor.redo()
 
-        assertEquals(listOf(a, b, bend, d, c), editor.points)
+        assertEquals(listOf(a, b, bend, d, c), editor.coordinates)
         assertEquals(3, editor.selectedIndex)
     }
 
@@ -144,7 +145,7 @@ internal class PathEditorTest {
 
         editor.addRoute(listOf(c, d))
 
-        assertEquals(listOf(d, c, a, b), editor.points)
+        assertEquals(listOf(d, c, a, b), editor.coordinates)
         assertEquals(0, editor.selectedIndex)
     }
 
@@ -154,7 +155,7 @@ internal class PathEditorTest {
 
         editor.addRoute(listOf(b))
 
-        assertEquals(listOf(a, b), editor.points)
+        assertEquals(listOf(a, b), editor.coordinates)
     }
 
     @Test
@@ -164,7 +165,7 @@ internal class PathEditorTest {
 
         editor.addRoute(emptyList())
 
-        assertEquals(listOf(a), editor.points)
+        assertEquals(listOf(a), editor.coordinates)
         assertEquals(0, editor.selectedIndex)
         assertTrue(editor.state.canRedo)
     }
@@ -176,7 +177,7 @@ internal class PathEditorTest {
         editor.startMove()
         editor.move(0, d)
 
-        assertEquals(listOf(d, b, c), editor.points)
+        assertEquals(listOf(d, b, c), editor.coordinates)
         assertEquals(0, editor.selectedIndex)
     }
 
@@ -189,7 +190,7 @@ internal class PathEditorTest {
 
         editor.undo()
 
-        assertEquals(listOf(a, b), editor.points)
+        assertEquals(listOf(a, b), editor.coordinates)
     }
 
     @Test
@@ -200,7 +201,7 @@ internal class PathEditorTest {
 
         editor.undo()
 
-        assertEquals(listOf(a, b, c), editor.points)
+        assertEquals(listOf(a, b, c), editor.coordinates)
         assertEquals(1, editor.selectedIndex)
     }
 
@@ -213,7 +214,7 @@ internal class PathEditorTest {
 
         editor.redo()
 
-        assertEquals(listOf(a, b, d, c), editor.points)
+        assertEquals(listOf(a, b, d, c), editor.coordinates)
         assertEquals(2, editor.selectedIndex)
     }
 
@@ -259,5 +260,37 @@ internal class PathEditorTest {
         assertTrue(editor.points.isEmpty())
         assertNull(editor.selectedIndex)
         assertEquals(PathEditState(canUndo = false, canRedo = false, hasSelection = false), editor.state)
+    }
+
+    @Test
+    fun loadIsNotUndoableAndAddsToTheEnd() {
+        val recorded = listOf(PathPoint(1, 2, a, 10f), PathPoint(2, 2, b, 20f))
+        val editor = editorWith(listOf(c))
+
+        editor.load(recorded)
+
+        assertEquals(recorded, editor.points)
+        assertEquals(PathEditState(canUndo = false, canRedo = false, hasSelection = false), editor.state)
+
+        editor.add(d)
+
+        assertEquals(recorded + PathPoint(0, 0, d), editor.points)
+    }
+
+    @Test
+    fun moveKeepsTheRecordedDetailsExceptElevation() {
+        val time = Instant.ofEpochMilli(1000)
+        val recorded = PathPoint(1, 2, a, 10f, time)
+        val editor = PathEditor()
+        editor.load(listOf(recorded))
+
+        editor.startMove()
+        editor.move(0, b)
+
+        assertEquals(listOf(PathPoint(1, 2, b, null, time)), editor.points)
+
+        editor.undo()
+
+        assertEquals(listOf(recorded), editor.points)
     }
 }

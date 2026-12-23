@@ -24,6 +24,7 @@
 - Navigation: background navigation shows directions in a notification while you navigate, and the first navigation asks if you want to turn on background navigation and automatic Backtrack
 - Navigation: removed the reminder to calibrate the compass when you start navigating
 - Paths: Backtrack can start and stop automatically with navigation (automatically started paths are temporary unless you choose to keep them)
+- Paths: move and add points on an existing path by selecting Edit on map from the path's menu
 - Beacons: attach photos to beacons
 - Beacons: a name is no longer required
 - Augmented reality: the sun and moon are hidden below the horizon when "Show below horizon" is off (thanks to @islam-engineer for the contribution)

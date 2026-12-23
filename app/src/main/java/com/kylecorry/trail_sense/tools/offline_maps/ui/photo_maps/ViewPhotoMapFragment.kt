@@ -54,6 +54,7 @@ import com.kylecorry.trail_sense.tools.offline_maps.OfflineMapsToolRegistration
 import com.kylecorry.trail_sense.tools.offline_maps.domain.OfflineMapService
 import com.kylecorry.trail_sense.tools.offline_maps.domain.OfflineMapState
 import com.kylecorry.trail_sense.tools.offline_maps.domain.photo_maps.PhotoMap
+import com.kylecorry.trail_sense.tools.paths.infrastructure.PathElevationLookup
 import com.kylecorry.trail_sense.tools.paths.infrastructure.commands.CreatePathCommand
 import com.kylecorry.trail_sense.tools.paths.infrastructure.persistence.PathService
 import java.util.concurrent.atomic.AtomicBoolean
@@ -298,7 +299,7 @@ class ViewPhotoMapFragment : BoundFragment<FragmentPhotoMapsViewBinding>() {
         binding.distanceSheet.cancelListener = {
             stopDistanceMeasurement()
         }
-        binding.distanceSheet.createPathListener = {
+        binding.distanceSheet.savePathListener = {
             inBackground {
                 map?.let {
                     val skipElevations = AtomicBoolean(false)
@@ -313,8 +314,10 @@ class ViewPhotoMapFragment : BoundFragment<FragmentPhotoMapsViewBinding>() {
                             pathService,
                             prefs.paths,
                             it.name,
-                            layerManager.getDistanceMeasurementElevations(),
-                            skipElevations::get
+                            PathElevationLookup(
+                                layerManager.getDistanceMeasurementElevations(),
+                                skipElevations::get
+                            )
                         ).execute(layerManager.getDistanceMeasurementPoints())
                     }
 

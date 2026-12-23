@@ -34,6 +34,11 @@ interface IPathService : ICleanable {
     fun getWaypointsLive(path: Long): LiveData<List<PathPoint>>
     suspend fun getWaypointsWithCellSignal(): List<PathPoint>
     suspend fun addWaypointsToPath(points: List<PathPoint>, pathId: Long)
+    /**
+     * @param points all the points of the path in order, where new points have an id of 0. Points
+     * recorded after the last of these are kept at the end of the path.
+     */
+    suspend fun updateWaypoints(path: Long, points: List<PathPoint>)
     suspend fun updateWaypointElevations(path: Long, elevations: Map<Long, Float>)
     suspend fun addWaypoint(point: PathPoint): Long
     suspend fun deleteWaypoint(point: PathPoint)

@@ -6,6 +6,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import com.kylecorry.trail_sense.tools.paths.domain.WaypointEntity
 
@@ -51,7 +52,13 @@ interface WaypointDao {
     @Delete
     suspend fun delete(waypoint: WaypointEntity)
 
-    @Query("DELETE FROM waypoints WHERE createdOn < :minEpochMillis AND pathId = :pathId")
+    // WHY: Points added on the map have no time, so they expire with the next recorded point
+    @Query(
+        "DELETE FROM waypoints WHERE pathId = :pathId AND createdOn < :minEpochMillis AND (" +
+                "createdOn != 0 " +
+                "OR _id < (SELECT MAX(_id) FROM waypoints WHERE pathId = :pathId AND createdOn != 0 AND createdOn < :minEpochMillis) " +
+                "OR NOT EXISTS (SELECT 1 FROM waypoints WHERE pathId = :pathId AND createdOn >= :minEpochMillis))"
+    )
     suspend fun deleteOlderThan(minEpochMillis: Long, pathId: Long)
 
     @Update
@@ -68,4 +75,15 @@ interface WaypointDao {
 
     @Delete
     suspend fun bulkDelete(waypoints: List<WaypointEntity>)
+
+    @Transaction
+    suspend fun replace(
+        toDelete: List<WaypointEntity>,
+        toUpdate: List<WaypointEntity>,
+        toInsert: List<WaypointEntity>
+    ) {
+        bulkDelete(toDelete)
+        bulkUpdate(toUpdate)
+        bulkInsert(toInsert)
+    }
 }

@@ -43,6 +43,16 @@ class WaypointRepo private constructor(context: Context) : IWaypointRepo {
         waypointDao.bulkDelete(value.map { WaypointEntity.from(it) })
     }
 
+    override suspend fun saveInOrder(value: List<PathPoint>) {
+        val inOrder = value.takeWhile { it.id != 0L }
+        val outOfOrder = value.drop(inOrder.size)
+        waypointDao.replace(
+            toDelete = outOfOrder.filter { it.id != 0L }.map { WaypointEntity.from(it) },
+            toUpdate = inOrder.map { WaypointEntity.from(it) },
+            toInsert = outOfOrder.map { WaypointEntity.from(it.copy(id = 0)) }
+        )
+    }
+
     override suspend fun deleteInPath(pathId: Long) {
         waypointDao.deleteByPath(pathId)
     }

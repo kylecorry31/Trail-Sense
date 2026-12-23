@@ -1355,6 +1355,7 @@
     <string name="pref_map_sort" translatable="false">pref_map_sort</string>
     <string name="create_path">Create path</string>
     <string name="create_path_on_map">Draw on map</string>
+    <string name="edit_path_on_map">Edit on map</string>
     <string name="path_edit_hint">Tap to add a point. Drag a point to move it. Hold a point to select it.</string>
     <string name="path_edit_hint_selected">Tap to add a point after the selected one. Drag to move it. Hold to deselect.</string>
     <string name="map_is_not_calibrated">Map is not calibrated</string>

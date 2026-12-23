@@ -10,12 +10,15 @@ data class PathEditState(
 
 class PathEditor {
 
-    private val _points = mutableListOf<Coordinate>()
+    private val _points = mutableListOf<PathPoint>()
     private val undoStack = ArrayDeque<Snapshot>()
     private val redoStack = ArrayDeque<Snapshot>()
 
-    val points: List<Coordinate>
+    val points: List<PathPoint>
         get() = _points
+
+    val coordinates: List<Coordinate>
+        get() = _points.map { it.coordinate }
 
     var selectedIndex: Int? = null
         private set
@@ -27,6 +30,11 @@ class PathEditor {
             selectedIndex != null
         )
 
+    fun load(points: List<PathPoint>) {
+        clear()
+        _points.addAll(points)
+    }
+
     fun add(location: Coordinate) {
         addRoute(listOf(location))
     }
@@ -35,12 +43,13 @@ class PathEditor {
         val isPrepending = _points.size > 1 && selectedIndex == 0
         val index = if (isPrepending) 0 else (selectedIndex ?: _points.lastIndex) + 1
         val neighbors = listOfNotNull(_points.getOrNull(index - 1), _points.getOrNull(index))
-        if (route.isEmpty() || route.singleOrNull() in neighbors) {
+        if (route.isEmpty() || route.singleOrNull() in neighbors.map { it.coordinate }) {
             return
         }
 
         recordUndo()
-        _points.addAll(index, if (isPrepending) route.asReversed() else route)
+        val newPoints = route.map { PathPoint(0, 0, it) }
+        _points.addAll(index, if (isPrepending) newPoints.asReversed() else newPoints)
         selectedIndex = if (isPrepending) 0 else index + route.lastIndex
     }
 
@@ -49,7 +58,7 @@ class PathEditor {
     }
 
     fun move(index: Int, location: Coordinate) {
-        _points[index] = location
+        _points[index] = _points[index].copy(coordinate = location, elevation = null)
         selectedIndex = index
     }
 
@@ -91,5 +100,5 @@ class PathEditor {
         selectedIndex = snapshot.selectedIndex
     }
 
-    private class Snapshot(val points: List<Coordinate>, val selectedIndex: Int?)
+    private class Snapshot(val points: List<PathPoint>, val selectedIndex: Int?)
 }

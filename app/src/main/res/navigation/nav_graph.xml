@@ -48,6 +48,10 @@
             android:name="start_path_creation"
             android:defaultValue="false"
             app:argType="boolean" />
+        <argument
+            android:name="edit_path_id"
+            android:defaultValue="0L"
+            app:argType="long" />
     </fragment>
     <fragment
         android:id="@+id/mapSettingsFragment"

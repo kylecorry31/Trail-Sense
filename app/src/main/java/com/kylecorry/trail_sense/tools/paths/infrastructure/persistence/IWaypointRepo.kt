@@ -13,6 +13,11 @@ interface IWaypointRepo {
 
     suspend fun deleteAll(value: List<PathPoint>)
 
+    /**
+     * Saves the points in the given order. Points after the first new point (id 0) get new ids.
+     */
+    suspend fun saveInOrder(value: List<PathPoint>)
+
     suspend fun deleteInPath(pathId: Long)
 
     suspend fun deleteOlderInPath(pathId: Long, time: Instant)

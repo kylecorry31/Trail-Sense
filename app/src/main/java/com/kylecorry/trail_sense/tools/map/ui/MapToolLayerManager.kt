@@ -26,6 +26,7 @@ import com.kylecorry.trail_sense.tools.map.map_layers.ScaleBarLayer
 import com.kylecorry.trail_sense.tools.navigation.map_layers.CompassOverlayLayer
 import com.kylecorry.trail_sense.tools.offline_maps.ui.photo_maps.MapDistanceLayer
 import com.kylecorry.trail_sense.tools.paths.domain.PathEditState
+import com.kylecorry.trail_sense.tools.paths.domain.PathPoint
 import com.kylecorry.trail_sense.tools.paths.infrastructure.PathElevationPrefetcher
 import java.time.Instant
 
@@ -39,6 +40,12 @@ class MapToolLayerManager : IMapLayerManager {
 
     private var isRunning = false
     private val runningLock = Any()
+
+    init {
+        distanceLayer.onPathChanged = { onDistancePathChange(it) }
+        distanceLayer.onPathDragged = { updateDistance(it) }
+        distanceLayer.onEditStateChanged = { onDistanceEditStateChanged?.invoke(it) }
+    }
 
     override fun resume(view: IMapView, fragment: Fragment, onLayersChanged: () -> Unit) {
         synchronized(runningLock) {
@@ -59,9 +66,6 @@ class MapToolLayerManager : IMapLayerManager {
                 )
             )
 
-            distanceLayer.onPathChanged = { onDistancePathChange(it) }
-            distanceLayer.onPathDragged = { updateDistance(it) }
-            distanceLayer.onEditStateChanged = { onDistanceEditStateChanged?.invoke(it) }
             (view.getLayerById(CompassOverlayLayer.LAYER_ID) as? CompassOverlayLayer)?.paddingTopDp =
                 48f
 
@@ -113,7 +117,9 @@ class MapToolLayerManager : IMapLayerManager {
     }
 
     private fun onDistancePathChange(points: List<Coordinate>) {
-        elevationPrefetcher.update(points)
+        elevationPrefetcher.update(
+            distanceLayer.getPathPoints().filter { it.elevation == null }.map { it.coordinate }
+        )
         updateDistance(points)
     }
 
@@ -160,6 +166,10 @@ class MapToolLayerManager : IMapLayerManager {
         return distanceLayer.getPoints()
     }
 
+    fun getEditedPathPoints(): List<PathPoint> {
+        return distanceLayer.getPathPoints()
+    }
+
     fun getDistanceMeasurementElevations(): Map<Coordinate, Float> {
         return elevationPrefetcher.getElevations()
     }
@@ -168,6 +178,11 @@ class MapToolLayerManager : IMapLayerManager {
         distanceLayer.isEnabled = true
         distanceLayer.clear()
         initialPoints.forEach { distanceLayer.add(it) }
+    }
+
+    fun startPathEdit(points: List<PathPoint>) {
+        distanceLayer.isEnabled = true
+        distanceLayer.load(points)
     }
 
     fun isMeasuringDistance(): Boolean {
