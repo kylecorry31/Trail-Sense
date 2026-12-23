@@ -1752,4 +1752,13 @@
     <string name="recorded_time_ago">Enregistré il y a %s</string>
     <string name="recent_sightings">Observations récentes</string>
     <string name="categories">Catégories</string>
+    <string name="navigation_arrived">Arrivé</string>
+    <string name="navigation_arrival_distance">Distance d\'arrivée</string>
+    <string name="navigation_arrival_distance_description">À quelle distance de la destination faut-il se trouver pour y arriver ?</string>
+    <string name="navigation_off_track">Hors piste</string>
+    <string name="navigation_off_track_distance">Distance hors piste</string>
+    <string name="navigation_off_track_distance_description">À quelle distance d\'un chemin ou d\'un cap fixe peut-on s\'éloigner avant de se retrouver hors de la bonne direction ?</string>
+    <string name="navigation_alerts_background_description">Pour recevoir des alertes lorsque Trail Sense n\'est pas ouvert, activez la navigation en arrière-plan</string>
+    <string name="alert_mode_notification">Envoyer une notification</string>
+    <string name="alert_mode_alarm">Déclencher l\'alarme</string>
 </resources>
