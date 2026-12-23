@@ -74,6 +74,8 @@ class FragmentToolSolarPanel : BoundFragment<FragmentToolSolarPanelBinding>() {
             cancelText = null
         )
 
+        binding.accuracyView.setSensors(null, compass)
+
         observe(compass) {}
         observe(orientation) {}
 
