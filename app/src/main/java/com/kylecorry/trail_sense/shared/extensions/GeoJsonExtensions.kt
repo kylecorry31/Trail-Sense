@@ -112,6 +112,10 @@ fun GeoJsonFeature.getName(): String? {
     return getStringProperty(GEO_JSON_PROPERTY_NAME)?.take(GEO_JSON_NAME_MAX_LENGTH)
 }
 
+fun GeoJsonFeature.getDescription(): String? {
+    return getStringProperty(GEO_JSON_PROPERTY_DESCRIPTION)
+}
+
 fun GeoJsonFeature.getStrokeColor(): Int? {
     return getIntProperty(GEO_JSON_PROPERTY_STROKE_COLOR)
 }
@@ -194,7 +198,11 @@ fun GeoJsonFeature.Companion.lineString(
     lineStyle: LineStyle = LineStyle.Solid,
     color: Int = Color.WHITE,
     thicknessScale: Float = 1f,
-    bounds: CoordinateBounds? = CoordinateBounds.from(points)
+    bounds: CoordinateBounds? = CoordinateBounds.from(points),
+    description: String? = null,
+    isClickable: Boolean = false,
+    layerId: String? = null,
+    additionalProperties: Map<String, Any?> = emptyMap()
 ): GeoJsonFeature {
     return GeoJsonFeature(
         id,
@@ -206,7 +214,10 @@ fun GeoJsonFeature.Companion.lineString(
             GEO_JSON_PROPERTY_LINE_STYLE to lineStyle.stringId,
             GEO_JSON_PROPERTY_COLOR to color,
             GEO_JSON_PROPERTY_STROKE_WEIGHT to DEFAULT_LINE_STRING_STROKE_WEIGHT_DP * thicknessScale,
-        ),
+            GEO_JSON_PROPERTY_DESCRIPTION to description,
+            GEO_JSON_PROPERTY_IS_CLICKABLE to isClickable,
+            GEO_JSON_PROPERTY_LAYER_ID to layerId
+        ) + additionalProperties,
         boundingBox = bounds?.let { createBoundingBox(it) }
     )
 }
@@ -304,6 +315,7 @@ const val GEO_JSON_PROPERTY_COLOR = "color"
 const val GEO_JSON_PROPERTY_STROKE_COLOR = "strokeColor"
 const val GEO_JSON_PROPERTY_STROKE_WEIGHT = "strokeWeight"
 const val GEO_JSON_PROPERTY_NAME = "name"
+const val GEO_JSON_PROPERTY_DESCRIPTION = "description"
 const val GEO_JSON_PROPERTY_MARKER_SHAPE = "markerShape"
 const val GEO_JSON_PROPERTY_MARKER_SHAPE_NONE = "none"
 const val GEO_JSON_PROPERTY_MARKER_SHAPE_CIRCLE = "circle"

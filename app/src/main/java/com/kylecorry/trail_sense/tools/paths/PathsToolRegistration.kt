@@ -1,14 +1,18 @@
 package com.kylecorry.trail_sense.tools.paths
 
 import android.content.Context
+import android.os.Bundle
+import androidx.navigation.fragment.findNavController
 import com.kylecorry.andromeda.core.cache.DependencyRegistry
 import com.kylecorry.andromeda.notify.Notify
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.automations.Automation
+import com.kylecorry.trail_sense.shared.extensions.getLongProperty
 import com.kylecorry.trail_sense.shared.map_layers.preferences.repo.DefaultMapLayerDefinitions
 import com.kylecorry.trail_sense.shared.map_layers.preferences.repo.MapLayerDefinition
 import com.kylecorry.trail_sense.shared.map_layers.preferences.repo.MapLayerPreference
 import com.kylecorry.trail_sense.shared.map_layers.preferences.repo.MapLayerPreferenceType
+import com.kylecorry.trail_sense.shared.navigateWithAnimation
 import com.kylecorry.trail_sense.tools.paths.infrastructure.persistence.PathService
 import com.kylecorry.trail_sense.tools.paths.infrastructure.services.BacktrackService
 import com.kylecorry.trail_sense.tools.paths.map_layers.PathGeoJsonSource
@@ -162,6 +166,14 @@ object PathsToolRegistration : ToolRegistration {
                             defaultValue = PathGeoJsonSource.DEFAULT_BACKGROUND_COLOR.id.toString(),
                         )
                     ),
+                    openFeature = { feature, fragment ->
+                        feature.getLongProperty(PathGeoJsonSource.PROPERTY_PATH_ID)?.let {
+                            fragment.findNavController().navigateWithAnimation(
+                                R.id.pathDetailsFragment,
+                                Bundle().apply { putLong("path_id", it) }
+                            )
+                        }
+                    },
                     geoJsonSource = ::PathGeoJsonSource,
                     refreshBroadcasts = listOf(
                         SensorsToolRegistration.BROADCAST_LOCATION_CHANGED,

@@ -7,14 +7,19 @@ import com.kylecorry.andromeda.geojson.GeoJsonFeature
 import com.kylecorry.andromeda.geojson.GeoJsonFeatureCollection
 import com.kylecorry.andromeda.geojson.GeoJsonObject
 import com.kylecorry.sol.science.geology.CoordinateBounds
+import com.kylecorry.trail_sense.shared.DistanceUtils.toRelativeDistance
+import com.kylecorry.trail_sense.shared.FormatService
+import com.kylecorry.trail_sense.shared.Units
+import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.extensions.lineString
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.geojson.sources.GeoJsonSource
 import com.kylecorry.trail_sense.tools.paths.domain.Path
 import com.kylecorry.trail_sense.tools.paths.infrastructure.PathLoader
 import com.kylecorry.trail_sense.tools.paths.infrastructure.persistence.PathService
 import com.kylecorry.trail_sense.tools.paths.ui.PathBackgroundColor
-import com.kylecorry.trail_sense.tools.paths.ui.asMappable
+import com.kylecorry.trail_sense.tools.paths.ui.PathNameFactory
 import kotlinx.coroutines.flow.first
+import java.time.Duration
 
 class PathGeoJsonSource : GeoJsonSource {
     private val pathService = DependencyRegistry.get<PathService>()
@@ -44,22 +49,35 @@ class PathGeoJsonSource : GeoJsonSource {
         loaded = true
 
         val points = pathLoader.getPointsWithBacktrack(context)
-        val mappablePaths = points.mapNotNull {
-            val path = pathsById[it.key] ?: return@mapNotNull null
+        val nameFactory = PathNameFactory(context)
 
-            it.value.asMappable(context, path)
-        }
-
-        return GeoJsonFeatureCollection(mappablePaths.map {
+        return GeoJsonFeatureCollection(points.mapNotNull { (id, waypoints) ->
+            val path = pathsById[id] ?: return@mapNotNull null
             GeoJsonFeature.lineString(
-                it.points.map { point -> point.coordinate },
-                it.id,
-                it.name,
-                it.style,
-                it.color,
-                it.thicknessScale
+                waypoints.map { it.coordinate },
+                path.id,
+                nameFactory.getName(path),
+                path.style.line,
+                path.style.color,
+                description = getDescription(context, path),
+                isClickable = true,
+                layerId = SOURCE_ID,
+                additionalProperties = mapOf(PROPERTY_PATH_ID to path.id)
             )
         })
+    }
+
+    private fun getDescription(context: Context, path: Path): String {
+        val formatter = FormatService.getInstance(context)
+        val distance = path.metadata.distance
+            .convertTo(UserPreferences(context).baseDistanceUnits)
+            .toRelativeDistance()
+        val duration = path.metadata.getDuration()?.takeIf { it > Duration.ofMinutes(1) }
+        return formatter.join(
+            formatter.formatDistance(distance, Units.getDecimalPlaces(distance.units), false),
+            duration?.let { formatter.formatDuration(it) },
+            separator = FormatService.Separator.Dot
+        )
     }
 
     private fun reload() {
@@ -70,6 +88,7 @@ class PathGeoJsonSource : GeoJsonSource {
 
     companion object {
         const val SOURCE_ID = "path"
+        const val PROPERTY_PATH_ID = "pathId"
         val DEFAULT_BACKGROUND_COLOR = PathBackgroundColor.None
     }
 }

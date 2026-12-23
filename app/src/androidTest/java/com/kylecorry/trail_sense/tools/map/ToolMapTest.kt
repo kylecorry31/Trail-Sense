@@ -36,7 +36,10 @@ import com.kylecorry.trail_sense.test_utils.views.viewWithText
 import com.kylecorry.trail_sense.tools.map.ui.MapView
 import com.kylecorry.trail_sense.tools.navigation.NavigationToolRegistration
 import com.kylecorry.trail_sense.tools.offline_maps.OfflineMapsToolRegistration
+import com.kylecorry.trail_sense.tools.paths.domain.PathPoint
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
+import java.time.Duration
+import java.time.Instant
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
@@ -422,6 +425,33 @@ class ToolMapTest : ToolTestBase(Tools.MAP, location) {
         hasText(R.id.navigation_sheet_title, "Camp")
         // 0.0015 degrees of latitude: 546.6 ft by Vincenty (547.2 ft by haversine)
         hasText(R.id.navigation_primary_stat, "547 ft", childId = R.id.stat_value)
+    }
+
+    @Test
+    fun tappingAPathShowsItsDetailsAndCanOpenIt() {
+        assumeFalse(isStagingBuild)
+        relaunchTool {
+            val start = Instant.parse("2026-01-01T12:00:00Z")
+            TestData.addPath(
+                "Ridge",
+                listOf(
+                    PathPoint(0, 0, pathStart, time = start),
+                    PathPoint(0, 0, pathEast, time = start.plus(Duration.ofHours(2)))
+                )
+            )
+        }
+        clickOk()
+
+        val betweenPoints = Coordinate(pathStart.latitude, (pathStart.longitude + pathEast.longitude) / 2)
+        tapAt(betweenPoints) {
+            hasText(R.id.toolbar_title, "Ridge", waitForTime = 1000)
+        }
+        hasText(Regex("8\\d\\d ft • 2h"))
+        not { hasText("Navigate", waitForTime = 0) }
+
+        click("Open", exact = true)
+
+        hasText(R.id.path_title, "Ridge")
     }
 
     @Test

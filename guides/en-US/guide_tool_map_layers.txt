@@ -124,7 +124,7 @@ Settings:
 Shows nearby cell towers. A circle under each tower shows the accuracy of the tower's location. The tower locations are approximate and come from OpenCelliD, Mozilla Location Service, and FCC Antenna Registrations. To navigate to a cell tower, tap it.
 
 ## Paths
-Shows the visible paths. To add paths, use the Paths tool.
+Shows the visible paths. To add paths, use the Paths tool. To see the name, distance, and duration of a path or to open it, tap it.
 
 Settings:
 

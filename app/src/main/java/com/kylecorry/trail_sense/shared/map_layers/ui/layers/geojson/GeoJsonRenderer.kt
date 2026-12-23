@@ -100,10 +100,12 @@ class GeoJsonRenderer : IGeoJsonRenderer {
 
     fun setOnClickListener(listener: (feature: GeoJsonFeature) -> Boolean) {
         pointRenderer.setOnClickListener(listener)
+        lineStringRenderer.setOnClickListener(listener)
     }
 
     fun setSelectedFeature(featureId: String?) {
         pointRenderer.setSelectedFeature(featureId)
+        lineStringRenderer.setSelectedFeature(featureId)
     }
 
     fun clear() {

@@ -29,6 +29,7 @@
 - Beacons: a name is no longer required
 - Augmented reality: the sun and moon are hidden below the horizon when "Show below horizon" is off (thanks to @islam-engineer for the contribution)
 - Map: snap measurements and new paths to the paths and roads on your trail maps
+- Map: tap a path to see its name, distance, and duration, or to open it
 - Map: increased basemap resolution
 - Map: faster loading, lower memory use, and faster drawing of map layers, especially the elevation, hillshade, slope, contour, and lunar eclipse layers
 - Map: slope, aspect, and ruggedness layers are more accurate when zoomed in and only show when zoomed in enough to be useful, and their High resolution setting was removed

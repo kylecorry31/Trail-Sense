@@ -9,6 +9,7 @@ import com.kylecorry.andromeda.geojson.GeoJsonPoint
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.FormatService
+import com.kylecorry.trail_sense.shared.extensions.getDescription
 import com.kylecorry.trail_sense.shared.extensions.getLayerId
 import com.kylecorry.trail_sense.shared.extensions.getLongProperty
 import com.kylecorry.trail_sense.shared.extensions.getName
@@ -33,7 +34,7 @@ object GeoJsonFeatureClickHandler {
         Tools.broadcast(MapToolRegistration.BROADCAST_GEOJSON_FEATURE_SELECTION_CHANGED, bundle)
 
         val formatter = DependencyRegistry.get<FormatService>()
-        val location = getFeatureLocation(feature) ?: return
+        val location = getFeatureLocation(feature)
         val name = feature.getName()
         val title = name ?: fragment.getString(R.string.location)
         val layer = if (layerId != null) {
@@ -44,18 +45,19 @@ object GeoJsonFeatureClickHandler {
             null
         }
 
+        val actions = listOfNotNull(
+            ShareAction.Navigate.takeIf { location != null },
+            ShareAction.Open.takeIf { layer?.openFeature != null }
+        )
+        if (actions.isEmpty()) {
+            return
+        }
+
         Share.share(
             fragment,
             title,
-            listOfNotNull(
-                ShareAction.Navigate,
-                if (layer?.openFeature != null) {
-                    ShareAction.Open
-                } else {
-                    null
-                }
-            ),
-            subtitle = formatter.formatLocation(location)
+            actions,
+            subtitle = feature.getDescription() ?: location?.let { formatter.formatLocation(it) }
         ) { action ->
             when (action) {
                 ShareAction.Navigate -> {
@@ -64,7 +66,7 @@ object GeoJsonFeatureClickHandler {
                     fragment.inBackground {
                         if (beaconId != null) {
                             navigator.navigateTo(beaconId)
-                        } else {
+                        } else if (location != null) {
                             navigator.navigateTo(location, name ?: "", BeaconOwner.Maps)
                         }
                     }

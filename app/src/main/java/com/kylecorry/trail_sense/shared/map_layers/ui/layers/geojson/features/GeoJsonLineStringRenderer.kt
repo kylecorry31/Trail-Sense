@@ -26,6 +26,7 @@ import com.kylecorry.sol.math.interpolation.Interpolation
 import com.kylecorry.sol.math.statistics.Statistics
 import com.kylecorry.sol.science.geology.CoordinateBounds
 import com.kylecorry.sol.units.Coordinate
+import com.kylecorry.trail_sense.shared.canvas.InteractionUtils
 import com.kylecorry.trail_sense.shared.canvas.LineClipper
 import com.kylecorry.trail_sense.shared.extensions.DEFAULT_LINE_STRING_STROKE_WEIGHT_DP
 import com.kylecorry.trail_sense.shared.extensions.drawLines
@@ -33,6 +34,7 @@ import com.kylecorry.trail_sense.shared.extensions.getColor
 import com.kylecorry.trail_sense.shared.extensions.getLineStyle
 import com.kylecorry.trail_sense.shared.extensions.getName
 import com.kylecorry.trail_sense.shared.extensions.getStrokeWeight
+import com.kylecorry.trail_sense.shared.extensions.isClickable
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.IMapView
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.IMapViewProjection
 import com.kylecorry.trail_sense.shared.toVector2
@@ -42,7 +44,9 @@ import com.kylecorry.trail_sense.tools.paths.ui.drawing.PathLineDrawerFactory
 import java.util.IdentityHashMap
 import kotlin.math.absoluteValue
 import kotlin.math.atan2
+import kotlin.math.hypot
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 class GeoJsonLineStringRenderer : FeatureRenderer() {
@@ -62,6 +66,8 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
     private val lock = Any()
     private val transform = GeoJsonRenderTransform()
     private val labelPoint = FloatArray(2)
+    private var onClickListener: (feature: GeoJsonFeature) -> Boolean = { false }
+    private var selectedFeatureId: String? = null
 
     init {
         setRunInBackgroundWhenChanged(this::renderFeaturesInBackground)
@@ -115,6 +121,18 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
 
     fun setShouldRenderLabels(shouldRenderLabels: Boolean) {
         this.shouldRenderLabels = shouldRenderLabels
+    }
+
+    fun setOnClickListener(listener: (feature: GeoJsonFeature) -> Boolean) {
+        onClickListener = listener
+    }
+
+    fun setSelectedFeature(featureId: String?) {
+        if (selectedFeatureId == featureId) {
+            return
+        }
+        selectedFeatureId = featureId
+        notifyListeners()
     }
 
     override fun filterFeatures(features: List<GeoJsonFeature>): List<GeoJsonFeature> {
@@ -201,6 +219,8 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
             }
 
             PrecomputedLineString(
+                it,
+                if (it.isClickable()) lineSegments else null,
                 lineSegments.takeIf { shouldRenderWithDrawLines },
                 name,
                 it.getColor() ?: Color.TRANSPARENT,
@@ -290,17 +310,17 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
                     drawer.strokeJoin(StrokeJoin.Round)
                     drawer.strokeCap(StrokeCap.Round)
 
+                    if (selectedFeatureId != null && path.feature.id?.toString() == selectedFeatureId) {
+                        drawHighlight(drawer, path, dpScale * relativeScale * scale / path.thicknessScale)
+                    }
+
                     backgroundColor?.let { backgroundColor ->
                         factory.create(LineStyle.Solid).draw(
                             drawer,
                             backgroundColor,
                             strokeScale = dpScale * 0.5f * relativeScale * scale / path.thicknessScale
                         ) {
-                            if (path.line != null) {
-                                lines(path.line)
-                            } else {
-                                path(path.path)
-                            }
+                            drawLine(path)
                         }
                     }
 
@@ -309,11 +329,7 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
                         path.color,
                         strokeScale = dpScale * relativeScale * scale / path.thicknessScale
                     ) {
-                        if (path.line != null) {
-                            lines(path.line)
-                        } else {
-                            path(path.path)
-                        }
+                        drawLine(path)
                     }
                 }
                 drawLabels(drawer, map, path, matrix)
@@ -325,6 +341,56 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
         drawer.noPathEffect()
     }
 
+    private fun drawHighlight(drawer: ICanvasDrawer, path: PrecomputedLineString, strokeScale: Float) {
+        val solidDrawer = factory.create(LineStyle.Solid)
+        solidDrawer.draw(drawer, Color.BLACK, strokeScale / HIGHLIGHT_OUTER_WIDTH_SCALE) { drawLine(path) }
+        solidDrawer.draw(drawer, Color.WHITE, strokeScale / HIGHLIGHT_INNER_WIDTH_SCALE) { drawLine(path) }
+    }
+
+    private fun ICanvasDrawer.drawLine(path: PrecomputedLineString) {
+        if (path.line != null) {
+            lines(path.line)
+        } else {
+            path(path.path)
+        }
+    }
+
+    override fun onClick(drawer: ICanvasDrawer, map: IMapView, pixel: PixelCoordinate): Boolean {
+        val clickRadius = drawer.dp(InteractionUtils.CLICK_SIZE_DP)
+        val clicked = synchronized(lock) {
+            reducedPaths.reversed().mapNotNull { path ->
+                val segments = path.clickableSegments ?: return@mapNotNull null
+                transform.update(map.mapProjection, path.referenceBounds, path.projectedCorners)
+                val distance = getDistanceToPath(pixel, segments, transform)
+                if (distance <= clickRadius) path.feature to distance else null
+            }
+        }
+        return clicked.sortedBy { it.second }.any { onClickListener(it.first) }
+    }
+
+    private fun getDistanceToPath(
+        pixel: PixelCoordinate,
+        segments: FloatArray,
+        transform: GeoJsonRenderTransform
+    ): Float {
+        val inverse = Matrix()
+        if (!transform.matrix.invert(inverse)) {
+            return Float.POSITIVE_INFINITY
+        }
+        val point = floatArrayOf(pixel.x, pixel.y)
+        inverse.mapPoints(point)
+        val x = point[0]
+        val y = point[1]
+
+        var minDistance = Float.POSITIVE_INFINITY
+        for (i in segments.indices step 4) {
+            val nearest = Geometry.snapToLine(
+                x, y, segments[i], segments[i + 1], segments[i + 2], segments[i + 3]
+            )
+            minDistance = min(minDistance, hypot(nearest.x - x, nearest.y - y))
+        }
+        return minDistance * transform.scale
+    }
 
     private fun drawLabels(
         drawer: ICanvasDrawer,
@@ -402,6 +468,8 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
     }
 
     class PrecomputedLineString(
+        val feature: GeoJsonFeature,
+        val clickableSegments: FloatArray?,
         val line: FloatArray?,
         val name: String?,
         val color: Int,
@@ -477,6 +545,11 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
             path.labelPlacements = placements
             path.labelSegments = emptyList()
         }
+    }
+
+    companion object {
+        private const val HIGHLIGHT_OUTER_WIDTH_SCALE = 4f
+        private const val HIGHLIGHT_INNER_WIDTH_SCALE = 3f
     }
 
 }
