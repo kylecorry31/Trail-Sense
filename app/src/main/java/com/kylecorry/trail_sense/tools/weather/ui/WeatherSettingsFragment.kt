@@ -9,9 +9,9 @@ import com.kylecorry.andromeda.alerts.Alerts
 import com.kylecorry.andromeda.core.coroutines.BackgroundMinimumState
 import com.kylecorry.andromeda.fragments.AndromedaPreferenceFragment
 import com.kylecorry.andromeda.fragments.inBackground
-import com.kylecorry.andromeda.pickers.Pickers
 import com.kylecorry.luna.concurrency.onMain
 import com.kylecorry.trail_sense.R
+import com.kylecorry.trail_sense.shared.CustomUiUtils
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.alerts.AlertMode
@@ -132,7 +132,7 @@ class WeatherSettingsFragment : AndromedaPreferenceFragment() {
         prefDailyWeatherTime?.summary =
             formatService.formatTime(prefs.weather.dailyForecastTime, false)
         prefDailyWeatherTime?.setOnPreferenceClickListener {
-            Pickers.time(
+            CustomUiUtils.pickTime(
                 requireContext(),
                 prefs.use24HourTime,
                 prefs.weather.dailyForecastTime

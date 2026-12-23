@@ -17,7 +17,6 @@ import com.kylecorry.andromeda.bitmaps.BitmapUtils.rotate
 import com.kylecorry.andromeda.core.tryOrDefault
 import com.kylecorry.andromeda.fragments.BoundFragment
 import com.kylecorry.andromeda.fragments.inBackground
-import com.kylecorry.andromeda.pickers.CoroutinePickers
 import com.kylecorry.luna.concurrency.onDefault
 import com.kylecorry.luna.concurrency.onIO
 import com.kylecorry.luna.concurrency.onMain
@@ -25,6 +24,7 @@ import com.kylecorry.sol.science.meteorology.clouds.CloudGenus
 import com.kylecorry.sol.time.Time.toZonedDateTime
 import com.kylecorry.sol.units.Reading
 import com.kylecorry.trail_sense.databinding.FragmentCloudResultsBinding
+import com.kylecorry.trail_sense.shared.CustomUiUtils
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.debugging.DebugCloudCommand
@@ -83,25 +83,19 @@ class CloudResultsFragment : BoundFragment<FragmentCloudResultsBinding>() {
                 abbreviateMonth = true
             )
         binding.cloudTitle.subtitle.setOnClickListener {
-            inBackground {
-                val current = time.toZonedDateTime().toLocalDateTime()
-                val newTime = CoroutinePickers.datetime(
-                    requireContext(),
-                    UserPreferences(requireContext()).use24HourTime,
-                    current
-                )
-                if (newTime != null) {
+            CustomUiUtils.pickDatetime(
+                requireContext(),
+                UserPreferences(requireContext()).use24HourTime,
+                time.toZonedDateTime().toLocalDateTime()
+            ) { newTime ->
+                if (newTime != null && isBound) {
                     time = newTime.toZonedDateTime().toInstant()
-                    onMain {
-                        if (isBound) {
-                            binding.cloudTitle.subtitle.text =
-                                formatter.formatDateTime(
-                                    time.toZonedDateTime(),
-                                    relative = true,
-                                    abbreviateMonth = true
-                                )
-                        }
-                    }
+                    binding.cloudTitle.subtitle.text =
+                        formatter.formatDateTime(
+                            time.toZonedDateTime(),
+                            relative = true,
+                            abbreviateMonth = true
+                        )
                 }
             }
         }

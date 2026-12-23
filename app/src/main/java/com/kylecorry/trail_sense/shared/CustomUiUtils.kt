@@ -461,7 +461,7 @@ object CustomUiUtils {
     ) {
         pickDate(context, default.toLocalDate()) { date ->
             if (date != null) {
-                Pickers.time(context, use24Hours, default.toLocalTime()) { time ->
+                pickTime(context, use24Hours, default.toLocalTime()) { time ->
                     if (time != null) {
                         onDatetimePick(LocalDateTime.of(date, time))
                     } else {

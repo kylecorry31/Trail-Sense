@@ -130,7 +130,8 @@
     </style>
 
     <style name="AlertDialogTheme" parent="ThemeOverlay.Material3Expressive.Dialog.Alert">
-        <item name="dialogCornerRadius">@dimen/rounded_corner_size</item>
+        <item name="dialogCornerRadius">28dp</item>
+        <item name="colorBackgroundFloating">?attr/colorSurfaceContainerHigh</item>
     </style>
 
     <style name="Widget.App.QuickActionButton" parent="Widget.Material3Expressive.Button.IconButton.Tonal">
