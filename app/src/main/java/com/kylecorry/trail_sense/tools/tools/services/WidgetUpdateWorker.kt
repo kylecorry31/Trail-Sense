@@ -11,6 +11,7 @@ import com.kylecorry.andromeda.core.tryOrLog
 import com.kylecorry.andromeda.permissions.Permissions
 import com.kylecorry.andromeda.widgets.Widgets
 import com.kylecorry.trail_sense.main.getAppService
+import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.logging.Logger
 import com.kylecorry.trail_sense.shared.permissions.canGetLocationCustom
 import com.kylecorry.trail_sense.shared.sensors.LocationSubsystem
@@ -42,6 +43,10 @@ class WidgetUpdateWorker(context: Context, params: WorkerParameters) :
     }
 
     private suspend fun updateStaleSensorData() {
+        if (UserPreferences(applicationContext).isLowPowerModeOn) {
+            return
+        }
+
         val locationSubsystem = LocationSubsystem.getInstance(applicationContext)
         val sensorSubsystem = SensorSubsystem.getInstance(applicationContext)
 

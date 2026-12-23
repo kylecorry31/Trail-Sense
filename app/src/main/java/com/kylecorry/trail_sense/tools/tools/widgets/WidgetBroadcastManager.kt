@@ -1,7 +1,9 @@
 package com.kylecorry.trail_sense.tools.tools.widgets
 
 import android.content.Context
+import com.kylecorry.andromeda.widgets.Widgets
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
+import kotlinx.coroutines.delay
 
 object WidgetBroadcastManager {
 
@@ -9,14 +11,14 @@ object WidgetBroadcastManager {
         val allWidgets = Tools.getTools(context, false)
             .flatMap { it.widgets }
 
-        val widgetsByBroadcast = allWidgets
-            .flatMap { widget -> widget.updateBroadcasts.map { it to widget } }
-            .groupBy({ it.first }, { it.second })
-
-        widgetsByBroadcast.forEach { (broadcastId, widgets) ->
-            Tools.subscribe(broadcastId) { _ ->
-                widgets.forEach {
-                    Tools.triggerWidgetUpdate(context, it)
+        allWidgets.forEach { widget ->
+            widget.updateBroadcasts.forEach { broadcastId ->
+                Tools.subscribe(broadcastId) { _ ->
+                    Tools.triggerInAppWidgetUpdate(widget)
+                }
+                Tools.subscribe(broadcastId) { _ ->
+                    Widgets.requestUpdate(context, widget.widgetClass)
+                    delay(widget.minimumHomeScreenUpdateInterval.toMillis())
                 }
             }
         }

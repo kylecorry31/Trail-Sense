@@ -19,7 +19,7 @@ Trail Sense updates the history about every hour. To stop recording it, disable 
 To open your device's battery settings and usage, tap the settings icon in the top-right corner.
 
 ## Reduce power use with power saving mode
-Power saving mode reduces the power Trail Sense uses. It stops some services, such as Backtrack and Weather, and switches to the black theme.
+Power saving mode reduces the power Trail Sense uses. It stops some services, such as Backtrack and Weather, stops home screen widgets from refreshing your location in the background, and switches to the black theme.
 
 To turn power saving mode on or off, use the **Power saving mode** switch on the Battery tool.
 

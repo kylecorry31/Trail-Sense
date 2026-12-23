@@ -32,6 +32,7 @@ import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolWidget
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import com.kylecorry.trail_sense.tools.tools.infrastructure.diagnostics.ToolDiagnosticFactory
 import com.kylecorry.trail_sense.tools.tools.widgets.RefreshWidgetAction
+import java.time.Duration
 
 object PedometerToolRegistration : ToolRegistration {
     override fun getTool(context: Context): Tool {
@@ -157,7 +158,8 @@ object PedometerToolRegistration : ToolRegistration {
                     ToolSummarySize.Half,
                     PedometerToolWidgetView(),
                     AppWidgetPedometer::class.java,
-                    updateBroadcasts = listOf(BROADCAST_DISTANCE_CHANGED)
+                    updateBroadcasts = listOf(BROADCAST_DISTANCE_CHANGED),
+                    minimumHomeScreenUpdateInterval = Duration.ofSeconds(15)
                 )
             )
         )

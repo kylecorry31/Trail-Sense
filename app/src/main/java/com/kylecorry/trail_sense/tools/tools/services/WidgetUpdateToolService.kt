@@ -4,6 +4,7 @@ import android.content.Context
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.settings.SettingsToolRegistration
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolService
+import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import java.time.Duration
 
 class WidgetUpdateToolService(private val context: Context) : ToolService {
@@ -21,7 +22,7 @@ class WidgetUpdateToolService(private val context: Context) : ToolService {
     }
 
     override fun isEnabled(): Boolean {
-        return true
+        return Tools.hasAnyWidgetsOnHomeScreen(context)
     }
 
     override fun isBlocked(): Boolean {
@@ -39,6 +40,8 @@ class WidgetUpdateToolService(private val context: Context) : ToolService {
     override suspend fun restart() {
         if (isEnabled() && !isBlocked()) {
             WidgetUpdateWorker.start(context)
+        } else {
+            stop()
         }
     }
 

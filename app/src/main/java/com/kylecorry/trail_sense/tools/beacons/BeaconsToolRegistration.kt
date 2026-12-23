@@ -28,6 +28,7 @@ import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolSummarySize
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolWidget
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import com.kylecorry.trail_sense.tools.tools.infrastructure.diagnostics.ToolDiagnosticFactory
+import java.time.Duration
 
 object BeaconsToolRegistration : ToolRegistration {
 
@@ -106,6 +107,7 @@ object BeaconsToolRegistration : ToolRegistration {
                         BROADCAST_BEACONS_CHANGED,
                         SensorsToolRegistration.BROADCAST_LOCATION_CHANGED
                     ),
+                    minimumHomeScreenUpdateInterval = Duration.ofSeconds(15),
                     usesLocation = true,
                     canPlaceInApp = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
                 )

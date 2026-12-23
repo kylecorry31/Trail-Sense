@@ -18,6 +18,7 @@ import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolSummarySize
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolWidget
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import com.kylecorry.trail_sense.tools.tools.infrastructure.diagnostics.ToolDiagnosticFactory
+import java.time.Duration
 
 object SensorsToolRegistration : ToolRegistration {
     override fun getTool(context: Context): Tool {
@@ -56,6 +57,7 @@ object SensorsToolRegistration : ToolRegistration {
                     LocationWidgetView(),
                     AppWidgetLocation::class.java,
                     updateBroadcasts = listOf(BROADCAST_LOCATION_CHANGED),
+                    minimumHomeScreenUpdateInterval = Duration.ofSeconds(15),
                     usesLocation = true
                 ),
                 ToolWidget(
@@ -65,6 +67,7 @@ object SensorsToolRegistration : ToolRegistration {
                     ElevationWidgetView(),
                     AppWidgetElevation::class.java,
                     updateBroadcasts = listOf(BROADCAST_ELEVATION_CHANGED),
+                    minimumHomeScreenUpdateInterval = Duration.ofSeconds(15),
                     usesLocation = true
                 )
             ),

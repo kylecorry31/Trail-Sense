@@ -217,6 +217,10 @@ object Tools {
 
     fun triggerWidgetUpdate(context: Context, widget: ToolWidget) {
         Widgets.requestUpdate(context, widget.widgetClass)
+        triggerInAppWidgetUpdate(widget)
+    }
+
+    fun triggerInAppWidgetUpdate(widget: ToolWidget) {
         broadcast(
             SettingsToolRegistration.BROADCAST_UPDATE_IN_APP_WIDGET,
             Bundle().apply {

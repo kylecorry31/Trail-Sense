@@ -6,6 +6,7 @@ import android.widget.RemoteViews
 import com.kylecorry.luna.concurrency.onDefault
 import com.kylecorry.luna.concurrency.onMain
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
+import com.kylecorry.trail_sense.tools.tools.services.WidgetUpdateWorker
 
 abstract class AppWidgetBase(private val widgetId: String) : AndromedaCoroutineWidget() {
 
@@ -21,6 +22,18 @@ abstract class AppWidgetBase(private val widgetId: String) : AndromedaCoroutineW
         val widget = Tools.getWidget(context, widgetId)!!
         val preferences = WidgetPreferences(context, widget, appWidgetId)
         return widget.widgetView.getPopulatedView(context, preferences)
+    }
+
+    override fun onEnabled(context: Context) {
+        super.onEnabled(context)
+        WidgetUpdateWorker.start(context)
+    }
+
+    override fun onDisabled(context: Context) {
+        if (!Tools.hasAnyWidgetsOnHomeScreen(context)) {
+            WidgetUpdateWorker.stop(context)
+        }
+        super.onDisabled(context)
     }
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
