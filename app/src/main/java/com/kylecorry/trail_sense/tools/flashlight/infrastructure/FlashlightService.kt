@@ -62,6 +62,11 @@ class FlashlightService : AndromedaService() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         getAppService<Logger>().info(TAG, "Started (restarted by system: ${intent == null})")
         flashlight.startSystemMonitor()
+        if (intent == null) {
+            // WHY: Android turns the torch off when the process dies, but leaves the notification up
+            stopSelf()
+            return START_NOT_STICKY
+        }
         DependencyRegistry.get<NotificationSubsystem>().send(NOTIFICATION_ID, getNotification())
         topic.subscribe(this::onStateChanged)
         stopAt = cache.getInstant(getString(R.string.pref_flashlight_timeout_instant))

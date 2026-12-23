@@ -34,6 +34,10 @@ class WhiteNoiseService : AndromedaService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         getAppService<Logger>().info(TAG, "Started (restarted by system: ${intent == null})")
+        if (intent == null && hasSleepTimerExpired()) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         return tryStartForegroundOrNotify {
             super.onStartCommand(intent, flags, startId)
             isRunning = true
@@ -47,6 +51,11 @@ class WhiteNoiseService : AndromedaService() {
             playSelectedSounds()
             START_STICKY
         }
+    }
+
+    private fun hasSleepTimerExpired(): Boolean {
+        val stopAt = cache.getInstant(CACHE_KEY_OFF_TIME) ?: return false
+        return stopAt <= Instant.now()
     }
 
     private fun playSelectedSounds() {
