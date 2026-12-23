@@ -5,6 +5,7 @@ import com.kylecorry.luna.text.toIntCompat
 import com.kylecorry.andromeda.preferences.BooleanPreference
 import com.kylecorry.sol.science.astronomy.SunTimesMode
 import com.kylecorry.trail_sense.R
+import com.kylecorry.trail_sense.shared.preferences.AlertModePreference
 import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import java.time.LocalDate
@@ -140,16 +141,18 @@ class AstronomyPreferences(private val context: Context) {
         true
     )
 
-    val useAlarmForSunsetAlert by BooleanPreference(
+    var sunsetAlertMode by AlertModePreference(
         cache,
+        context.getString(R.string.pref_sunset_alerts),
         context.getString(R.string.pref_astronomy_use_alarm_for_sunset_alert),
-        false
+        enabledByDefault = false
     )
 
-    val useAlarmForSunriseAlert by BooleanPreference(
+    var sunriseAlertMode by AlertModePreference(
         cache,
+        context.getString(R.string.pref_sunrise_alerts),
         context.getString(R.string.pref_astronomy_use_alarm_for_sunrise_alert),
-        false
+        enabledByDefault = false
     )
 
 }

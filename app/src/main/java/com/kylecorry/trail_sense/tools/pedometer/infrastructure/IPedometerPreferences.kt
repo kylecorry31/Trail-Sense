@@ -1,6 +1,7 @@
 package com.kylecorry.trail_sense.tools.pedometer.infrastructure
 
 import com.kylecorry.sol.units.Distance
+import com.kylecorry.trail_sense.shared.alerts.AlertMode
 import com.kylecorry.trail_sense.tools.pedometer.domain.AveragePaceTimeMode
 import java.time.Duration
 
@@ -9,7 +10,7 @@ interface IPedometerPreferences {
     val resetDaily: Boolean
     var stepLength: Distance
     var alertDistance: Distance?
-    val useAlarmForDistanceAlert: Boolean
+    var distanceAlertMode: AlertMode
     var stepHistory: Duration
     val averagePaceTimeMode: AveragePaceTimeMode
 }

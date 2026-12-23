@@ -6,13 +6,12 @@
         app:singleLineTitle="false"
         app:title="@string/water_boil_timer">
 
-        <SwitchPreferenceCompat
-            android:defaultValue="false"
-            android:summary="@string/alarm_description"
-            android:title="@string/use_alarm_for_water_boil_timer"
+        <ListPreference
             app:iconSpaceReserved="false"
-            app:key="@string/pref_water_boil_timer_use_alarm"
-            app:singleLineTitle="false" />
+            app:key="@string/pref_water_boil_timer_alert_mode_holder"
+            app:persistent="false"
+            app:singleLineTitle="false"
+            app:title="@string/alerts" />
 
     </PreferenceCategory>
 

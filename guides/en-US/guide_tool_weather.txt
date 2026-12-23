@@ -82,10 +82,9 @@ A notification sent before 4:00 PM shows today's forecast, the prediction for th
 ## Get storm alerts
 If the weather monitor is on, Trail Sense can notify you of storms. To turn on storm alerts, do the following:
 
-1. Enable **Settings > Weather > Storm alerts**.
+1. Set **Settings > Weather > Storm alerts** to **Send notification** or **Sound alarm**. **Sound alarm** plays the alert on the alarm audio channel, which sounds even if media and notifications are muted.
 2. Optional: Set **Settings > Weather > Storm sensitivity**. Higher sensitivity might trigger false alerts, and lower sensitivity might miss some storms.
-3. Optional: Enable **Settings > Weather > Use alarm for storm alert** to play the alert on the alarm audio channel, which sounds even if media and notifications are muted.
-4. Optional: Enable **Settings > Weather > Mute alarm at night** to use the alarm only during the day.
+3. Optional: If you chose **Sound alarm**, enable **Settings > Weather > Mute alarm at night** to use the alarm only during the day.
 
 The storm alert shows the chance of the storm and when it may arrive.
 

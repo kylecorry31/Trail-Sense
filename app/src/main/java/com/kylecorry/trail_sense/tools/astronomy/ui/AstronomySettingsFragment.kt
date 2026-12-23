@@ -3,7 +3,6 @@ package com.kylecorry.trail_sense.tools.astronomy.ui
 import android.os.Bundle
 import android.view.View
 import androidx.preference.ListPreference
-import androidx.preference.SwitchPreferenceCompat
 import com.kylecorry.andromeda.fragments.asLiveData
 import com.kylecorry.andromeda.fragments.AndromedaPreferenceFragment
 import com.kylecorry.andromeda.fragments.inBackground
@@ -11,8 +10,10 @@ import com.kylecorry.luna.concurrency.onMain
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.UserPreferences
+import com.kylecorry.trail_sense.shared.alerts.AlertMode
 import com.kylecorry.trail_sense.shared.permissions.requestNotifications
 import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
+import com.kylecorry.trail_sense.shared.preferences.setupAlertModeSetting
 import com.kylecorry.trail_sense.tools.astronomy.AstronomyToolRegistration
 import com.kylecorry.trail_sense.tools.astronomy.infrastructure.receivers.SunriseAlarmReceiver
 import com.kylecorry.trail_sense.tools.astronomy.infrastructure.receivers.SunsetAlarmReceiver
@@ -24,8 +25,8 @@ class AstronomySettingsFragment : AndromedaPreferenceFragment() {
     private lateinit var prefs: UserPreferences
     private var prefleftButton: ListPreference? = null
     private var prefrightButton: ListPreference? = null
-    private var prefSunsetAlertsSwitch: SwitchPreferenceCompat? = null
-    private var prefSunriseAlertsSwitch: SwitchPreferenceCompat? = null
+    private var prefSunsetAlerts: ListPreference? = null
+    private var prefSunriseAlerts: ListPreference? = null
     private val sunsetService by lazy {
         Tools.getService(
             requireContext(),
@@ -88,8 +89,8 @@ class AstronomySettingsFragment : AndromedaPreferenceFragment() {
         prefleftButton = list(R.string.pref_astronomy_quick_action_left)
         prefrightButton = list(R.string.pref_astronomy_quick_action_right)
 
-        prefSunsetAlertsSwitch = switch(R.string.pref_sunset_alerts)
-        prefSunriseAlertsSwitch = switch(R.string.pref_sunrise_alerts)
+        prefSunsetAlerts = list(R.string.pref_sunset_alert_mode_holder)
+        prefSunriseAlerts = list(R.string.pref_sunrise_alert_mode_holder)
 
         val actions = Tools.getQuickActions(requireContext())
         val actionNames = actions.map { it.name }
@@ -104,9 +105,10 @@ class AstronomySettingsFragment : AndromedaPreferenceFragment() {
         switch(R.string.pref_start_camera_in_3d_view)?.isVisible =
             Tools.isToolAvailable(requireContext(), Tools.AUGMENTED_REALITY)
 
-        onClick(prefSunsetAlertsSwitch) {
+        setupAlertModeSetting(prefSunsetAlerts, prefs.astronomy::sunsetAlertMode) {
+            updateSunsetAlertTime()
             inBackground {
-                if (prefs.astronomy.sendSunsetAlerts) {
+                if (it != AlertMode.Off) {
                     SunsetAlarmReceiver.enable(this@AstronomySettingsFragment, true)
                 } else {
                     sunsetService.disable()
@@ -114,9 +116,10 @@ class AstronomySettingsFragment : AndromedaPreferenceFragment() {
             }
         }
 
-        onClick(prefSunriseAlertsSwitch) {
+        setupAlertModeSetting(prefSunriseAlerts, prefs.astronomy::sunriseAlertMode) {
+            updateSunriseAlertTime()
             inBackground {
-                if (prefs.astronomy.sendSunriseAlerts) {
+                if (it != AlertMode.Off) {
                     SunriseAlarmReceiver.enable(this@AstronomySettingsFragment, true)
                 } else {
                     sunriseService.disable()
@@ -164,6 +167,16 @@ class AstronomySettingsFragment : AndromedaPreferenceFragment() {
             )
         }
 
+        updateSunsetAlertTime()
+        updateSunriseAlertTime()
+    }
+
+    private fun updateSunsetAlertTime() {
+        list(R.string.pref_sunset_alert_time)?.isEnabled = prefs.astronomy.sunsetAlertMode != AlertMode.Off
+    }
+
+    private fun updateSunriseAlertTime() {
+        list(R.string.pref_sunrise_alert_time)?.isEnabled = prefs.astronomy.sunriseAlertMode != AlertMode.Off
     }
 
     private fun setTimeEntries(pref: ListPreference, minutes: List<Long>) {
@@ -194,10 +207,12 @@ class AstronomySettingsFragment : AndromedaPreferenceFragment() {
     }
 
     private suspend fun onSunsetAlertsChanged(data: Bundle) = onMain {
-        prefSunsetAlertsSwitch?.isChecked = prefs.astronomy.sendSunsetAlerts
+        prefSunsetAlerts?.value = prefs.astronomy.sunsetAlertMode.name
+        updateSunsetAlertTime()
     }
 
     private suspend fun onSunriseAlertsChanged(data: Bundle) = onMain {
-        prefSunriseAlertsSwitch?.isChecked = prefs.astronomy.sendSunriseAlerts
+        prefSunriseAlerts?.value = prefs.astronomy.sunriseAlertMode.name
+        updateSunriseAlertTime()
     }
 }

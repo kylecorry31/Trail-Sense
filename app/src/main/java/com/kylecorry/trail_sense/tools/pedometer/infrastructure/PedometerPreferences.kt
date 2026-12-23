@@ -6,6 +6,7 @@ import com.kylecorry.andromeda.preferences.StringEnumPreference
 import com.kylecorry.sol.units.Distance
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.settings.infrastructure.PreferenceRepo
+import com.kylecorry.trail_sense.shared.preferences.AlertModePreference
 import com.kylecorry.trail_sense.tools.pedometer.domain.AveragePaceTimeMode
 import java.time.Duration
 
@@ -44,10 +45,10 @@ class PedometerPreferences(context: Context) : PreferenceRepo(context), IPedomet
             cache.putFloat(getString(R.string.pref_distance_alert), value.meters().value)
         }
 
-    override val useAlarmForDistanceAlert by BooleanPreference(
+    override var distanceAlertMode by AlertModePreference(
         cache,
-        getString(R.string.pref_pedometer_use_alarm_for_distance_alert),
-        false
+        null,
+        getString(R.string.pref_pedometer_use_alarm_for_distance_alert)
     )
 
     override val averagePaceTimeMode by StringEnumPreference(

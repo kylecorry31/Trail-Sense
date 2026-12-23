@@ -8,6 +8,7 @@ import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.Units
 import com.kylecorry.trail_sense.shared.UserPreferences
+import com.kylecorry.trail_sense.shared.alerts.AlertMode
 import com.kylecorry.trail_sense.shared.alerts.IAlerter
 import com.kylecorry.trail_sense.shared.alerts.NotificationSubsystem
 import com.kylecorry.trail_sense.shared.navigation.NavigationUtils
@@ -25,7 +26,7 @@ class DistanceAlerter(private val context: Context) : IAlerter {
         val distance =
             prefs.pedometer.alertDistance?.convertTo(prefs.baseDistanceUnits)?.toRelativeDistance()
 
-        val useAlarm = prefs.pedometer.useAlarmForDistanceAlert
+        val useAlarm = prefs.pedometer.distanceAlertMode == AlertMode.Alarm
         val notificationChannel = if (useAlarm) {
             PedometerToolRegistration.NOTIFICATION_CHANNEL_DISTANCE_ALARM
         } else {

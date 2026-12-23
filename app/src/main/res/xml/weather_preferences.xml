@@ -87,11 +87,11 @@
         app:singleLineTitle="false"
         app:title="@string/weather_storm">
 
-        <SwitchPreferenceCompat
-            app:defaultValue="true"
+        <ListPreference
             app:dependency="@string/pref_monitor_weather"
             app:iconSpaceReserved="false"
-            app:key="@string/pref_send_storm_alert"
+            app:key="@string/pref_storm_alert_mode_holder"
+            app:persistent="false"
             app:singleLineTitle="false"
             app:title="@string/storm_alerts" />
 
@@ -105,17 +105,8 @@
             app:useSimpleSummaryProvider="true" />
 
         <SwitchPreferenceCompat
-            android:defaultValue="false"
-            android:dependency="@string/pref_send_storm_alert"
-            android:summary="@string/alarm_description"
-            android:title="@string/use_alarm_for_storm_alert"
-            app:iconSpaceReserved="false"
-            app:key="@string/pref_weather_use_alarm_for_storm_alert"
-            app:singleLineTitle="false" />
-
-        <SwitchPreferenceCompat
             android:defaultValue="true"
-            android:dependency="@string/pref_weather_use_alarm_for_storm_alert"
+            android:dependency="@string/pref_monitor_weather"
             android:title="@string/mute_alarm_at_night"
             app:iconSpaceReserved="false"
             app:key="@string/pref_weather_mute_storm_alarm_at_night"

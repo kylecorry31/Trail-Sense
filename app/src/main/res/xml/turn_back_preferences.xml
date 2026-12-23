@@ -6,13 +6,12 @@
         app:singleLineTitle="false"
         app:title="@string/tool_turn_back">
 
-        <SwitchPreferenceCompat
-            android:defaultValue="false"
-            android:summary="@string/alarm_description"
-            android:title="@string/use_alarm_for_turn_back_alert"
+        <ListPreference
             app:iconSpaceReserved="false"
-            app:key="@string/pref_turn_back_use_alarm"
-            app:singleLineTitle="false" />
+            app:key="@string/pref_turn_back_alert_mode_holder"
+            app:persistent="false"
+            app:singleLineTitle="false"
+            app:title="@string/turn_back_alerts" />
 
     </PreferenceCategory>
 

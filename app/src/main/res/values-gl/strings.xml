@@ -1243,13 +1243,6 @@
     <string name="pref_high_detail_mode_title">Modo de alto detalle</string>
     <string name="pref_high_detail_mode_summary">Carga máis teselas para obter maior calidade. Usa máis memoria.</string>
     <string name="declination">Declinación</string>
-    <string name="use_alarm_for_distance_alert">Usar alarma para alerta de distancia</string>
-    <string name="use_alarm_for_turn_back_alert">Usar a alarma para a alerta de regreso</string>
-    <string name="use_alarm_for_water_boil_timer">Usar alarma para o temporizador de ferver a auga</string>
-    <string name="use_alarm_for_storm_alert">Usar alarma para alerta de tormenta</string>
-    <string name="use_alarm_for_sunset_alert">Usar alarma para a alerta do solpor</string>
-    <string name="use_alarm_for_sunrise_alert">Usar alarma para a alerta de abrente</string>
-    <string name="alarm_description">Reproduce un son mesmo se os ficheiros multimedia e as notificacións están acalados</string>
     <string name="mute_alarm_at_night">Acalar a alarma pola noite</string>
     <string name="alarm_time_range">Só se reproduce de %1$s a %2$s</string>
     <string name="digital_elevation_model_abbreviation">DEM (MDE)</string>

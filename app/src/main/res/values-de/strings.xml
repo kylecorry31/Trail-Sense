@@ -1221,7 +1221,6 @@
     <string name="climate_tropical_rainforest">Tropischer Regenwald</string>
     <string name="climate_polar_description">Ein extrem kaltes Klima mit kurzen Sommern.</string>
     <string name="declination">Deklination</string>
-    <string name="alarm_description">Spielt einen Sound, auch wenn Medien und Benachrichtigungen stummgeschaltet sind</string>
     <string name="alarm_time_range">Spielt nur von %1$s bis %2$s</string>
     <string name="tundra">Tundra</string>
     <string name="projection_manufacturer_intrinsics">Intrinsische Werte des Herrsteller</string>
@@ -1276,13 +1275,7 @@
     <string name="climate_cold_description">Planen Sie das ganze Jahr über kalte Temperaturen ein.</string>
     <string name="climate_hot_summer_description">Planen Sie im Sommer hohe Temperaturen ein.</string>
     <string name="sightings_count">Sichtungen (%d)</string>
-    <string name="use_alarm_for_sunrise_alert">Alarm für Sonnenaufgangswarnung verwenden</string>
-    <string name="use_alarm_for_distance_alert">Alarm für Entfernungsalarm nutzen</string>
-    <string name="use_alarm_for_turn_back_alert">Alarm für Umdrehalarm nutzen</string>
     <string name="mute_alarm_at_night">Alarm nachts stummschalten</string>
-    <string name="use_alarm_for_water_boil_timer">Alarm für Wasserkocher-Timer nutzen</string>
-    <string name="use_alarm_for_storm_alert">Alarm für Sturmwarnung verwenden</string>
-    <string name="use_alarm_for_sunset_alert">Alarm für Sonnenuntergangswarnung verwenden</string>
     <string name="grassland">Grasland</string>
     <string name="cell_towers">Mobilfunkmasten</string>
     <string name="signal_finder_description">Nahegelegene Mobilfunkmasten und Signale ansehen.</string>

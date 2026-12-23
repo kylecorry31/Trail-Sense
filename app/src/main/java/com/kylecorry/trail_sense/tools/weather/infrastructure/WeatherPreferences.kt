@@ -7,6 +7,8 @@ import com.kylecorry.andromeda.preferences.FloatPreference
 import com.kylecorry.andromeda.sense.Sensors
 import com.kylecorry.sol.math.Range
 import com.kylecorry.trail_sense.R
+import com.kylecorry.trail_sense.shared.alerts.AlertMode
+import com.kylecorry.trail_sense.shared.preferences.AlertModePreference
 import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import com.kylecorry.trail_sense.tools.weather.domain.ForecastSensitivity
@@ -88,7 +90,7 @@ class WeatherPreferences(private val context: Context) : IWeatherPreferences {
         }
 
     override val sendStormAlerts: Boolean
-        get() = cache.getBoolean(context.getString(R.string.pref_send_storm_alert)) ?: true
+        get() = stormAlertMode != AlertMode.Off
 
     override val forecastSensitivity: ForecastSensitivity
         get() = getSensitivity(R.string.pref_forecast_sensitivity)
@@ -151,10 +153,11 @@ class WeatherPreferences(private val context: Context) : IWeatherPreferences {
             return hours.contains(now)
         }
 
-    private val useAlarmForStormAlertInternal by BooleanPreference(
+    var stormAlertMode by AlertModePreference(
         cache,
+        context.getString(R.string.pref_send_storm_alert),
         context.getString(R.string.pref_weather_use_alarm_for_storm_alert),
-        false
+        enabledByDefault = true
     )
 
     private val muteStormAlarmAtNight by BooleanPreference(
@@ -165,7 +168,7 @@ class WeatherPreferences(private val context: Context) : IWeatherPreferences {
 
     private val stormAlertAlarmHours: Range<LocalTime>?
         get() {
-            if (!useAlarmForStormAlertInternal) {
+            if (stormAlertMode != AlertMode.Alarm) {
                 return null
             }
 

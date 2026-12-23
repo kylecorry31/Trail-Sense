@@ -104,7 +104,7 @@ Use these exact forms.
 **Alarm audio channel** (any alert tool):
 
 ```
-To play the alert on the alarm audio channel, which sounds even if media and notifications are muted, enable **Settings > Turn Back > Use alarm for turn back alert**.
+To play the alert on the alarm audio channel, which sounds even if media and notifications are muted, set **Settings > Turn Back > Turn back alerts** to **Sound alarm**.
 ```
 
 **Quick action** (one action):

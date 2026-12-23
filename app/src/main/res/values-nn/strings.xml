@@ -438,12 +438,10 @@
     <string name="sunset_alerts_background_location_disclaimer">Solegladvarsel kan vera galne når du er på ferd</string>
     <string name="sunset_alert_scheduled">Varsling %s før sola gladar</string>
     <string name="sunset">Sola gladar</string>
-    <string name="use_alarm_for_sunset_alert">Nytt alarm til solegladvarsling</string>
     <string name="pref_sunrise_alert_time_title">Klokkeslett for solrenningsvarsel</string>
     <string name="until_sunrise">Til sola renn</string>
     <string name="sunrise_alert_scheduled">Varsling %s før sola renn</string>
     <string name="sunrise">Sola renn</string>
-    <string name="use_alarm_for_sunrise_alert">Nytt alarm til solrenningsvarsling</string>
     <string name="pref_show_astronomy_bands_title">Syn band for solrenning og soleglad</string>
     <string name="plugin_unavailable">Tillegget er utilgjengeleg eller ikkje tilkopla lenger.</string>
     <string name="connected_plugins">Tilkopla tillegg</string>

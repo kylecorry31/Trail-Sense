@@ -14,8 +14,10 @@ import com.kylecorry.luna.concurrency.onMain
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.UserPreferences
+import com.kylecorry.trail_sense.shared.alerts.AlertMode
 import com.kylecorry.trail_sense.shared.io.IOFactory
 import com.kylecorry.trail_sense.shared.permissions.requestNotifications
+import com.kylecorry.trail_sense.shared.preferences.setupAlertModeSetting
 import com.kylecorry.trail_sense.shared.preferences.setupNotificationSetting
 import com.kylecorry.trail_sense.shared.requireMainActivity
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
@@ -43,7 +45,7 @@ class WeatherSettingsFragment : AndromedaPreferenceFragment() {
     private var prefleftButton: ListPreference? = null
     private var prefrightButton: ListPreference? = null
     private var prefDailyWeatherTime: Preference? = null
-    private var prefStormAlerts: SwitchPreferenceCompat? = null
+    private var prefStormAlerts: ListPreference? = null
     private var prefMuteStormAlarmAtNight: SwitchPreferenceCompat? = null
     private val formatService by lazy { FormatService.getInstance(requireContext()) }
 
@@ -62,7 +64,7 @@ class WeatherSettingsFragment : AndromedaPreferenceFragment() {
         prefShowDailyWeatherNotification = switch(R.string.pref_daily_weather_notification)
         prefShowPressureInNotification = switch(R.string.pref_show_pressure_in_notification)
         prefShowTemperatureInNotification = switch(R.string.pref_show_temperature_in_notification)
-        prefStormAlerts = switch(R.string.pref_send_storm_alert)
+        prefStormAlerts = list(R.string.pref_storm_alert_mode_holder)
         prefDailyWeatherTime = preference(R.string.pref_daily_weather_time_holder)
         prefleftButton = list(R.string.pref_weather_quick_action_left)
         prefrightButton = list(R.string.pref_weather_quick_action_right)
@@ -100,12 +102,13 @@ class WeatherSettingsFragment : AndromedaPreferenceFragment() {
             }
             true
         }
-        prefStormAlerts?.setOnPreferenceClickListener {
-            if (prefStormAlerts?.isChecked == true) {
-                requestNotifications {}
+        setupAlertModeSetting(prefStormAlerts, prefs.weather::stormAlertMode) {
+            updateMuteStormAlarmAtNight()
+            if (it != AlertMode.Off) {
+                requestNotifications()
             }
-            true
         }
+        updateMuteStormAlarmAtNight()
 
         prefWeatherUpdateFrequency?.summary =
             formatService.formatDuration(prefs.weather.weatherUpdateFrequency)
@@ -183,6 +186,10 @@ class WeatherSettingsFragment : AndromedaPreferenceFragment() {
                 prefMonitorWeather?.isChecked = weatherMonitorService.isEnabled()
             }
         }
+    }
+
+    private fun updateMuteStormAlarmAtNight() {
+        prefMuteStormAlarmAtNight?.isEnabled = prefs.weather.stormAlertMode == AlertMode.Alarm
     }
 
     private fun refreshMonitorNotification() {

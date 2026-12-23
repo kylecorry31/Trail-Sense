@@ -1318,9 +1318,6 @@
     <string name="climate_no_dry_season_description">Non c\'è nessuna stagione secca.</string>
     <string name="climate_ice_cap_description">Il ghiaccio non si scioglie durante l\'anno e la vegetazione è assente.</string>
     <string name="show_on_map">Mostra sulla mappa</string>
-    <string name="use_alarm_for_distance_alert">Utilizzare un allarme per l\'avviso di distanza</string>
-    <string name="use_alarm_for_water_boil_timer">Utilizzare un allarme per il timer di ebollizione dell\'acqua</string>
-    <string name="use_alarm_for_storm_alert">Utilizzare un allarme per l\'allerta tempesta</string>
     <string name="plugin_digital_elevation_model">Modello digitale di elevazione (DEM)</string>
     <string name="offline_maps">Mappe offline</string>
     <string name="trail_maps">Mappe dei sentieri</string>
@@ -1438,7 +1435,6 @@
     <string name="safe_mode_toast">Sono stati rilevati arresti anomali; alcune funzionalità saranno disabilitate per alcuni secondi.</string>
     <string name="opacity">Opacità</string>
     <string name="declination">Declinazione magnetica</string>
-    <string name="alarm_description">Riproduce un suono anche se i contenuti multimediali e le notifiche sono silenziati</string>
     <string name="pref_max_beacon_distance_title">Distanza dal punto di riferimento nelle vicinanze</string>
     <string name="clock_source_device">Orario del dispositivo</string>
     <string name="onboarding_user_guide">Scopri come utilizzare le funzionalità di Trail Sense con la guida utente, disponibile nella scheda Strumenti.</string>
@@ -1448,9 +1444,6 @@
     <string name="sightings_count">Avvistamenti (%d)</string>
     <string name="pref_high_detail_mode_title">Modalità ad alta definizione</string>
     <string name="pref_high_detail_mode_summary">Carica più riquadri per una qualità superiore. Richiede più memoria.</string>
-    <string name="use_alarm_for_turn_back_alert">Utilizzare l\'allarme per l\'avviso di ritorno</string>
-    <string name="use_alarm_for_sunset_alert">Utilizzare la sveglia per l\'avviso del tramonto</string>
-    <string name="use_alarm_for_sunrise_alert">Utilizzare la sveglia per l\'avviso dell\'alba</string>
     <string name="mute_alarm_at_night">Disattivare la sveglia di notte</string>
     <string name="alarm_time_range">In uso solo dalle %1$s alle %2$s</string>
     <string name="digital_elevation_model_abbreviation">DEM</string>

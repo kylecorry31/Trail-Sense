@@ -1,6 +1,7 @@
 package com.kylecorry.trail_sense.shared.preferences
 
 import android.widget.NumberPicker
+import androidx.preference.ListPreference
 import androidx.preference.Preference
 import com.kylecorry.andromeda.alerts.Alerts
 import com.kylecorry.andromeda.core.system.Intents
@@ -12,6 +13,8 @@ import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.CustomUiUtils
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.Units
+import com.kylecorry.trail_sense.shared.alerts.AlertMode
+import kotlin.reflect.KMutableProperty0
 
 fun AndromedaPreferenceFragment.setupNotificationSetting(
     key: String,
@@ -116,4 +119,27 @@ fun AndromedaPreferenceFragment.setupNumberPickerSetting(
     }
 
     pref?.summary = formatValue(getValue())
+}
+
+fun AndromedaPreferenceFragment.setupAlertModeSetting(
+    preference: ListPreference?,
+    mode: KMutableProperty0<AlertMode>,
+    canTurnOff: Boolean = true,
+    onModeChanged: (AlertMode) -> Unit = {}
+) {
+    val names = mapOf(
+        AlertMode.Off to getString(R.string.off),
+        AlertMode.Notification to getString(R.string.alert_mode_notification),
+        AlertMode.Alarm to getString(R.string.alert_mode_alarm)
+    ).filterKeys { canTurnOff || it != AlertMode.Off }
+    preference?.entries = names.values.toTypedArray()
+    preference?.entryValues = names.keys.map { it.name }.toTypedArray()
+    preference?.summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
+    preference?.value = mode.get().name
+    preference?.setOnPreferenceChangeListener { _, newValue ->
+        val newMode = AlertMode.valueOf(newValue as String)
+        mode.set(newMode)
+        onModeChanged(newMode)
+        true
+    }
 }

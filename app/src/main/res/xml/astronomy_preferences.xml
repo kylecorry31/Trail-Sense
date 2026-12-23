@@ -67,15 +67,14 @@
         app:singleLineTitle="false"
         app:title="@string/alerts">
 
-        <SwitchPreferenceCompat
-            app:defaultValue="false"
+        <ListPreference
             app:iconSpaceReserved="false"
-            app:key="@string/pref_sunset_alerts"
+            app:key="@string/pref_sunset_alert_mode_holder"
+            app:persistent="false"
             app:singleLineTitle="false"
             app:title="@string/sunset" />
 
         <ListPreference
-            android:dependency="@string/pref_sunset_alerts"
             app:defaultValue="60"
             app:iconSpaceReserved="false"
             app:key="@string/pref_sunset_alert_time"
@@ -83,37 +82,20 @@
             app:title="@string/pref_sunset_alert_time_title"
             app:useSimpleSummaryProvider="true" />
 
-        <SwitchPreferenceCompat
-            android:defaultValue="false"
-            android:summary="@string/alarm_description"
-            android:title="@string/use_alarm_for_sunset_alert"
+        <ListPreference
             app:iconSpaceReserved="false"
-            app:key="@string/pref_astronomy_use_alarm_for_sunset_alert"
-            app:singleLineTitle="false" />
-
-        <SwitchPreferenceCompat
-            app:defaultValue="false"
-            app:iconSpaceReserved="false"
-            app:key="@string/pref_sunrise_alerts"
+            app:key="@string/pref_sunrise_alert_mode_holder"
+            app:persistent="false"
             app:singleLineTitle="false"
             app:title="@string/sunrise" />
 
         <ListPreference
-            android:dependency="@string/pref_sunrise_alerts"
             app:defaultValue="0"
             app:iconSpaceReserved="false"
             app:key="@string/pref_sunrise_alert_time"
             app:singleLineTitle="false"
             app:title="@string/pref_sunrise_alert_time_title"
             app:useSimpleSummaryProvider="true" />
-
-        <SwitchPreferenceCompat
-            android:defaultValue="false"
-            android:summary="@string/alarm_description"
-            android:title="@string/use_alarm_for_sunrise_alert"
-            app:iconSpaceReserved="false"
-            app:key="@string/pref_astronomy_use_alarm_for_sunrise_alert"
-            app:singleLineTitle="false" />
 
         <SwitchPreferenceCompat
             app:defaultValue="false"

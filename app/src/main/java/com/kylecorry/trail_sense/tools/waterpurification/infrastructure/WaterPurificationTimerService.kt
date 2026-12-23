@@ -13,6 +13,7 @@ import com.kylecorry.andromeda.notify.Notify
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.UserPreferences
+import com.kylecorry.trail_sense.shared.alerts.AlertMode
 import com.kylecorry.trail_sense.shared.alerts.NotificationSubsystem
 import com.kylecorry.trail_sense.shared.extensions.tryStartForegroundOrNotify
 import com.kylecorry.trail_sense.shared.logging.Logger
@@ -88,7 +89,7 @@ class WaterPurificationTimerService : AndromedaService() {
 
     private fun alertTimerComplete() {
         val prefs = DependencyRegistry.get<UserPreferences>()
-        val useAlarm = prefs.waterBoilTimer.useAlarm
+        val useAlarm = prefs.waterBoilTimer.alertMode == AlertMode.Alarm
         val notificationChannel = if (useAlarm) {
             WaterBoilTimerToolRegistration.NOTIFICATION_CHANNEL_WATER_BOIL_TIMER_ALARM
         } else {

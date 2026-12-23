@@ -12,6 +12,7 @@ import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.UserPreferences
+import com.kylecorry.trail_sense.shared.alerts.AlertMode
 import com.kylecorry.trail_sense.shared.alerts.NotificationSubsystem
 import com.kylecorry.trail_sense.shared.commands.CoroutineCommand
 import com.kylecorry.trail_sense.shared.logging.Logger
@@ -107,7 +108,7 @@ class SunriseAlarmCommand(private val context: Context) : CoroutineCommand {
 
         val openIntent = NavigationUtils.pendingIntent(context, R.id.action_astronomy)
 
-        val useAlarm = userPrefs.astronomy.useAlarmForSunriseAlert
+        val useAlarm = userPrefs.astronomy.sunriseAlertMode == AlertMode.Alarm
         val notificationChannel = if (useAlarm) {
             AstronomyToolRegistration.NOTIFICATION_CHANNEL_SUNRISE_ALARM
         } else {

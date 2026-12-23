@@ -93,9 +93,8 @@ To see more details, tap the eclipse:
 Use a sunset alert to avoid being caught outside in the dark. To set a sunset alert, do the following:
 
 1. Open **Settings > Astronomy**.
-2. Under **Alerts**, enable **Sunset**.
+2. Under **Alerts**, set **Sunset** to **Send notification** or **Sound alarm**. **Sound alarm** plays the alert on the alarm audio channel, which sounds even if media and notifications are muted.
 3. Optional: Set **Sunset alert time** to choose how far in advance you are notified.
-4. Optional: Enable **Use alarm for sunset alert** to play the alert on the alarm audio channel, which sounds even if media and notifications are muted.
 
 You can also toggle the alert with the Sunset alerts quick action. See the Quick action section.
 
@@ -103,9 +102,8 @@ You can also toggle the alert with the Sunset alerts quick action. See the Quick
 Use a sunrise alert to make sure you don't miss the start of the day. To set a sunrise alert, do the following:
 
 1. Open **Settings > Astronomy**.
-2. Under **Alerts**, enable **Sunrise**.
+2. Under **Alerts**, set **Sunrise** to **Send notification** or **Sound alarm**. **Sound alarm** plays the alert on the alarm audio channel, which sounds even if media and notifications are muted.
 3. Optional: Set **Sunrise alert time** to choose how far in advance you are notified.
-4. Optional: Enable **Use alarm for sunrise alert** to play the alert on the alarm audio channel, which sounds even if media and notifications are muted.
 
 You can also toggle the alert with the Sunrise alerts quick action. See the Quick action section.
 

@@ -1275,7 +1275,6 @@
     <string name="plugin_digital_elevation_model">數位海拔模型（DEM）</string>
     <string name="pref_navigation_lock_screen_when_open_title">開啟時顯示在鎖定畫面上</string>
     <string name="safe_mode_toast">偵測到崩潰，某些功能停用幾秒鐘。</string>
-    <string name="alarm_description">即使媒體和通知已靜音也會播放聲音</string>
     <string name="built_in_dem">內置（低準確度）</string>
     <string name="survival_guide_empty_desc">請搜尋有關生存主題的內容，例如水源、醫療、食物、天氣、庇護所或導航技巧。</string>
     <string name="range_header_units">射程（%s）</string>
@@ -1351,11 +1350,6 @@
     <string name="climate_steppe_description">可能有零星的草地。</string>
     <string name="climate_no_dry_season_description">沒有旱季。</string>
     <string name="active_period">活躍於 %1$s 至 %2$s</string>
-    <string name="use_alarm_for_distance_alert">使用鬧鐘進行距離警報</string>
-    <string name="use_alarm_for_sunset_alert">使用鬧鐘進行日落警報</string>
-    <string name="use_alarm_for_sunrise_alert">使用鬧鐘進行日出警報</string>
-    <string name="use_alarm_for_turn_back_alert">使用鬧鐘作為折返警報</string>
-    <string name="use_alarm_for_water_boil_timer">使用鬧鐘進行水沸騰計時器</string>
     <string name="ticks">蜱蟲</string>
     <string name="hillshade">山體陰影</string>
     <string name="wifi">Wi-Fi</string>
@@ -1418,7 +1412,6 @@
     <string name="map_layer_my_location_description">你目前的位置、方向和 GPS 準確度</string>
     <string name="map_layer_tides_description">你已儲存的潮汐表和模擬的沿海潮汐數據</string>
     <string name="map_layer_aspect_description">根據朝向而為地形著色</string>
-    <string name="use_alarm_for_storm_alert">使用鬧鐘進行暴風雨警報</string>
     <string name="pref_ruler_flip_direction_title">反轉尺子方向</string>
     <string name="quick_action_recalibrate_altimeter">重新校準高度計</string>
     <string name="recalibrating">重新校準中</string>

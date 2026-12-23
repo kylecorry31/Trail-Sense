@@ -1232,13 +1232,6 @@
     <string name="pref_high_detail_mode_title">Wysokie detale</string>
     <string name="pref_high_detail_mode_summary">Wczytuj więcej kafelków. Używa więcej pamięci.</string>
     <string name="declination">Deklinacja</string>
-    <string name="use_alarm_for_distance_alert">Użyj alarmu dla alertu odległości</string>
-    <string name="use_alarm_for_turn_back_alert">Użyj alarmu dla alertu Szlaku powrotnego</string>
-    <string name="use_alarm_for_water_boil_timer">Użyj alarmu dla Licznika przegotowania wody</string>
-    <string name="use_alarm_for_storm_alert">Użyj alarmu dla alertu burzowego</string>
-    <string name="use_alarm_for_sunset_alert">Użyj alarmu dla alertu zachodu słońca</string>
-    <string name="use_alarm_for_sunrise_alert">Użyj alarmu dla alertu wschodu słońca</string>
-    <string name="alarm_description">Odtwórz dźwięk nawet gdy multimedia i powiadomienia są wyciszone</string>
     <string name="mute_alarm_at_night">Wycisz alarm w nocy</string>
     <string name="alarm_time_range">Odtwórz od %1$s do %2$s</string>
     <string name="digital_elevation_model_abbreviation">NMT</string>

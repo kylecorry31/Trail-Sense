@@ -15,6 +15,7 @@ import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.UserPreferences
+import com.kylecorry.trail_sense.shared.alerts.AlertMode
 import com.kylecorry.trail_sense.shared.alerts.NotificationSubsystem
 import com.kylecorry.trail_sense.shared.logging.Logger
 import com.kylecorry.trail_sense.shared.permissions.requestNotifications
@@ -36,7 +37,7 @@ class TurnBackAlarmReceiver : BroadcastReceiver() {
         val formattedReturnTime =
             FormatService.getInstance(context).formatTime(returnTime, includeSeconds = false)
 
-        val useAlarm = userPrefs.turnBack.useAlarm
+        val useAlarm = userPrefs.turnBack.alertMode == AlertMode.Alarm
         val notificationChannel = if (useAlarm) {
             TurnBackToolRegistration.NOTIFICATION_CHANNEL_TURN_BACK_ALARM
         } else {

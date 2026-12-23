@@ -48,5 +48,6 @@
 - Field guide: see a chart of your sightings by month on each page
 - Field guide: the Record Sighting quick action lists the pages with the most recent sightings
 - Field guide: removed the built-in pages (pages with sightings are copied to your own pages)
+- Alerts: choose Off, Send notification, or Sound alarm in one setting for storm, sunset, and sunrise alerts, and Send notification or Sound alarm for distance alerts, turn back alerts, and the water boil timer
 - Memory: caches are cleared when Android requests memory to be freed
 - Performance: faster loading of images and photo maps
