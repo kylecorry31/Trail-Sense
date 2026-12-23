@@ -1720,4 +1720,5 @@
     <string name="nothing_nearby">Niets in de buurt</string>
     <string name="navigation_menu">Navigatiemenu weergeven</string>
     <string name="navigation_menu_description">Anderszins opent de navigatieknop Bakens</string>
+    <string name="pref_backtrack_keep_automated_title">Automatische paden bewaren</string>
 </resources>
