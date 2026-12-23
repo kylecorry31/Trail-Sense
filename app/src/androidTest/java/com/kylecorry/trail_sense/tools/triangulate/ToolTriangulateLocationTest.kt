@@ -3,6 +3,7 @@ package com.kylecorry.trail_sense.tools.triangulate
 import androidx.test.uiautomator.Direction
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.R
+import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.backUntil
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.click
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.clickOk
@@ -12,10 +13,13 @@ import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isNotVisible
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isVisible
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollUntil
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.string
+import com.kylecorry.trail_sense.test_utils.ManualLaunch
 import com.kylecorry.trail_sense.test_utils.TestUtils.back
 import com.kylecorry.trail_sense.test_utils.TestUtils.backIfPossible
+import com.kylecorry.trail_sense.test_utils.TestUtils.context
 import com.kylecorry.trail_sense.test_utils.ToolTestBase
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
+import org.junit.Assume.assumeFalse
 import org.junit.Test
 
 class ToolTriangulateLocationTest : ToolTestBase(Tools.TRIANGULATE_LOCATION) {
@@ -29,8 +33,9 @@ class ToolTriangulateLocationTest : ToolTestBase(Tools.TRIANGULATE_LOCATION) {
     }
 
     @Test
+    @ManualLaunch
     fun canShareTheTriangulatedLocation() {
-        triangulateDestination()
+        openWithATriangulatedDestination()
 
         click(string(R.string.share_ellipsis))
         hasText(string(android.R.string.copy))
@@ -41,8 +46,9 @@ class ToolTriangulateLocationTest : ToolTestBase(Tools.TRIANGULATE_LOCATION) {
     }
 
     @Test
+    @ManualLaunch
     fun canCreateABeaconFromTheTriangulatedLocation() {
-        triangulateDestination()
+        openWithATriangulatedDestination()
 
         click(string(R.string.beacon), exact = true)
         hasText(R.id.create_beacon_title, string(R.string.create_beacon))
@@ -55,8 +61,9 @@ class ToolTriangulateLocationTest : ToolTestBase(Tools.TRIANGULATE_LOCATION) {
     }
 
     @Test
+    @ManualLaunch
     fun canNavigateToTheTriangulatedLocation() {
-        triangulateDestination()
+        openWithATriangulatedDestination()
 
         click(string(R.string.navigate))
         isVisible(R.id.navigation_title)
@@ -85,19 +92,18 @@ class ToolTriangulateLocationTest : ToolTestBase(Tools.TRIANGULATE_LOCATION) {
     }
 
     @Test
+    @ManualLaunch
     fun showsAnErrorWhenTheLocationsCannotBeTriangulated() {
-        click(string(R.string.my_location))
-        enterLocation("40.5, 9.5", "295", trueNorth = true)
-        switchLocation(1, 2)
-        enterLocation("40.5, 9.5", "220", trueNorth = true)
+        val landmark = Coordinate(40.5, 9.5)
+        openWithSightings(true, landmark to 295f, landmark to 220f)
 
-        scrollToTop()
         hasText(R.id.triangulate_title, string(R.string.could_not_triangulate))
     }
 
     @Test
+    @ManualLaunch
     fun canResetTheTriangulation() {
-        triangulateDestination()
+        openWithATriangulatedDestination()
         isVisible(R.id.actions)
 
         scrollUntil {
@@ -108,6 +114,32 @@ class ToolTriangulateLocationTest : ToolTestBase(Tools.TRIANGULATE_LOCATION) {
         verifyLocationIsReset()
         switchLocation(1, 2)
         verifyLocationIsReset()
+    }
+
+    private fun openWithATriangulatedDestination() {
+        openWithSightings(
+            false,
+            Coordinate(41.99, -72.0) to 0f,
+            Coordinate(42.0, -72.01) to 90f
+        )
+        hasText(R.id.triangulate_title, "42.000000°,  -72.000000°")
+    }
+
+    private fun openWithSightings(
+        isMyLocation: Boolean,
+        vararg sightings: Pair<Coordinate, Float>
+    ) {
+        assumeFalse(isStagingBuild)
+        relaunchTool {
+            val prefs = PreferencesSubsystem.getInstance(context).preferences
+            prefs.putBoolean("state_triangulate_self", isMyLocation)
+            sightings.forEachIndexed { index, (location, trueBearing) ->
+                val number = index + 1
+                prefs.putCoordinate("state_triangulate_location$number", location)
+                prefs.putFloat("state_triangulate_bearing$number", trueBearing)
+                prefs.putBoolean("state_triangulate_true_north$number", true)
+            }
+        }
     }
 
     private fun triangulateDestination() {

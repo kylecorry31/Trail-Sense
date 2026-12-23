@@ -17,6 +17,7 @@ import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isNotChecked
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isVisible
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.optional
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollUntil
+import com.kylecorry.trail_sense.test_utils.ManualLaunch
 import com.kylecorry.trail_sense.test_utils.TestUtils.context
 import com.kylecorry.trail_sense.test_utils.TestUtils.waitFor
 import com.kylecorry.trail_sense.test_utils.ToolTestBase
@@ -88,6 +89,7 @@ class ToolBatteryTest : ToolTestBase(Tools.BATTERY) {
     }
 
     @Test
+    @ManualLaunch
     fun hasBuiltInAutomations() = runBlocking {
         val repo = getAppService<AutomationRepo>()
         val prefs = PreferencesSubsystem.getInstance(context).preferences
@@ -137,7 +139,7 @@ class ToolBatteryTest : ToolTestBase(Tools.BATTERY) {
 
     private fun hasListItems(vararg items: String) {
         for (item in items) {
-            scrollUntil(maxScrolls = 30) {
+            scrollUntil(maxScrolls = 30, amountPerScroll = 0.8f) {
                 hasText(item)
             }
         }

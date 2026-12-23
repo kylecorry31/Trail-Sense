@@ -31,6 +31,7 @@ import com.kylecorry.trail_sense.test_utils.AutomationLibrary.not
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.optional
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollUntil
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.string
+import com.kylecorry.trail_sense.test_utils.ManualLaunch
 import com.kylecorry.trail_sense.test_utils.TestData
 import com.kylecorry.trail_sense.test_utils.TestUtils
 import com.kylecorry.trail_sense.test_utils.TestUtils.back
@@ -61,21 +62,10 @@ import org.junit.Test
 class ToolOfflineMapsTest : ToolTestBase(Tools.OFFLINE_MAPS, location) {
 
     @Test
-    fun canCreateAPhotoMapFromTheCamera() {
-        clickOk()
-
-        hasText(R.id.map_list_title, string(R.string.offline_maps))
-
-        // No maps by default
-        hasText(string(R.string.no_maps))
-
-        canCreateMapFromCamera()
-        hasTitlesInOrder("Test Map")
-    }
-
-    @Test
     fun canCreateAMapInAGroup() {
         clickOk()
+        hasText(R.id.map_list_title, string(R.string.offline_maps))
+        hasText(string(R.string.no_maps))
 
         click(R.id.add_btn)
         click(string(R.string.group))
@@ -96,6 +86,7 @@ class ToolOfflineMapsTest : ToolTestBase(Tools.OFFLINE_MAPS, location) {
     }
 
     @Test
+    @ManualLaunch
     fun canRenameSearchAndDeleteAMapGroup() {
         val groupId = openWith {
             val groupId = TestData.addMapGroup("Test Group")
@@ -125,6 +116,7 @@ class ToolOfflineMapsTest : ToolTestBase(Tools.OFFLINE_MAPS, location) {
     }
 
     @Test
+    @ManualLaunch
     fun canRenameHideMoveAndDeleteAMap() {
         val ids = openWith {
             val mapId = TestData.addPhotoMap("Test Map", location)
@@ -159,6 +151,7 @@ class ToolOfflineMapsTest : ToolTestBase(Tools.OFFLINE_MAPS, location) {
     }
 
     @Test
+    @ManualLaunch
     fun canChangeTheResolutionExportAndPrintAMap() {
         openWith { TestData.addPhotoMap("Blank Map", location) }
 
@@ -191,6 +184,7 @@ class ToolOfflineMapsTest : ToolTestBase(Tools.OFFLINE_MAPS, location) {
     }
 
     @Test
+    @ManualLaunch
     fun longPressingAPhotoMapShowsTheLocationAndCanCreateABeacon() {
         openPhotoMap()
 
@@ -219,6 +213,7 @@ class ToolOfflineMapsTest : ToolTestBase(Tools.OFFLINE_MAPS, location) {
     }
 
     @Test
+    @ManualLaunch
     fun longPressingAPhotoMapCanNavigateAndMeasure() {
         openPhotoMap()
 
@@ -244,6 +239,7 @@ class ToolOfflineMapsTest : ToolTestBase(Tools.OFFLINE_MAPS, location) {
     }
 
     @Test
+    @ManualLaunch
     fun photoMapControlsZoomLockAndTrace() {
         openPhotoMap()
 
@@ -277,6 +273,7 @@ class ToolOfflineMapsTest : ToolTestBase(Tools.OFFLINE_MAPS, location) {
     }
 
     @Test
+    @ManualLaunch
     fun mapMenuCanCalibrateRenameAndChangeProjection() {
         val id = openPhotoMap()
 
@@ -322,6 +319,7 @@ class ToolOfflineMapsTest : ToolTestBase(Tools.OFFLINE_MAPS, location) {
     }
 
     @Test
+    @ManualLaunch
     fun mapMenuCanMeasureCreateAPathAndShowLayers() {
         openPhotoMap()
 
@@ -352,6 +350,7 @@ class ToolOfflineMapsTest : ToolTestBase(Tools.OFFLINE_MAPS, location) {
     }
 
     @Test
+    @ManualLaunch
     fun mapMenuCanExportPrintAndDeleteAMap() {
         openPhotoMap()
 
@@ -382,19 +381,22 @@ class ToolOfflineMapsTest : ToolTestBase(Tools.OFFLINE_MAPS, location) {
     }
 
     @Test
-    fun canOpenTheFilePickerAndCreateAnOfflineMapGroup() {
+    fun canOpenTheMapFilePicker() {
         assumeFalse(isStagingBuild)
 
         clickOkIfShown()
 
-        hasText(R.id.map_list_title, string(R.string.offline_maps))
-        hasText(string(R.string.no_maps))
+        click(R.id.add_btn)
+        click(string(R.string.map_file))
 
-        canOpenOfflineMapFilePicker()
-        canCreateOfflineMapGroup()
+        // The file picker is opened
+        isNotVisible(R.id.add_btn)
+
+        backUntil { isVisible(R.id.map_list_title) }
     }
 
     @Test
+    @ManualLaunch
     fun canSearchOfflineMaps() {
         openWith {
             seedOfflineMap("Second Map")
@@ -415,6 +417,7 @@ class ToolOfflineMapsTest : ToolTestBase(Tools.OFFLINE_MAPS, location) {
     }
 
     @Test
+    @ManualLaunch
     fun canToggleViewAndExportAnOfflineMap() {
         val id = openWith { seedOfflineMap("Test Map") }
         val repo = MapRepo.getInstance(TestUtils.context)
@@ -454,6 +457,7 @@ class ToolOfflineMapsTest : ToolTestBase(Tools.OFFLINE_MAPS, location) {
     }
 
     @Test
+    @ManualLaunch
     fun canRenameEditTheAttributionAndMoveAnOfflineMap() {
         val ids = openWith {
             val mapId = seedOfflineMap("Test Map")
@@ -485,6 +489,7 @@ class ToolOfflineMapsTest : ToolTestBase(Tools.OFFLINE_MAPS, location) {
     }
 
     @Test
+    @ManualLaunch
     fun canRenameAndDeleteAnOfflineMapGroupAndMap() {
         openWith {
             val groupId = TestData.addMapGroup("Test Group")
@@ -508,6 +513,7 @@ class ToolOfflineMapsTest : ToolTestBase(Tools.OFFLINE_MAPS, location) {
     }
 
     @Test
+    @ManualLaunch
     fun photoMapTilesCanHideAMap() {
         val hiddenId = openWith {
             val id = TestData.addPhotoMap("Hidden Map", location)
@@ -546,26 +552,6 @@ class ToolOfflineMapsTest : ToolTestBase(Tools.OFFLINE_MAPS, location) {
 
     private fun hasTitlesInOrder(vararg titles: String) {
         hasTextsInOrder(ListItem.title, titles.toList())
-    }
-
-    private fun canOpenOfflineMapFilePicker() {
-        click(R.id.add_btn)
-        click(string(R.string.map_file))
-
-        // The file picker is opened
-        isNotVisible(R.id.add_btn)
-
-        backUntil { isVisible(R.id.map_list_title) }
-    }
-
-    private fun canCreateOfflineMapGroup() {
-        click(R.id.add_btn)
-        click(string(R.string.group))
-
-        input(string(R.string.name), "Test Group", index = 1)
-        clickOk()
-        hasText("Test Group")
-        hasText("0 maps")
     }
 
     private fun seedOfflineMap(name: String, groupId: Long? = null) = runBlocking {

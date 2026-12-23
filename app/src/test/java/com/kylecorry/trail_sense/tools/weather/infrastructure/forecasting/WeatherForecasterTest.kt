@@ -99,6 +99,16 @@ internal class WeatherForecasterTest {
     }
 
     @Test
+    fun reportsARisingPressureTendency() = runBlocking {
+        val observations = fallingPressure(Duration.ofHours(3), 1012f, 1015f)
+
+        val weather = forecaster().forecast(observations, emptyList(), polarLocation)
+
+        assertEquals(PressureCharacteristic.Rising, weather.current.pressureTendency.characteristic)
+        assertEquals(3f, weather.current.pressureTendency.amount, 0.5f)
+    }
+
+    @Test
     fun removesTheDailyPressureTideFromTheTendency() = runBlocking {
         val equator = Coordinate(0.0, 0.0)
         val observations = fallingPressure(Duration.ofHours(3), 1013f, 1013f, equator)

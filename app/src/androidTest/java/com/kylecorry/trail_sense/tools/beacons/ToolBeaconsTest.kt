@@ -17,6 +17,7 @@ import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isNotChecked
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isVisible
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollToEnd
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.string
+import com.kylecorry.trail_sense.test_utils.ManualLaunch
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollUntil
 import com.kylecorry.trail_sense.test_utils.TestData
 import com.kylecorry.trail_sense.test_utils.TestUtils.back
@@ -104,6 +105,7 @@ class ToolBeaconsTest : ToolTestBase(Tools.BEACONS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
+    @ManualLaunch
     fun canShareAndEditABeacon() {
         openWithATestBeacon()
 
@@ -177,6 +179,7 @@ class ToolBeaconsTest : ToolTestBase(Tools.BEACONS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
+    @ManualLaunch
     fun canMoveABeaconIntoAGroup() {
         assumeFalse(isStagingBuild)
         relaunchTool {
@@ -200,6 +203,7 @@ class ToolBeaconsTest : ToolTestBase(Tools.BEACONS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
+    @ManualLaunch
     fun canDeleteABeaconInAGroup() {
         assumeFalse(isStagingBuild)
         relaunchTool {
@@ -217,6 +221,7 @@ class ToolBeaconsTest : ToolTestBase(Tools.BEACONS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
+    @ManualLaunch
     fun canToggleRenameAndDeleteAGroup() {
         assumeFalse(isStagingBuild)
         relaunchTool {
@@ -241,6 +246,7 @@ class ToolBeaconsTest : ToolTestBase(Tools.BEACONS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
+    @ManualLaunch
     fun canManageBeaconImages() {
         openWithATestBeacon()
 
@@ -329,6 +335,7 @@ class ToolBeaconsTest : ToolTestBase(Tools.BEACONS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
+    @ManualLaunch
     fun listIsSortedByDistanceFromTheCurrentLocation() {
         openWithSavedBeacons()
 
@@ -343,6 +350,7 @@ class ToolBeaconsTest : ToolTestBase(Tools.BEACONS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
+    @ManualLaunch
     fun groupsListTheirBeacons() {
         openWithSavedBeacons()
 
@@ -356,6 +364,7 @@ class ToolBeaconsTest : ToolTestBase(Tools.BEACONS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
+    @ManualLaunch
     fun canSearchByName() {
         openWithSavedBeacons()
 
@@ -375,6 +384,7 @@ class ToolBeaconsTest : ToolTestBase(Tools.BEACONS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
+    @ManualLaunch
     fun detailsShowTheSavedBeacon() {
         openWithSavedBeacons()
 
@@ -389,6 +399,7 @@ class ToolBeaconsTest : ToolTestBase(Tools.BEACONS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
+    @ManualLaunch
     fun canNavigateToABeacon() {
         openWithSavedBeacons()
 
@@ -400,6 +411,7 @@ class ToolBeaconsTest : ToolTestBase(Tools.BEACONS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
+    @ManualLaunch
     fun canCreateABeaconAtADistanceAndBearing() {
         openWithSavedBeacons()
 

@@ -3,6 +3,7 @@ package com.kylecorry.trail_sense.tools.clouds
 import com.kylecorry.andromeda.camera.Camera
 import com.kylecorry.sol.science.meteorology.clouds.CloudGenus
 import com.kylecorry.trail_sense.R
+import com.kylecorry.trail_sense.test_utils.AutomationLibrary.OPTIONAL_WAIT_FOR_TIMEOUT
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.backUntil
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.click
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.clickOk
@@ -15,6 +16,7 @@ import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isChecked
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isNotVisible
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isVisible
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.string
+import com.kylecorry.trail_sense.test_utils.ManualLaunch
 import com.kylecorry.trail_sense.test_utils.TestData
 import com.kylecorry.trail_sense.test_utils.TestUtils
 import com.kylecorry.trail_sense.test_utils.TestUtils.context
@@ -51,14 +53,9 @@ class ToolCloudsTest : ToolTestBase(Tools.CLOUDS) {
         isVisible(ListItem.title)
 
         // Delete all cloud results
-        try {
-            while (true) {
-                deleteListItem()
-            }
-        } catch (e: Throwable) {
+        while (runCatching { isVisible(R.id.cloud_empty_text, waitForTime = OPTIONAL_WAIT_FOR_TIMEOUT) }.isFailure) {
+            deleteListItem()
         }
-
-        hasText(R.id.cloud_empty_text, string(R.string.no_clouds))
     }
 
     @Test
@@ -97,6 +94,7 @@ class ToolCloudsTest : ToolTestBase(Tools.CLOUDS) {
     }
 
     @Test
+    @ManualLaunch
     fun listsTheCloudsFromTheLast48HoursNewestFirst() {
         assumeFalse(isStagingBuild)
         relaunchTool {

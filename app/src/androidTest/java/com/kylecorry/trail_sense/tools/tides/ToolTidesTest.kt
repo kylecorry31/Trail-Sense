@@ -14,6 +14,7 @@ import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isNotVisible
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollToEnd
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollUntil
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.string
+import com.kylecorry.trail_sense.test_utils.ManualLaunch
 import com.kylecorry.trail_sense.test_utils.TestData
 import com.kylecorry.trail_sense.test_utils.TestUtils
 import com.kylecorry.trail_sense.test_utils.TestUtils.clickListItemMenu
@@ -49,6 +50,7 @@ class ToolTidesTest : ToolTestBase(Tools.TIDES, boston) {
     }
 
     @Test
+    @ManualLaunch
     fun canEditATideTable() {
         assumeFalse(isStagingBuild)
         relaunchTool {
@@ -80,6 +82,7 @@ class ToolTidesTest : ToolTestBase(Tools.TIDES, boston) {
     }
 
     @Test
+    @ManualLaunch
     fun showsTheTidesOfASeededTideTable() {
         assumeFalse(isStagingBuild)
         // NOAA CO-OPS predictions, Boston (8443970), MLLW, metric, hilo, GMT

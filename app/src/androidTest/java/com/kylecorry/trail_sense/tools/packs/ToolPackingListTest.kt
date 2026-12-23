@@ -17,6 +17,7 @@ import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isChecked
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.not
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollUntil
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.string
+import com.kylecorry.trail_sense.test_utils.ManualLaunch
 import com.kylecorry.trail_sense.test_utils.TestData
 import com.kylecorry.trail_sense.test_utils.TestUtils
 import com.kylecorry.trail_sense.test_utils.TestUtils.clickListItemMenu
@@ -71,24 +72,7 @@ class ToolPackingListTest : ToolTestBase(Tools.PACKING_LISTS) {
     }
 
     @Test
-    fun canCreateAnItem() {
-        openPack("Test Pack 1")
-
-        createItem("Test Item 1", 1, 2, string(R.string.category_food), 1.1f)
-        hasItem(
-            "Test Item 1",
-            1,
-            2,
-            string(R.string.category_food),
-            "1.1 lb",
-            false
-        )
-        // 1 of 2 packed, 1 * 1.1 lb
-        hasText(R.id.total_percent_packed, "50% packed")
-        hasText(R.id.total_packed_weight, "1.1 lb")
-    }
-
-    @Test
+    @ManualLaunch
     fun canCheckAnItem() {
         openPack("Test Pack 1", foodItem(1))
 
@@ -107,7 +91,8 @@ class ToolPackingListTest : ToolTestBase(Tools.PACKING_LISTS) {
     }
 
     @Test
-    fun canEditAnItemOnClick() {
+    @ManualLaunch
+    fun canEditAnItem() {
         openPack("Test Pack 1", foodItem(2))
 
         click(ListItem.title)
@@ -122,11 +107,6 @@ class ToolPackingListTest : ToolTestBase(Tools.PACKING_LISTS) {
             "2.2 lb",
             true
         )
-    }
-
-    @Test
-    fun canEditAnItemFromMenu() {
-        openPack("Test Pack 1", foodItem(2))
 
         clickListItemMenu(string(R.string.edit))
         hasText(R.id.create_item_title, string(R.string.edit_item_title))
@@ -143,7 +123,8 @@ class ToolPackingListTest : ToolTestBase(Tools.PACKING_LISTS) {
     }
 
     @Test
-    fun canAddASecondItem() {
+    @ManualLaunch
+    fun canCreateAnItem() {
         openPack("Test Pack 1", foodItem(2))
 
         createItem("Test Item 2", 1, 2, string(R.string.category_clothing), 0.5f)
@@ -172,7 +153,8 @@ class ToolPackingListTest : ToolTestBase(Tools.PACKING_LISTS) {
     }
 
     @Test
-    fun canIncrementItem() {
+    @ManualLaunch
+    fun canChangeTheAmountOfAnItem() {
         openPack("Test Pack 1", clothingItem(1))
 
         clickListItemMenu(string(R.string.add))
@@ -186,11 +168,6 @@ class ToolPackingListTest : ToolTestBase(Tools.PACKING_LISTS) {
             "1 lb",
             true
         )
-    }
-
-    @Test
-    fun canDecrementItem() {
-        openPack("Test Pack 1", clothingItem(2))
 
         clickListItemMenu(string(R.string.subtract))
         input(string(R.string.dialog_item_amount), "2")
@@ -206,6 +183,7 @@ class ToolPackingListTest : ToolTestBase(Tools.PACKING_LISTS) {
     }
 
     @Test
+    @ManualLaunch
     fun canDeleteAnItem() {
         openPack("Test Pack 1", clothingItem(0))
 
@@ -236,6 +214,7 @@ class ToolPackingListTest : ToolTestBase(Tools.PACKING_LISTS) {
     }
 
     @Test
+    @ManualLaunch
     fun canRenameAPack() {
         openPack("Test Pack 1", foodItem(2))
 
@@ -252,6 +231,7 @@ class ToolPackingListTest : ToolTestBase(Tools.PACKING_LISTS) {
     }
 
     @Test
+    @ManualLaunch
     fun canClearPackAmounts() {
         openPack("Test Pack 1", foodItem(2))
 
@@ -268,6 +248,7 @@ class ToolPackingListTest : ToolTestBase(Tools.PACKING_LISTS) {
     }
 
     @Test
+    @ManualLaunch
     fun canClearPackedAmountsFromPackList() {
         assumeFalse(isStagingBuild)
         val selectedPack = "Hiking"
@@ -302,6 +283,7 @@ class ToolPackingListTest : ToolTestBase(Tools.PACKING_LISTS) {
     }
 
     @Test
+    @ManualLaunch
     fun canExportAPack() {
         openPack("Test Pack 2", foodItem(2))
 
@@ -316,6 +298,7 @@ class ToolPackingListTest : ToolTestBase(Tools.PACKING_LISTS) {
     }
 
     @Test
+    @ManualLaunch
     fun canCopyAPack() {
         assumeFalse(isStagingBuild)
         relaunchTool { TestData.addPack("Test Pack 2", listOf(foodItem(1))) }
@@ -337,6 +320,7 @@ class ToolPackingListTest : ToolTestBase(Tools.PACKING_LISTS) {
     }
 
     @Test
+    @ManualLaunch
     fun canDeleteAPack() {
         openPack("Test Pack 1", foodItem(2))
 

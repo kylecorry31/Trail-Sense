@@ -20,6 +20,7 @@ import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isVisible
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollToEnd
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollToStart
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollUntil
+import com.kylecorry.trail_sense.test_utils.ManualLaunch
 import com.kylecorry.trail_sense.test_utils.TestData
 import com.kylecorry.trail_sense.test_utils.TestUtils
 import com.kylecorry.trail_sense.test_utils.TestUtils.back
@@ -56,6 +57,7 @@ class ToolFieldGuideTest : ToolTestBase(Tools.FIELD_GUIDE) {
     }
 
     @Test
+    @ManualLaunch
     fun convertsBuiltInPagesWithSightingsToUserPages() {
         assumeFalse(isStagingBuild)
         relaunchTool {
@@ -160,6 +162,7 @@ class ToolFieldGuideTest : ToolTestBase(Tools.FIELD_GUIDE) {
     }
 
     @Test
+    @ManualLaunch
     fun canEditAndDeleteAPage() {
         openWithAPage()
         openCategoryWithTestPage()
@@ -186,6 +189,7 @@ class ToolFieldGuideTest : ToolTestBase(Tools.FIELD_GUIDE) {
     }
 
     @Test
+    @ManualLaunch
     fun canManageMultipleImages() {
         openWithAPage()
         openCategoryWithTestPage()
@@ -248,6 +252,7 @@ class ToolFieldGuideTest : ToolTestBase(Tools.FIELD_GUIDE) {
     }
 
     @Test
+    @ManualLaunch
     fun canRecordSightingWithQuickAction() {
         openWithAPage()
 
@@ -269,6 +274,7 @@ class ToolFieldGuideTest : ToolTestBase(Tools.FIELD_GUIDE) {
     }
 
     @Test
+    @ManualLaunch
     fun quickActionShowsRecentSightings() {
         assumeFalse(isStagingBuild)
         relaunchTool {
@@ -294,6 +300,7 @@ class ToolFieldGuideTest : ToolTestBase(Tools.FIELD_GUIDE) {
     }
 
     @Test
+    @ManualLaunch
     fun canLogAndEditSightings() {
         assumeFalse(isStagingBuild)
         relaunchTool {
@@ -355,6 +362,7 @@ class ToolFieldGuideTest : ToolTestBase(Tools.FIELD_GUIDE) {
     }
 
     @Test
+    @ManualLaunch
     fun canUseAndDeleteASighting() {
         assumeFalse(isStagingBuild)
         relaunchTool {

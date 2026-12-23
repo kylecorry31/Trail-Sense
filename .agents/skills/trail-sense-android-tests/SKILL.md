@@ -202,6 +202,7 @@ Emulator sensors and the clock are not predictable, so regex-only assertions (`\
 - Pin the location: `ToolTestBase(Tools.X, Coordinate(42.03, -71.97))`
 - Seed data before the tool opens by overriding `seedData()`, using `TestData` (`addBeacon`, `addPathFromGpx`, `addPressureTrend`, ...). Guard with `assumeFalse(isStagingBuild)` since staging builds can't be seeded.
 - To use different data per test, call `relaunchTool { TestData.add...() }` (the tool is closed while seeding, so background updates can't race it).
+- Annotate the test with `@ManualLaunch` when `relaunchTool` is the first thing it does or it doesn't use the UI, so the tool isn't opened twice.
 - Compute expected values independently of the app (a published value, or a quick script from the GPX/coordinates), not by calling the code under test.
 - Use fixed dates (`TestUtils.pickDate`) instead of "today".
 

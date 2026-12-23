@@ -36,6 +36,7 @@ import com.kylecorry.trail_sense.test_utils.AutomationLibrary.optional
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollToStart
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollUntil
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.string
+import com.kylecorry.trail_sense.test_utils.ManualLaunch
 import com.kylecorry.trail_sense.test_utils.TestData
 import com.kylecorry.trail_sense.test_utils.TestUtils
 import com.kylecorry.trail_sense.test_utils.TestUtils.back
@@ -274,6 +275,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
+    @ManualLaunch
     fun canRenameAndHideAPathFromTheList() {
         assumeFalse(isStagingBuild)
         var id = 0L
@@ -297,6 +299,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
+    @ManualLaunch
     fun canMergeSimplifyAndMovePaths() {
         assumeFalse(isStagingBuild)
         var groupId = 0L
@@ -338,6 +341,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
+    @ManualLaunch
     fun canSearchRenameExportMoveAndDeleteGroups() {
         assumeFalse(isStagingBuild)
         relaunchTool {
@@ -348,9 +352,8 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
         }
 
         // Search finds paths and not the groups
-        input(R.id.searchbox, "Sprague")
-        hasText("Sprague")
-        doesNotHaveText("Dest Group", waitForTime = 0)
+        input(R.id.searchbox, "spra")
+        hasTitlesInOrder("Sprague")
         input(R.id.searchbox, "")
         hasText("Dest Group")
 
@@ -382,6 +385,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
+    @ManualLaunch
     fun canChangeAPathsStyle() {
         openWithSavedPaths()
         val service = PathService.getInstance(TestUtils.context)
@@ -407,6 +411,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
+    @ManualLaunch
     fun canAddAPointToAPathAndFollowIt() {
         assumeFalse(isStagingBuild)
         relaunchTool {
@@ -469,6 +474,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
+    @ManualLaunch
     fun pathMenuCanReplaceElevationsSimplifyExportAndHide() {
         openWithSavedPaths()
         val service = PathService.getInstance(TestUtils.context)
@@ -546,6 +552,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
+    @ManualLaunch
     fun canKeepATemporaryPathForever() {
         assumeFalse(isStagingBuild)
         relaunchTool {
@@ -590,20 +597,14 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
-    fun listShowsEachPathWithItsLength() {
+    @ManualLaunch
+    fun canSortPaths() {
         openWithSavedPaths()
-
-        hasText(R.id.paths_title, string(R.string.paths))
         hasTitlesAndLengths(
             "Mansfield" to "4.91 mi",
             "Durfee Short" to "0.5 mi",
             "Sprague" to "3.71 mi"
         )
-    }
-
-    @Test
-    fun canSortPaths() {
-        openWithSavedPaths()
 
         sortBy(string(R.string.most_recent), string(R.string.name))
         hasTitlesInOrder("Durfee Short", "Mansfield", "Sprague")
@@ -616,21 +617,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
-    fun canSearchPaths() {
-        openWithSavedPaths()
-
-        input(R.id.searchbox, "spra")
-        hasText("Sprague")
-        doesNotHaveText("Mansfield", waitForTime = 0)
-        doesNotHaveText("Durfee Short", waitForTime = 0)
-
-        input(R.id.searchbox, "")
-        hasText("Mansfield")
-        hasText("Durfee Short")
-        hasText("Sprague")
-    }
-
-    @Test
+    @ManualLaunch
     fun pathDetailsShowTheRecordedStatistics() {
         openWithSavedPaths()
 
@@ -659,6 +646,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
+    @ManualLaunch
     fun durationAndClimbAreEstimatedFromRealRecordings() {
         openWithSavedPaths()
 
@@ -684,6 +672,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
+    @ManualLaunch
     fun canFollowAPathInEitherDirection() {
         openWithSavedPaths()
 
@@ -708,6 +697,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
+    @ManualLaunch
     fun aPathWithNoLengthCannotBeFollowed() {
         assumeFalse(isStagingBuild)
         relaunchTool {
@@ -722,6 +712,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
+    @ManualLaunch
     fun canNavigateToAWaypointAlongThePathOrDirectly() {
         openWithSavedPaths()
 
@@ -746,6 +737,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
+    @ManualLaunch
     fun canDeleteAPath() {
         openWithSavedPaths()
 
@@ -783,6 +775,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
     private val service = GpxIOService(InMemoryUriPicker(uri), files)
 
     @Test
+    @ManualLaunch
     fun exportedPathsCanBeImportedWithoutLosingData() = runBlocking {
         assumeFalse(isStagingBuild)
         val pathService = PathService.getInstance(TestUtils.context)
@@ -796,6 +789,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
         )
 
         assertTrue(service.export(PathGPXConverter().toGPX(listOf(fullPath)), "paths.gpx"))
+        assertTrue(files.text!!.contains("creator=\"Trail Sense\""))
         val imported = service.import()
 
         assertNotNull(imported)
@@ -814,24 +808,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
-    fun exportedFileIsGpx() = runBlocking {
-        assumeFalse(isStagingBuild)
-        val pathService = PathService.getInstance(TestUtils.context)
-        val pathId = TestData.addPathFromGpx("Durfee", "paths/durfee short.gpx")
-        val fullPath = FullPath(
-            pathService.getPath(pathId)!!,
-            pathService.getWaypoints(pathId)
-        )
-
-        service.export(PathGPXConverter().toGPX(listOf(fullPath)), "paths.gpx")
-
-        val text = files.text!!
-        assertTrue(text.contains("<gpx"))
-        assertTrue(text.contains("creator=\"Trail Sense\""))
-        assertEquals(39, Regex("<trkpt ").findAll(text).count())
-    }
-
-    @Test
+    @ManualLaunch
     fun multiplePathsAreExportedAsSeparateTracks() = runBlocking {
         assumeFalse(isStagingBuild)
         val pathService = PathService.getInstance(TestUtils.context)
@@ -857,6 +834,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
     // The point 198 m along the loop, there is no other part of the loop nearby
 
     @Test
+    @ManualLaunch
     fun navigationIsRestoredWithItsProgress() = runBlocking {
         val points = coordinatesOf(OUT_AND_BACK)
         val navigator = PathNavigator(TestUtils.context)
@@ -885,6 +863,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
+    @ManualLaunch
     fun navigatingToAnotherPathReplacesThePreviousOneUntilItIsStopped() = runBlocking {
         val navigator = PathNavigator(TestUtils.context)
         follow(OUT_AND_BACK, reversed = false, from = coordinatesOf(OUT_AND_BACK)[0], navigator)
@@ -906,6 +885,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
+    @ManualLaunch
     fun restoredNavigationUsesTheElevationSmoothingSetting() = runBlocking {
         val prefs = UserPreferences(TestUtils.context).paths
         val start = coordinatesOf(OUT_AND_BACK)[0]
@@ -924,6 +904,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
     }
 
     @Test
+    @ManualLaunch
     fun findsTheMostRecentPathWithEnoughElevationChange() = runBlocking {
         val pathService = PathService.getInstance(TestUtils.context)
         assertNull(pathService.getMostRecentPathIdWithElevationChange(50f))

@@ -4,7 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Bitmap.CompressFormat
 import android.util.Base64
 import android.util.Log
-import androidx.test.core.app.takeScreenshot
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.platform.io.PlatformTestStorageRegistry
 import org.junit.rules.TestWatcher
 import org.junit.runner.Description
@@ -19,7 +19,8 @@ class ScreenshotFailureRule : TestWatcher() {
 
     override fun failed(e: Throwable?, description: Description) {
         super.failed(e, description)
-        val screenshot = takeScreenshot()
+        // WHY: AndroidX waits for the main thread to idle, which can hang on a live camera preview.
+        val screenshot = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot() ?: return
         try {
             saveScreenshot(screenshot, description)
         } catch (t: Throwable) {
