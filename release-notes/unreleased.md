@@ -22,6 +22,7 @@
 - Navigation: redesigned layout, with elevation and speed in a top bar and more degree marks on the compass
 - Navigation: new Navigate menu to choose beacons, paths, or a bearing, start or stop Backtrack, retrace your steps, and pick from nearby beacons and paths (the menu can be turned off in Settings > Navigation)
 - Navigation: background navigation shows directions in a notification while you navigate, and the first navigation asks if you want to turn on background navigation and automatic Backtrack
+- Navigation: alerts when you arrive (on by default) or go off track (off by default), with a check mark on arrival and your distance from the path in the navigation panel
 - Navigation: removed the reminder to calibrate the compass when you start navigating
 - Paths: Backtrack can start and stop automatically with navigation (automatically started paths are temporary unless you choose to keep them)
 - Beacons: attach photos to beacons

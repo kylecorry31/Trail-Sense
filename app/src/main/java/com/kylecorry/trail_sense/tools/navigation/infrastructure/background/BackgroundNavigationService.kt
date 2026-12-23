@@ -15,7 +15,9 @@ import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.logging.Logger
 import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
 import com.kylecorry.trail_sense.shared.sensors.SensorSubsystem
+import com.kylecorry.trail_sense.shared.sensors.altimeter.CachingAltimeterWrapper
 import com.kylecorry.trail_sense.shared.sensors.gps.LocationIntervalService
+import com.kylecorry.trail_sense.shared.sensors.gps.modules.CacheGPSModule
 import com.kylecorry.trail_sense.tools.navigation.NavigationToolRegistration
 import com.kylecorry.trail_sense.tools.navigation.infrastructure.Navigator
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
@@ -71,7 +73,8 @@ class BackgroundNavigationService : LocationIntervalService(TAG) {
     override fun onCreate() {
         super.onCreate()
         preferenceChanges.subscribe(this::onPreferenceChanged)
-        Tools.subscribe(NavigationToolRegistration.BROADCAST_DESTINATION_CHANGED, this::onDestinationChanged)
+        Tools.subscribe(NavigationToolRegistration.BROADCAST_DESTINATION_CHANGED, this::onNavigationChanged)
+        Tools.subscribe(NavigationToolRegistration.BROADCAST_GUIDANCE_CHANGED, this::onNavigationChanged)
         scope.launch {
             for (request in updateRequests) {
                 updateNotification()
@@ -96,7 +99,8 @@ class BackgroundNavigationService : LocationIntervalService(TAG) {
 
     override fun onDestroy() {
         preferenceChanges.unsubscribe(this::onPreferenceChanged)
-        Tools.unsubscribe(NavigationToolRegistration.BROADCAST_DESTINATION_CHANGED, this::onDestinationChanged)
+        Tools.unsubscribe(NavigationToolRegistration.BROADCAST_DESTINATION_CHANGED, this::onNavigationChanged)
+        Tools.unsubscribe(NavigationToolRegistration.BROADCAST_GUIDANCE_CHANGED, this::onNavigationChanged)
         scope.cancel()
         super.onDestroy()
     }
@@ -104,8 +108,9 @@ class BackgroundNavigationService : LocationIntervalService(TAG) {
     override suspend fun onInterval() {
         if (requestLocation) {
             getAppService<SensorSubsystem>().getLocationAndElevation(SensorSubsystem.SensorRefreshPolicy.Refresh)
+        } else {
+            updateNotification()
         }
-        updateNotification()
     }
 
     @Suppress("TooGenericExceptionCaught")
@@ -132,12 +137,14 @@ class BackgroundNavigationService : LocationIntervalService(TAG) {
         }
     }
 
-    private fun onPreferenceChanged(@Suppress("UNUSED_PARAMETER") key: String): Boolean {
-        updateRequests.trySend(Unit)
+    private fun onPreferenceChanged(key: String): Boolean {
+        if (key !in sensorCacheKeys) {
+            updateRequests.trySend(Unit)
+        }
         return true
     }
 
-    private suspend fun onDestinationChanged(@Suppress("UNUSED_PARAMETER") data: Bundle) {
+    private suspend fun onNavigationChanged(@Suppress("UNUSED_PARAMETER") data: Bundle) {
         updateRequests.send(Unit)
     }
 
@@ -145,6 +152,13 @@ class BackgroundNavigationService : LocationIntervalService(TAG) {
         private const val TAG = "BackgroundNavigationService"
         private const val EXTRA_REQUEST_LOCATION = "request_location"
         private val NOTIFICATION_MIN_INTERVAL = Duration.ofSeconds(1)
+
+        // WHY: Sensor readings are cached as preferences before the navigator has updated the guidance for them
+        private val sensorCacheKeys = setOf(
+            CacheGPSModule.LAST_GPS,
+            CachingAltimeterWrapper.LAST_ALTITUDE_KEY,
+            CachingAltimeterWrapper.LAST_UPDATE_KEY
+        )
 
         @Volatile
         var isRunning = false

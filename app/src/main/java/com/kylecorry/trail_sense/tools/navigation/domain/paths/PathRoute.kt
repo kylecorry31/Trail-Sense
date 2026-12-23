@@ -51,7 +51,7 @@ class PathRoute(
         val tolerance = (accuracy?.meters()?.value ?: 0f)
             .coerceIn(ROUTING_SAME_PLACE_TOLERANCE_METERS, CURRENT_LOCATION_MAX_TOLERANCE_METERS)
         val match = matchLocation(location, tolerance, currentTime)
-        val guidance = getGuidance(location, match, tolerance)
+        val guidance = getGuidance(location, match)
         state.time = currentTime
         state.distanceAlong = guidance.distanceAlong.meters().value
         state.location = location
@@ -59,21 +59,14 @@ class PathRoute(
         return guidance
     }
 
-    private fun getGuidance(location: Coordinate, match: Snap, tolerance: Float): PathGuidance {
-        val arrived = hasArrived(location, match.distanceAlong, tolerance)
-        val remainingDistance = Distance.meters(if (arrived) 0f else match.offset + length - match.distanceAlong)
-        val (remainingElevationLoss, remainingElevationGain) = if (arrived) {
-            Distance.meters(0f) to Distance.meters(0f)
-        } else {
-            getRemainingElevationLossGain(match)
-        }
+    private fun getGuidance(location: Coordinate, match: Snap): PathGuidance {
+        val (remainingElevationLoss, remainingElevationGain) = getRemainingElevationLossGain(match)
         val currentElevation = elevationAt(pathPoints, match)
         val projected = geometry.coordinateOf(match)
         return PathGuidance(
             target = getTarget(match, projected),
-            remainingDistance = remainingDistance,
-            offRouteDistance = Distance.meters(match.offset),
-            arrived = arrived,
+            remainingDistance = Distance.meters(match.offset + length - match.distanceAlong),
+            offRouteDistance = Distance.meters(getOffRouteDistance(location, match)),
             remainingRoute = RemainingRoute(
                 buildList {
                     add(PathPoint(-1, pathId, location, currentElevation))
@@ -85,9 +78,15 @@ class PathRoute(
             ),
             remainingElevationGain = remainingElevationGain,
             remainingElevationLoss = remainingElevationLoss,
-            distanceAlong = Distance.meters(if (arrived) length else match.distanceAlong),
-            progress = getProgress(match, arrived),
+            distanceAlong = Distance.meters(match.distanceAlong),
+            progress = getProgress(match),
         )
+    }
+
+    // WHY: The match lags behind when rejoining the route further along, so it can be far away while on the route
+    private fun getOffRouteDistance(location: Coordinate, match: Snap): Float {
+        if (match.offset <= ROUTING_SAME_PLACE_TOLERANCE_METERS) return match.offset
+        return geometry.candidateSnaps(location).minOf { it.offset }
     }
 
     private fun getRemainingElevationLossGain(currentPoint: Snap): Pair<Distance, Distance> {
@@ -95,19 +94,13 @@ class PathRoute(
                 Distance.meters(cumulativeElevationGain.last() - cumulativeElevationGain.at(currentPoint))
     }
 
-    private fun getProgress(currentPoint: Snap, arrived: Boolean): Float = when {
-        arrived -> 1f
-        length > 0f -> (cumulativeScarfsDistance.at(currentPoint) / cumulativeScarfsDistance.last()).coerceIn(0f, 1f)
-        else -> 0f
+    private fun getProgress(currentPoint: Snap): Float {
+        if (length <= 0f) return 1f
+        return (cumulativeScarfsDistance.at(currentPoint) / cumulativeScarfsDistance.last()).coerceIn(0f, 1f)
     }
 
     private fun FloatArray.at(snap: Snap): Float =
         Interpolation.lerp(snap.percentAlongSegment, this[snap.segment], this[snap.segment + 1])
-
-    private fun hasArrived(location: Coordinate, distanceAlong: Float, tolerance: Float): Boolean {
-        val radius = if (state.guidance?.arrived == true) tolerance * ARRIVED_RADIUS_MULTIPLIER else tolerance
-        return length - distanceAlong <= radius && location.distanceTo(coordinates.last()) <= radius
-    }
 
     private fun getTarget(current: Snap, projected: Coordinate): Coordinate {
         if (current.offset > OFF_ROUTE_TARGET_DISTANCE_METERS) {
@@ -204,8 +197,6 @@ class PathRoute(
 
     private companion object {
         private const val CURRENT_LOCATION_MAX_TOLERANCE_METERS = 75f
-
-        private const val ARRIVED_RADIUS_MULTIPLIER = 2f
 
         private const val REJOIN_MOVEMENT_MULTIPLIER = 2f
 

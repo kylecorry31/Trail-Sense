@@ -39,7 +39,9 @@ sealed class Destination : GuidanceProvider {
                 remainingElevationGain = guidance.remainingElevationGain,
                 remainingElevationLoss = guidance.remainingElevationLoss,
                 progress = guidance.progress,
-                arrived = guidance.arrived
+                arrived = input.hasArrived(guidance.remainingDistance),
+                onTrack = input.isOnTrack(guidance.offRouteDistance),
+                offTrack = input.isOffTrack(guidance.offRouteDistance)
             )
         }
     }
@@ -99,7 +101,9 @@ sealed class Destination : GuidanceProvider {
             return Guidance(
                 targetBearing = vector?.direction ?: bearing,
                 traveledDistance = traveledDistance,
-                offRouteDistance = offRouteDistance
+                offRouteDistance = offRouteDistance,
+                onTrack = offRouteDistance != null && input.isOnTrack(offRouteDistance),
+                offTrack = offRouteDistance != null && input.isOffTrack(offRouteDistance)
             )
         }
 
@@ -115,13 +119,15 @@ sealed class Destination : GuidanceProvider {
         override fun getGuidance(input: GuidanceInput): Guidance {
             val target = beacon.coordinate
             val vector = Geography.navigate(input.location, target, input.declination, input.useTrueNorth)
+            val remainingDistance = Distance.meters(vector.distance)
             val elevationDifference = beacon.elevation?.let { it - input.elevation.meters().value }
             return Guidance(
                 targetBearing = vector.direction,
-                remainingDistance = Distance.meters(vector.distance),
+                remainingDistance = remainingDistance,
                 remainingElevationGain = elevationDifference?.takeIf { it >= 0 }?.let { Distance.meters(it) },
                 remainingElevationLoss = elevationDifference?.takeIf { it <= 0 }
-                    ?.let { Distance.meters(it.absoluteValue) }
+                    ?.let { Distance.meters(it.absoluteValue) },
+                arrived = input.hasArrived(remainingDistance)
             )
         }
     }

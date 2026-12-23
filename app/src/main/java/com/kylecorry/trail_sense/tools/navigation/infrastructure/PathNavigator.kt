@@ -9,7 +9,6 @@ import com.kylecorry.sol.units.Distance
 import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.events.IEventEmitter
-import com.kylecorry.trail_sense.shared.events.IEventSubscriber
 import com.kylecorry.trail_sense.shared.sensors.LocationSubsystem
 import com.kylecorry.trail_sense.tools.navigation.NavigationToolRegistration
 import com.kylecorry.trail_sense.tools.navigation.domain.Destination
@@ -23,9 +22,7 @@ import com.kylecorry.trail_sense.tools.paths.domain.Path
 import com.kylecorry.trail_sense.tools.paths.domain.hiking.HikingService
 import com.kylecorry.trail_sense.tools.paths.infrastructure.persistence.IPathPreferences
 import com.kylecorry.trail_sense.tools.paths.infrastructure.persistence.PathService
-import com.kylecorry.trail_sense.tools.sensors.SensorsToolRegistration
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolEventEmitter
-import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolEventSubscriber
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -45,7 +42,6 @@ class PathNavigator(
     private val paths: IPathService,
     private val currentLocation: () -> Coordinate,
     private val currentAccuracy: () -> Distance?,
-    eventSubscriber: IEventSubscriber,
     private val eventBus: IEventEmitter
 ) {
     private val destinationState = MutableStateFlow<Destination.Path?>(null)
@@ -65,7 +61,6 @@ class PathNavigator(
         PathService.getInstance(context),
         DependencyRegistry.get<LocationSubsystem>().let { subsystem -> { subsystem.location } },
         DependencyRegistry.get<LocationSubsystem>().let { subsystem -> { subsystem.locationAccuracy } },
-        ToolEventSubscriber,
         ToolEventEmitter
     )
 
@@ -75,14 +70,14 @@ class PathNavigator(
                 buildJob = startBuild(BuildReason.Restore)
             }
         }
-        eventSubscriber.subscribe(SensorsToolRegistration.BROADCAST_LOCATION_CHANGED) {
-            destinationState.value?.let { destination ->
-                tryOrLog {
-                    val location = currentLocation()
-                    val guidance = destination.route.navigate(location, currentAccuracy())
-                    saveProgress(destination, guidance, location)
-                }
-            }
+    }
+
+    fun updateRoute() {
+        val destination = destinationState.value ?: return
+        tryOrLog {
+            val location = currentLocation()
+            val guidance = destination.route.navigate(location, currentAccuracy())
+            saveProgress(destination, guidance, location)
         }
     }
 

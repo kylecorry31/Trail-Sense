@@ -5,7 +5,6 @@ import com.kylecorry.sol.units.Distance
 import com.kylecorry.trail_sense.tools.paths.domain.PathPoint
 import com.kylecorry.trail_sense.tools.paths.domain.hiking.HikingService
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -151,7 +150,7 @@ class PathRouteTest {
         val guidance = route.navigate(Coordinate(0.0001, 0.001))
         assertEquals(0.0, guidance.target.latitude, 0.00002)
         assertTrue(guidance.target.longitude > 0.001)
-        assertFalse(guidance.arrived)
+        assertTrue(guidance.remainingDistance.meters().value > 1000f)
     }
 
     @Test
@@ -237,22 +236,21 @@ class PathRouteTest {
     }
 
     @Test
-    fun `overlapping return leg does not cause early arrival`() {
+    fun `overlapping return leg does not skip ahead to the end`() {
         val loop = points + points[1] + points[0]
         val route = createRoute(loop)
-        assertFalse(route.navigate(points[0].coordinate).arrived)
-        assertFalse(route.navigate(points[1].coordinate).arrived)
+        assertEquals(route.length, route.navigate(points[0].coordinate).remainingDistance.meters().value, 1f)
+        assertEquals(route.length * 0.75f, route.navigate(points[1].coordinate).remainingDistance.meters().value, 1f)
     }
 
     @Test
-    fun `arrival clears remaining estimates`() {
+    fun `nothing remains at the end of the route`() {
         val route = createRoute(points)
         points.dropLast(1).forEach { route.navigate(it.coordinate) }
-        val arrived = route.navigate(points.last().coordinate)
-        assertTrue(arrived.arrived)
-        assertEquals(0f, arrived.remainingDistance.meters().value)
-        assertEquals(0f, arrived.remainingElevationGain.meters().value)
-        assertEquals(0f, arrived.remainingElevationLoss.meters().value)
+        val end = route.navigate(points.last().coordinate)
+        assertEquals(0f, end.remainingDistance.meters().value, 0.01f)
+        assertEquals(0f, end.remainingElevationGain.meters().value, 0.01f)
+        assertEquals(0f, end.remainingElevationLoss.meters().value, 0.01f)
     }
 
     @Test
@@ -265,9 +263,8 @@ class PathRouteTest {
         assertEquals(0.0, returning.target.latitude, 0.00001)
         assertTrue(returning.target.longitude < points[1].coordinate.longitude)
         assertEquals(points[1].coordinate.distanceTo(points[0].coordinate), returning.remainingDistance.meters().value, 1f)
-        val arrived = route.navigate(points[0].coordinate)
-        assertTrue(arrived.arrived)
-        assertEquals(route.length, arrived.distanceAlong.meters().value)
+        val end = route.navigate(points[0].coordinate)
+        assertEquals(route.length, end.distanceAlong.meters().value, 0.01f)
     }
 
     @Test
@@ -276,6 +273,19 @@ class PathRouteTest {
         route.navigate(points[0].coordinate)
         assertEquals(0.5f, route.navigateFraction(points[1].coordinate), 0.001f)
         assertEquals(0.25f, route.navigateFraction(Coordinate(0.0, 0.0005)), 0.001f)
+    }
+
+    @Test
+    fun `is not off route while rejoining the route further along`() {
+        val path = listOf(Coordinate(0.0, 0.0), Coordinate(0.0, 0.01), Coordinate(0.002, 0.01), Coordinate(0.002, 0.0))
+            .mapIndexed { index, coordinate -> PathPoint(index.toLong(), 1, coordinate, 0f) }
+        val route = createRoute(path)
+        route.navigate(Coordinate(0.0, 0.001))
+
+        val guidance = route.navigate(Coordinate(0.002, 0.001))
+
+        assertTrue(guidance.distanceAlong.meters().value < route.length / 2)
+        assertEquals(0f, guidance.offRouteDistance.meters().value, 1f)
     }
 
     @Test
@@ -297,12 +307,12 @@ class PathRouteTest {
     }
 
     @Test
-    fun `duplicate points can arrive without a segment`() {
+    fun `duplicate points are complete without a segment`() {
         for (path in listOf(List(2) { points[0] }, List(3) { points[0] })) {
             val route = createRoute(path)
             val guidance = route.navigate(points[0].coordinate)
-            assertTrue(guidance.arrived)
-            assertEquals(route.length, guidance.distanceAlong.meters().value)
+            assertEquals(1f, guidance.progress)
+            assertEquals(0f, guidance.remainingDistance.meters().value)
         }
     }
 
@@ -315,14 +325,13 @@ class PathRouteTest {
     }
 
     @Test
-    fun `first location with GPS error toward the end of a loop does not arrive`() {
+    fun `first location with GPS error toward the end of a loop does not skip to the end`() {
         // The recorded end is 12 m from the start and the first fix is 10 m from the start, toward the end
         val route = route(listOf(
             Coordinate(0.0, 0.0), Coordinate(0.0, 0.003), Coordinate(0.003, 0.003),
             Coordinate(0.003, 0.0), Coordinate(0.000108, 0.0)
         ))
         val guidance = route.navigate(Coordinate(0.00009, 0.0))
-        assertFalse(guidance.arrived)
         assertTrue(guidance.remainingDistance.meters().value > 1000f)
     }
 
@@ -331,7 +340,6 @@ class PathRouteTest {
         val start = Coordinate(0.0, 0.0)
         val route = route(listOf(start, Coordinate(0.0, 0.01), Coordinate(0.00001, 0.00001)))
         val guidance = route.navigate(Coordinate(0.00001, 0.00002))
-        assertFalse(guidance.arrived)
         assertTrue(guidance.remainingDistance.meters().value > 1000f)
     }
 
@@ -363,7 +371,6 @@ class PathRouteTest {
         route.navigate(opposite)
         for (location in listOf(start, Coordinate(0.0, 0.000009))) {
             val guidance = route.navigate(location)
-            assertFalse(guidance.arrived)
             assertTrue(guidance.remainingDistance.meters().value > 180f)
         }
         for ((a, b) in coordinates.zipWithNext()) {
@@ -374,7 +381,7 @@ class PathRouteTest {
                 ))
             }
         }
-        assertTrue(route.navigate(start).arrived)
+        assertEquals(0f, route.navigate(start).remainingDistance.meters().value, 1f)
     }
 
     @Test
@@ -420,7 +427,7 @@ class PathRouteTest {
     }
 
     @Test
-    fun `walking a noisy recording around corners tracks progress and arrives`() {
+    fun `walking a noisy recording around corners tracks progress to the end`() {
         val random = java.util.Random(7)
         val corners = listOf(
             Coordinate(0.0, 0.0), Coordinate(0.0, 0.003), Coordinate(0.002, 0.003),
@@ -434,7 +441,7 @@ class PathRouteTest {
         }
         val route = route(noisyRecording)
         var previousDistance = 0f
-        var arrived = false
+        var remainingDistance = Float.MAX_VALUE
         for (recordedPoint in recorded) {
             val location = Coordinate(
                 recordedPoint.latitude + random.nextGaussian() * 0.00003,
@@ -444,13 +451,13 @@ class PathRouteTest {
             assertTrue(guidance.distanceAlong.meters().value >= previousDistance - 25f)
             assertTrue(guidance.offRouteDistance.meters().value < 25f)
             previousDistance = guidance.distanceAlong.meters().value
-            arrived = guidance.arrived
+            remainingDistance = guidance.remainingDistance.meters().value
         }
-        assertTrue(arrived)
+        assertTrue(remainingDistance < 15f)
     }
 
     @Test
-    fun `rejoining near the shared start and end of a loop does not arrive`() {
+    fun `rejoining near the shared start and end of a loop does not skip to the end`() {
         val route = route(listOf(
             Coordinate(0.0, 0.0), Coordinate(0.0, 0.003), Coordinate(0.003, 0.003),
             Coordinate(0.003, 0.0), Coordinate(0.00001, 0.0)
@@ -460,7 +467,6 @@ class PathRouteTest {
         val nearSeam = Coordinate(0.00002, 0.00002)
         route.navigate(nearSeam)
         val guidance = route.navigate(Coordinate(0.000021, 0.00002))
-        assertFalse(guidance.arrived)
         assertTrue(guidance.remainingDistance.meters().value > 1000f)
     }
 
@@ -475,32 +481,6 @@ class PathRouteTest {
         val guidance = route.navigate(Coordinate(0.00006, 0.0015001))
 
         assertEquals(0.76f, guidance.distanceAlong.meters().value / route.length, 0.05f)
-    }
-
-    @Test
-    fun `arrival radius widens with accuracy`() {
-        val end = points.last().coordinate
-        val shortOfEnd = Coordinate(0.0, end.longitude - 20.0 / 111_195.0)
-
-        val withoutAccuracy = createRoute(points).apply { restorePosition(Distance.meters(length), end) }.navigate(shortOfEnd, null)
-        val withAccuracy = createRoute(points).apply { restorePosition(Distance.meters(length), end) }
-            .navigate(shortOfEnd, Distance.meters(40f))
-
-        assertFalse(withoutAccuracy.arrived)
-        assertTrue(withAccuracy.arrived)
-    }
-
-    @Test
-    fun `arrival is kept until moving well away from the end`() {
-        val route = createRoute(points)
-        val end = points.last().coordinate
-        val shortOfEnd = Coordinate(0.0, end.longitude - 20.0 / 111_195.0)
-        val wellShortOfEnd = Coordinate(0.0, end.longitude - 40.0 / 111_195.0)
-        route.restorePosition(Distance.meters(route.length), end)
-
-        assertTrue(route.navigate(end).arrived)
-        assertTrue(route.navigate(shortOfEnd).arrived)
-        assertFalse(route.navigate(wellShortOfEnd).arrived)
     }
 
     @Test
@@ -520,7 +500,7 @@ class PathRouteTest {
     }
 
     @Test
-    fun `return leg recorded a few meters from the outbound leg keeps advancing and arrives`() {
+    fun `return leg recorded a few meters from the outbound leg keeps advancing to the end`() {
         // 500 m out, then back along a return leg that was recorded 4 m to the north
         val route = route(listOf(meters(0.0, 0.0), meters(500.0, 0.0), meters(500.0, 4.0), meters(0.0, 4.0)))
         // The hiker's GPS reads closer to the outbound leg (1 m) than the return leg (3 m) the whole way
@@ -532,7 +512,7 @@ class PathRouteTest {
         val halfwayBack = returning[returning.size / 2]
         assertTrue(halfwayBack.distanceAlong.meters().value / route.length > 0.7f)
         assertTrue(halfwayBack.target.longitude < meters(250.0, 0.0).longitude)
-        assertTrue(returning.last().arrived)
+        assertEquals(3f, returning.last().remainingDistance.meters().value, 1f)
     }
 
     private class TestClock : Clock() {

@@ -63,7 +63,6 @@ import com.kylecorry.trail_sense.tools.paths.domain.PathPointColoringStyle
 import com.kylecorry.trail_sense.tools.paths.infrastructure.alerts.BacktrackAlerter
 import com.kylecorry.trail_sense.tools.paths.infrastructure.persistence.PathService
 import com.kylecorry.trail_sense.tools.paths.services.BacktrackToolService
-import com.kylecorry.trail_sense.tools.sensors.SensorsToolRegistration
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -860,14 +859,15 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
     @Test
     fun navigationIsRestoredWithItsProgress() = runBlocking {
         val points = coordinatesOf(OUT_AND_BACK)
-        val route = follow(OUT_AND_BACK, reversed = false, from = points[0])
+        val navigator = PathNavigator(TestUtils.context)
+        val route = follow(OUT_AND_BACK, reversed = false, from = points[0], navigator)
         val location = Coordinate(points[28].latitude + 0.00001, points[28].longitude)
         route.navigate(points[28])
         // The navigator saves the progress when the location changes
         UserPreferences(TestUtils.context).gps.locationOverride = location
-        Tools.broadcast(SensorsToolRegistration.BROADCAST_LOCATION_CHANGED)
         // The location can lag behind the override, so wait for the progress at the new location
         waitFor {
+            navigator.updateRoute()
             val saved = PathNavigationStore().load()?.progress
             assertNotNull(saved)
             assertEquals(0f, saved!!.location.distanceTo(location), 1f)

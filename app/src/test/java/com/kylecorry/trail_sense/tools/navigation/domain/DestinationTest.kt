@@ -32,7 +32,14 @@ internal class DestinationTest {
         elevation: Float = 0f,
         declination: Float = 0f,
         useTrueNorth: Boolean = true
-    ) = GuidanceInput(location, Distance.meters(elevation), declination, useTrueNorth)
+    ) = GuidanceInput(
+        location,
+        Distance.meters(elevation),
+        declination,
+        useTrueNorth,
+        arrivalDistance = Distance.meters(50f),
+        offTrackDistance = Distance.meters(50f)
+    )
 
     private fun Distance?.metersOrNull() = this?.meters()?.value
 
@@ -48,7 +55,6 @@ internal class DestinationTest {
         assertNull(guidance.traveledDistance)
         assertNull(guidance.offRouteDistance)
         assertNull(guidance.progress)
-        assertFalse(guidance.arrived)
     }
 
     @ParameterizedTest
@@ -84,7 +90,7 @@ internal class DestinationTest {
         val destination = Destination.Beacon(
             Beacon(1, "", Coordinate(0.0, 0.01), elevation = 100f, color = Color.BLACK)
         )
-        val input = GuidanceInput(origin, Distance.feet(100f), 0f, true)
+        val input = input().copy(elevation = Distance.feet(100f))
 
         val guidance = destination.getGuidance(input)
 
@@ -101,7 +107,6 @@ internal class DestinationTest {
         assertNull(guidance.remainingDistance)
         assertNull(guidance.traveledDistance)
         assertNull(guidance.offRouteDistance)
-        assertFalse(guidance.arrived)
     }
 
     @ParameterizedTest
@@ -265,18 +270,16 @@ internal class DestinationTest {
         assertEquals(routeGuidance.remainingElevationLoss.metersOrNull()!!, guidance.remainingElevationLoss.metersOrNull()!!, 0.01f)
         assertEquals(routeGuidance.progress, guidance.progress!!, 0.0001f)
         assertTrue(guidance.progress!! > 0f && guidance.progress!! < 1f)
-        assertFalse(guidance.arrived)
     }
 
     @Test
-    fun `path guidance reports arrival at the end of the path`() {
+    fun `path guidance is complete at the end of the path`() {
         val destination = pathDestination()
         val end = Coordinate(0.0, 0.002)
         destination.navigateTo(end)
 
         val guidance = destination.getGuidance(input(location = end))
 
-        assertTrue(guidance.arrived)
         assertEquals(1f, guidance.progress!!, 0.0001f)
         assertEquals(0f, guidance.remainingDistance.metersOrNull()!!, 0.01f)
     }

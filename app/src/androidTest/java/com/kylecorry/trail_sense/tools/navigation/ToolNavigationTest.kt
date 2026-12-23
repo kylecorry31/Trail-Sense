@@ -5,6 +5,7 @@ import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.UserPreferences
+import com.kylecorry.trail_sense.shared.alerts.AlertMode
 import com.kylecorry.trail_sense.shared.automations.AutomationRepo
 import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
 import com.kylecorry.trail_sense.tools.paths.domain.PathOwner
@@ -33,6 +34,7 @@ import com.kylecorry.trail_sense.test_utils.TestUtils.back
 import com.kylecorry.trail_sense.test_utils.TestUtils.context
 import com.kylecorry.trail_sense.test_utils.ToolTestBase
 import com.kylecorry.trail_sense.test_utils.notifications.notification
+import com.kylecorry.trail_sense.tools.navigation.infrastructure.alerts.NavigationAlerter
 import com.kylecorry.trail_sense.tools.navigation.infrastructure.background.BackgroundNavigationAlerter
 import com.kylecorry.trail_sense.tools.paths.infrastructure.BacktrackAutomations
 import com.kylecorry.trail_sense.tools.paths.infrastructure.alerts.BacktrackAlerter
@@ -455,6 +457,69 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
         hasBackgroundGuidance("Loop Trail", Regex("0° N • 0\\.69 mi • .+"))
         assertEquals(50, backgroundProgress())
         cancelNavigation()
+    }
+
+    @Test
+    fun alertsWhenOffTrackAndOnArrival() {
+        assumeFalse(isStagingBuild)
+        relaunchTool {
+            UserPreferences(context).navigation.offTrackAlertMode = AlertMode.Alarm
+            TestData.addPath(
+                "Loop Trail",
+                listOf(
+                    PathPoint(0, 0, Coordinate(42.03, -71.97)),
+                    PathPoint(0, 0, Coordinate(42.05, -71.97))
+                )
+            )
+        }
+
+        click(R.id.beaconBtn)
+        openFromPicker(R.id.navigation_picker_paths)
+        click("Loop Trail")
+        click(R.id.path_direction_to_end)
+        hasText(R.id.navigation_sheet_title, "Loop Trail")
+        moveTo(Coordinate(42.04, -71.97))
+        hasText(R.id.navigation_primary_stat, "0.69 mi", childId = R.id.stat_value)
+
+        // 0.002 degrees of longitude is 165 m (543 ft) at this latitude
+        moveTo(Coordinate(42.04, -71.968))
+        hasText(R.id.navigation_subtitle, Regex("Off track • 54\\d ft away"))
+        hasAlert(
+            NavigationAlerter.OFF_TRACK_NOTIFICATION_ID,
+            NavigationToolRegistration.NOTIFICATION_CHANNEL_OFF_TRACK_ALARM,
+            "Off track",
+            Regex("Loop Trail • 54\\d ft away")
+        )
+
+        moveTo(Coordinate(42.041, -71.97))
+        not(waitForTime = 10000) { notification(NavigationAlerter.OFF_TRACK_NOTIFICATION_ID) }
+        not { isVisible(R.id.navigation_subtitle, waitForTime = 0) }
+
+        moveTo(Coordinate(42.0499, -71.97))
+        hasAlert(
+            NavigationAlerter.ARRIVED_NOTIFICATION_ID,
+            NavigationToolRegistration.NOTIFICATION_CHANNEL_ARRIVED_ALERT,
+            "Arrived",
+            Regex("Loop Trail")
+        )
+        hasText(R.id.navigation_sheet_title, "Loop Trail")
+
+        cancelNavigation()
+        not(waitForTime = 10000) { notification(NavigationAlerter.ARRIVED_NOTIFICATION_ID) }
+    }
+
+    private fun moveTo(location: Coordinate) {
+        UserPreferences(context).gps.locationOverride = location
+    }
+
+    private fun hasAlert(id: Int, channel: String, title: String, text: Regex) {
+        waitFor(10000) {
+            val alert = notification(id).notification.notification
+            assertEquals(channel, alert.channelId)
+            assertEquals(title, alert.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
+            val actual = alert.extras.getCharSequence(Notification.EXTRA_TEXT).toString()
+            assertTrue(actual, text.matches(actual))
+        }
     }
 
     private fun backgroundProgress(): Int {

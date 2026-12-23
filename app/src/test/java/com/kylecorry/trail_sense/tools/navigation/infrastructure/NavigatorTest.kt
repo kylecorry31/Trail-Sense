@@ -1,5 +1,6 @@
 package com.kylecorry.trail_sense.tools.navigation.infrastructure
 
+import com.kylecorry.sol.units.Bearing
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.Distance
 import com.kylecorry.trail_sense.settings.migrations.InMemoryPreferences
@@ -10,6 +11,7 @@ import com.kylecorry.trail_sense.tools.beacons.domain.Beacon
 import com.kylecorry.trail_sense.tools.beacons.infrastructure.persistence.IBeaconService
 import com.kylecorry.trail_sense.tools.navigation.NavigationToolRegistration
 import com.kylecorry.trail_sense.tools.navigation.domain.Destination
+import com.kylecorry.trail_sense.tools.navigation.domain.guidance.Guidance
 import com.kylecorry.trail_sense.tools.navigation.domain.paths.PathFollow
 import com.kylecorry.trail_sense.tools.navigation.infrastructure.persistence.FakeNavigationBearingDao
 import com.kylecorry.trail_sense.tools.navigation.infrastructure.persistence.NavigationBearingService
@@ -20,19 +22,23 @@ import com.kylecorry.trail_sense.tools.paths.domain.PathMetadata
 import com.kylecorry.trail_sense.tools.paths.domain.PathPoint
 import com.kylecorry.trail_sense.tools.paths.domain.PathStyle
 import com.kylecorry.trail_sense.tools.paths.infrastructure.persistence.IPathPreferences
+import com.kylecorry.trail_sense.tools.sensors.SensorsToolRegistration
+import java.util.Collections
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
-import java.util.Collections
 
 internal class NavigatorTest {
 
@@ -42,6 +48,8 @@ internal class NavigatorTest {
         override var bearingDistance = Distance.kilometers(5f).meters()
         override var useAutoDeclination = false
         override var declinationOverride = 0f
+        override var arrivalDistance = Distance.meters(50f)
+        override var offTrackDistance = Distance.meters(50f)
     }
 
     private val started = NavigationToolRegistration.BROADCAST_NAVIGATION_STARTED
@@ -55,13 +63,16 @@ internal class NavigatorTest {
         PathPoint(2, 1, Coordinate(0.0, 0.01))
     )
     private val toEnd = PathFollow.Direction(PathDirection.ToEnd)
-    private val location = Coordinate(0.0, 0.0)
+    private var location = Coordinate(0.0, 0.0)
+    private var accuracy: Distance? = null
 
+    private val events = FakeEventSubscriber()
     private lateinit var settings: TestSettings
     private lateinit var prefs: InMemoryPreferences
     private lateinit var bearings: NavigationBearingService
     private lateinit var navigator: Navigator
     private lateinit var broadcasts: MutableList<String>
+    private var onBroadcast: (String) -> Unit = {}
     private var onLockBearingChanged: () -> Unit = {}
 
     @BeforeEach
@@ -86,6 +97,7 @@ internal class NavigatorTest {
         val emitter = object : IEventEmitter {
             override fun broadcast(eventId: String, data: EventData?) {
                 broadcasts.add(eventId)
+                onBroadcast(eventId)
             }
         }
         val pathNavigator = PathNavigator(
@@ -94,7 +106,6 @@ internal class NavigatorTest {
             paths,
             { location },
             { null },
-            FakeEventSubscriber(),
             emitter
         )
 
@@ -106,7 +117,9 @@ internal class NavigatorTest {
             pathNavigator,
             { location },
             { Distance.meters(0f) },
-            emitter
+            { accuracy },
+            emitter,
+            events
         ) { onLockBearingChanged = it }
     }
 
@@ -386,10 +399,127 @@ internal class NavigatorTest {
         assertEquals(80f, configuredMagnetic.targetBearing.value, 0.1f)
     }
 
+    private fun guidanceChanges() =
+        synchronized(broadcasts) { broadcasts.count { it == NavigationToolRegistration.BROADCAST_GUIDANCE_CHANGED } }
+
+    @Test
+    fun `announces new guidance when the location changes while navigating`() = runBlocking {
+        events.publish(SensorsToolRegistration.BROADCAST_LOCATION_CHANGED)
+        assertEquals(0, guidanceChanges())
+
+        navigator.navigateTo(5)
+        events.publish(SensorsToolRegistration.BROADCAST_LOCATION_CHANGED)
+        assertEquals(1, guidanceChanges())
+    }
+
+    @Test
+    fun `the route is updated before new path guidance is announced`() = runBlocking {
+        navigator.navigateAlongPath(path, toEnd)
+        val route = (navigator.getDestination() as Destination.Path).route
+        var remainingWhenAnnounced = Float.NaN
+        onBroadcast = {
+            if (it == NavigationToolRegistration.BROADCAST_GUIDANCE_CHANGED) {
+                remainingWhenAnnounced = route.guidance.remainingDistance.meters().value
+            }
+        }
+
+        location = pathPoints.last().coordinate
+        events.publish(SensorsToolRegistration.BROADCAST_LOCATION_CHANGED)
+
+        assertEquals(0f, remainingWhenAnnounced, 1f)
+    }
+
+    @Test
+    fun `current guidance uses the latest location and accuracy`() = runBlocking {
+        navigator.navigateAlongPath(path, toEnd)
+        val destination = navigator.getDestination()!!
+
+        location = Coordinate(55 / METERS_PER_DEGREE, 0.0)
+        events.publish(SensorsToolRegistration.BROADCAST_LOCATION_CHANGED)
+        val withoutAccuracy = navigator.getCurrentGuidance(destination)
+        accuracy = Distance.meters(10f)
+        val withAccuracy = navigator.getCurrentGuidance(destination)
+
+        assertEquals(55f, withoutAccuracy.offRouteDistance!!.meters().value, 1f)
+        assertTrue(withoutAccuracy.offTrack)
+        assertFalse(withAccuracy.offTrack)
+    }
+
+    private fun guidance(destination: Destination, location: Coordinate, accuracy: Float? = null): Guidance {
+        val locationAccuracy = accuracy?.let { Distance.meters(it) }
+        (destination as? Destination.Path)?.route?.navigate(location, locationAccuracy)
+        return navigator.getGuidance(
+            destination,
+            location,
+            Distance.meters(0f),
+            0f,
+            locationAccuracy = locationAccuracy
+        )
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "5, 4, true",
+        "5, 7, false",
+        "50, 49, true",
+        "50, 52, false"
+    )
+    fun `arrives at beacons and the end of paths within the arrival distance`(
+        arrivalDistance: Float,
+        distanceToEnd: Double,
+        arrived: Boolean
+    ) {
+        settings.arrivalDistance = Distance.meters(arrivalDistance)
+        val nearEnd = Coordinate(0.0, 0.01 - distanceToEnd / METERS_PER_DEGREE)
+        val pathDestination = Destination.Path(path, pathPoints)
+        pathDestination.route.restorePosition(Distance.meters(location.distanceTo(nearEnd)), nearEnd)
+
+        assertEquals(arrived, guidance(Destination.Beacon(beacon), nearEnd).arrived)
+        assertEquals(arrived, guidance(pathDestination, nearEnd).arrived)
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "24, , true, false",
+        "27, , false, false",
+        "49, , false, false",
+        "52, , false, true",
+        "24, 10, true, false",
+        "55, 10, false, false",
+        "62, 10, false, true"
+    )
+    fun `is off track beyond the distance and accuracy and on track within half the distance`(
+        distanceFromRoute: Double,
+        accuracy: Float?,
+        onTrack: Boolean,
+        offTrack: Boolean
+    ) {
+        val offRoute = Coordinate(distanceFromRoute / METERS_PER_DEGREE, 0.005)
+        val bearing = Destination.Bearing(Bearing.from(90f), true, 0f, location)
+
+        for (destination in listOf(bearing, Destination.Path(path, pathPoints))) {
+            val guidance = guidance(destination, offRoute, accuracy)
+            assertEquals(onTrack, guidance.onTrack)
+            assertEquals(offTrack, guidance.offTrack)
+        }
+    }
+
+    @Test
+    fun `is neither on nor off track without a route`() {
+        val guidance = guidance(Destination.Beacon(beacon), location)
+
+        assertFalse(guidance.onTrack)
+        assertFalse(guidance.offTrack)
+    }
+
     @Test
     fun `bearing is the target bearing of the guidance`() {
         val bearing = navigator.getBearing(location, Destination.Beacon(beacon), 0f)
 
         assertEquals(90f, bearing.value, 0.1f)
+    }
+
+    private companion object {
+        const val METERS_PER_DEGREE = 111_195.0
     }
 }

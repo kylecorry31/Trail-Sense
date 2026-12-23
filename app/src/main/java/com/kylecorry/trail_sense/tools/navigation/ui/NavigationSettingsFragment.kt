@@ -2,6 +2,7 @@ package com.kylecorry.trail_sense.tools.navigation.ui
 
 import android.os.Bundle
 import android.text.InputType
+import androidx.annotation.StringRes
 import androidx.preference.ListPreference
 import com.kylecorry.andromeda.fragments.AndromedaPreferenceFragment
 import com.kylecorry.andromeda.fragments.show
@@ -11,6 +12,8 @@ import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.CustomUiUtils
 import com.kylecorry.trail_sense.shared.DistanceUtils
 import com.kylecorry.trail_sense.shared.FormatService
+import com.kylecorry.trail_sense.shared.alerts.AlertMode
+import com.kylecorry.trail_sense.shared.preferences.setupAlertModeSetting
 import com.kylecorry.trail_sense.tools.navigation.domain.Destination
 import com.kylecorry.trail_sense.shared.DistanceUtils.toRelativeDistance
 import com.kylecorry.trail_sense.shared.UserPreferences
@@ -85,6 +88,7 @@ class NavigationSettingsFragment : AndromedaPreferenceFragment() {
         )
 
         setupBackgroundNavigation()
+        setupAlerts()
 
         editText(R.string.pref_num_visible_beacons)
             ?.setOnBindEditTextListener { editText ->
@@ -157,6 +161,57 @@ class NavigationSettingsFragment : AndromedaPreferenceFragment() {
                 }
             }
         }
+    }
+
+    private fun setupAlerts() {
+        val navigation = prefs.navigation
+        setupAlertModeSetting(
+            list(R.string.pref_navigation_arrived_alert_holder),
+            navigation::arrivedAlertMode,
+            onModeChanged = ::onAlertModeChanged
+        )
+        setupAlertModeSetting(
+            list(R.string.pref_navigation_off_track_alert_holder),
+            navigation::offTrackAlertMode,
+            onModeChanged = ::onAlertModeChanged
+        )
+        setupAlertDistance(
+            R.string.pref_navigation_arrival_distance,
+            R.string.navigation_arrival_distance_description,
+            { navigation.arrivalDistance },
+            { navigation.arrivalDistance = it }
+        )
+        setupAlertDistance(
+            R.string.pref_navigation_off_track_distance,
+            R.string.navigation_off_track_distance_description,
+            { navigation.offTrackDistance },
+            { navigation.offTrackDistance = it }
+        )
+    }
+
+    private fun onAlertModeChanged(mode: AlertMode) {
+        if (mode != AlertMode.Off) {
+            requestNotifications()
+        }
+    }
+
+    private fun setupAlertDistance(
+        @StringRes key: Int,
+        @StringRes description: Int,
+        getDistance: () -> Distance,
+        setDistance: (Distance) -> Unit
+    ) {
+        setupDistanceSetting(
+            getString(key),
+            { relative(getDistance(), prefs) },
+            { distance ->
+                if (distance != null && distance.value > 0) {
+                    setDistance(distance)
+                }
+            },
+            DistanceUtils.hikingDistanceUnits,
+            description = getString(description)
+        )
     }
 
     private fun relative(distance: Distance, prefs: UserPreferences): Distance {

@@ -69,7 +69,7 @@ class NavigationSheetView(context: Context, attrs: AttributeSet? = null) :
 
     private val prefs = DependencyRegistry.get<UserPreferences>()
     private val formatter = DependencyRegistry.get<FormatService>()
-    private val navigationFormatter = NavigationFormatter(formatter, prefs)
+    private val navigationFormatter = NavigationFormatter(context, formatter, prefs)
     private val navigator = DependencyRegistry.get<Navigator>()
     private val hasCompass = DependencyRegistry.get<SensorService>().hasCompass()
 
@@ -237,13 +237,27 @@ class NavigationSheetView(context: Context, attrs: AttributeSet? = null) :
 
         val guidance = getGuidance(destination, values)
         val facingBearing = getFacingBearing(destination, values)
-        updateDirection(guidance, facingBearing)
+        val hasArrived = isNavigating && guidance.arrived
+        updateDirection(guidance, facingBearing, hasArrived)
 
         when (destination) {
             is Destination.Beacon -> updateBeaconNavigation(destination, guidance, values)
             is Destination.Bearing -> updateBearingNavigation(guidance, facingBearing)
             is Destination.Path -> updatePathNavigation(destination, guidance, values)
         }
+
+        if (isNavigating && !hasArrived && guidance.offTrack) {
+            showOffTrack(guidance)
+        }
+    }
+
+    private fun showOffTrack(guidance: Guidance) {
+        subtitleView.isVisible = true
+        subtitleView.text = formatter.join(
+            context.getString(R.string.navigation_off_track),
+            navigationFormatter.formatOffRouteDistance(guidance),
+            separator = FormatService.Separator.Dot
+        )
     }
 
     private fun showNavigationOptions() {
@@ -280,7 +294,8 @@ class NavigationSheetView(context: Context, attrs: AttributeSet? = null) :
             values.location,
             values.elevation,
             values.declination,
-            useTrueNorthOverride
+            useTrueNorthOverride,
+            values.locationAccuracy
         )
     }
 
@@ -290,7 +305,7 @@ class NavigationSheetView(context: Context, attrs: AttributeSet? = null) :
         values: NavigationSensorValues
     ) {
         val beacon = destination.beacon
-        setTitle(R.drawable.ic_location, R.string.beacon, formatter.formatBeaconName(beacon))
+        setTitle(R.drawable.ic_location, R.string.beacon, navigationFormatter.formatName(destination))
         textContainer.setAction { openBeacon(beacon.id) }
         subtitleView.isVisible = true
         subtitleView.text = formatter.join(
@@ -356,7 +371,7 @@ class NavigationSheetView(context: Context, attrs: AttributeSet? = null) :
         setTitle(
             R.drawable.ic_tool_backtrack,
             R.string.path,
-            destination.path.name ?: context.getString(R.string.path)
+            navigationFormatter.formatName(destination)
         )
         textContainer.setAction { openPath(destination.path.id) }
         progressView.isVisible = true
@@ -403,10 +418,19 @@ class NavigationSheetView(context: Context, attrs: AttributeSet? = null) :
         )
     }
 
-    private fun updateDirection(guidance: Guidance, facingBearing: Float) {
+    private fun updateDirection(guidance: Guidance, facingBearing: Float, hasArrived: Boolean) {
         arrowView.isVisible = true
         targetBearingView.isVisible = true
         targetBearingView.text = navigationFormatter.formatBearing(guidance.targetBearing.value)
+
+        arrowView.contentDescription = if (hasArrived) context.getString(R.string.navigation_arrived) else null
+
+        if (hasArrived) {
+            arrowView.setImageResource(R.drawable.ic_check)
+            arrowView.rotation = 0f
+            arrowView.imageTintList = ColorStateList.valueOf(AppColor.Green.color)
+            return
+        }
 
         if (!hasCompass) {
             arrowView.setImageResource(R.drawable.ic_compass_unavailable)

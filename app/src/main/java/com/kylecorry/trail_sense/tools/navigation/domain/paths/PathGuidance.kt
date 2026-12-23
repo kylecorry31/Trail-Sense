@@ -8,7 +8,6 @@ data class PathGuidance(
     val target: Coordinate,
     val remainingDistance: Distance,
     val offRouteDistance: Distance,
-    val arrived: Boolean,
     val remainingRoute: List<PathPoint>,
     val remainingElevationGain: Distance,
     val remainingElevationLoss: Distance,

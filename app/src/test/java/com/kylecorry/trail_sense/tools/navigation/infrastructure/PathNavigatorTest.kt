@@ -4,7 +4,6 @@ import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.Distance
 import com.kylecorry.trail_sense.settings.migrations.InMemoryPreferences
 import com.kylecorry.trail_sense.shared.events.EventData
-import com.kylecorry.trail_sense.shared.events.FakeEventSubscriber
 import com.kylecorry.trail_sense.shared.events.IEventEmitter
 import com.kylecorry.trail_sense.tools.navigation.NavigationToolRegistration
 import com.kylecorry.trail_sense.tools.navigation.domain.paths.PathFollow
@@ -17,7 +16,6 @@ import com.kylecorry.trail_sense.tools.paths.domain.PathMetadata
 import com.kylecorry.trail_sense.tools.paths.domain.PathPoint
 import com.kylecorry.trail_sense.tools.paths.domain.PathStyle
 import com.kylecorry.trail_sense.tools.paths.infrastructure.persistence.IPathPreferences
-import com.kylecorry.trail_sense.tools.sensors.SensorsToolRegistration
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -46,7 +44,6 @@ internal class PathNavigatorTest {
     private lateinit var store: PathNavigationStore
     private lateinit var paths: IPathService
     private var location = Coordinate(0.0, 0.0)
-    private val events = FakeEventSubscriber()
     private val stopped = listOf(NavigationToolRegistration.BROADCAST_NAVIGATION_STOPPED)
     private val broadcasts = mutableListOf<String>()
 
@@ -66,7 +63,7 @@ internal class PathNavigatorTest {
                 broadcasts.add(eventId)
             }
         }
-        return PathNavigator(prefs, store, paths, { location }, { null }, events, emitter)
+        return PathNavigator(prefs, store, paths, { location }, { null }, emitter)
     }
 
     private fun PathNavigator.navigateAndAwait(follow: PathFollow = toEnd) = runBlocking {
@@ -250,7 +247,7 @@ internal class PathNavigatorTest {
         navigator.navigateAndAwait()
 
         location = Coordinate(0.0, 0.005)
-        events.publish(SensorsToolRegistration.BROADCAST_LOCATION_CHANGED)
+        navigator.updateRoute()
 
         val progress = store.load()?.progress
         assertEquals(location, progress?.location)
@@ -263,25 +260,23 @@ internal class PathNavigatorTest {
         navigator.navigateAndAwait()
         val first = Coordinate(0.0, 0.005)
         location = first
-        events.publish(SensorsToolRegistration.BROADCAST_LOCATION_CHANGED)
+        navigator.updateRoute()
 
         // About 11 m east
         location = Coordinate(0.0, 0.0051)
-        events.publish(SensorsToolRegistration.BROADCAST_LOCATION_CHANGED)
+        navigator.updateRoute()
         assertEquals(first, store.load()?.progress?.location)
 
         // About 55 m east of the first
         val moved = Coordinate(0.0, 0.0055)
         location = moved
-        events.publish(SensorsToolRegistration.BROADCAST_LOCATION_CHANGED)
+        navigator.updateRoute()
         assertEquals(moved, store.load()?.progress?.location)
     }
 
     @Test
     fun `location changes without navigation save nothing`() {
-        createNavigator()
-
-        events.publish(SensorsToolRegistration.BROADCAST_LOCATION_CHANGED)
+        createNavigator().updateRoute()
 
         assertFalse(store.hasSavedRoute())
     }

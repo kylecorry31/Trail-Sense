@@ -110,6 +110,44 @@
     <PreferenceCategory
         app:iconSpaceReserved="false"
         app:singleLineTitle="false"
+        app:title="@string/alerts">
+
+        <ListPreference
+            app:iconSpaceReserved="false"
+            app:key="@string/pref_navigation_arrived_alert_holder"
+            app:persistent="false"
+            app:singleLineTitle="false"
+            app:title="@string/navigation_arrived" />
+
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="@string/pref_navigation_arrival_distance"
+            app:singleLineTitle="false"
+            app:title="@string/navigation_arrival_distance" />
+
+        <ListPreference
+            app:iconSpaceReserved="false"
+            app:key="@string/pref_navigation_off_track_alert_holder"
+            app:persistent="false"
+            app:singleLineTitle="false"
+            app:title="@string/navigation_off_track" />
+
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="@string/pref_navigation_off_track_distance"
+            app:singleLineTitle="false"
+            app:title="@string/navigation_off_track_distance" />
+
+        <Preference
+            app:iconSpaceReserved="false"
+            app:selectable="false"
+            app:singleLineTitle="false"
+            app:summary="@string/navigation_alerts_background_description" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        app:singleLineTitle="false"
         app:title="@string/pref_compass_sensor_title">
 
         <SwitchPreferenceCompat

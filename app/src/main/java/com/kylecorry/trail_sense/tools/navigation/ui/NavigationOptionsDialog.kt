@@ -13,6 +13,7 @@ import com.kylecorry.andromeda.fragments.inBackground
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.UserPreferences
+import com.kylecorry.trail_sense.shared.alerts.AlertMode
 import com.kylecorry.trail_sense.shared.automations.AutomationRepo
 import com.kylecorry.trail_sense.shared.permissions.requestBackgroundNavigationPermission
 import com.kylecorry.trail_sense.shared.permissions.requestBacktrackPermission
@@ -91,6 +92,8 @@ class NavigationOptionsDialog : DialogFragment() {
                 requestBackgroundNavigationPermission(onPermissionResult)
             } else if (backtrack) {
                 requestBacktrackPermission(onPermissionResult)
+            } else if (getAppService<UserPreferences>().navigation.arrivedAlertMode != AlertMode.Off) {
+                requestNotifications()
             }
         }
 

@@ -25,6 +25,7 @@ Preconditions:
 - **Heading.** Rotate the device. Run `$T env sensor set magnetic-field 0 20 -40` then `20 0 -40`. Bearing text changes.
 - **Navigate to beacon.** Pick the beacon per Navigate to a beacon. Run `$T ui find Beacon`. Distance and direction to the beacon.
 - **Background navigation.** Navigate to a beacon, turn on both switches in the Navigation options dialog, and tap Done. Run `$T notifications | grep 578880` and compare it with the navigation sheet, then press home, move with `$T env geo`, and check it again after the update interval.
+- **Alerts.** Navigate to a beacon, then move within 50 m of it with `$T env geo`. Run `$T notifications | grep 578881` (arrived) and check that the sheet arrow is a check mark. For off track, set Settings > Navigation > Off track, follow a path, and move more than 50 m plus the GPS accuracy away from it (`578882`).
 - **Proof.** Snap compass at two headings and while navigating; distance matches the beacon's coordinates.
 
 ## Gotchas

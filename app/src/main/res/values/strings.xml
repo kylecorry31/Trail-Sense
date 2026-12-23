@@ -801,12 +801,29 @@
     <string name="pref_background_navigation_interval_title">Update interval</string>
     <string name="pref_low_power_mode_background_navigation" translatable="false">pref_low_power_mode_background_navigation</string>
     <string name="pref_low_power_mode_background_navigation_title">Pause in power saving mode</string>
+    <string name="pref_navigation_arrived_alert" translatable="false">pref_navigation_arrived_alert</string>
+    <string name="pref_navigation_arrived_alert_use_alarm" translatable="false">pref_navigation_arrived_alert_use_alarm</string>
+    <string name="pref_navigation_arrived_alert_holder" translatable="false">pref_navigation_arrived_alert_holder</string>
+    <string name="pref_navigation_arrival_distance" translatable="false">pref_navigation_arrival_distance</string>
+    <string name="pref_navigation_off_track_alert" translatable="false">pref_navigation_off_track_alert</string>
+    <string name="pref_navigation_off_track_alert_use_alarm" translatable="false">pref_navigation_off_track_alert_use_alarm</string>
+    <string name="pref_navigation_off_track_alert_holder" translatable="false">pref_navigation_off_track_alert_holder</string>
+    <string name="pref_navigation_off_track_distance" translatable="false">pref_navigation_off_track_distance</string>
     <string name="pref_sunset_alert_mode_holder" translatable="false">pref_sunset_alert_mode_holder</string>
     <string name="pref_sunrise_alert_mode_holder" translatable="false">pref_sunrise_alert_mode_holder</string>
     <string name="pref_storm_alert_mode_holder" translatable="false">pref_storm_alert_mode_holder</string>
     <string name="pref_distance_alert_mode_holder" translatable="false">pref_distance_alert_mode_holder</string>
     <string name="pref_turn_back_alert_mode_holder" translatable="false">pref_turn_back_alert_mode_holder</string>
     <string name="pref_water_boil_timer_alert_mode_holder" translatable="false">pref_water_boil_timer_alert_mode_holder</string>
+    <!--Shown when the user reaches the end of the path or the beacon they are navigating to-->
+    <string name="navigation_arrived">Arrived</string>
+    <string name="navigation_arrival_distance">Arrival distance</string>
+    <string name="navigation_arrival_distance_description">How close you must be to the destination to arrive</string>
+    <!--Shown when the user is too far from the path or bearing line they are following-->
+    <string name="navigation_off_track">Off track</string>
+    <string name="navigation_off_track_distance">Off track distance</string>
+    <string name="navigation_off_track_distance_description">How far you can be from a path or a locked bearing before you are off track</string>
+    <string name="navigation_alerts_background_description">To get alerts when Trail Sense isn\'t open, turn on background navigation</string>
     <!--Options for what an alert does. The other option is Off.-->
     <string name="alert_mode_notification">Send notification</string>
     <string name="alert_mode_alarm">Sound alarm</string>

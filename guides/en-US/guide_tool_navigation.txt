@@ -127,8 +127,9 @@ You can also start from the Paths tool. For more information, see the Paths guid
 ## Navigation panel
 While you navigate, a navigation panel at the bottom of the screen shows the following information:
 
-- **Arrow**: Points in the direction you need to go, relative to the direction your phone is facing. The bearing to the target is shown below the arrow. The arrow and bearing change from green to red the further you are from the right direction.
+- **Arrow**: Points in the direction you need to go, relative to the direction your phone is facing. The bearing to the target is shown below the arrow. The arrow and bearing change from green to red the further you are from the right direction. When you arrive, the arrow changes to a check mark.
 - **Title**: An icon for the type of navigation, followed by the name of the beacon or path, or the bearing.
+- **Off track**: Your distance from the path, or from the bearing line if the bearing is locked to your location. It is shown only when you are farther away than **Settings > Navigation > Off track distance**.
 
 The rest of the panel depends on what you are navigating to.
 
@@ -172,6 +173,18 @@ The following settings control background navigation:
 
 - **Settings > Navigation > Update interval**: Sets how often your location is updated. The default is 1 minute. The notification also updates when another part of Trail Sense, such as Backtrack, gets a newer location.
 - **Settings > Navigation > Pause in power saving mode**: Pauses background navigation while power saving mode is on.
+
+## Get alerts while you navigate
+Trail Sense can alert you when you arrive and when you go off track. Set each alert to **Off**, **Send notification**, or **Sound alarm**. **Sound alarm** plays the alert on the alarm audio channel, which sounds even if media and notifications are muted.
+
+The alerts have the following settings:
+
+- **Settings > Navigation > Arrived**: Alerts you when you reach the beacon or the end of the path. You get one alert each time you navigate, and navigation continues until you stop it. The default is **Send notification**.
+- **Settings > Navigation > Arrival distance**: Sets how close you must be to the destination to arrive.
+- **Settings > Navigation > Off track**: Alerts you when you leave the path, or the bearing line if **Settings > Navigation > Lock bearing to location** is enabled. If you start away from the path, the alert begins after you reach it. The default is **Off**.
+- **Settings > Navigation > Off track distance**: Sets how far you can be from the path or bearing line before you are off track. The accuracy of your location is taken into account, so the alert might arrive a little later if your accuracy is poor.
+
+Alerts are checked when Trail Sense updates your location. To get alerts when Trail Sense isn't open, turn on background navigation. If the update interval is long, you might pass the destination between updates and not get an alert. See the Navigate in the background section.
 
 ## Use the quick action buttons
 The left and right buttons at the top of the screen are quick actions. By default, they open the Paths and Offline Maps tools. To change them, set **Settings > Navigation > Left quick action** and **Right quick action**.

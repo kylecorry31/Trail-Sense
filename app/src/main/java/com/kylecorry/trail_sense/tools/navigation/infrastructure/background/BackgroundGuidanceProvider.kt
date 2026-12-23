@@ -12,7 +12,6 @@ import com.kylecorry.trail_sense.shared.sensors.SensorSubsystem
 import com.kylecorry.trail_sense.shared.sensors.gps.GPSSource
 import com.kylecorry.trail_sense.shared.sensors.gps.GPSSourceSelector
 import com.kylecorry.trail_sense.tools.navigation.domain.Destination
-import com.kylecorry.trail_sense.tools.navigation.domain.NavigationBearingCalculator
 import com.kylecorry.trail_sense.tools.navigation.domain.NavigationService
 import com.kylecorry.trail_sense.tools.navigation.domain.guidance.Guidance
 import com.kylecorry.trail_sense.tools.navigation.infrastructure.NavigationFormatter
@@ -24,7 +23,7 @@ class BackgroundGuidanceProvider(private val context: Context) {
 
     private val prefs = getAppService<UserPreferences>()
     private val formatter = getAppService<FormatService>()
-    private val navigationFormatter = NavigationFormatter(formatter, prefs)
+    private val navigationFormatter = NavigationFormatter(context, formatter, prefs)
     private val navigator = getAppService<Navigator>()
     private val location = getAppService<LocationSubsystem>()
     private val sensorSubsystem = getAppService<SensorSubsystem>()
@@ -33,9 +32,9 @@ class BackgroundGuidanceProvider(private val context: Context) {
     private val navigationService = NavigationService()
 
     suspend fun getGuidance(destination: Destination, startTime: Instant): BackgroundGuidance {
-        val title = getTitle(destination)
+        val title = navigationFormatter.formatName(destination)
         if (!destination.usesLocation) {
-            return BackgroundGuidance(title, formatBearing(getGuidanceFromLocation(destination)))
+            return BackgroundGuidance(title, formatBearing(navigator.getCurrentGuidance(destination)))
         }
 
         val source = gpsSourceSelector.getSource(useCache = true)
@@ -45,7 +44,7 @@ class BackgroundGuidanceProvider(private val context: Context) {
             return BackgroundGuidance(title, context.getString(R.string.waiting_for_location))
         }
 
-        val guidance = getGuidanceFromLocation(destination)
+        val guidance = navigator.getCurrentGuidance(destination)
         val duration = navigationService.eta(guidance, getSpeed())
         return BackgroundGuidance(
             title,
@@ -73,33 +72,8 @@ class BackgroundGuidanceProvider(private val context: Context) {
         )
     }
 
-    private fun getGuidanceFromLocation(destination: Destination): Guidance {
-        val currentLocation = location.location
-        val elevation = location.elevation
-        if (destination is Destination.Path) {
-            // WHY: The path navigator handles the same location change concurrently and may not have run yet
-            destination.route.navigate(currentLocation, location.locationAccuracy)
-        }
-        val declination = NavigationBearingCalculator.getDeclination(
-            currentLocation,
-            elevation.meters().value,
-            System.currentTimeMillis(),
-            prefs.useAutoDeclination,
-            prefs.declinationOverride
-        )
-        return navigator.getGuidance(destination, currentLocation, elevation, declination)
-    }
-
     private suspend fun getSpeed(): Speed {
         return sensorSubsystem.getAverageWalkingSpeed() ?: sensorService.getGPS(useCache = true).speed
-    }
-
-    private fun getTitle(destination: Destination): String {
-        return when (destination) {
-            is Destination.Beacon -> formatter.formatBeaconName(destination.beacon)
-            is Destination.Path -> destination.path.name ?: context.getString(R.string.path)
-            is Destination.Bearing -> context.getString(R.string.bearing)
-        }
     }
 
     private fun formatBearing(guidance: Guidance): String {

@@ -12,6 +12,7 @@ import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.dem.DEM
 import com.kylecorry.trail_sense.shared.events.IEventEmitter
+import com.kylecorry.trail_sense.shared.events.IEventSubscriber
 import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
 import com.kylecorry.trail_sense.shared.preferences.SessionStateSubsystem
 import com.kylecorry.trail_sense.shared.sensors.LocationSubsystem
@@ -28,7 +29,9 @@ import com.kylecorry.trail_sense.tools.navigation.domain.guidance.GuidanceInput
 import com.kylecorry.trail_sense.tools.navigation.domain.paths.PathFollow
 import com.kylecorry.trail_sense.tools.navigation.infrastructure.persistence.NavigationBearingService
 import com.kylecorry.trail_sense.tools.paths.domain.Path
+import com.kylecorry.trail_sense.tools.sensors.SensorsToolRegistration
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolEventEmitter
+import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolEventSubscriber
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
@@ -42,6 +45,8 @@ internal interface NavigatorSettings {
     val bearingDistance: Distance
     val useAutoDeclination: Boolean
     val declinationOverride: Float
+    val arrivalDistance: Distance
+    val offTrackDistance: Distance
 }
 
 class Navigator internal constructor(
@@ -52,7 +57,9 @@ class Navigator internal constructor(
     private val pathNavigator: PathNavigator,
     private val currentLocation: () -> Coordinate,
     private val currentElevation: () -> Distance,
+    private val currentAccuracy: () -> Distance?,
     private val eventBus: IEventEmitter,
+    eventSubscriber: IEventSubscriber,
     subscribeToLockBearingChanges: (onChanged: () -> Unit) -> Unit
 ) {
 
@@ -64,7 +71,9 @@ class Navigator internal constructor(
         PathNavigator(context),
         DependencyRegistry.get<LocationSubsystem>().let { subsystem -> { subsystem.location } },
         DependencyRegistry.get<LocationSubsystem>().let { subsystem -> { subsystem.elevation } },
+        DependencyRegistry.get<LocationSubsystem>().let { subsystem -> { subsystem.locationAccuracy } },
         ToolEventEmitter,
+        ToolEventSubscriber,
         { onChanged ->
             val lockBearingKey = context.getString(R.string.pref_lock_bearing_to_location)
             PreferencesSubsystem.getInstance(context).preferences.onChange.subscribe { key ->
@@ -129,6 +138,7 @@ class Navigator internal constructor(
         subscribeToLockBearingChanges {
             bearingInvalidationKey.update { it + 1 }
         }
+        eventSubscriber.subscribe(SensorsToolRegistration.BROADCAST_LOCATION_CHANGED) { onLocationChanged() }
         prefs.onChange.subscribe { key ->
             if (key == BEACON_DESTINATION_ID_KEY) {
                 val id = prefs.getLong(BEACON_DESTINATION_ID_KEY)
@@ -138,6 +148,12 @@ class Navigator internal constructor(
             }
             true
         }
+    }
+
+    private suspend fun onLocationChanged() {
+        if (getDestination() == null) return
+        pathNavigator.updateRoute()
+        eventBus.broadcast(NavigationToolRegistration.BROADCAST_GUIDANCE_CHANGED)
     }
 
     suspend fun navigateTo(
@@ -282,19 +298,39 @@ class Navigator internal constructor(
         ).targetBearing
     }
 
+    fun getCurrentGuidance(destination: Destination): Guidance {
+        val location = currentLocation()
+        return getGuidance(
+            destination,
+            location,
+            currentElevation(),
+            getDeclination(location),
+            locationAccuracy = currentAccuracy()
+        )
+    }
+
     fun getGuidance(
         destination: Destination,
         location: Coordinate,
         elevation: Distance,
         declination: Float,
-        useTrueNorthOverride: Boolean? = null
+        useTrueNorthOverride: Boolean? = null,
+        locationAccuracy: Distance? = null
     ): Guidance {
         val useTrueNorth = destination.usesTrueNorth(
             settings.useTrueNorth,
             useTrueNorthOverride
         )
         return destination.getGuidance(
-            GuidanceInput(location, elevation, declination, useTrueNorth)
+            GuidanceInput(
+                location,
+                elevation,
+                declination,
+                useTrueNorth,
+                settings.arrivalDistance,
+                settings.offTrackDistance,
+                locationAccuracy
+            )
         )
     }
 
@@ -331,4 +367,6 @@ private class UserPreferencesNavigatorSettings(private val userPrefs: UserPrefer
     override val bearingDistance get() = userPrefs.navigation.bearingDistance
     override val useAutoDeclination get() = userPrefs.useAutoDeclination
     override val declinationOverride get() = userPrefs.declinationOverride
+    override val arrivalDistance get() = userPrefs.navigation.arrivalDistance
+    override val offTrackDistance get() = userPrefs.navigation.offTrackDistance
 }
