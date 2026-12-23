@@ -207,6 +207,7 @@ class PathOverviewFragment : BoundFragment<FragmentPathOverviewBinding>() {
 
         binding.pathMapFullscreenToggle.setOnClickListener {
             isFullscreen = !isFullscreen
+            binding.pathImage.keepScreenOn = isFullscreen
             binding.pathMapHolder.layoutParams = if (isFullscreen) {
                 val legendHeight = Resources.dp(requireContext(), 72f).toInt()
                 LinearLayout.LayoutParams(
