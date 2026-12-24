@@ -1,64 +1,51 @@
 package com.kylecorry.trail_sense.tools.metaldetector.ui
 
-import com.kylecorry.andromeda.core.ui.Colors.withAlpha
 import com.kylecorry.andromeda.views.chart.Chart
-import com.kylecorry.andromeda.views.chart.data.BoundsChartLayer
-import com.kylecorry.andromeda.views.chart.data.LineChartLayer
-import com.kylecorry.sol.math.Vector2
+import com.kylecorry.sol.math.Range
 import com.kylecorry.trail_sense.R
-import com.kylecorry.trail_sense.shared.colors.AppColor
-import kotlin.math.max
-import kotlin.math.min
+import kotlin.math.absoluteValue
 
-class MetalDetectorChart(private val chart: Chart, color: Int) {
+class MetalDetectorChart(private val chart: Chart) {
 
-    private val thresholdArea = BoundsChartLayer(
-        emptyList(),
-        emptyList(),
-        initialColor = AppColor.Gray.color.withAlpha(50)
-    )
-
-    private val line = LineChartLayer(
-        emptyList(),
-        color
-    )
+    private val readings = MetalReadingChartLayer(chart.context)
 
     init {
-        chart.configureYAxis(
-            labelCount = 5,
-            drawGridLines = true
-        )
+        chart.emptyText = chart.context.getString(R.string.no_data)
+        chart.plot(readings)
+        chart.setShouldRerenderEveryCycle(false)
+    }
 
+    /**
+     * @param reference the field strength without metal, or null when the detector isn't calibrated
+     * @param threshold the change in field strength that counts as metal
+     */
+    fun plot(data: List<Float>, reference: Float?, threshold: Float) {
+        val center = reference ?: data.average().toFloat()
+        val largestChange = data.maxOfOrNull { (it - center).absoluteValue } ?: 0f
+        val height = maxOf(largestChange, threshold, MIN_CHANGE) * MARGIN
+
+        chart.configureYAxis(
+            minimum = center - height,
+            maximum = center + height,
+            labelCount = 0,
+            drawGridLines = false
+        )
         chart.configureXAxis(
+            minimum = 0f,
+            maximum = data.lastIndex.coerceAtLeast(1) * ROOM_FOR_LATEST_POINT,
             labelCount = 0,
             drawGridLines = false
         )
 
-        chart.emptyText = chart.context.getString(R.string.no_data)
-
-        chart.plot(thresholdArea, line)
-
-        chart.setShouldRerenderEveryCycle(false)
-    }
-
-    fun plot(data: List<Float>, lowerThreshold: Float, upperThreshold: Float) {
-        val minimum = 30f
-        val maximum = 70f
-
-        chart.configureYAxis(
-            labelCount = 5,
-            drawGridLines = true,
-            minimum = min(minimum, data.minOrNull() ?: minimum),
-            maximum = max(maximum, data.maxOrNull() ?: maximum)
-        )
-
-        thresholdArea.lower =
-            listOf(Vector2(0f, lowerThreshold), Vector2(data.lastIndex.toFloat(), lowerThreshold))
-        thresholdArea.upper =
-            listOf(Vector2(0f, upperThreshold), Vector2(data.lastIndex.toFloat(), upperThreshold))
-
-        line.data = Chart.indexedData(data)
+        readings.normalRange = reference?.let { Range(it - threshold, it + threshold) }
+        readings.data = Chart.indexedData(data)
 
         chart.invalidate()
+    }
+
+    private companion object {
+        const val MIN_CHANGE = 20f
+        const val MARGIN = 1.1f
+        const val ROOM_FOR_LATEST_POINT = 1.02f
     }
 }

@@ -27,6 +27,9 @@ import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.data.DataUtils
 import com.kylecorry.trail_sense.shared.debugging.DebugElevationsCommand
+import com.kylecorry.trail_sense.shared.views.chart.ChartStyle
+import com.kylecorry.trail_sense.shared.views.chart.DottedYAxis
+import com.kylecorry.trail_sense.shared.views.chart.RoundedChartRange
 import com.kylecorry.trail_sense.shared.views.chart.label.HourChartLabelFormatter
 import com.kylecorry.trail_sense.tools.paths.infrastructure.persistence.PathService
 import com.kylecorry.trail_sense.tools.weather.infrastructure.persistence.WeatherRepo
@@ -50,32 +53,30 @@ class AltitudeBottomSheet : BoundBottomSheetDialogFragment<FragmentAltitudeHisto
     private val maxFilterHistoryDuration = maxHistoryDuration.plusHours(6)
     private var historyDuration = maxHistoryDuration
 
+    private val yAxis by lazy { DottedYAxis(binding.chart) }
+
     private val elevationLine by lazy {
         val color = Resources.getPrimaryColor(requireContext())
         AreaChartLayer(
             emptyList(),
             color,
-            color.withAlpha(50)
+            color.withAlpha(ChartStyle.FILL_ALPHA),
+            lineThickness = ChartStyle.LINE_THICKNESS_DP
         )
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         units = prefs.baseDistanceUnits
-        binding.chart.configureYAxis(
-            labelCount = 5,
-            drawGridLines = true
-        )
-
         binding.chart.configureXAxis(
             labelCount = 7,
-            drawGridLines = true,
+            drawGridLines = false,
             labelFormatter = HourChartLabelFormatter(requireContext()) { startTime }
         )
 
         binding.chart.emptyText = requireContext().getString(R.string.no_data)
 
-        binding.chart.plot(elevationLine)
+        binding.chart.plot(yAxis.grid, elevationLine)
 
         observe(getBacktrackReadings()) {
             backtrackReadings = it
@@ -111,14 +112,8 @@ class AltitudeBottomSheet : BoundBottomSheetDialogFragment<FragmentAltitudeHisto
 
         val margin = Distance.meters(10f).convertTo(units).value
         val minRange = Distance.meters(100f).convertTo(units).value
-        val range = Chart.getYRange(data, margin, minRange)
-        binding.chart.configureYAxis(
-            minimum = range.start,
-            maximum = range.end,
-            labelCount = 5,
-            drawGridLines = true
-        )
-
+        val range = RoundedChartRange.of(data.map { it.y }, margin, minRange)
+        yAxis.configure(range) { formatService.formatDistance(Distance.from(it, units)) }
 
         elevationLine.data = data
         elevationLine.fillTo = range.start

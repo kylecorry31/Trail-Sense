@@ -13,6 +13,9 @@ import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.CustomUiUtils.getPrimaryColor
 import com.kylecorry.trail_sense.shared.Units
 import com.kylecorry.trail_sense.shared.colors.AppColor
+import com.kylecorry.trail_sense.shared.views.chart.ChartStyle
+import com.kylecorry.trail_sense.shared.views.chart.DottedYAxis
+import com.kylecorry.trail_sense.shared.views.chart.RoundedChartRange
 import com.kylecorry.trail_sense.shared.views.chart.label.HourChartLabelFormatter
 import java.time.Instant
 
@@ -25,6 +28,8 @@ class PressureChart(private val chart: Chart) {
     private var precision = 1
     private var margin = 1f
 
+    private val yAxis = DottedYAxis(chart)
+
     private val color = Resources.getPrimaryColor(chart.context)
 
     private val rawLine = LineChartLayer(
@@ -34,19 +39,14 @@ class PressureChart(private val chart: Chart) {
 
     private val line = LineChartLayer(
         emptyList(),
-        color
+        color,
+        ChartStyle.LINE_THICKNESS_DP
     )
 
     init {
-        chart.configureYAxis(
-            labelCount = 5,
-            drawGridLines = true,
-            labelFormatter = NumberChartLabelFormatter(precision)
-        )
-
         chart.configureXAxis(
             labelCount = 7,
-            drawGridLines = true,
+            drawGridLines = false,
             labelFormatter = HourChartLabelFormatter(chart.context) { startTime }
         )
 
@@ -54,7 +54,7 @@ class PressureChart(private val chart: Chart) {
 
         chart.setShouldRerenderEveryCycle(false)
 
-        chart.plot(rawLine, line)
+        chart.plot(yAxis.grid, rawLine, line)
     }
 
     private fun setUnits(units: PressureUnits) {
@@ -73,14 +73,8 @@ class PressureChart(private val chart: Chart) {
             it.value
         }
 
-        val range = Chart.getYRange(values, margin, minRange)
-        chart.configureYAxis(
-            minimum = range.start,
-            maximum = range.end,
-            labelCount = 5,
-            drawGridLines = true,
-            labelFormatter = NumberChartLabelFormatter(precision)
-        )
+        val range = RoundedChartRange.of(values.map { it.y }, margin, minRange)
+        yAxis.configure(range, NumberChartLabelFormatter(precision)::format)
 
         if (raw != null) {
             rawLine.data = Chart.getDataFromReadings(raw, startTime) {

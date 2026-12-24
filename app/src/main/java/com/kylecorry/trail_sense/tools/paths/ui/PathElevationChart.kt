@@ -3,7 +3,7 @@ package com.kylecorry.trail_sense.tools.paths.ui
 import android.graphics.Color
 import androidx.annotation.ColorInt
 import com.kylecorry.andromeda.core.system.Resources
-import com.kylecorry.andromeda.core.tryOrNothing
+import com.kylecorry.andromeda.core.ui.Colors.withAlpha
 import com.kylecorry.andromeda.views.chart.Chart
 import com.kylecorry.andromeda.views.chart.data.AreaChartLayer
 import com.kylecorry.andromeda.views.chart.data.ChartLayer
@@ -17,6 +17,10 @@ import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.colors.AppColor
+import com.kylecorry.trail_sense.shared.views.chart.ChartSlideListener
+import com.kylecorry.trail_sense.shared.views.chart.ChartStyle
+import com.kylecorry.trail_sense.shared.views.chart.DottedYAxis
+import com.kylecorry.trail_sense.shared.views.chart.data.MarkerChartLayer
 import com.kylecorry.trail_sense.shared.views.chart.label.DistanceChartLabelFormatter
 import com.kylecorry.trail_sense.tools.paths.domain.PathPoint
 import kotlin.math.absoluteValue
@@ -26,29 +30,23 @@ class PathElevationChart(private val chart: Chart) {
     private val units = UserPreferences(chart.context).baseDistanceUnits
     private val formatter = FormatService.getInstance(chart.context)
 
+    private val yAxis = DottedYAxis(chart)
+    private val elevationFormatter = DistanceChartLabelFormatter(formatter, DistanceUnits.Meters, units, false)
+
     private var _path = emptyList<PathPoint>()
     private var _elevationIndex = emptyList<Int>()
     private var _elevations = emptyList<Vector2>()
-    private var _listener: (PathPoint) -> Unit = {}
+    private var highlightedPointId: Long? = null
+
+    private val marker = MarkerChartLayer(chart.context)
 
     private val highlight = ScatterChartLayer(
         emptyList(),
         Resources.androidTextColorPrimary(chart.context),
-        8f
+        ChartStyle.POINT_DIAMETER_DP
     )
 
     init {
-        chart.configureYAxis(
-            labelCount = 3,
-            drawGridLines = true,
-            labelFormatter = DistanceChartLabelFormatter(
-                formatter,
-                DistanceUnits.Meters,
-                units,
-                false
-            )
-        )
-
         chart.configureXAxis(
             labelCount = 4,
             drawGridLines = false,
@@ -66,34 +64,20 @@ class PathElevationChart(private val chart: Chart) {
     }
 
     fun setOnPointClickListener(listener: (point: PathPoint) -> Unit) {
-        _listener = listener
+        chart.setOnTouchListener(
+            ChartSlideListener(chart, onTap = { x -> getNearestPoint(x)?.let(listener) }) { x ->
+                getNearestPoint(x)?.takeIf { it.id != highlightedPointId }?.let(listener)
+            }
+        )
     }
 
     fun plot(path: List<PathPoint>, @ColorInt color: Int) {
         val elevations = getElevationPlotPoints(path)
 
-        val margin = Distance.meters(10f).convertTo(units).value
-        val minRange = Distance.meters(100f).convertTo(units).value
-        val range = Chart.getRange(
-            elevations.minOfOrNull { it.first.y } ?: 0f,
-            elevations.maxOfOrNull { it.first.y } ?: 0f,
-            margin,
-            minRange)
+        val range = ElevationChartRange.of(elevations.map { it.first.y }, margin = 10f, minimumRange = 100f, units)
+        yAxis.configure(range, elevationFormatter::format)
 
-        chart.configureYAxis(
-            labelCount = 3,
-            drawGridLines = true,
-            minimum = range.start,
-            maximum = range.end,
-            labelFormatter = DistanceChartLabelFormatter(
-                formatter,
-                DistanceUnits.Meters,
-                units,
-                false
-            )
-        )
-
-        val layers = mutableListOf<ChartLayer>()
+        val layers = mutableListOf<ChartLayer>(yAxis.grid)
 
         var currentLayer = mutableListOf<Vector2>()
         var currentSteepness = elevations.firstOrNull()?.second ?: Steepness.Low
@@ -118,17 +102,12 @@ class PathElevationChart(private val chart: Chart) {
         layers.add(
             LineChartLayer(
                 _elevations,
-                color
-            ) { point ->
-                val pointIndex = _elevations.indexOf(point)
-                val idx = _elevationIndex[pointIndex]
-                tryOrNothing {
-                    _listener.invoke(_path[idx])
-                }
-                true
-            }
+                color,
+                ChartStyle.LINE_THICKNESS_DP
+            )
         )
 
+        layers.add(marker)
         layers.add(highlight)
 
         chart.plot(layers)
@@ -137,6 +116,7 @@ class PathElevationChart(private val chart: Chart) {
     }
 
     fun highlight(point: PathPoint) {
+        highlightedPointId = point.id
         val idx = _path.indexOf(point)
         if (idx == -1) {
             return
@@ -145,11 +125,7 @@ class PathElevationChart(private val chart: Chart) {
         if (pointIndex == -1) {
             return
         }
-        tryOrNothing {
-            highlight.data = listOf(_elevations[pointIndex])
-        }
-
-        chart.invalidate()
+        setHighlight(_elevations[pointIndex])
     }
 
     fun highlight(distanceAlongPath: Distance) {
@@ -165,13 +141,23 @@ class PathElevationChart(private val chart: Chart) {
                 Vector2(x, Interpolation.lerp(percent, start.y, end.y))
             }
         } ?: return
-        highlight.data = listOf(position)
-        chart.invalidate()
+        setHighlight(position)
     }
 
     fun removeHighlight() {
-        highlight.data = emptyList()
+        highlightedPointId = null
+        setHighlight(null)
+    }
+
+    private fun setHighlight(position: Vector2?) {
+        highlight.data = listOfNotNull(position)
+        marker.data = highlight.data
         chart.invalidate()
+    }
+
+    private fun getNearestPoint(distance: Float): PathPoint? {
+        val nearest = _elevations.indices.minByOrNull { (_elevations[it].x - distance).absoluteValue } ?: return null
+        return _path[_elevationIndex[nearest]]
     }
 
     private fun getSlopeChart(
@@ -182,7 +168,7 @@ class PathElevationChart(private val chart: Chart) {
         return AreaChartLayer(
             data,
             Color.TRANSPARENT,
-            getColor(steepness),
+            getColor(steepness).withAlpha(STEEPNESS_FILL_ALPHA),
             initialFillTo = bottom
         )
     }
@@ -227,5 +213,9 @@ class PathElevationChart(private val chart: Chart) {
         Low,
         Medium,
         High
+    }
+
+    companion object {
+        private const val STEEPNESS_FILL_ALPHA = 204
     }
 }

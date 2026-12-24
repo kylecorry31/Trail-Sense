@@ -1,42 +1,42 @@
 package com.kylecorry.trail_sense.tools.weather.ui.charts
 
-import android.view.ViewGroup
-import androidx.core.view.updateLayoutParams
 import com.kylecorry.andromeda.core.system.Resources
 import com.kylecorry.andromeda.views.chart.Chart
-import com.kylecorry.andromeda.views.chart.data.ChartLayer
 import com.kylecorry.andromeda.views.chart.data.LineChartLayer
 import com.kylecorry.andromeda.views.chart.data.ScatterChartLayer
-import com.kylecorry.andromeda.views.chart.label.ChartLabelFormatter
 import com.kylecorry.sol.math.Range
 import com.kylecorry.sol.math.Vector2
 import com.kylecorry.sol.time.Time.hoursUntil
 import com.kylecorry.sol.units.Reading
+import com.kylecorry.sol.units.TemperatureUnits
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.CustomUiUtils.getPrimaryColor
+import com.kylecorry.trail_sense.shared.views.chart.ChartStyle
+import com.kylecorry.trail_sense.shared.views.chart.DottedYAxis
+import com.kylecorry.trail_sense.shared.views.chart.data.BelowFreezingChartLayer
 import com.kylecorry.trail_sense.shared.views.chart.data.MarkerChartLayer
 import com.kylecorry.trail_sense.shared.views.chart.label.HourChartLabelFormatter
 
 class WeatherHistoryChart(private val chart: Chart, private val marker: MarkerChartLayer) {
 
+    private val yAxis = DottedYAxis(chart)
     private val color = Resources.getPrimaryColor(chart.context)
-    private val line = LineChartLayer(emptyList(), color, 2.5f)
-    private val highlight = ScatterChartLayer(emptyList(), color, 6f)
+    private val line = LineChartLayer(emptyList(), color, ChartStyle.LINE_THICKNESS_DP)
+    private val highlight = ScatterChartLayer(emptyList(), color, ChartStyle.POINT_DIAMETER_DP)
 
     init {
-        // WHY: The chart keeps a margin around its data but not its y axis labels, so they'd stick out past the text around it
-        chart.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-            marginStart = Resources.dp(chart.context, 8f).toInt()
-        }
         chart.emptyText = chart.context.getString(R.string.no_data)
     }
 
+    /**
+     * @param temperatureUnits the units of the readings if they are temperatures, otherwise null
+     */
     fun plot(
         readings: List<Reading<Float>>,
         selected: Reading<Float>,
         yRange: Range<Float>,
-        yLabelFormatter: ChartLabelFormatter,
-        background: ChartLayer? = null
+        formatYLabel: (value: Float) -> String,
+        temperatureUnits: TemperatureUnits? = null
     ) {
         val startTime = readings.first().time
         chart.configureXAxis(
@@ -46,17 +46,13 @@ class WeatherHistoryChart(private val chart: Chart, private val marker: MarkerCh
             drawGridLines = false,
             labelFormatter = HourChartLabelFormatter(chart.context) { startTime }
         )
-        chart.configureYAxis(
-            minimum = yRange.start,
-            maximum = yRange.end,
-            labelCount = 3,
-            drawGridLines = true,
-            labelFormatter = yLabelFormatter
-        )
+        yAxis.configure(yRange, formatYLabel)
         line.data = Chart.getDataFromReadings(readings, startTime) { it }
         highlight.data = listOf(Vector2(startTime.hoursUntil(selected.time), selected.value))
         marker.data = highlight.data
-        chart.plot(listOfNotNull(background, marker, line, highlight))
+        val belowFreezing = temperatureUnits?.let { BelowFreezingChartLayer(chart.context, it) }
+        belowFreezing?.data = line.data
+        chart.plot(listOfNotNull(yAxis.grid, belowFreezing, marker, line, highlight))
     }
 
     fun clear() {

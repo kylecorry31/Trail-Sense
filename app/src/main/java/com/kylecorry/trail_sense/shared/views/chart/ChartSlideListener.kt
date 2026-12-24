@@ -11,10 +11,12 @@ import kotlin.math.abs
 /**
  * Selects an x value when the user taps the chart or slides horizontally along it. Vertical swipes are left for the
  * parent to scroll.
+ * @param onTap called instead of [onSelect] when the user taps
  * @param onSelect called with the x value in chart data coordinates, which can be outside of the chart's x range
  */
 class ChartSlideListener(
     private val chart: Chart,
+    private val onTap: ((x: Float) -> Unit)? = null,
     private val onSelect: (x: Float) -> Unit
 ) : View.OnTouchListener {
 
@@ -29,7 +31,7 @@ class ChartSlideListener(
             }
 
             override fun onSingleTapUp(e: MotionEvent): Boolean {
-                select(e)
+                (onTap ?: onSelect)(getX(e))
                 return true
             }
 
@@ -45,7 +47,7 @@ class ChartSlideListener(
                     chart.parent.requestDisallowInterceptTouchEvent(true)
                 }
                 if (isSliding) {
-                    select(e2)
+                    onSelect(getX(e2))
                 }
                 return isSliding
             }
@@ -61,7 +63,7 @@ class ChartSlideListener(
         return gestureDetector.onTouchEvent(event)
     }
 
-    private fun select(event: MotionEvent) {
-        onSelect(chart.toData(PixelCoordinate(event.x, event.y)).x)
+    private fun getX(event: MotionEvent): Float {
+        return chart.toData(PixelCoordinate(event.x, event.y)).x
     }
 }

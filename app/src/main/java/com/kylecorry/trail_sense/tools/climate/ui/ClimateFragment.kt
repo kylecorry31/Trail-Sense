@@ -23,7 +23,9 @@ import com.kylecorry.sol.science.meteorology.KoppenGeigerTemperaturePattern
 import com.kylecorry.sol.science.meteorology.Meteorology
 import com.kylecorry.sol.units.Distance
 import com.kylecorry.sol.units.DistanceUnits
+import com.kylecorry.sol.units.Speed
 import com.kylecorry.sol.units.Temperature
+import com.kylecorry.sol.units.TimeUnits
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.UserPreferences
@@ -79,6 +81,7 @@ class ClimateFragment : TrailSenseReactiveFragment(R.layout.fragment_tool_climat
                 DistanceUnits.Inches
             }
         }
+        val windDistanceUnits = if (distanceUnits.isMetric) DistanceUnits.Kilometers else DistanceUnits.Miles
 
         val (date, setDate) = useState(LocalDate.now())
         val (location, setLocation) = useState(locationSubsystem.location)
@@ -275,15 +278,25 @@ class ClimateFragment : TrailSenseReactiveFragment(R.layout.fragment_tool_climat
             }
         }
 
-        useEffect(selectedChart, wind, yearlyChart, date) {
+        useEffect(selectedChart, wind, yearlyChart, date, windDistanceUnits) {
             if (selectedChart == ClimateChartType.Wind && wind != null) {
-                yearlyChart.plot(wind.map { it.first to it.second.magnitude() }, date)
+                yearlyChart.plot(
+                    wind.map { (day, velocity) ->
+                        val speed = Speed.from(velocity.magnitude(), DistanceUnits.Meters, TimeUnits.Seconds)
+                        day to speed.convertTo(windDistanceUnits, TimeUnits.Hours).value
+                    },
+                    date,
+                    minimumTop = if (windDistanceUnits.isMetric) 20f else 10f
+                ) {
+                    val speed = Speed.from(it, windDistanceUnits, TimeUnits.Hours)
+                    formatter.formatSpeed(speed.convertTo(DistanceUnits.Meters, TimeUnits.Seconds).value, 0)
+                }
             }
         }
 
         useEffect(selectedChart, cloudCover, yearlyChart, date) {
             if (selectedChart == ClimateChartType.Clouds && cloudCover != null) {
-                yearlyChart.plot(cloudCover, date, maximum = 1f)
+                yearlyChart.plot(cloudCover, date, minimumTop = 1f) { formatter.formatPercentage(it * 100) }
             }
         }
 

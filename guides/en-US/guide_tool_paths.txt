@@ -96,7 +96,7 @@ To open the path details page, tap the path in the list. The page shows the foll
 - **Descent**: The total elevation loss of the path.
 - **Lowest point**: The lowest elevation of the path. Tap it to select it on the map.
 - **Highest point**: The highest elevation of the path. Tap it to select it on the map.
-- **Elevation chart**: A chart of the path's elevation over distance. Tap a point on the chart to select it.
+- **Elevation chart**: A chart of the path's elevation over distance. Tap the chart, or slide along it, to select a point.
 
 The start of the path is a solid circle, and the end of the path is a flag in a circle.
 

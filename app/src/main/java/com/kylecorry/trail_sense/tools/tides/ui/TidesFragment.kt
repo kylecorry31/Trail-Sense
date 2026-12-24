@@ -13,7 +13,6 @@ import com.kylecorry.andromeda.fragments.useBackgroundEffect
 import com.kylecorry.andromeda.fragments.useBackgroundMemo
 import com.kylecorry.andromeda.views.chart.Chart
 import com.kylecorry.andromeda.views.list.AndromedaListView
-import com.kylecorry.sol.science.oceanography.Tide
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.CustomUiUtils
@@ -40,25 +39,6 @@ import java.time.Instant
 import java.time.LocalDate
 
 class TidesFragment : TrailSenseReactiveFragment(R.layout.fragment_tool_tide, INTERVAL_1_FPS) {
-
-    private fun updateTideList(
-        tides: List<Tide>,
-        source: TideSource?,
-        mapper: TideListItemMapper,
-        tideList: AndromedaListView
-    ) {
-        if (source?.usesHarmonics == true) {
-            tideList.setItems(tides.map { TideListEntry(it, isEstimated = true) }, mapper)
-            return
-        }
-
-        val entries = tides.map {
-            val enteredTide = source?.tides?.firstOrNull { entered -> entered.time.toInstant() == it.time.toInstant() }
-            TideListEntry(it.copy(height = enteredTide?.height), isEstimated = enteredTide == null)
-        }
-
-        tideList.setItems(entries, mapper)
-    }
 
     override fun update() {
         val context = useAndroidContext()
@@ -216,8 +196,9 @@ class TidesFragment : TrailSenseReactiveFragment(R.layout.fragment_tool_tide, IN
             lifecycleHookTrigger.onResume()
         ) {
             val daily = daily ?: return@useEffect
-            chart.plot(daily.waterLevels, daily.waterLevelRange)
-            updateTideList(daily.tides, source, mapper, tideList)
+            val entries = TideListEntry.from(daily.tides, source)
+            chart.plot(daily.waterLevels, daily.waterLevelRange, entries.map { it.tide })
+            tideList.setItems(entries, mapper)
         }
 
         useEffect(chart, daily, displayDate, lifecycleHookTrigger.onResume()) {

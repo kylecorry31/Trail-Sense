@@ -1,22 +1,23 @@
 package com.kylecorry.trail_sense.tools.climate.ui
 
-import com.kylecorry.andromeda.core.system.Resources
 import com.kylecorry.andromeda.core.ui.Colors.withAlpha
 import com.kylecorry.andromeda.views.chart.Chart
-import com.kylecorry.andromeda.views.chart.data.FullAreaChartLayer
+import com.kylecorry.andromeda.views.chart.data.BoundsChartLayer
 import com.kylecorry.andromeda.views.chart.data.LineChartLayer
 import com.kylecorry.andromeda.views.chart.data.ScatterChartLayer
-import com.kylecorry.andromeda.views.chart.data.TextChartLayer
 import com.kylecorry.sol.math.Range
 import com.kylecorry.sol.math.Vector2
 import com.kylecorry.sol.units.Temperature
 import com.kylecorry.sol.units.TemperatureUnits
-import com.kylecorry.trail_sense.R
+import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.colors.AppColor
+import com.kylecorry.trail_sense.shared.views.chart.ChartStyle
+import com.kylecorry.trail_sense.shared.views.chart.DottedYAxis
 import com.kylecorry.trail_sense.shared.views.chart.MonthChartAxis
+import com.kylecorry.trail_sense.shared.views.chart.RoundedChartRange
+import com.kylecorry.trail_sense.shared.views.chart.data.BelowFreezingChartLayer
 import com.kylecorry.trail_sense.shared.views.chart.data.MarkerChartLayer
 import java.time.LocalDate
-import java.time.Month
 
 
 class YearlyTemperatureRangeChart(
@@ -24,68 +25,54 @@ class YearlyTemperatureRangeChart(
     private val marker: MarkerChartLayer
 ) {
 
-    private val lowLine = LineChartLayer(emptyList(), AppColor.Blue.color, 2.5f)
+    private val formatter = FormatService.getInstance(chart.context)
 
-    private val highLine = LineChartLayer(emptyList(), AppColor.Red.color, 2.5f)
+    private val yAxis = DottedYAxis(chart)
 
-    private val lowHighlight = ScatterChartLayer(emptyList(), AppColor.Blue.color, 6f)
+    private val lowLine = LineChartLayer(emptyList(), AppColor.Blue.color, ChartStyle.LINE_THICKNESS_DP)
 
-    private val highHighlight = ScatterChartLayer(emptyList(), AppColor.Red.color, 6f)
+    private val highLine = LineChartLayer(emptyList(), AppColor.Red.color, ChartStyle.LINE_THICKNESS_DP)
 
-    private val freezingArea = FullAreaChartLayer(
-        0f,
-        -100f,
-        AppColor.Blue.color.withAlpha(50)
+    private val rangeArea = BoundsChartLayer(
+        emptyList(),
+        emptyList(),
+        AppColor.Red.color.withAlpha(ChartStyle.FILL_ALPHA)
     )
 
-    private val freezingLabel = TextChartLayer(
-        chart.context.getString(R.string.freezing),
-        Vector2(0f, 0f),
-        Resources.androidTextColorSecondary(chart.context),
-        12f,
-        TextChartLayer.TextVerticalPosition.Bottom
-    )
+    private val lowHighlight = ScatterChartLayer(emptyList(), AppColor.Blue.color, ChartStyle.POINT_DIAMETER_DP)
+
+    private val highHighlight = ScatterChartLayer(emptyList(), AppColor.Red.color, ChartStyle.POINT_DIAMETER_DP)
 
     fun plot(
         data: List<Pair<LocalDate, Range<Temperature>>>,
         units: TemperatureUnits,
         selected: LocalDate
     ) {
-        val freezing = Temperature.celsius(0f).convertTo(units).value
         val lows = data.map {
             Vector2(MonthChartAxis.getPosition(it.first), it.second.start.convertTo(units).value)
         }
         val highs = data.map {
             Vector2(MonthChartAxis.getPosition(it.first), it.second.end.convertTo(units).value)
         }
-        val range = Chart.getYRange(lows + highs, 5f, 10f)
-        chart.configureYAxis(
-            labelCount = 0,
-            drawGridLines = false,
-            minimum = range.start,
-            maximum = range.end
+        val range = RoundedChartRange.of(
+            (lows + highs).map { it.y },
+            margin = 5f,
+            minimumRange = if (units == TemperatureUnits.Fahrenheit) 60f else 35f
         )
+        yAxis.configure(range) { formatter.formatDegrees(it) }
         MonthChartAxis.configure(chart)
-        freezingArea.top = freezing
-        freezingArea.bottom = range.start
-        val yearMiddle = (Month.JANUARY.value + Month.DECEMBER.value) / 2f
-        val labelMargin = (range.end - range.start) * 0.03f
-        freezingLabel.position = Vector2(yearMiddle, range.start + labelMargin)
         lowLine.data = lows
         highLine.data = highs
+        rangeArea.lower = lows
+        rangeArea.upper = highs
 
         val selectedPosition = MonthChartAxis.getPosition(selected)
         lowHighlight.data = lows.filter { it.x == selectedPosition }
         highHighlight.data = highs.filter { it.x == selectedPosition }
         marker.data = highHighlight.data
 
-        val freezingLayers = if (freezing > range.start) {
-            listOf(freezingArea, freezingLabel)
-        } else {
-            emptyList()
-        }
-        chart.plot(
-            freezingLayers + listOf(marker, lowLine, highLine, lowHighlight, highHighlight)
-        )
+        val belowFreezing = BelowFreezingChartLayer(chart.context, units)
+        belowFreezing.data = lows
+        chart.plot(yAxis.grid, belowFreezing, rangeArea, marker, lowLine, highLine, lowHighlight, highHighlight)
     }
 }

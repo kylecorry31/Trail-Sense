@@ -26,7 +26,6 @@ import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.databinding.FragmentToolMetalDetectorBinding
 import com.kylecorry.trail_sense.settings.ui.ImproveAccuracyAlerter
 import com.kylecorry.trail_sense.shared.CustomUiUtils
-import com.kylecorry.trail_sense.shared.CustomUiUtils.getPrimaryColor
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.haptics.HapticSubsystem
@@ -74,10 +73,7 @@ class FragmentToolMetalDetector : BoundFragment<FragmentToolMetalDetectorBinding
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        chart = MetalDetectorChart(
-            binding.metalChart,
-            Resources.getPrimaryColor(requireContext())
-        )
+        chart = MetalDetectorChart(binding.metalChart)
         binding.calibrateBtn.setOnClickListener {
             calibrate()
         }
@@ -284,7 +280,7 @@ class FragmentToolMetalDetector : BoundFragment<FragmentToolMetalDetectorBinding
     }
 
     private fun updateChart() {
-        chart.plot(readings, referenceMagnitude - threshold, referenceMagnitude + threshold)
+        chart.plot(readings, referenceMagnitude.takeIf { it > 0f }, threshold)
     }
 
     private fun onMagnetometerUpdate(): Boolean {

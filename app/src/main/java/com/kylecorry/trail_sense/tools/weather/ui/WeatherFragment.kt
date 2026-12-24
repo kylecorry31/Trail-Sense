@@ -301,7 +301,7 @@ class WeatherFragment : TrailSenseReactiveFragment(R.layout.activity_weather) {
             getString(R.string.time_ago, formatAge(selected.time, formatService)),
             reading.format(selected.value)
         )
-        chart.plot(reading.history, selected, reading.chartRange, reading.axisFormatter, reading.chartBackground)
+        chart.plot(reading.history, selected, reading.chartRange, reading.formatAxisLabel, reading.temperatureUnits)
     }
 
     private fun getHistoryDuration(history: List<WeatherObservation>): Duration? {

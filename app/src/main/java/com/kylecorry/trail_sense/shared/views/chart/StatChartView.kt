@@ -9,8 +9,6 @@ import androidx.annotation.IdRes
 import androidx.core.view.children
 import androidx.core.view.updateLayoutParams
 import com.google.android.flexbox.FlexboxLayout
-import com.kylecorry.andromeda.core.system.Resources
-import com.kylecorry.andromeda.core.ui.Colors.withAlpha
 import com.kylecorry.andromeda.views.chart.Chart
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.views.SelectableStatCardView
@@ -33,7 +31,7 @@ class StatChartView(context: Context, attrs: AttributeSet?) : LinearLayout(conte
         selectionLabel = findViewById(R.id.chart_selection)
         source = findViewById(R.id.chart_source)
         statCards = findViewById(R.id.chart_stats)
-        marker = MarkerChartLayer(Resources.androidTextColorPrimary(context).withAlpha(90)) {
+        marker = MarkerChartLayer(context) {
             selectionLabel.moveTo(chart, it)
         }
         chart.setShouldRerenderEveryCycle(false)

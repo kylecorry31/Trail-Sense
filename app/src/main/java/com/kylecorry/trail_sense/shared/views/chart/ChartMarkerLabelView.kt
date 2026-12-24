@@ -24,14 +24,14 @@ class ChartMarkerLabelView(context: Context, attrs: AttributeSet?) :
     }
 
     /**
-     * Centers this on a position in the chart, without covering the y axis labels or going past the chart's
-     * sides. The chart and this must have the same parent.
+     * Centers this on a position in the chart, without going past the chart's sides or, when there's room, covering
+     * the y axis labels. The chart and this must have the same parent.
      * @param chartX the x pixel, relative to the chart view
      */
     fun moveTo(chart: Chart, chartX: Float) {
         val dataStart = chart.toPixel(Vector2(chart.xRange.start, chart.yRange.start)).x
-        val start = chart.x + dataStart - Resources.dp(context, CHART_MARGIN_DP)
-        val end = (chart.x + chart.width - width).coerceAtLeast(start)
+        val end = chart.x + chart.width - width
+        val start = (chart.x + dataStart - Resources.dp(context, CHART_MARGIN_DP)).coerceAtMost(end)
         x = (chart.x + chartX - width / 2f).coerceIn(start, end)
     }
 

@@ -1,7 +1,9 @@
 package com.kylecorry.trail_sense.shared.views.chart.data
 
-import androidx.annotation.ColorInt
+import android.content.Context
 import com.kylecorry.andromeda.canvas.ICanvasDrawer
+import com.kylecorry.andromeda.core.system.Resources
+import com.kylecorry.andromeda.core.ui.Colors.withAlpha
 import com.kylecorry.andromeda.views.chart.IChart
 import com.kylecorry.andromeda.views.chart.data.BaseChartLayer
 import com.kylecorry.sol.math.Vector2
@@ -11,10 +13,12 @@ import com.kylecorry.sol.math.Vector2
  * @param onDraw called with the x pixel of each line, relative to the chart view
  */
 class MarkerChartLayer(
-    @ColorInt private val color: Int,
+    context: Context,
     private val thicknessDp: Float = 1.5f,
     private val onDraw: (x: Float) -> Unit = {}
 ) : BaseChartLayer(emptyList(), false) {
+
+    private val color = Resources.androidTextColorPrimary(context).withAlpha(90)
 
     override fun draw(drawer: ICanvasDrawer, chart: IChart) {
         drawer.noFill()

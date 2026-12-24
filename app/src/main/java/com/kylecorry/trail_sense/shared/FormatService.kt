@@ -447,12 +447,12 @@ class FormatService private constructor(private val context: Context) {
         return strings.getString(R.string.pressure_format, amt, symbol)
     }
 
-    fun formatSpeed(metersPerSecond: Float): String {
+    fun formatSpeed(metersPerSecond: Float, decimalPlaces: Int = 1): String {
         val distanceUnits = prefs.distanceUnits
         val isMetric = distanceUnits == UserPreferences.DistanceUnits.Meters
         val speedUnits = if (isMetric) DistanceUnits.Kilometers else DistanceUnits.Miles
         val unitsPerSecond = Distance.from(metersPerSecond, DistanceUnits.Meters).convertTo(speedUnits).value
-        val formattedSpeed = DecimalFormatter.format((unitsPerSecond * 60 * 60).toDouble(), 1)
+        val formattedSpeed = DecimalFormatter.format((unitsPerSecond * 60 * 60).toDouble(), decimalPlaces)
         return if (isMetric) {
             strings.getString(R.string.kilometers_per_hour_format, formattedSpeed)
         } else {

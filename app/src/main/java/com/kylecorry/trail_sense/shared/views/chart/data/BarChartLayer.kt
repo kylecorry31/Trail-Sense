@@ -10,10 +10,17 @@ class BarChartLayer(
     initialData: List<Vector2>,
     @ColorInt private val valueColor: Int,
     @ColorInt private val placeholderColor: Int,
+    @ColorInt private val selectedColor: Int = valueColor,
     private val width: Float = 0.8f,
     private val minimumHeightDp: Float = 3f,
     private val cornerRadiusDp: Float = 3f
 ) : BaseChartLayer(initialData, false) {
+
+    var selected: Vector2? = null
+        set(value) {
+            field = value
+            invalidate()
+        }
 
     override fun draw(drawer: ICanvasDrawer, chart: IChart) {
         val minimumHeight = drawer.dp(minimumHeightDp)
@@ -23,7 +30,12 @@ class BarChartLayer(
             val topLeft = chart.toPixel(Vector2(point.x - width / 2, point.y))
             val bottomRight = chart.toPixel(Vector2(point.x + width / 2, 0f))
             val height = (bottomRight.y - topLeft.y).coerceAtLeast(minimumHeight)
-            drawer.fill(if (point.y > 0f) valueColor else placeholderColor)
+            val color = when {
+                point == selected -> selectedColor
+                point.y > 0f -> valueColor
+                else -> placeholderColor
+            }
+            drawer.fill(color)
             drawer.rect(
                 topLeft.x,
                 bottomRight.y - height,

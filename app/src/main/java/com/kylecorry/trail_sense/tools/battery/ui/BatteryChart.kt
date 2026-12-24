@@ -7,17 +7,18 @@ import com.kylecorry.andromeda.views.chart.data.AreaChartLayer
 import com.kylecorry.sol.units.Reading
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.CustomUiUtils.getPrimaryColor
+import com.kylecorry.trail_sense.shared.FormatService
+import com.kylecorry.trail_sense.shared.views.chart.ChartStyle
+import com.kylecorry.trail_sense.shared.views.chart.DottedYAxis
 import com.kylecorry.trail_sense.tools.battery.domain.BatteryReading
 
 class BatteryChart(private val chart: Chart) {
 
+    private val yAxis = DottedYAxis(chart)
+
     init {
-        chart.configureYAxis(
-            minimum = 0f,
-            maximum = 100f,
-            labelCount = 5,
-            drawGridLines = true
-        )
+        val formatter = FormatService.getInstance(chart.context)
+        yAxis.configureFromZero(100f) { formatter.formatPercentage(it) }
 
         chart.configureXAxis(
             labelCount = 0,
@@ -42,7 +43,13 @@ class BatteryChart(private val chart: Chart) {
         val color = Resources.getPrimaryColor(chart.context)
 
         chart.plot(
-            AreaChartLayer(data, color, color.withAlpha(150)),
+            yAxis.grid,
+            AreaChartLayer(
+                data,
+                color,
+                color.withAlpha(ChartStyle.FILL_ALPHA),
+                lineThickness = ChartStyle.LINE_THICKNESS_DP
+            )
         )
 
         chart.invalidate()

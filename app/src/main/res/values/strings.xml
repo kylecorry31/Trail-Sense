@@ -1874,7 +1874,7 @@
     <!-- %1$s is a wind speed (ex. 5 mph), %2$s is the direction it comes from (ex. NW) -->
     <string name="climate_wind_value" translatable="false">%1$s %2$s</string>
     <!-- Labels the part of a temperature chart that is below freezing -->
-    <string name="freezing">Freezing</string>
+    <string name="below_freezing">Below freezing</string>
     <string name="source_era5">Source: ERA5</string>
     <string name="source_merra_2">Source: MERRA-2</string>
     <string name="climate_tropical_monsoon">Tropical monsoon</string>

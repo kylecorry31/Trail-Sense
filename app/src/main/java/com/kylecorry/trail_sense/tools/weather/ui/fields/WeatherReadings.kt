@@ -2,10 +2,7 @@ package com.kylecorry.trail_sense.tools.weather.ui.fields
 
 import android.content.Context
 import com.kylecorry.andromeda.alerts.Alerts
-import com.kylecorry.andromeda.core.ui.Colors.withAlpha
 import com.kylecorry.andromeda.sense.Sensors
-import com.kylecorry.andromeda.views.chart.data.FullAreaChartLayer
-import com.kylecorry.andromeda.views.chart.label.ChartLabelFormatter
 import com.kylecorry.andromeda.views.chart.label.NumberChartLabelFormatter
 import com.kylecorry.sol.math.Range
 import com.kylecorry.sol.science.meteorology.Meteorology
@@ -19,8 +16,8 @@ import com.kylecorry.sol.units.TemperatureUnits
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.Units
-import com.kylecorry.trail_sense.shared.colors.AppColor
 import com.kylecorry.trail_sense.shared.views.chart.ChartStat
+import com.kylecorry.trail_sense.shared.views.chart.RoundedChartRange
 import com.kylecorry.trail_sense.tools.weather.domain.WeatherObservation
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherForecast
 import com.kylecorry.trail_sense.tools.weather.domain.isHigh
@@ -28,7 +25,6 @@ import com.kylecorry.trail_sense.tools.weather.domain.isLow
 import com.kylecorry.trail_sense.tools.weather.ui.PressureCharacteristicImageMapper
 import com.kylecorry.trail_sense.tools.weather.ui.WeatherFormatService
 import com.kylecorry.trail_sense.tools.weather.ui.charts.PressureChart
-import com.kylecorry.trail_sense.tools.weather.ui.charts.RoundedChartRange
 
 fun getPressureReading(
     context: Context,
@@ -56,7 +52,7 @@ fun getPressureReading(
             Pressure.hpa(PressureChart.MIN_RANGE).convertTo(units).value,
             getPressureRounding(units)
         ),
-        NumberChartLabelFormatter(Units.getDecimalPlaces(units) - 1),
+        NumberChartLabelFormatter(Units.getDecimalPlaces(units) - 1)::format,
         format,
         tendency?.let { formatTendency(context, it, units) },
         tendency?.let { PressureCharacteristicImageMapper().getImageResource(it.characteristic) },
@@ -83,15 +79,11 @@ fun getTemperatureReading(
         ),
         history,
         RoundedChartRange.of(history.map { it.value }, margin = 5f, minimumRange = 10f, rounding = 5f),
-        NumberChartLabelFormatter(),
+        { formatter.formatDegrees(it) },
         format,
         forecast.dailyTemperatureRange?.let { WeatherFormatService(context).formatTypicalTemperatures(it) },
         link = WeatherReadingLink(context.getString(R.string.next_24_hours), onForecastClick),
-        chartBackground = FullAreaChartLayer(
-            Temperature.celsius(0f).convertTo(units).value,
-            -100f,
-            AppColor.Gray.color.withAlpha(50)
-        )
+        temperatureUnits = units
     )
 }
 
@@ -113,9 +105,7 @@ fun getHumidityReading(
         ChartStat(R.id.humidity_card, context.getString(R.string.humidity), format(humidity)),
         observations.mapNotNull { reading -> reading.humidity?.let { Reading(it, reading.time) } },
         Range(0f, 100f),
-        object : ChartLabelFormatter {
-            override fun format(value: Float): String = formatter.formatPercentage(value)
-        },
+        format,
         format,
         context.getString(R.string.dew_point_value, formatter.formatTemperature(dewPoint.convertTo(units)))
     )

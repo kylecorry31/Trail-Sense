@@ -21,7 +21,7 @@ If your location is out of date, **Updating location** appears at the top of the
 For most locations, the tides are accurate to within an hour and the heights to within 1 foot (30 cm). The model might be inaccurate in some areas, especially areas with complicated geography. Heights are above mean lower low water, the same reference level that NOAA tide tables use.
 
 ## Read the tide chart
-The tide chart shows the tides for the selected day. The X-axis is time, and the Y-axis is tide height. A dot marks the current time. The screen has the following parts:
+The tide chart shows the tides for the selected day. The X-axis is time, and the Y-axis is tide height. A dot marks the current time. The time of each high tide is above the curve, and the time of each low tide is below it, along with the height if available. The screen has the following parts:
 
 - **Top of the screen**: The current tide level and, if available, the tide height. A down arrow means the tide is falling, and an up arrow means the tide is rising.
 - **Bottom of the screen**: The high and low tides for the selected day. A tide that uses only the tide model shows an estimated height for each one. Other tides show a height only for the times you entered with a height, and mark tides you didn't enter as **Estimated**.
@@ -135,4 +135,4 @@ To find an official tide table, search the Internet for tides at your location. 
 You can place the following widgets on your device's home screen or view them in the app:
 
 - **Tides**: Shows the status of the nearest tide.
-- **Tide chart**: Shows the chart of the water level of the nearest tide.
+- **Tide chart**: Shows the chart of the water level of the nearest tide, with the times of the high and low tides and their heights if available.

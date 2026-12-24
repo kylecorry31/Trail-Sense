@@ -12,6 +12,7 @@ import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.navigation.NavigationUtils
 import com.kylecorry.trail_sense.tools.tides.subsystem.TidesSubsystem
 import com.kylecorry.trail_sense.tools.tides.ui.TideChart
+import com.kylecorry.trail_sense.tools.tides.ui.mappers.TideListEntry
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import com.kylecorry.trail_sense.tools.tools.widgets.ChartToolWidgetViewBase
 import com.kylecorry.trail_sense.tools.tools.widgets.WidgetPreferences
@@ -37,7 +38,8 @@ class TideChartToolWidgetView : ChartToolWidgetViewBase() {
             if (tide != null) {
                 tideChart.plot(
                     tide.today.waterLevels,
-                    tide.today.waterLevelRange
+                    tide.today.waterLevelRange,
+                    TideListEntry.from(tide.today.tides, tide.source).map { it.tide }
                 )
 
                 currentWaterLevel?.let {

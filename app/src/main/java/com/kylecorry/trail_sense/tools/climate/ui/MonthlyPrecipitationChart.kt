@@ -6,11 +6,14 @@ import com.kylecorry.andromeda.views.chart.Chart
 import com.kylecorry.sol.math.Vector2
 import com.kylecorry.sol.units.Distance
 import com.kylecorry.sol.units.DistanceUnits
+import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.colors.AppColor
+import com.kylecorry.trail_sense.shared.views.chart.DottedYAxis
 import com.kylecorry.trail_sense.shared.views.chart.MonthChartAxis
 import com.kylecorry.trail_sense.shared.views.chart.data.BarChartLayer
 import com.kylecorry.trail_sense.shared.views.chart.data.MarkerChartLayer
 import java.time.Month
+import kotlin.math.max
 
 
 class MonthlyPrecipitationChart(
@@ -18,38 +21,28 @@ class MonthlyPrecipitationChart(
     private val marker: MarkerChartLayer
 ) {
 
+    private val formatter = FormatService.getInstance(chart.context)
+
+    private val yAxis = DottedYAxis(chart)
+
     private val unselectedColor =
         Resources.androidTextColorPrimary(chart.context).withAlpha(70)
 
-    private val unselectedBars = BarChartLayer(emptyList(), unselectedColor, unselectedColor)
-
-    private val selectedBar = BarChartLayer(
-        emptyList(),
-        AppColor.Blue.color,
-        AppColor.Blue.color
-    )
+    private val bars = BarChartLayer(emptyList(), unselectedColor, unselectedColor, AppColor.Blue.color)
 
     fun plot(data: Map<Month, Distance>, units: DistanceUnits, selected: Month) {
         val values = data.map {
             Vector2(it.key.value.toFloat(), it.value.convertTo(units).value)
         }
-        val range = Chart.getYRange(
-            values,
-            Distance.from(0.5f, DistanceUnits.Inches).convertTo(units).value,
-            Distance.from(1f, DistanceUnits.Inches).convertTo(units).value
-        )
-        chart.configureYAxis(
-            labelCount = 0,
-            drawGridLines = false,
-            minimum = 0f,
-            maximum = range.end
-        )
+        val minimumTop = Distance.from(1f, DistanceUnits.Inches).convertTo(units).value
+        yAxis.configureFromZero(max(values.maxOfOrNull { it.y } ?: 0f, minimumTop)) {
+            formatter.formatDistance(Distance.from(it, units), 1, false)
+        }
         MonthChartAxis.configure(chart)
 
-        val (selectedValues, unselectedValues) = values.partition { it.x.toInt() == selected.value }
-        unselectedBars.data = unselectedValues
-        selectedBar.data = selectedValues
-        marker.data = selectedValues
-        chart.plot(marker, unselectedBars, selectedBar)
+        bars.data = values
+        bars.selected = values.firstOrNull { it.x.toInt() == selected.value }
+        marker.data = listOfNotNull(bars.selected)
+        chart.plot(yAxis.grid, marker, bars)
     }
 }
