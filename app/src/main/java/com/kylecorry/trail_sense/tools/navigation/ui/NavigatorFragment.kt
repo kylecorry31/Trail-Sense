@@ -303,7 +303,11 @@ class NavigatorFragment : TrailSenseReactiveFragment(R.layout.activity_navigator
                             "initial_location",
                             GeoUri(
                                 gps.location,
-                                if (altimeter.hasValidReading) altimeter.altitude else gps.altitude
+                                when {
+                                    altimeter.hasValidReading -> altimeter.altitude
+                                    gps.hasAltitude -> gps.altitude
+                                    else -> null
+                                }
                             )
                         )
                     }

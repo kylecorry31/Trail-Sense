@@ -14,6 +14,8 @@ import com.kylecorry.trail_sense.receivers.TrailSenseServiceUtils
 import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.io.FileSubsystem
 import com.kylecorry.trail_sense.shared.map_layers.tiles.infrastructure.persistance.CachedTileRepo
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.io.IOException
 
@@ -25,8 +27,13 @@ class BackupService(
     /**
      * Backs up the app data to the given destination zip file
      * @param destination the destination file - must be a zip file
+     * @return false if the destination could not be opened
      */
-    suspend fun backup(destination: Uri): Unit = onIO {
+    suspend fun backup(destination: Uri): Boolean = onIO {
+        backupLock.withLock { createBackup(destination) }
+    }
+
+    private suspend fun createBackup(destination: Uri): Boolean {
         val preferences = getAppService<UserPreferences>()
         deleteVersionFiles()
 
@@ -51,9 +58,11 @@ class BackupService(
                 }
             ).filterNotNull()
 
-            fileSubsystem.output(destination)?.use {
+            val output = fileSubsystem.output(destination) ?: return false
+            output.use {
                 ZipUtils.zip(it, *filesToBackup.toTypedArray(), excludedFiles = excludedFiles)
             }
+            return true
         } finally {
             appVersionFile.delete()
         }
@@ -184,6 +193,7 @@ class BackupService(
     )
 
     companion object {
+        private val backupLock = Mutex()
         private const val MAX_ZIP_FILE_COUNT = 1000
         private const val OFFLINE_MAPS_DIRECTORY = "offline_maps"
         private val SHARED_PREFS_REGEX =

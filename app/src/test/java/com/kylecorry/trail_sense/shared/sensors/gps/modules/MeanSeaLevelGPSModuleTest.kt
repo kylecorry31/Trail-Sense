@@ -28,6 +28,7 @@ class MeanSeaLevelGPSModuleTest {
     private fun reading() = ModularGPSData(
         location = Coordinate(42.0, -72.0),
         altitude = 100f,
+        hasAltitude = true,
         eventTime = Instant.EPOCH.plusSeconds(1),
         eventTimeElapsedNanos = 1_000_000_000
     )
@@ -82,6 +83,18 @@ class MeanSeaLevelGPSModuleTest {
         val candidate = reading().apply { eventTimeElapsedNanos = previous.eventTimeElapsedNanos }
         assertTrue(module.update(previous, candidate))
         assertEquals(100f, candidate.altitude)
+        assertTrue(lookups.isEmpty())
+    }
+
+    @Test
+    fun doesNotCorrectAMissingAltitude() = runBlocking<Unit> {
+        val candidate = reading().apply {
+            altitude = 0f
+            hasAltitude = false
+        }
+        assertTrue(module.update(previous, candidate))
+        assertEquals(0f, candidate.altitude)
+        assertFalse(candidate.hasAltitude)
         assertTrue(lookups.isEmpty())
     }
 }

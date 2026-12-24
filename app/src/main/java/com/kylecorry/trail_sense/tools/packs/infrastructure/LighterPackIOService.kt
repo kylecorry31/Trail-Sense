@@ -60,11 +60,12 @@ class LighterPackIOService(uriPicker: UriPicker, uriService: UriService) :
     }
 
     private fun fromCsv(data: List<List<String>>): List<PackItem>? {
-        if (data.isEmpty()) {
+        val rows = data.filter { row -> row.any { it.isNotBlank() } }
+        if (rows.isEmpty()) {
             return null
         }
 
-        val headerRow = data.first().map { it.lowercase() }
+        val headerRow = rows.first().map { it.lowercase() }
         val nameIdx = headerRow.indexOf(HEADER_ITEM_NAME.lowercase())
         val categoryIdx = headerRow.indexOf(HEADER_CATEGORY.lowercase())
         val weightAmountIdx = headerRow.indexOf(HEADER_WEIGHT_AMOUNT.lowercase())
@@ -74,7 +75,7 @@ class LighterPackIOService(uriPicker: UriPicker, uriService: UriService) :
         val desiredQtyIdx = headerRow.indexOf(HEADER_DESIRED_QUANTITY.lowercase())
         val optionalIdx = headerRow.indexOf(HEADER_OPTIONAL.lowercase())
 
-        return data.drop(1).map { it ->
+        return rows.drop(1).map { it ->
             val name = it.getOrNull(nameIdx) ?: ""
             val category = parseCategoryString(it.getOrNull(categoryIdx) ?: "")
             val weight = it.getOrNull(weightAmountIdx)?.toFloatOrNull()

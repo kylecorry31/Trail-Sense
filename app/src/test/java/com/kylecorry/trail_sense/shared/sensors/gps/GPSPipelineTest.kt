@@ -42,6 +42,7 @@ class GPSPipelineTest {
         eventTime = Instant.EPOCH.plusSeconds(seconds),
         eventTimeElapsedNanos = seconds * 1_000_000_000,
         horizontalAccuracy = 10f,
+        hasAltitude = true,
         hasValidReading = true
     )
 

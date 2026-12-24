@@ -5,6 +5,7 @@ import android.graphics.BitmapRegionDecoder
 import android.net.Uri
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import java.io.FileInputStream
 import java.io.InputStream
 
 object BitmapRegionDecoderFactory {
@@ -14,6 +15,11 @@ object BitmapRegionDecoderFactory {
     }
 
     fun create(file: ParcelFileDescriptor): BitmapRegionDecoder? {
+        // WHY: Android 7 never unmaps the files of decoders created from a file descriptor
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            return create(FileInputStream(file.fileDescriptor))
+        }
+
         // WHY: Decoders created from a stream keep a copy of the whole file in memory
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             BitmapRegionDecoder.newInstance(file)

@@ -54,7 +54,7 @@ class SharedGPSPipelineTest {
     private fun reading(seconds: Long, longitude: Double = 1.0) = ModularGPSData(
         location = Coordinate(1.0, longitude), eventTime = Instant.EPOCH.plusSeconds(seconds),
         eventTimeElapsedNanos = seconds * 1_000_000_000,
-        horizontalAccuracy = 10f, hasValidReading = true
+        horizontalAccuracy = 10f, hasAltitude = true, hasValidReading = true
     )
 
     private class Consumer(shared: SharedGPSPipeline) {

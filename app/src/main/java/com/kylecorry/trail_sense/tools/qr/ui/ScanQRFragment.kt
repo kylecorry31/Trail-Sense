@@ -19,6 +19,7 @@ import com.kylecorry.andromeda.core.system.Intents
 import com.kylecorry.andromeda.fragments.BoundFragment
 import com.kylecorry.andromeda.fragments.inBackground
 import com.kylecorry.andromeda.list.ListView
+import com.kylecorry.andromeda.permissions.Permissions
 import com.kylecorry.andromeda.qr.QR
 import com.kylecorry.luna.concurrency.onIO
 import com.kylecorry.trail_sense.R
@@ -52,6 +53,7 @@ class ScanQRFragment : BoundFragment<FragmentScanTextBinding>() {
     private val haptics by lazy { HapticSubsystem.getInstance(requireContext()) }
     private val files by lazy { FileSubsystem.getInstance(requireContext()) }
     private val scanLock = Any()
+    private var wasPermissionRequested = false
 
     private val pickMediaLoadingIndicator by lazy {
         AlertLoadingIndicator(
@@ -237,11 +239,14 @@ class ScanQRFragment : BoundFragment<FragmentScanTextBinding>() {
     override fun onResume() {
         super.onResume()
         updateHistoryList()
-        requestCamera { hasPermission ->
-            if (hasPermission) {
-                startCamera()
-            } else {
-                alertNoCameraPermission()
+        if (!wasPermissionRequested || Permissions.isCameraEnabled(requireContext())) {
+            wasPermissionRequested = true
+            requestCamera { hasPermission ->
+                if (hasPermission) {
+                    startCamera()
+                } else {
+                    alertNoCameraPermission()
+                }
             }
         }
     }

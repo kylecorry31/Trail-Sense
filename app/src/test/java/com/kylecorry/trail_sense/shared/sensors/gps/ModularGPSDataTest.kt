@@ -19,6 +19,20 @@ class ModularGPSDataTest {
     }
 
     @Test
+    fun preservesHasAltitudeWhenCopyingOrPopulatingFromData() {
+        for (hasAltitude in listOf(true, false)) {
+            val original = ModularGPSData(hasAltitude = hasAltitude)
+            val copy = ModularGPSData(hasAltitude = !hasAltitude)
+            original.copyInto(copy)
+            assertEquals(hasAltitude, copy.hasAltitude)
+
+            val populated = ModularGPSData(hasAltitude = !hasAltitude)
+            populated.populateFromGPS(original)
+            assertEquals(hasAltitude, populated.hasAltitude)
+        }
+    }
+
+    @Test
     fun marksExternalGPSAsProvider() {
         val source = ModularGPSData()
         val gps = mock<IGPS>(defaultAnswer = org.mockito.AdditionalAnswers.delegatesTo(source))

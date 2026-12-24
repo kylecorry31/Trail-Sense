@@ -35,7 +35,7 @@ class CacheGPSModuleTest {
     private fun module(bootCount: Int?) = CacheGPSModule(preferences, timeProvider) { bootCount }
 
     private fun reading() = ModularGPSData(
-        location = Coordinate(42.0, -72.0), altitude = 123f,
+        location = Coordinate(42.0, -72.0), altitude = 123f, hasAltitude = true,
         eventTime = fixTime, eventTimeElapsedNanos = 100_000_000_000,
         speed = Speed.from(3f, DistanceUnits.Meters, TimeUnits.Seconds),
         horizontalAccuracy = 5f, verticalAccuracy = 8f
@@ -170,6 +170,7 @@ class CacheGPSModuleTest {
         assertEquals(Instant.EPOCH, restored.eventTime)
         assertEquals(0L, restored.eventTimeElapsedNanos)
         assertEquals(0f, restored.altitude)
+        assertFalse(restored.hasAltitude)
         assertEquals(0f, restored.speed.value)
         assertNull(restored.horizontalAccuracy)
         assertNull(restored.verticalAccuracy)
@@ -260,5 +261,50 @@ class CacheGPSModuleTest {
         module.update(previous, reading().apply { location = Coordinate.zero })
 
         assertFalse(module(1).hasNewerReading(ModularGPSData()))
+    }
+
+    @Test
+    fun keepsTheLastKnownAltitudeWhenAFixHasNoAltitude() = runBlocking<Unit> {
+        module.update(previous, reading())
+        val newLocation = Coordinate(43.0, -73.0)
+        repeat(2) {
+            module.update(previous, reading().apply {
+                location = newLocation
+                altitude = 0f
+                hasAltitude = false
+            })
+        }
+
+        val restored = ModularGPSData()
+        module(1).restore(restored)
+        assertEquals(newLocation, restored.location)
+        assertEquals(123f, restored.altitude)
+        assertTrue(restored.hasAltitude)
+    }
+
+    @Test
+    fun remembersThatNoAltitudeIsKnown() = runBlocking<Unit> {
+        module.update(previous, reading().apply {
+            altitude = 0f
+            hasAltitude = false
+        })
+
+        val restored = reading()
+        module(1).restore(restored)
+        assertEquals(0f, restored.altitude)
+        assertFalse(restored.hasAltitude)
+    }
+
+    @Test
+    fun existingCachesHaveAnAltitude() {
+        preferences.putString(
+            CacheGPSModule.LAST_GPS,
+            """{"latitude":1,"longitude":2,"altitude":123}"""
+        )
+
+        val restored = ModularGPSData()
+        module.restore(restored)
+        assertEquals(123f, restored.altitude)
+        assertTrue(restored.hasAltitude)
     }
 }

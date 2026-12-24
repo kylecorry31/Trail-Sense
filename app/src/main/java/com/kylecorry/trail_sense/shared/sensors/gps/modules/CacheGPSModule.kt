@@ -37,7 +37,8 @@ data class GPSCacheData(
     val speedSource: Long? = null,
     val elapsedRealtimeNanos: Long? = null,
     val bootCount: Int? = null,
-    val bootTimeMillis: Long? = null
+    val bootTimeMillis: Long? = null,
+    val hasAltitude: Boolean = true
 ) : ProguardIgnore
 
 class CacheGPSModule(
@@ -58,10 +59,11 @@ class CacheGPSModule(
 
     override suspend fun update(previousData: ModularGPSData, newData: ModularGPSData): Boolean {
         val bearing = newData.rawBearing ?: newData.bearing?.value
+        val lastReading = if (newData.hasAltitude) null else getCachedData(cache)
         val data = GPSCacheData(
             latitude = newData.location.latitude,
             longitude = newData.location.longitude,
-            altitude = newData.altitude,
+            altitude = lastReading?.altitude ?: newData.altitude,
             bearing = bearing?.takeIf { it.isFinite() },
             speed = newData.speed.value,
             updateTimeMillis = newData.eventTime.toEpochMilli(),
@@ -71,7 +73,8 @@ class CacheGPSModule(
             speedSource = newData.speedSource.id,
             elapsedRealtimeNanos = newData.eventTimeElapsedNanos,
             bootCount = bootCount,
-            bootTimeMillis = getBootTimeMillis()
+            bootTimeMillis = getBootTimeMillis(),
+            hasAltitude = lastReading?.hasAltitude ?: newData.hasAltitude
         )
         cache.putString(LAST_GPS, JsonConvert.toJson(data))
         return true
@@ -95,6 +98,7 @@ class CacheGPSModule(
             cached?.longitude ?: 0.0
         )
         data.altitude = cached?.altitude ?: 0f
+        data.hasAltitude = cached?.hasAltitude ?: false
         data.speed =
             Speed.from(cached?.speed ?: 0f, DistanceUnits.Meters, TimeUnits.Seconds)
         data.eventTime = Instant.ofEpochMilli(cached?.updateTimeMillis ?: 0L)

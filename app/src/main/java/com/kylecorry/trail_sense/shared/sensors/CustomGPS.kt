@@ -84,6 +84,8 @@ class CustomGPS(
 
     override val altitude: Float
         get() = data.altitude
+    override val hasAltitude: Boolean
+        get() = data.hasAltitude
     override val bearing: Bearing?
         get() = data.bearing
     override val bearingAccuracy: Float?

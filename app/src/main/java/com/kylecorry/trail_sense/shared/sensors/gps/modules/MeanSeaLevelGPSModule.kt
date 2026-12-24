@@ -21,7 +21,9 @@ class MeanSeaLevelGPSModule(
             return true
         }
 
-        newData.altitude -= getGeoidOffset(newData.location)
+        if (newData.hasAltitude) {
+            newData.altitude -= getGeoidOffset(newData.location)
+        }
 
         return true
     }

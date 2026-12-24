@@ -24,6 +24,7 @@ class ModularGPSData(
     override var quality: Quality = Quality.Unknown,
     override var hasValidReading: Boolean = false,
     override var altitude: Float = 0f,
+    override var hasAltitude: Boolean = false,
     override var eventTime: Instant = Instant.now(),
     override var speed: Speed = Speed.from(0f, DistanceUnits.Meters, TimeUnits.Seconds),
     @Volatile var isTimedOut: Boolean = false
@@ -70,6 +71,7 @@ class ModularGPSData(
         other.quality = quality
         other.hasValidReading = hasValidReading
         other.altitude = altitude
+        other.hasAltitude = hasAltitude
         other.eventTime = eventTime
         other.speed = speed
         other.speedSource = speedSource
@@ -89,6 +91,7 @@ class ModularGPSData(
         quality = gps.quality
         hasValidReading = gps.hasValidReading
         altitude = gps.altitude
+        hasAltitude = gps.hasAltitude
         eventTime = gps.eventTime
         speed = gps.speed
         speedSource = (gps as? ModularGPSData)?.speedSource ?: SpeedSource.Provider

@@ -6,12 +6,14 @@ import androidx.work.WorkerParameters
 import com.kylecorry.andromeda.background.DailyWorker
 import com.kylecorry.andromeda.background.IOneTimeTaskScheduler
 import com.kylecorry.andromeda.background.OneTimeTaskSchedulerFactory
+import com.kylecorry.andromeda.files.ContentDocument
 import com.kylecorry.andromeda.files.ContentFileSystem
 import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.logging.Logger
 import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
 import kotlinx.coroutines.CancellationException
+import java.io.IOException
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalTime
@@ -43,32 +45,19 @@ class BackupDailyWorker(context: Context, params: WorkerParameters) : DailyWorke
             return
         }
         val contentFileSystem = ContentFileSystem(context, uri)
-
-        if (!contentFileSystem.canWrite()) {
-            logger.warn(TAG, "Unable to write to the automatic backup directory, alerting user")
-            BackupFailedAlerter(context).alert()
-            return
-        }
-
-        val destination = contentFileSystem.createFile(
-            "trail-sense-${Instant.now().epochSecond}.zip",
-            "application/zip"
-        )
-        if (destination == null) {
-            logger.warn(TAG, "Unable to create the automatic backup file")
-            return
-        }
+        val failedAlerter = BackupFailedAlerter(context)
 
         val start = SystemClock.elapsedRealtime()
-        val service = BackupService(context)
         try {
-            service.backup(destination.uri)
-        } catch (e: CancellationException) {
-            throw e
+            createBackup(context, contentFileSystem)
         } catch (e: Exception) {
-            logger.error(TAG, "Automatic backup failed", e)
+            if (e !is CancellationException) {
+                logger.error(TAG, "Automatic backup failed", e)
+                failedAlerter.alert()
+            }
             throw e
         }
+        failedAlerter.dismiss()
 
         val allFiles = contentFileSystem.listFiles()
         val filesToDelete = allFiles
@@ -84,6 +73,34 @@ class BackupDailyWorker(context: Context, params: WorkerParameters) : DailyWorke
             TAG,
             "Automatic backup created in ${SystemClock.elapsedRealtime() - start}ms, deleted ${filesToDelete.size} old backups"
         )
+    }
+
+    private suspend fun createBackup(context: Context, contentFileSystem: ContentFileSystem) {
+        val fileName = "trail-sense-${Instant.now().epochSecond}.zip"
+        val destination = createBackupFile(contentFileSystem, fileName)
+
+        var isComplete = false
+        try {
+            isComplete = BackupService(context).backup(destination.uri)
+            if (!isComplete) {
+                throw IOException("Unable to open the automatic backup file")
+            }
+        } finally {
+            if (!isComplete) {
+                contentFileSystem.deleteFile(destination.displayName ?: fileName)
+            }
+        }
+    }
+
+    private fun createBackupFile(
+        contentFileSystem: ContentFileSystem,
+        fileName: String
+    ): ContentDocument {
+        if (!contentFileSystem.canWrite()) {
+            throw IOException("Unable to write to the automatic backup directory")
+        }
+        return contentFileSystem.createFile(fileName, "application/zip")
+            ?: throw IOException("Unable to create the automatic backup file")
     }
 
     override val uniqueId: Int = UNIQUE_ID

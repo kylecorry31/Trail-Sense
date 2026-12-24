@@ -3,6 +3,7 @@ package com.kylecorry.trail_sense.tools.magnifier.ui
 import android.widget.ImageButton
 import android.widget.ImageView
 import androidx.core.view.isVisible
+import com.kylecorry.andromeda.permissions.Permissions
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.extensions.TrailSenseReactiveFragment
 import com.kylecorry.trail_sense.shared.extensions.onTopInset
@@ -15,21 +16,28 @@ import com.kylecorry.trail_sense.shared.views.CameraView
 class ToolMagnifierFragment : TrailSenseReactiveFragment(R.layout.fragment_tool_magnifier) {
 
     override fun update() {
+        val context = useAndroidContext()
         val cameraView = useView<CameraView>(R.id.camera)
         val frozenFrameView = useView<ImageView>(R.id.frozen_frame)
         val freezeBtn = useView<ImageButton>(R.id.freeze_btn)
         val focusToggleBtn = useView<ImageButton>(R.id.focus_toggle_btn)
 
         val (isCameraEnabled, setIsCameraEnabled) = useState(false)
+        val wasPermissionRequested = useRef(false)
         val (isFrozen, setIsFrozen) = useState(false)
         val (isCloseUpFocus, setIsCloseUpFocus) = useState(false)
         val (hasFrozenBitmap, setHasFrozenBitmap) = useState(false)
 
-        useResumeEffect {
-            requestCamera {
-                setIsCameraEnabled(it)
-                if (!it) {
-                    alertNoCameraPermission()
+        useResumeEffect(context) {
+            setIsCameraEnabled(Permissions.isCameraEnabled(context))
+
+            if (!wasPermissionRequested.current) {
+                wasPermissionRequested.current = true
+                requestCamera {
+                    setIsCameraEnabled(it)
+                    if (!it) {
+                        alertNoCameraPermission()
+                    }
                 }
             }
         }

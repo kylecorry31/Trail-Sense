@@ -306,6 +306,12 @@ class CalibrateAltimeterFragment : AndromedaPreferenceFragment() {
             onDefault {
                 overridePopulationRunner.replace {
                     readAll(listOf(gps, barometer), SensorService.GPS_READ_TIMEOUT)
+                    if (!gps.hasAltitude) {
+                        onMain {
+                            toast(getString(R.string.gps_elevation_unavailable))
+                        }
+                        return@replace
+                    }
                     val elevation = gps.altitude
                     val seaLevelPressure = Meteorology.getSeaLevelPressure(
                         Pressure.hpa(barometer.pressure),

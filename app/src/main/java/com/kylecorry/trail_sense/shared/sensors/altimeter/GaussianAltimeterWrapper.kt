@@ -34,6 +34,10 @@ class GaussianAltimeterWrapper(override val altimeter: IAltimeter, samples: Int 
         get() = altimeter.quality
 
     private fun onReading(): Boolean {
+        if ((altimeter as? IGPS)?.hasAltitude == false) {
+            return true
+        }
+
         filter.update(
             altimeter.altitude,
             (altimeter as? IGPS)?.verticalAccuracy,

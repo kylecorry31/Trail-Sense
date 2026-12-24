@@ -71,6 +71,8 @@ class DigitalElevationModel(private val gps: IGPS) : AbstractSensor(),
 
     override val altitude: Float
         get() = demAltitude ?: 0f
+    override val hasAltitude: Boolean
+        get() = demAltitude != null
     override val mslAltitude: Float?
         get() = altitude
 
