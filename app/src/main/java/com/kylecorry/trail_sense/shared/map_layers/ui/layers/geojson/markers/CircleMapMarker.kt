@@ -38,6 +38,10 @@ class CircleMapMarker(
             drawer.noStroke()
         }
 
+        val isFilledWithOutline =
+            color != Color.TRANSPARENT && strokeColor != null && strokeColor != Color.TRANSPARENT
+        val outerStroke = if (isFilledWithOutline) drawer.dp(strokeWeight) * actualScale else 0f
+
         if (color == Color.TRANSPARENT) {
             drawer.noFill()
         } else {
@@ -46,7 +50,7 @@ class CircleMapMarker(
 
         drawer.opacity(opacity)
         if (color != Color.TRANSPARENT || (strokeWeight > 0 && strokeColor != Color.TRANSPARENT)) {
-            drawer.circle(anchor.x, anchor.y, size)
+            drawer.circle(anchor.x, anchor.y, size + outerStroke)
         }
         drawer.opacity(255)
     }

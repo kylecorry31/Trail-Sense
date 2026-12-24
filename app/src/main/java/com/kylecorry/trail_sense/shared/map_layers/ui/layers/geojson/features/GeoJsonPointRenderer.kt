@@ -153,7 +153,7 @@ class GeoJsonPointRenderer : FeatureRenderer() {
                             feature.getStrokeColor(),
                             feature.getOpacity(),
                             if (scaleToLocationAccuracy) 1f else size,
-                            feature.getStrokeWeight() ?: 0.5f,
+                            feature.getStrokeWeight() ?: DEFAULT_STROKE_WEIGHT,
                             if (scaleToLocationAccuracy) SizeUnit.Meters else sizeUnit,
                             sizeUnit != SizeUnit.Meters || scaleToLocationAccuracy,
                             scaleToLocationAccuracy,
@@ -317,9 +317,10 @@ class GeoJsonPointRenderer : FeatureRenderer() {
     }
 
     companion object {
+        private const val DEFAULT_STROKE_WEIGHT = 2f
         private const val HIGHLIGHT_OUTER_STROKE_WEIGHT = 3f
         private const val HIGHLIGHT_INNER_STROKE_WEIGHT = 1.5f
-        private const val HIGHLIGHT_RING_SIZE = 4f
+        private const val HIGHLIGHT_RING_SIZE = 8f
     }
 
 }

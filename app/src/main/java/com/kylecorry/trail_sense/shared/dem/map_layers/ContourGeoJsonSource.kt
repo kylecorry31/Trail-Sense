@@ -98,9 +98,9 @@ class ContourGeoJsonSource : GeoJsonSource {
                     color = color,
                     lineStyle = LineStyle.Solid,
                     thicknessScale = if (isImportantLine) {
-                        0.8f
+                        0.45f
                     } else {
-                        0.4f
+                        0.25f
                     }
                 )
             }

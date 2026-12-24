@@ -10,7 +10,7 @@ class DottedPathLineDrawerStrategy : IPathLineDrawerStrategy {
         strokeScale: Float,
         block: ICanvasDrawer.() -> Unit
     ) {
-        val dotted = DottedPathEffect(3f / strokeScale, 10f / strokeScale)
+        val dotted = DottedPathEffect(3f / strokeScale, 13f / strokeScale)
         canvasDrawer.apply {
             pathEffect(dotted)
             noStroke()

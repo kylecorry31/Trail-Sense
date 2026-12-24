@@ -10,7 +10,7 @@ class ArrowPathLineDrawerStrategy : IPathLineDrawerStrategy {
         strokeScale: Float,
         block: ICanvasDrawer.() -> Unit
     ) {
-        val arrow = ArrowPathEffect(6f / strokeScale, 10f / strokeScale)
+        val arrow = ArrowPathEffect(5.5f / strokeScale, 10f / strokeScale)
         canvasDrawer.apply {
             pathEffect(arrow)
             noStroke()

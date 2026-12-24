@@ -8,6 +8,7 @@ import android.graphics.Path
 import android.os.Bundle
 import androidx.core.graphics.createBitmap
 import com.kylecorry.andromeda.canvas.CanvasDrawer
+import com.kylecorry.andromeda.canvas.StrokeJoin
 import com.kylecorry.andromeda.core.cache.DependencyRegistry
 import com.kylecorry.andromeda.core.system.Resources
 import com.kylecorry.andromeda.geojson.GeoJsonFeature
@@ -48,7 +49,7 @@ class MyLocationGeoJsonSource : GeoJsonSource {
             DEFAULT_LARGE_INDICATOR
         )
         val userLocationSizeDp = if (largeIndicator) LARGE_SIZE_DP else DEFAULT_SIZE_DP
-        val strokeWeight = if (largeIndicator) 4f else 2f
+        val strokeWeight = if (largeIndicator) 3f else 2f
         val isStale = getAppService<LocationSubsystem>().isLocationStale
         val color = if (isStale) {
             AppColor.Gray.color
@@ -88,7 +89,7 @@ class MyLocationGeoJsonSource : GeoJsonSource {
                     color = color,
                     strokeColor = Color.WHITE,
                     strokeWeight = strokeWeight,
-                    size = userLocationSizeDp,
+                    size = userLocationSizeDp - 2 * strokeWeight,
                     moveWithUserLocation = true
                 )
             )
@@ -108,22 +109,22 @@ class MyLocationGeoJsonSource : GeoJsonSource {
         val canvas = Canvas(bitmap)
         val bitmapDrawer = CanvasDrawer(context, canvas)
 
+        val outlineWidth = Resources.dp(context, strokeWeight)
+        val inset = outlineWidth / 2f
+        val bottom = size - inset
+
         val path = Path()
-        path.moveTo(size * 0.1f, size.toFloat())
-
-        path.lineTo(size / 2f, 0f)
-
-        path.lineTo(size * 0.9f, size.toFloat())
-
+        path.moveTo(size * 0.1f + inset, bottom)
+        path.lineTo(size / 2f, inset)
+        path.lineTo(size * 0.9f - inset, bottom)
         path.lineTo(size / 2f, size * 0.8f)
-
         path.close()
-        bitmapDrawer.push()
+
+        bitmapDrawer.strokeJoin(StrokeJoin.Round)
         bitmapDrawer.fill(color)
         bitmapDrawer.stroke(Color.WHITE)
-        bitmapDrawer.strokeWeight(strokeWeight)
+        bitmapDrawer.strokeWeight(outlineWidth)
         bitmapDrawer.path(path)
-        bitmapDrawer.pop()
 
         arrowBitmap = bitmap
         arrowBitmapKey = key
@@ -142,8 +143,8 @@ class MyLocationGeoJsonSource : GeoJsonSource {
         const val DEFAULT_SHOW_ACCURACY = true
         const val LARGE_INDICATOR = "large_indicator"
         const val DEFAULT_LARGE_INDICATOR = false
-        private const val DEFAULT_SIZE_DP = 20f
-        private const val LARGE_SIZE_DP = 28f
+        private const val DEFAULT_SIZE_DP = 24f
+        private const val LARGE_SIZE_DP = 34f
         val STALE_CHECK_INTERVAL: Duration = Duration.ofMinutes(1)
     }
 

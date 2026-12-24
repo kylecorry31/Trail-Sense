@@ -548,8 +548,8 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
     }
 
     companion object {
-        private const val HIGHLIGHT_OUTER_WIDTH_SCALE = 4f
-        private const val HIGHLIGHT_INNER_WIDTH_SCALE = 3f
+        private const val HIGHLIGHT_OUTER_WIDTH_SCALE = 3f
+        private const val HIGHLIGHT_INNER_WIDTH_SCALE = 2.25f
     }
 
 }
