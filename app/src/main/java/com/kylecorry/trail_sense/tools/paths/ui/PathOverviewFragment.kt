@@ -25,6 +25,8 @@ import com.kylecorry.andromeda.pickers.Pickers
 import com.kylecorry.luna.concurrency.onDefault
 import com.kylecorry.luna.concurrency.onIO
 import com.kylecorry.luna.concurrency.onMain
+import com.kylecorry.luna.result.Result
+import com.kylecorry.luna.result.unwrapError
 import com.kylecorry.luna.time.CoroutineTimer
 import com.kylecorry.sol.math.Range
 import com.kylecorry.sol.math.MathExtensions.roundPlaces
@@ -65,6 +67,7 @@ import com.kylecorry.trail_sense.tools.beacons.domain.BeaconIcon
 import com.kylecorry.trail_sense.tools.map.map_layers.MyLocationGeoJsonSource
 import com.kylecorry.trail_sense.tools.map.map_layers.ScaleBarLayer
 import com.kylecorry.trail_sense.tools.paths.PathsToolRegistration
+import com.kylecorry.trail_sense.tools.paths.domain.AddPathPointError
 import com.kylecorry.trail_sense.tools.paths.domain.Path
 import com.kylecorry.trail_sense.tools.paths.domain.PathDirection
 import com.kylecorry.trail_sense.tools.paths.domain.PathDirectionRecommender
@@ -235,10 +238,9 @@ class PathOverviewFragment : BoundFragment<FragmentPathOverviewBinding>() {
 
         binding.addPointBtn.setOnClickListener {
             inBackground {
-                var wasSuccessful = false
+                var result: Result<Unit, AddPathPointError>? = null
                 val job = launch {
-                    AddPathPointCommand(requireContext(), pathId).execute()
-                    wasSuccessful = true
+                    result = AddPathPointCommand(requireContext(), pathId).execute()
                 }
 
                 Alerts.withCancelableLoading(
@@ -246,8 +248,14 @@ class PathOverviewFragment : BoundFragment<FragmentPathOverviewBinding>() {
                     getString(R.string.loading),
                     onCancel = { job.cancel() }) {
                     job.join()
-                    if (wasSuccessful) {
-                        toast(getString(R.string.point_added))
+                    result?.let {
+                        toast(
+                            if (it.isErr) {
+                                getAddPointErrorMessage(it.unwrapError())
+                            } else {
+                                getString(R.string.point_added)
+                            }
+                        )
                     }
                 }
             }
@@ -829,6 +837,12 @@ class PathOverviewFragment : BoundFragment<FragmentPathOverviewBinding>() {
         val path = path ?: return
         val command = CreateBeaconFromPointCommand(requireContext())
         command.execute(path, point)
+    }
+
+    private fun getAddPointErrorMessage(error: AddPathPointError): String {
+        return when (error) {
+            AddPathPointError.NoGPSSignal -> getString(R.string.point_not_added_no_gps_signal)
+        }
     }
 
     private fun getPointFactory(): IPointDisplayFactory {
