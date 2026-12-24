@@ -1729,4 +1729,10 @@
     <string name="categories">类别</string>
     <string name="gps_elevation_unavailable">GPS 海拔不可用</string>
     <string name="point_not_added_no_gps_signal">未添加航点，无 GPS 信号</string>
+    <string name="sleep_sounds_choose">选择声音</string>
+    <string name="sleep_sounds_all">所有声音</string>
+    <string name="play">播放</string>
+    <string name="sleep_sounds_playing">正在播放</string>
+    <string name="sleep_sounds_playing_until">播放中，%s 停止</string>
+    <string name="sleep_timer_change">更改睡眠定时器</string>
 </resources>
