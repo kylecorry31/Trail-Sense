@@ -30,18 +30,16 @@
 
         <TextView
             android:id="@+id/alert_title"
+            style="@style/Widget.App.RowTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
-            android:textColor="?android:textColorPrimary"
             tools:text="Storm, 36% chance" />
 
         <TextView
             android:id="@+id/alert_subtitle"
+            style="@style/Widget.App.SupportingText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-            android:textColor="?android:textColorSecondary"
             android:visibility="gone"
             tools:text="Now – 11 AM"
             tools:visibility="visible" />

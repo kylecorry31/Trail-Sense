@@ -163,8 +163,31 @@
         <item name="android:textColor">?android:textColorSecondary</item>
     </style>
 
+    <style name="Widget.App.RowTitle" parent="Widget.AppCompat.TextView">
+        <item name="android:textAppearance">@style/TextAppearance.Material3.TitleMedium</item>
+    </style>
+
+    <style name="Widget.App.SupportingText" parent="Widget.AppCompat.TextView">
+        <item name="android:textAppearance">@style/TextAppearance.Material3.BodyMedium</item>
+        <item name="android:textColor">?android:textColorSecondary</item>
+    </style>
+
+    <style name="Widget.App.Caption" parent="Widget.AppCompat.TextView">
+        <item name="android:textAppearance">@style/TextAppearance.Material3.BodySmall</item>
+        <item name="android:textColor">?android:textColorSecondary</item>
+    </style>
+
+    <style name="Widget.App.DropdownLabel" parent="Widget.AppCompat.TextView">
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:drawablePadding">4dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="drawableEndCompat">@drawable/ic_drop_down</item>
+    </style>
+
     <style name="Widget.App.Card" parent="Widget.Material3.CardView.Filled">
         <item name="cardBackgroundColor">?attr/colorSurfaceContainerHigh</item>
+        <item name="contentPadding">8dp</item>
         <item name="shapeAppearance">?attr/shapeAppearanceCornerLarge</item>
     </style>
 

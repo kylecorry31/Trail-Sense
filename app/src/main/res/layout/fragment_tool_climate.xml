@@ -41,38 +41,34 @@
                 <com.kylecorry.trail_sense.shared.views.chart.StatChartView
                     android:id="@+id/climate_chart"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="8dp" />
+                    android:layout_height="wrap_content" />
             </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:id="@+id/climate_zone_title"
+                style="@style/Widget.App.RowTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
                 android:layout_marginTop="16dp"
-                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                 tools:text="@string/climate_continental" />
 
             <TextView
                 android:id="@+id/climate_zone_description"
+                style="@style/Widget.App.SupportingText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="4dp"
-                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-                android:textColor="?android:textColorSecondary"
                 tools:text="@string/climate_continental_description" />
 
             <TextView
                 android:id="@+id/ecology"
+                style="@style/Widget.App.SectionHeader"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="24dp"
-                android:text="@string/ecology"
-                android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
-                android:textColor="?android:textColorSecondary" />
+                android:layout_marginTop="16dp"
+                android:text="@string/ecology" />
 
             <com.google.android.material.divider.MaterialDivider
                 android:id="@+id/ecology_divider"

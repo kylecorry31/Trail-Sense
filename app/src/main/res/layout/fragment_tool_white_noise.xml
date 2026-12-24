@@ -35,25 +35,20 @@
 
                     <TextView
                         android:id="@+id/mix_name"
+                        style="@style/Widget.App.DropdownLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="?attr/selectableItemBackground"
-                        android:drawablePadding="4dp"
                         android:ellipsize="end"
-                        android:gravity="center_vertical"
                         android:maxLines="2"
-                        android:minHeight="48dp"
                         android:textAppearance="@style/TextAppearance.Material3.HeadlineMedium"
                         android:textStyle="bold"
-                        app:drawableEndCompat="@drawable/ic_drop_down"
                         tools:text="Campsite" />
 
                     <TextView
                         android:id="@+id/white_noise_status"
+                        style="@style/Widget.App.SupportingText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                        android:textColor="?android:textColorSecondary"
                         tools:text="Playing, stops at 10:28 PM" />
                 </LinearLayout>
 
@@ -93,10 +88,10 @@
 
             <TextView
                 android:id="@+id/single_sound"
+                style="@style/Widget.App.RowTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="16dp"
-                android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
                 tools:text="Pink noise" />
 
             <LinearLayout
@@ -134,17 +129,16 @@
                     android:orientation="vertical">
 
                     <TextView
+                        style="@style/Widget.App.RowTitle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/sleep_timer"
-                        android:textAppearance="@style/TextAppearance.Material3.TitleMedium" />
+                        android:text="@string/sleep_timer" />
 
                     <TextView
                         android:id="@+id/sleep_timer_duration"
+                        style="@style/Widget.App.SupportingText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                        android:textColor="?android:textColorSecondary"
                         tools:text="8h" />
                 </LinearLayout>
 

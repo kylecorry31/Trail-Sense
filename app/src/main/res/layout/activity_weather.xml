@@ -24,16 +24,17 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingHorizontal="16dp"
-            android:paddingBottom="8dp">
+            android:paddingBottom="@dimen/default_bottom_margin">
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/monitor_banner"
-                style="@style/Widget.Material3.CardView.Filled"
+                style="@style/Widget.App.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginVertical="4dp"
                 android:visibility="gone"
                 app:cardBackgroundColor="?attr/colorSecondaryContainer"
+                app:contentPadding="0dp"
                 tools:visibility="visible">
 
                 <LinearLayout
@@ -71,8 +72,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="8dp">
+                    android:orientation="vertical">
 
                     <com.kylecorry.trail_sense.tools.weather.ui.ForecastView
                         android:id="@+id/forecast"
@@ -96,15 +96,12 @@
 
                         <TextView
                             android:id="@+id/history_duration"
+                            style="@style/Widget.App.DropdownLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginEnd="16dp"
-                            android:background="?attr/selectableItemBackground"
-                            android:drawablePadding="4dp"
-                            android:gravity="center_vertical"
-                            android:minHeight="48dp"
                             android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
-                            app:drawableEndCompat="@drawable/ic_drop_down"
+                            android:textColor="?android:textColorSecondary"
                             tools:text="Last 24h" />
 
                         <LinearLayout
@@ -120,7 +117,7 @@
                                 android:layout_height="wrap_content"
                                 android:drawablePadding="4dp"
                                 android:gravity="end|center_vertical"
-                                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                                android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
                                 tools:text="Falling • -0.07 in / 3h" />
 
                             <TextView
@@ -145,26 +142,23 @@
 
             <TextView
                 android:id="@+id/forecast_footer"
+                style="@style/Widget.App.Caption"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="8dp"
-                android:layout_marginTop="12dp"
-                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-                android:textColor="?android:textColorSecondary"
+                android:layout_marginTop="16dp"
                 tools:text="Based on 47h of readings • Updated 1m ago" />
 
             <TextView
                 android:id="@+id/forecast_disclaimer"
+                style="@style/Widget.App.Caption"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="8dp"
                 android:layout_marginTop="4dp"
-                android:text="@string/weather_forecast_disclaimer"
-                android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                android:textColor="?android:textColorSecondary" />
+                android:text="@string/weather_forecast_disclaimer" />
 
             <TextView
                 android:id="@+id/weather_updating"
+                style="@style/Widget.App.Caption"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
@@ -172,7 +166,6 @@
                 android:drawablePadding="8dp"
                 android:gravity="center"
                 android:text="@string/updating_weather"
-                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                 android:visibility="gone"
                 app:drawableSize="12dp"
                 app:drawableStartCompat="@drawable/ic_update"

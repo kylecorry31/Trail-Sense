@@ -15,9 +15,8 @@
 
     <TextView
         android:id="@+id/stat_name"
+        style="@style/Widget.App.SupportingText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-        android:textColor="?android:textColorSecondary"
         tools:text="Temperature" />
 </LinearLayout>

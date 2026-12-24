@@ -30,6 +30,7 @@ import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.andromeda_temp.useFreshBackgroundMemo
 import com.kylecorry.trail_sense.shared.extensions.TrailSenseReactiveFragment
 import com.kylecorry.trail_sense.shared.extensions.useInsetDividers
+import com.kylecorry.trail_sense.shared.extensions.useRowTextStyles
 import com.kylecorry.trail_sense.shared.sensors.LocationSubsystem
 import com.kylecorry.trail_sense.shared.views.DatePickerView
 import com.kylecorry.trail_sense.shared.views.LocationElevationPickerBottomSheet
@@ -297,6 +298,7 @@ class ClimateFragment : TrailSenseReactiveFragment(R.layout.fragment_tool_climat
 
         useEffect(ecologyListView) {
             ecologyListView.useInsetDividers(R.dimen.list_divider_inset)
+            ecologyListView.useRowTextStyles()
         }
 
         useEffect(activityPatterns, ecologyTitleView, ecologyDividerView, ecologyListView, formatter) {

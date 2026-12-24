@@ -6,10 +6,16 @@ import android.content.Context
 import android.graphics.Path
 import android.os.Build
 import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ProgressBar
+import android.widget.TextView
 import androidx.annotation.DimenRes
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.updateLayoutParams
+import androidx.core.widget.TextViewCompat
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.divider.MaterialDividerItemDecoration
 import com.google.android.material.loadingindicator.LoadingIndicator
 import com.kylecorry.andromeda.alerts.Alerts
@@ -227,4 +233,23 @@ fun AndromedaListView.useInsetDividers(@DimenRes inset: Int) {
             isLastItemDecorated = false
         }
     )
+}
+
+/**
+ * Styles each item's title and description like the RowTitle and SupportingText styles
+ */
+fun AndromedaListView.useRowTextStyles() {
+    addOnChildAttachStateChangeListener(object : RecyclerView.OnChildAttachStateChangeListener {
+        override fun onChildViewAttachedToWindow(view: View) {
+            val title = view.findViewById<TextView>(com.kylecorry.andromeda.views.R.id.title)
+            TextViewCompat.setTextAppearance(title, com.google.android.material.R.style.TextAppearance_Material3_TitleMedium)
+
+            val description = view.findViewById<TextView>(com.kylecorry.andromeda.views.R.id.description)
+            TextViewCompat.setTextAppearance(description, com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
+            description.setTextColor(Resources.androidTextColorSecondary(context))
+            description.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = 0 }
+        }
+
+        override fun onChildViewDetachedFromWindow(view: View) = Unit
+    })
 }
