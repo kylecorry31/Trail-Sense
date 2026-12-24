@@ -1766,4 +1766,11 @@
     <string name="weather_alert_chance">%1$s, %2$s de chances</string>
     <string name="weather_rain_chance">%s de pluie</string>
     <string name="weather_snow_chance">%s de neige</string>
+    <string name="climate_monthly_total">Total mensuel de %s</string>
+    <string name="sleep_sounds_choose">Choisissez des sons</string>
+    <string name="sleep_sounds_all">Tous les sons</string>
+    <string name="play">Lire</string>
+    <string name="sleep_sounds_playing">En cours de lecture</string>
+    <string name="sleep_sounds_playing_until">Lecture, s\'arrête à %s</string>
+    <string name="sleep_timer_change">Modifier la minuterie de mise en veille</string>
 </resources>
