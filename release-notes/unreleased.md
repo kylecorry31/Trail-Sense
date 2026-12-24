@@ -1,20 +1,21 @@
-- Weather: redesigned the Weather tool with a forecast card (primary and secondary condition, chance, timing, forecast timeline, and when the readings were last recorded), plus separate pressure, temperature, humidity, and clouds cards
+- Weather: redesigned the Weather tool with a forecast card showing the condition and chance of rain or snow for the next 3, 3 to 6, and 6 to 14 hours (tap a time to see everything predicted), and a history chart for pressure, temperature, and humidity
 - Weather: new neural network forecast model, replacing the previous model (removed weather front prediction and the "pressure tides" input)
-- Weather: new conditions (mostly clear, partly cloudy, cloudy, wind, thunderstorm), and likelihood wording ("slight chance", "possible", "likely") in the forecast and notifications
+- Weather: new conditions (mostly clear, partly cloudy, cloudy, wind, thunderstorm), and notifications show the chance of rain or snow
 - Weather: the forecast now factors in the historic climate (cloud cover and prevailing wind) and the clouds you logged in the past 4 hours
-- Weather: storm alerts show the chance of the storm and when it may arrive
-- Weather: new forecast timeline widget
-- Weather: pressure chart duration can be changed on the card (6h, 12h, 24h, 48h) instead of in settings
+- Weather: storm alerts show the chance of the storm and when it may arrive, and hot and cold alerts show the typical temperatures for the day
+- Weather: new forecast widget
+- Weather: pressure chart duration can be changed on the history chart (6h, 12h, 24h, 48h) instead of in settings
 - Weather: banner to turn on the weather monitor when it is off
 - Weather: removed the "Show pressure forecast on chart" and "Pressure history" settings
 - Weather: the daily forecast notification is now off by default
 - Barometer: automatic smoothing of pressure readings (new recommended smoothing value)
 - Clouds: improved the cloud classification model
 - Astronomy: see the direction of sunrise, sunset, moonrise, and moonset in the sun and moon details, and compass directions next to the current sun and moon bearing
-- Climate: wind and cloud cover charts
+- Climate: redesigned to show one chart at a time for temperature, precipitation, and the new wind and cloud cover data, with the selected date's values below it
 - Tides: new tide model (TICON) with river gauges
 - Tides: heights are now shown above mean lower low water (MLLW), matching NOAA tide tables
 - Tides: redesigned the page for adding a tide, with the next tide time filled in, and the tide opens after saving
+- Tides: the chart shows the times and heights of high and low tides
 - Tides: the closest tide is shown by default, the tool opens without waiting for GPS, and there are fewer prompts
 - Navigation: view the elevation profile of the path you are following by tapping the elevation gain and loss
 - Navigation: ETA now uses your average walking speed
@@ -24,6 +25,9 @@
 - Navigation: background navigation shows directions in a notification while you navigate, and the first navigation asks if you want to turn on background navigation and automatic Backtrack
 - Navigation: alerts when you arrive (on by default) or go off track (off by default), with a check mark on arrival and your distance from the path in the navigation panel
 - Navigation: removed the reminder to calibrate the compass when you start navigating
+- Paths: new map layer setting to match the path background to the line style
+- Paths: the screen only stays on when the path map is full screen
+- Paths: a message is shown when a point can't be added without a GPS signal (thanks to @Soham-Rao for the contribution)
 - Paths: Backtrack can start and stop automatically with navigation (automatically started paths are temporary unless you choose to keep them)
 - Beacons: attach photos to beacons
 - Beacons: a name is no longer required
@@ -31,6 +35,8 @@
 - Map: snap measurements and new paths to the paths and roads on your trail maps
 - Map: tap a path to see its name, distance, and duration, or to open it
 - Map: increased basemap resolution
+- Map: points and lines on the map are easier to see
+- Map: fixed the map disappearing when zoomed out while following the compass
 - Map: faster loading, lower memory use, and faster drawing of map layers, especially the elevation, hillshade, slope, contour, and lunar eclipse layers
 - Map: slope, aspect, and ruggedness layers are more accurate when zoomed in and only show when zoomed in enough to be useful, and their High resolution setting was removed
 - Map: slope colors now match set angles (yellow at 10°, orange at 20°, red at 30°, and dark red at 45° or more)
@@ -44,12 +50,23 @@
 - Packing lists: clear packed amounts from a list's menu on the Packing Lists screen (thanks to @Aerososec for the contribution)
 - Quick actions: reorder your selected quick actions in Settings > Tools > Quick actions (thanks to @Aerososec for the contribution)
 - White noise: new sleep sounds (katydids, low insects, high insects, rain, thunder, wind, campfire, stream), more natural crickets and ocean waves, improved pink noise, and balanced volumes ("Crickets (no chirping)" is now low and high insects)
+- White noise: redesigned the screen to make mixes easier to use, showing when the sleep timer will stop
 - White noise: play several sounds together with a volume for each, and a new volume slider
-- White noise: reduced battery usage
+- White noise: reduced battery usage, and it no longer restarts after its sleep timer has ended
 - White noise: save mixes of sounds, with a few included to start
 - Field guide: see a chart of your sightings by month on each page
 - Field guide: the Record Sighting quick action lists the pages with the most recent sightings
 - Field guide: removed the built-in pages (pages with sightings are copied to your own pages)
 - Alerts: choose Off, Send notification, or Sound alarm in one setting for storm, sunset, and sunrise alerts, and Send notification or Sound alarm for distance alerts, turn back alerts, and the water boil timer
+- Charts: improved styling, and slide along a chart to read its values
+- Solar panel aligner: shows the compass quality (thanks to @islam-engineer for the contribution)
+- Metal detector: removed the experimental "Show metal direction" setting
+- Declination: fixed the location not updating after a GPS fix (thanks to @Soham-Rao for the contribution)
+- Flashlight: fixed the notification staying up after Android closed the app
+- Backup: a failed backup now shows an error instead of reporting success, and incomplete backup files are deleted
+- Altitude: calibrating from the GPS shows a message instead of using a wrong elevation when the GPS has no elevation
+- Packing lists: LighterPack imports skip blank rows
+- QR code scanner and magnifier: fixed the camera permission prompt repeating
+- Theme: updated dialogs to Material 3
 - Memory: caches are cleared when Android requests memory to be freed
 - Performance: faster loading of images and photo maps
