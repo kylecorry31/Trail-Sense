@@ -7,10 +7,11 @@ class DiamondPathLineDrawerStrategy : IPathLineDrawerStrategy {
         canvasDrawer: ICanvasDrawer,
         color: Int,
         strokeScale: Float,
+        outline: Float,
         block: ICanvasDrawer.() -> Unit
     ) {
         val size = 12f / strokeScale
-        val dotted = DiamondPathEffect(size, size * 2)
+        val dotted = DiamondPathEffect(size, size * 2, outline = outline / strokeScale)
         canvasDrawer.apply {
             pathEffect(dotted)
             noStroke()

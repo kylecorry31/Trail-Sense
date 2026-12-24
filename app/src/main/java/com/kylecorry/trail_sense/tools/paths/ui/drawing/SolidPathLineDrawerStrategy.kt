@@ -7,13 +7,14 @@ class SolidPathLineDrawerStrategy : IPathLineDrawerStrategy {
         canvasDrawer: ICanvasDrawer,
         color: Int,
         strokeScale: Float,
+        outline: Float,
         block: ICanvasDrawer.() -> Unit
     ) {
         canvasDrawer.apply {
             noPathEffect()
             noFill()
             stroke(color)
-            strokeWeight(6f / strokeScale)
+            strokeWeight((6f + 2 * outline) / strokeScale)
             block()
         }
     }

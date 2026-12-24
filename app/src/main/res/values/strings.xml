@@ -2034,6 +2034,8 @@
     <string name="color_gray">Gray</string>
     <string name="color_white">White</string>
     <string name="background_color">Background color</string>
+    <!-- A map layer switch. When on, the background color drawn behind a path follows its line style (ex. dots, dashes, arrows) instead of being a solid line. -->
+    <string name="match_background_to_line_style">Match background to line style</string>
     <string name="add_to_homescreen">Add to homescreen</string>
     <string name="battery_tip_disable_services">Disable services you aren\'t using.</string>
     <string name="battery_tip_airplane_mode">Turn on airplane mode to disable all wireless connections.</string>

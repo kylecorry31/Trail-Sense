@@ -29,5 +29,7 @@ object DefaultMapLayerDefinitions {
     const val OPACITY = "opacity"
     const val DEFAULT_OPACITY = 100
     const val BACKGROUND_COLOR = "background_color"
+    const val BACKGROUND_MATCHES_LINE_STYLE = "background_matches_line_style"
+    const val DEFAULT_BACKGROUND_MATCHES_LINE_STYLE = false
     const val SHOW_LABELS = "show_labels"
 }

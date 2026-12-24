@@ -7,10 +7,11 @@ class CrossPathLineDrawerStrategy : IPathLineDrawerStrategy {
         canvasDrawer: ICanvasDrawer,
         color: Int,
         strokeScale: Float,
+        outline: Float,
         block: ICanvasDrawer.() -> Unit
     ) {
         val size = 12f / strokeScale
-        val effect = CrossPathEffect(size, size * 2)
+        val effect = CrossPathEffect(size, size * 2, outline = outline / strokeScale)
         canvasDrawer.apply {
             pathEffect(effect)
             noFill()

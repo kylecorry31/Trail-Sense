@@ -7,10 +7,11 @@ class SquarePathLineDrawerStrategy : IPathLineDrawerStrategy {
         canvasDrawer: ICanvasDrawer,
         color: Int,
         strokeScale: Float,
+        outline: Float,
         block: ICanvasDrawer.() -> Unit
     ) {
         val size = 8f / strokeScale
-        val dotted = SquarePathEffect(size, size * 2)
+        val dotted = SquarePathEffect(size, size * 2, outline = outline / strokeScale)
         canvasDrawer.apply {
             pathEffect(dotted)
             noStroke()

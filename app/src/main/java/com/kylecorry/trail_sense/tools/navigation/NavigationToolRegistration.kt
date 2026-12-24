@@ -64,6 +64,12 @@ object NavigationToolRegistration : ToolRegistration {
                             defaultValue = NavigationGeoJsonSource.DEFAULT_BACKGROUND_COLOR.id.toString(),
                         ),
                         MapLayerPreference(
+                            id = DefaultMapLayerDefinitions.BACKGROUND_MATCHES_LINE_STYLE,
+                            title = context.getString(R.string.match_background_to_line_style),
+                            type = MapLayerPreferenceType.Switch,
+                            defaultValue = DefaultMapLayerDefinitions.DEFAULT_BACKGROUND_MATCHES_LINE_STYLE,
+                        ),
+                        MapLayerPreference(
                             id = NavigationGeoJsonSource.SHOW_ENDPOINTS,
                             title = context.getString(R.string.map_layer_navigation_show_endpoints),
                             type = MapLayerPreferenceType.Switch,

@@ -129,6 +129,7 @@ Shows the visible paths. To add paths, use the Paths tool. To see the name, dist
 Settings:
 
 - **Background color**: The background color drawn behind paths to make them easier to see.
+- **Match background to line style**: Outlines each dash, dot, or arrow with the background color instead of drawing a solid line behind the path.
 
 ## Beacons
 Shows the visible beacons. To add beacons, use the Beacons tool. To navigate to a beacon, tap it.
@@ -140,6 +141,7 @@ Settings:
 
 - **Show start and end points**: Shows the start and end points of the navigation path on the map. The start is a solid circle, and the end is a flag in a circle.
 - **Background color**: The background color drawn behind the navigation path to make it easier to see.
+- **Match background to line style**: Outlines each dash, dot, or arrow with the background color instead of drawing a solid line behind the path.
 
 ## Tides
 Shows the visible tides (time dependent). To add tides, use the Tides tool.

@@ -1,6 +1,5 @@
 package com.kylecorry.trail_sense.tools.paths.ui.drawing
 
-import com.kylecorry.andromeda.canvas.ArrowPathEffect
 import com.kylecorry.andromeda.canvas.ICanvasDrawer
 
 class ArrowPathLineDrawerStrategy : IPathLineDrawerStrategy {
@@ -8,9 +7,10 @@ class ArrowPathLineDrawerStrategy : IPathLineDrawerStrategy {
         canvasDrawer: ICanvasDrawer,
         color: Int,
         strokeScale: Float,
+        outline: Float,
         block: ICanvasDrawer.() -> Unit
     ) {
-        val arrow = ArrowPathEffect(5.5f / strokeScale, 10f / strokeScale)
+        val arrow = ArrowPathEffect(5.5f / strokeScale, 10f / strokeScale, outline = outline / strokeScale)
         canvasDrawer.apply {
             pathEffect(arrow)
             noStroke()

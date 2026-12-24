@@ -57,6 +57,7 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
     private val clipper = LineClipper()
     private var pathPool = ObjectPool { Path() }
     private var backgroundColor: Int? = null
+    private var backgroundMatchesLineStyle = false
     private var simplificationToleranceDp = 2f
     private var reducedPaths = emptyList<PrecomputedLineString>()
     private var simplifiedLines = IdentityHashMap<GeoJsonLineString, List<Coordinate>>()
@@ -101,6 +102,10 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
             PathBackgroundColor.Black -> Color.BLACK
             PathBackgroundColor.White -> Color.WHITE
         }
+    }
+
+    fun setBackgroundMatchesLineStyle(matchesLineStyle: Boolean) {
+        backgroundMatchesLineStyle = matchesLineStyle
     }
 
     fun setShouldRenderWithDrawLines(shouldRenderWithDrawLines: Boolean) {
@@ -315,10 +320,16 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
                     }
 
                     backgroundColor?.let { backgroundColor ->
-                        factory.create(LineStyle.Solid).draw(
+                        val backgroundDrawer = if (backgroundMatchesLineStyle) {
+                            pathDrawer
+                        } else {
+                            factory.create(LineStyle.Solid)
+                        }
+                        backgroundDrawer.draw(
                             drawer,
                             backgroundColor,
-                            strokeScale = dpScale * 0.5f * relativeScale * scale / path.thicknessScale
+                            strokeScale = dpScale * relativeScale * scale / path.thicknessScale,
+                            outline = BACKGROUND_OUTLINE
                         ) {
                             drawLine(path)
                         }
@@ -548,6 +559,7 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
     }
 
     companion object {
+        private const val BACKGROUND_OUTLINE = 1.6f
         private const val HIGHLIGHT_OUTER_WIDTH_SCALE = 3f
         private const val HIGHLIGHT_INNER_WIDTH_SCALE = 2.25f
     }

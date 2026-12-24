@@ -164,6 +164,12 @@ object PathsToolRegistration : ToolRegistration {
                                 context.getString(R.string.color_white) to PathBackgroundColor.White.id.toString(),
                             ),
                             defaultValue = PathGeoJsonSource.DEFAULT_BACKGROUND_COLOR.id.toString(),
+                        ),
+                        MapLayerPreference(
+                            id = DefaultMapLayerDefinitions.BACKGROUND_MATCHES_LINE_STYLE,
+                            title = context.getString(R.string.match_background_to_line_style),
+                            type = MapLayerPreferenceType.Switch,
+                            defaultValue = DefaultMapLayerDefinitions.DEFAULT_BACKGROUND_MATCHES_LINE_STYLE,
                         )
                     ),
                     openFeature = { feature, fragment ->

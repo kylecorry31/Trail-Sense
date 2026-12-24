@@ -21,6 +21,7 @@ class GeoJsonRenderer : IGeoJsonRenderer {
 
     fun configureLineStringRenderer(
         backgroundColor: PathBackgroundColor? = null,
+        backgroundMatchesLineStyle: Boolean? = null,
         shouldRenderWithDrawLines: Boolean? = null,
         shouldRenderLabels: Boolean? = null,
         shouldRenderSmoothPaths: Boolean? = null,
@@ -28,6 +29,9 @@ class GeoJsonRenderer : IGeoJsonRenderer {
     ) {
         if (backgroundColor != null) {
             lineStringRenderer.setBackgroundColor(backgroundColor)
+        }
+        if (backgroundMatchesLineStyle != null) {
+            lineStringRenderer.setBackgroundMatchesLineStyle(backgroundMatchesLineStyle)
         }
         if (shouldRenderWithDrawLines != null) {
             lineStringRenderer.setShouldRenderWithDrawLines(shouldRenderWithDrawLines)

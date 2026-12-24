@@ -143,7 +143,11 @@ open class GeoJsonLayer<T : GeoJsonSource>(
                 preferences.getString(DefaultMapLayerDefinitions.BACKGROUND_COLOR)?.toLongOrNull()
             renderer.configureLineStringRenderer(
                 backgroundColor = PathBackgroundColor.entries.withId(backgroundColorId ?: 0)
-                    ?: PathBackgroundColor.None
+                    ?: PathBackgroundColor.None,
+                backgroundMatchesLineStyle = preferences.getBoolean(
+                    DefaultMapLayerDefinitions.BACKGROUND_MATCHES_LINE_STYLE,
+                    DefaultMapLayerDefinitions.DEFAULT_BACKGROUND_MATCHES_LINE_STYLE
+                )
             )
         }
         if (preferences.containsKey(DefaultMapLayerDefinitions.SHOW_LABELS)) {
