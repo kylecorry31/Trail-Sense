@@ -531,7 +531,6 @@
     <string name="arrow">Fletxa</string>
     <string name="source_merra_2">Font: MERRA-2</string>
     <string name="source_era5">Font: ERA5</string>
-    <string name="climate_temperature_amount">Temperatura: %s</string>
     <string name="duration">Durada</string>
     <string name="climate_tropical_rainforest">Selva tropical</string>
     <string name="climate_tropical_monsoon">Monsó tropical</string>

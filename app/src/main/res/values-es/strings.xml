@@ -1203,7 +1203,6 @@
     <string name="speed">Velocidad</string>
     <string name="feet_per_second">Pies por segundo</string>
     <string name="meters_per_second">Metros por segundo</string>
-    <string name="climate_temperature_amount">Temperatura: %s</string>
     <string name="source_era5">Fuente: ERA5</string>
     <string name="source_merra_2">Fuente: MERRA-2</string>
     <string name="climate_tropical_rainforest">Selva tropical</string>
@@ -1253,7 +1252,6 @@
     <string name="bullet_weight">Peso de la bala</string>
     <string name="speed_format_feet_per_second">%s pies/seg.</string>
     <string name="speed_format_meters_per_second">%s m/seg</string>
-    <string name="climate_precipitation_amount">Precipitación: %s total mensual</string>
     <string name="active_period">Activos de %1$s a %2$s</string>
     <string name="record_sighting">Registrar avistamiento</string>
     <string name="harvested">Cosechado</string>

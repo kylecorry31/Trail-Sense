@@ -163,6 +163,27 @@
         <item name="android:textColor">?android:textColorSecondary</item>
     </style>
 
+    <style name="Widget.App.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainerHigh</item>
+        <item name="shapeAppearance">?attr/shapeAppearanceCornerLarge</item>
+    </style>
+
+    <style name="Widget.App.ChartMarkerLabel" parent="Widget.AppCompat.TextView">
+        <item name="android:background">@drawable/rounded_rectangle</item>
+        <item name="android:backgroundTint">?attr/colorSurfaceBright</item>
+        <item name="android:paddingHorizontal">12dp</item>
+        <item name="android:paddingVertical">4dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Material3.BodyMedium</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="Widget.App.SelectableCard" parent="Widget.Material3.CardView.Filled">
+        <item name="android:checkable">true</item>
+        <item name="cardBackgroundColor">@color/selectable_card_background</item>
+        <item name="cardForegroundColor">@android:color/transparent</item>
+        <item name="checkedIcon">@null</item>
+    </style>
+
     <style name="AppTheme.ListViewWithFab">
         <item name="android:clipToPadding">false</item>
         <item name="android:paddingBottom">96dp</item>

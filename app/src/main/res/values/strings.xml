@@ -1877,10 +1877,12 @@
     <string name="feet_per_second">Feet per second</string>
     <string name="meters_per_second">Meters per second</string>
     <string name="speed">Speed</string>
-    <string name="climate_temperature_amount">Temperature: %s</string>
-    <string name="climate_precipitation_amount">Precipitation: %s monthly total</string>
-    <string name="climate_wind_amount">Wind: %1$s from %2$s</string>
-    <string name="climate_cloud_cover_amount">Cloud cover: %s</string>
+    <!-- %s is an amount of precipitation (ex. 3.7 in) -->
+    <string name="climate_monthly_total">%s monthly total</string>
+    <!-- %1$s is a wind speed (ex. 5 mph), %2$s is the direction it comes from (ex. NW) -->
+    <string name="climate_wind_value" translatable="false">%1$s %2$s</string>
+    <!-- Labels the part of a temperature chart that is below freezing -->
+    <string name="freezing">Freezing</string>
     <string name="source_era5">Source: ERA5</string>
     <string name="source_merra_2">Source: MERRA-2</string>
     <string name="climate_tropical_monsoon">Tropical monsoon</string>

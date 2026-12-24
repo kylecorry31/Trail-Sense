@@ -1269,8 +1269,6 @@
     <string name="feet_per_second">Kaki per detik</string>
     <string name="meters_per_second">Meter per detik</string>
     <string name="speed">Kecepatan</string>
-    <string name="climate_temperature_amount">Suhu: %s</string>
-    <string name="climate_precipitation_amount">Curah hujan: %s total bulanan</string>
     <string name="source_era5">Sumber: ERA5</string>
     <string name="source_merra_2">Sumber: MERRA-2</string>
     <string name="climate_tropical_monsoon">Muson tropis</string>

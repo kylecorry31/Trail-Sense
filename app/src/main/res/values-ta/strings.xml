@@ -1187,8 +1187,6 @@
     <string name="feet_per_second">ஒரு நொடிக்கு அடி</string>
     <string name="meters_per_second">நொடிக்கு மீட்டர்</string>
     <string name="speed">வேகம்</string>
-    <string name="climate_temperature_amount">வெப்பநிலை: %s</string>
-    <string name="climate_precipitation_amount">மழைப்பொழிவு: %s மாத மொத்தம்</string>
     <string name="source_era5">ஆதாரம்: ERA5</string>
     <string name="source_merra_2">ஆதாரம்: மெர்ரா -2</string>
     <string name="climate_tropical_monsoon">வெப்பமண்டல பருவமழை</string>

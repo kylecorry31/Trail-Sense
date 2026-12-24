@@ -1217,8 +1217,6 @@
     <string name="feet_per_second">Láb per másodperc</string>
     <string name="meters_per_second">Méter per másodperc</string>
     <string name="speed">Sebesség</string>
-    <string name="climate_temperature_amount">Hőmérséklet: %s</string>
-    <string name="climate_precipitation_amount">Csapadék: havonta összesen %s</string>
     <string name="source_era5">Forrás: ERA5</string>
     <string name="source_merra_2">Forrás: MERRA-2</string>
     <string name="ballistic_coefficient">Ballisztikus együttható</string>

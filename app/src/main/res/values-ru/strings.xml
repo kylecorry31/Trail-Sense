@@ -1263,8 +1263,6 @@
     <string name="feet_per_second">Футов в секунду</string>
     <string name="meters_per_second">Метров в секунду</string>
     <string name="speed">Скорость</string>
-    <string name="climate_temperature_amount">Температура: %s</string>
-    <string name="climate_precipitation_amount">Осадки: %s всего за месяц</string>
     <string name="source_era5">Источник: ERA5</string>
     <string name="source_merra_2">Источник: MERRA-2</string>
     <string name="climate_tropical_monsoon">Тропический муссонный</string>

@@ -10,6 +10,7 @@
         android:id="@+id/climate_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        app:rightButtonIcon="@drawable/ic_location"
         app:title="@string/tool_climate" />
 
     <ScrollView
@@ -22,134 +23,135 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
             android:paddingBottom="@dimen/default_bottom_margin">
 
             <com.kylecorry.trail_sense.shared.views.DatePickerView
                 android:id="@+id/display_date"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp" />
 
-            <com.kylecorry.trail_sense.shared.views.CoordinateInputView
-                android:id="@+id/location"
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.App.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp" />
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="16dp">
 
-            <com.kylecorry.trail_sense.shared.views.ElevationInputView
-                android:id="@+id/elevation"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:layout_marginBottom="@dimen/default_bottom_margin" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="8dp">
 
-            <TextView
-                android:id="@+id/temperature_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/temperature"
-                android:textAppearance="@style/TextAppearance.Material3.LabelLarge" />
+                    <com.kylecorry.trail_sense.shared.views.chart.ChartMarkerLabelView
+                        android:id="@+id/chart_selection"
+                        style="@style/Widget.App.ChartMarkerLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        tools:text="Jan 3  38 °F / 22 °F" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/source_merra_2"
-                android:textSize="10sp" />
+                    <com.kylecorry.andromeda.views.chart.Chart
+                        android:id="@+id/climate_chart"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/chart_height"
+                        android:layout_marginTop="-8dp" />
 
-            <com.kylecorry.andromeda.views.chart.Chart
-                android:id="@+id/temperature_chart"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/chart_height"
-                android:layout_marginTop="8dp" />
+                    <TextView
+                        android:id="@+id/chart_source"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="end"
+                        android:layout_marginEnd="8dp"
+                        android:textColor="?android:textColorSecondary"
+                        android:textSize="10sp"
+                        tools:text="@string/source_merra_2" />
 
-            <TextView
-                android:id="@+id/precipitation_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/weather_precipitation"
-                android:textAppearance="@style/TextAppearance.Material3.LabelLarge" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/source_era5"
-                android:textSize="10sp" />
+                        <com.kylecorry.trail_sense.shared.views.SelectableStatCardView
+                            android:id="@+id/temperature_card"
+                            style="@style/Widget.App.SelectableCard"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1" />
 
-            <com.kylecorry.andromeda.views.chart.Chart
-                android:id="@+id/precipitation_chart"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/chart_height"
-                android:layout_marginTop="8dp" />
+                        <com.kylecorry.trail_sense.shared.views.SelectableStatCardView
+                            android:id="@+id/precipitation_card"
+                            style="@style/Widget.App.SelectableCard"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1" />
+                    </LinearLayout>
 
-            <TextView
-                android:id="@+id/wind_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/weather_wind"
-                android:textAppearance="@style/TextAppearance.Material3.LabelLarge" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/source_merra_2"
-                android:textSize="10sp" />
+                        <com.kylecorry.trail_sense.shared.views.SelectableStatCardView
+                            android:id="@+id/wind_card"
+                            style="@style/Widget.App.SelectableCard"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1" />
 
-            <com.kylecorry.andromeda.views.chart.Chart
-                android:id="@+id/wind_chart"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/chart_height"
-                android:layout_marginTop="8dp" />
-
-            <TextView
-                android:id="@+id/cloud_cover_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:textAppearance="@style/TextAppearance.Material3.LabelLarge" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/source_merra_2"
-                android:textSize="10sp" />
-
-            <com.kylecorry.andromeda.views.chart.Chart
-                android:id="@+id/cloud_cover_chart"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/chart_height"
-                android:layout_marginTop="8dp" />
+                        <com.kylecorry.trail_sense.shared.views.SelectableStatCardView
+                            android:id="@+id/clouds_card"
+                            style="@style/Widget.App.SelectableCard"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:id="@+id/climate_zone_title"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
                 android:layout_marginTop="16dp"
-                android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
-                tools:text="@string/tool_climate" />
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                tools:text="@string/climate_continental" />
 
             <TextView
                 android:id="@+id/climate_zone_description"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                tools:text="Climate zone description" />
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="4dp"
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                android:textColor="?android:textColorSecondary"
+                tools:text="@string/climate_continental_description" />
 
             <TextView
                 android:id="@+id/ecology"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="24dp"
                 android:text="@string/ecology"
-                android:textAppearance="@style/TextAppearance.Material3.LabelLarge" />
+                android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+                android:textColor="?android:textColorSecondary" />
 
-            <TextView
-                android:id="@+id/ecology_description"
+            <com.google.android.material.divider.MaterialDivider
+                android:id="@+id/ecology_divider"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                tools:text="Insect activity description" />
+                android:layout_marginHorizontal="@dimen/list_divider_inset"
+                android:layout_marginTop="8dp" />
+
+            <com.kylecorry.andromeda.views.list.AndromedaListView
+                android:id="@+id/ecology_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false" />
 
         </LinearLayout>
 

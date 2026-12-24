@@ -8,11 +8,14 @@ import android.os.Build
 import android.view.Gravity
 import android.widget.FrameLayout
 import android.widget.ProgressBar
+import androidx.annotation.DimenRes
 import androidx.appcompat.app.AlertDialog
+import com.google.android.material.divider.MaterialDividerItemDecoration
 import com.google.android.material.loadingindicator.LoadingIndicator
 import com.kylecorry.andromeda.alerts.Alerts
 import com.kylecorry.andromeda.core.system.Resources
 import com.kylecorry.andromeda.core.units.PixelCoordinate
+import com.kylecorry.andromeda.views.list.AndromedaListView
 import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.receivers.ServiceRestartAlerter
 import com.kylecorry.trail_sense.shared.logging.Logger
@@ -208,4 +211,20 @@ inline fun Service.tryStartForegroundOrNotify(action: () -> Int): Int {
 fun isForegroundServiceStartError(error: Exception): Boolean {
     return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             (error is ForegroundServiceStartNotAllowedException || error is SecurityException)
+}
+
+/**
+ * Replaces the full width dividers with ones that are inset on both sides and only between items
+ */
+fun AndromedaListView.useInsetDividers(@DimenRes inset: Int) {
+    while (itemDecorationCount > 0) {
+        removeItemDecorationAt(0)
+    }
+    addItemDecoration(
+        MaterialDividerItemDecoration(context, MaterialDividerItemDecoration.VERTICAL).apply {
+            setDividerInsetStartResource(context, inset)
+            setDividerInsetEndResource(context, inset)
+            isLastItemDecorated = false
+        }
+    )
 }

@@ -1175,8 +1175,6 @@
     <string name="dynamic_colors">צבעים דינאמיים</string>
     <string name="show_dial_ticks_on_nearby_radar">הצגת סימני חוגה</string>
     <string name="ar_calibration_instructions_hint">לכיול כלי המציאות הרבודה, יש להקיש על הסמל בפינה השמאלית העליונה של המסך ולפעול לפי ההוראות שמופיעות.</string>
-    <string name="climate_temperature_amount">טמפרטורה: %s</string>
-    <string name="climate_precipitation_amount">משקעים: %s סך חודשי</string>
     <string name="source_era5">מקור: ERA5</string>
     <string name="source_merra_2">מקור: merRA-2</string>
     <string name="ballistic_coefficient">מקדם בליסטי</string>

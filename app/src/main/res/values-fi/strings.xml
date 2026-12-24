@@ -1218,8 +1218,6 @@
     <string name="map_trace_instructions">Etsi varjoisa paikka tai suojaa näyttösi auringovalolta ja laita paperi näytön päälle siten, että näet näytöllä olevan kartan paperin lävitse. Käytä kynää jäljentääksesi karttaa. Varo kyniä tai tusseja, jotka voivat vuotaa paperin lävitse näytölle.\n\nPohjanavigointi kytketään pois päältä kunnes lopetat jäljennystilan.</string>
     <string name="feet_per_second">Jalkaa per sekunti</string>
     <string name="climate_tundra_description">Osa jäästä saattaa sulaa kesäisin, mutta kasvillisuus on silti minimaalista.</string>
-    <string name="climate_temperature_amount">Lämpötila: %s</string>
-    <string name="climate_precipitation_amount">Sademäärä: %s kuukaudessa</string>
     <string name="source_era5">Lähde: ERA5</string>
     <string name="source_merra_2">Lähde: MERRA-2</string>
     <string name="ballistic_coefficient">Ballistiikkakerroin</string>

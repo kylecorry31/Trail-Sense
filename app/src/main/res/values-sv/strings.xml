@@ -1289,8 +1289,6 @@
     <string name="feet_per_second">Fot per sekund</string>
     <string name="meters_per_second">Meter per sekund</string>
     <string name="speed">Hastighet</string>
-    <string name="climate_temperature_amount">Temperatur: %s</string>
-    <string name="climate_precipitation_amount">Nederbörd: totalt %s per månad</string>
     <string name="source_era5">Källa: ERA5</string>
     <string name="source_merra_2">Källa: MERRA-2</string>
     <string name="climate_tropical_monsoon">Tropiskt monsunklimat</string>

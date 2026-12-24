@@ -6,93 +6,86 @@ import com.kylecorry.andromeda.views.chart.Chart
 import com.kylecorry.andromeda.views.chart.data.FullAreaChartLayer
 import com.kylecorry.andromeda.views.chart.data.LineChartLayer
 import com.kylecorry.andromeda.views.chart.data.ScatterChartLayer
+import com.kylecorry.andromeda.views.chart.data.TextChartLayer
 import com.kylecorry.sol.math.Range
 import com.kylecorry.sol.math.Vector2
 import com.kylecorry.sol.units.Temperature
 import com.kylecorry.sol.units.TemperatureUnits
+import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.colors.AppColor
+import com.kylecorry.trail_sense.shared.views.chart.MonthChartAxis
+import com.kylecorry.trail_sense.shared.views.chart.data.MarkerChartLayer
 import java.time.LocalDate
+import java.time.Month
 
 
 class YearlyTemperatureRangeChart(
     private val chart: Chart,
-    private val onClick: (date: LocalDate) -> Unit
+    private val marker: MarkerChartLayer
 ) {
 
-    private var year = 2000
+    private val lowLine = LineChartLayer(emptyList(), AppColor.Blue.color, 2.5f)
 
-    private val lowLine = LineChartLayer(emptyList(), AppColor.Blue.color) {
-        onClick(LocalDate.ofYearDay(year, it.x.toInt()))
-        true
-    }
+    private val highLine = LineChartLayer(emptyList(), AppColor.Red.color, 2.5f)
 
-    private val highLine = LineChartLayer(emptyList(), AppColor.Red.color) {
-        onClick(LocalDate.ofYearDay(year, it.x.toInt()))
-        true
-    }
+    private val lowHighlight = ScatterChartLayer(emptyList(), AppColor.Blue.color, 6f)
 
-    private val highlight = ScatterChartLayer(
-        emptyList(),
-        Resources.androidTextColorPrimary(chart.context),
-        8f
-    )
+    private val highHighlight = ScatterChartLayer(emptyList(), AppColor.Red.color, 6f)
 
     private val freezingArea = FullAreaChartLayer(
         0f,
         -100f,
-        AppColor.Gray.color.withAlpha(50)
+        AppColor.Blue.color.withAlpha(50)
     )
 
-    init {
-        chart.configureXAxis(
-            labelCount = 5,
-            drawGridLines = true,
-            labelFormatter = DayOfYearChartLabelFormatter(chart.context, year)
-        )
-        chart.configureYAxis(labelCount = 5, drawGridLines = true)
-        chart.plot(freezingArea, lowLine, highLine, highlight)
-        chart.setShouldRerenderEveryCycle(false)
-    }
+    private val freezingLabel = TextChartLayer(
+        chart.context.getString(R.string.freezing),
+        Vector2(0f, 0f),
+        Resources.androidTextColorSecondary(chart.context),
+        12f,
+        TextChartLayer.TextVerticalPosition.Bottom
+    )
 
-    fun highlight(date: LocalDate) {
-        val x = date.dayOfYear
-        val low = lowLine.data.firstOrNull { it.x.toInt() == x }
-        val high = highLine.data.firstOrNull { it.x.toInt() == x }
-        highlight.data = listOfNotNull(low, high)
-        chart.invalidate()
-    }
-
-    fun plot(data: List<Pair<LocalDate, Range<Temperature>>>, units: TemperatureUnits) {
-        val freezing = Temperature.celsius(0f).convertTo(units)
+    fun plot(
+        data: List<Pair<LocalDate, Range<Temperature>>>,
+        units: TemperatureUnits,
+        selected: LocalDate
+    ) {
+        val freezing = Temperature.celsius(0f).convertTo(units).value
         val lows = data.map {
-            Vector2(
-                it.first.dayOfYear.toFloat(),
-                it.second.start.convertTo(units).value
-            )
+            Vector2(MonthChartAxis.getPosition(it.first), it.second.start.convertTo(units).value)
         }
         val highs = data.map {
-            Vector2(
-                it.first.dayOfYear.toFloat(),
-                it.second.end.convertTo(units).value
-            )
+            Vector2(MonthChartAxis.getPosition(it.first), it.second.end.convertTo(units).value)
         }
-        year = data.firstOrNull()?.first?.year ?: 2000
         val range = Chart.getYRange(lows + highs, 5f, 10f)
         chart.configureYAxis(
-            labelCount = 5,
-            drawGridLines = true,
+            labelCount = 0,
+            drawGridLines = false,
             minimum = range.start,
             maximum = range.end
         )
-        chart.configureXAxis(
-            labelCount = 5,
-            drawGridLines = true,
-            labelFormatter = DayOfYearChartLabelFormatter(chart.context, year)
-        )
-        freezingArea.top = freezing.value
+        MonthChartAxis.configure(chart)
+        freezingArea.top = freezing
         freezingArea.bottom = range.start
+        val yearMiddle = (Month.JANUARY.value + Month.DECEMBER.value) / 2f
+        val labelMargin = (range.end - range.start) * 0.03f
+        freezingLabel.position = Vector2(yearMiddle, range.start + labelMargin)
         lowLine.data = lows
         highLine.data = highs
-        chart.invalidate()
+
+        val selectedPosition = MonthChartAxis.getPosition(selected)
+        lowHighlight.data = lows.filter { it.x == selectedPosition }
+        highHighlight.data = highs.filter { it.x == selectedPosition }
+        marker.data = highHighlight.data
+
+        val freezingLayers = if (freezing > range.start) {
+            listOf(freezingArea, freezingLabel)
+        } else {
+            emptyList()
+        }
+        chart.plot(
+            freezingLayers + listOf(marker, lowLine, highLine, lowHighlight, highHighlight)
+        )
     }
 }

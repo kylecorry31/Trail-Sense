@@ -1,76 +1,55 @@
 package com.kylecorry.trail_sense.tools.climate.ui
 
 import com.kylecorry.andromeda.core.system.Resources
+import com.kylecorry.andromeda.core.ui.Colors.withAlpha
 import com.kylecorry.andromeda.views.chart.Chart
-import com.kylecorry.andromeda.views.chart.data.HistogramChartLayer
-import com.kylecorry.andromeda.views.chart.data.ScatterChartLayer
 import com.kylecorry.sol.math.Vector2
 import com.kylecorry.sol.units.Distance
 import com.kylecorry.sol.units.DistanceUnits
 import com.kylecorry.trail_sense.shared.colors.AppColor
+import com.kylecorry.trail_sense.shared.views.chart.MonthChartAxis
+import com.kylecorry.trail_sense.shared.views.chart.data.BarChartLayer
+import com.kylecorry.trail_sense.shared.views.chart.data.MarkerChartLayer
 import java.time.Month
 
 
 class MonthlyPrecipitationChart(
     private val chart: Chart,
-    private val onClick: (month: Month) -> Unit
+    private val marker: MarkerChartLayer
 ) {
 
-    private val bars = HistogramChartLayer(emptyList(), AppColor.Blue.color, width = 0.6f) {
-        onClick(Month.of(it.x.toInt()))
-        true
-    }
+    private val unselectedColor =
+        Resources.androidTextColorPrimary(chart.context).withAlpha(70)
 
-    private val highlight = ScatterChartLayer(
+    private val unselectedBars = BarChartLayer(emptyList(), unselectedColor, unselectedColor)
+
+    private val selectedBar = BarChartLayer(
         emptyList(),
-        Resources.androidTextColorPrimary(chart.context),
-        8f
+        AppColor.Blue.color,
+        AppColor.Blue.color
     )
 
-    init {
-        chart.configureXAxis(
-            labelCount = 5,
-            drawGridLines = true,
-            labelFormatter = MonthChartLabelFormatter(chart.context)
-        )
-        chart.configureYAxis(labelCount = 14, drawGridLines = true)
-        chart.plot(bars, highlight)
-        chart.setShouldRerenderEveryCycle(false)
-    }
-
-    fun highlight(month: Month) {
-        val x = month.value
-        val value = bars.data.firstOrNull { it.x.toInt() == x }
-        highlight.data = listOfNotNull(value)
-        chart.invalidate()
-    }
-
-    fun plot(data: Map<Month, Distance>, units: DistanceUnits) {
+    fun plot(data: Map<Month, Distance>, units: DistanceUnits, selected: Month) {
         val values = data.map {
-            Vector2(
-                it.key.value.toFloat(),
-                it.value.convertTo(units).value
-            )
-        }.sortedBy { it.x }
+            Vector2(it.key.value.toFloat(), it.value.convertTo(units).value)
+        }
         val range = Chart.getYRange(
             values,
             Distance.from(0.5f, DistanceUnits.Inches).convertTo(units).value,
             Distance.from(1f, DistanceUnits.Inches).convertTo(units).value
         )
         chart.configureYAxis(
-            labelCount = 5,
-            drawGridLines = true,
+            labelCount = 0,
+            drawGridLines = false,
             minimum = 0f,
             maximum = range.end
         )
-        chart.configureXAxis(
-            labelCount = 14,
-            drawGridLines = true,
-            labelFormatter = MonthChartLabelFormatter(chart.context),
-            minimum = 0f,
-            maximum = 13f
-        )
-        bars.data = values
-        chart.invalidate()
+        MonthChartAxis.configure(chart)
+
+        val (selectedValues, unselectedValues) = values.partition { it.x.toInt() == selected.value }
+        unselectedBars.data = unselectedValues
+        selectedBar.data = selectedValues
+        marker.data = selectedValues
+        chart.plot(marker, unselectedBars, selectedBar)
     }
 }

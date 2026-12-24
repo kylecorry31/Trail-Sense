@@ -1177,8 +1177,6 @@
     <string name="meters_per_second">Meter pro Sekunde</string>
     <string name="speed">Geschwindigkeit</string>
     <string name="direction_not_set">Richtung nicht gesetzt</string>
-    <string name="climate_temperature_amount">Temperatur: %s</string>
-    <string name="climate_precipitation_amount">Niederschlag: %s Monatssumme</string>
     <string name="urban">Städtisch</string>
     <string name="locate">Verorten</string>
     <string name="magnetometer_gyro_custom">Magnetometer + Gyroskop (angepasst)</string>

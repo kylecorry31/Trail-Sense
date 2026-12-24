@@ -1207,8 +1207,6 @@
     <string name="feet_per_second">Stopy na sekundę</string>
     <string name="meters_per_second">Metry na sekundę</string>
     <string name="speed">Prędkość</string>
-    <string name="climate_temperature_amount">Temperatura: %s</string>
-    <string name="climate_precipitation_amount">Opady: %s miesięcznie</string>
     <string name="source_era5">Źródło: ERA5</string>
     <string name="source_merra_2">Źródło: MERRA-2</string>
     <string name="climate_tropical_monsoon">Tropikalny (Monsun)</string>

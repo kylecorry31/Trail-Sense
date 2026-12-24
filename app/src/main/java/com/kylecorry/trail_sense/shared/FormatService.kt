@@ -149,12 +149,13 @@ class FormatService private constructor(private val context: Context) {
     fun formatDate(
         date: ZonedDateTime,
         includeWeekDay: Boolean = true,
-        abbreviateMonth: Boolean = false
+        abbreviateMonth: Boolean = false,
+        includeYear: Boolean = true
     ): String {
         return DateUtils.formatDateTime(
             context,
             date.toEpochSecond() * 1000,
-            DateUtils.FORMAT_SHOW_DATE or (if (includeWeekDay) DateUtils.FORMAT_SHOW_WEEKDAY else 0) or DateUtils.FORMAT_SHOW_YEAR or (if (abbreviateMonth) DateUtils.FORMAT_ABBREV_MONTH else 0)
+            DateUtils.FORMAT_SHOW_DATE or (if (includeWeekDay) DateUtils.FORMAT_SHOW_WEEKDAY else 0) or (if (includeYear) DateUtils.FORMAT_SHOW_YEAR else DateUtils.FORMAT_NO_YEAR) or (if (abbreviateMonth) DateUtils.FORMAT_ABBREV_MONTH else 0)
         )
     }
 

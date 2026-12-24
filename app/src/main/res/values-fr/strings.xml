@@ -1317,8 +1317,6 @@
     <string name="feet_per_second">Pieds par seconde</string>
     <string name="meters_per_second">Mètres par seconde</string>
     <string name="speed">Vitesse</string>
-    <string name="climate_temperature_amount">Température : %s</string>
-    <string name="climate_precipitation_amount">Précipitations : %s total mensuel</string>
     <string name="source_era5">Source : ERA5</string>
     <string name="source_merra_2">Source : MERRA-2</string>
     <string name="climate_tropical_savanna">Savane tropicale</string>
@@ -1682,7 +1680,5 @@
     <string name="pressure_rising">En hausse</string>
     <string name="pressure_rising_fast">En progression rapide</string>
     <string name="weather_readings_out_of_date">Aucune mesure de pression n\'a été enregistrée au cours des %s derniers. Les prévisions seront mises à jour après la prochaine mesure.</string>
-    <string name="climate_wind_amount">Vent : %1$s de %2$s</string>
-    <string name="climate_cloud_cover_amount">Couverture nuageuse : %s</string>
     <string name="weather_partly_cloudy">Partiellement nuageux</string>
     </resources>

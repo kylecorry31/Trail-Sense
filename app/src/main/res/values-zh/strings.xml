@@ -1250,8 +1250,6 @@
     <string name="feet_per_second">英尺/秒</string>
     <string name="meters_per_second">米/秒</string>
     <string name="speed">速度</string>
-    <string name="climate_temperature_amount">气温：%s</string>
-    <string name="climate_precipitation_amount">月降水量：%s</string>
     <string name="source_era5">数据源：ERA5</string>
     <string name="source_merra_2">数据源：MERRA-2</string>
     <string name="climate_tropical_rainforest">热带雨林</string>
@@ -1647,8 +1645,6 @@
     <string name="pressure_steady">平稳</string>
     <string name="pressure_rising">上升</string>
     <string name="pressure_rising_fast">快速上升</string>
-    <string name="climate_wind_amount">风：来自 %2$s 的 %1$s</string>
-    <string name="climate_cloud_cover_amount">云层覆盖：%s</string>
     <string name="weather_readings_out_of_date">过去 %s 没有气压读数。预测将在下个读数后更新。</string>
     <string name="weather_partly_cloudy">局部多云</string>
     <string name="weather_time_range">%1$s – %2$s</string>

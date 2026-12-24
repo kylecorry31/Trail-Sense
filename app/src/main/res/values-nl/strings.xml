@@ -1269,9 +1269,7 @@
     <string name="speed_format_meters_per_second">%s m/s</string>
     <string name="speed_format_feet_per_second">%s ft/s</string>
     <string name="source_era5">Bron: ERA5</string>
-    <string name="climate_temperature_amount">Temperatuur: %s</string>
     <string name="source_merra_2">Bron: MERRA-2</string>
-    <string name="climate_precipitation_amount">Neerslag: %s maandelijks totaal</string>
     <string name="climate_continental_description">Een koud klimaat met warme zomers, koude winters en grote seizoenswisselingen.</string>
     <string name="climate_no_dry_season_description">Er is geen droog seizoen.</string>
     <string name="climate_tropical_monsoon">Tropische moesson</string>
@@ -1667,8 +1665,6 @@
     <string name="pressure_steady">Stabiel</string>
     <string name="pressure_rising">Stijgend</string>
     <string name="pressure_rising_fast">Snel stijgend</string>
-    <string name="climate_wind_amount">Wind: %1$s vanaf %2$s</string>
-    <string name="climate_cloud_cover_amount">Bewolking: %s</string>
     <string name="weather_partly_cloudy">Gedeeltelijk bewolkt</string>
     <string name="weather_time_range">%1$s – %2$s</string>
     <string name="weather_forecast">Verwachting</string>
