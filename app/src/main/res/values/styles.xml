@@ -146,6 +146,23 @@
         </item>
     </style>
 
+    <style name="Widget.App.IconButton" parent="Widget.Material3.Button.IconButton">
+        <item name="iconTint">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="Widget.App.ActionButton" parent="Widget.Material3Expressive.Button">
+        <item name="materialSizeOverlay">@style/SizeOverlay.Material3Expressive.Button.Medium</item>
+    </style>
+
+    <style name="Widget.App.ActionButton.Tonal" parent="Widget.Material3Expressive.Button.TonalButton">
+        <item name="materialSizeOverlay">@style/SizeOverlay.Material3Expressive.Button.Medium</item>
+    </style>
+
+    <style name="Widget.App.SectionHeader" parent="Widget.AppCompat.TextView">
+        <item name="android:textAppearance">@style/TextAppearance.Material3.TitleSmall</item>
+        <item name="android:textColor">?android:textColorSecondary</item>
+    </style>
+
     <style name="AppTheme.ListViewWithFab">
         <item name="android:clipToPadding">false</item>
         <item name="android:paddingBottom">96dp</item>

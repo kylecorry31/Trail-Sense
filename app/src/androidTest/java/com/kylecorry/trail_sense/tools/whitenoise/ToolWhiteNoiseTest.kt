@@ -27,7 +27,7 @@ class ToolWhiteNoiseTest : ToolTestBase(Tools.WHITE_NOISE) {
 
     @Test
     fun canTurnWhiteNoiseOnAndOff() {
-        click(R.id.white_noise_btn)
+        click("Play")
 
         if (AutomationLibrary.packageName == null) {
             waitFor {
@@ -41,7 +41,7 @@ class ToolWhiteNoiseTest : ToolTestBase(Tools.WHITE_NOISE) {
         }
 
 
-        click(R.id.white_noise_btn)
+        click("Stop")
 
         if (AutomationLibrary.packageName == null) {
             not { notification(WhiteNoiseService.NOTIFICATION_ID) }
@@ -60,7 +60,7 @@ class ToolWhiteNoiseTest : ToolTestBase(Tools.WHITE_NOISE) {
 
     @Test
     fun showsPinkNoiseWhenNoSoundIsSelected() {
-        click("Pink noise")
+        click(R.id.choose_sounds_btn)
         click("Pink noise")
         clickOk()
         hasText("Pink noise")
@@ -68,13 +68,36 @@ class ToolWhiteNoiseTest : ToolTestBase(Tools.WHITE_NOISE) {
 
     @Test
     fun keepsTheSleepTimerOnWhenItIsTurnedOnWhilePlaying() {
-        click(R.id.white_noise_btn)
+        click("Play")
         isTrue { TestUtils.isPlayingMusic() }
 
-        click(R.id.sleep_timer_switch)
+        turnOnSleepTimer("130")
 
         isFalse { TestUtils.isPlayingMusic() }
         isChecked(R.id.sleep_timer_switch)
+        hasText(R.id.sleep_timer_duration, "1m 30s")
+    }
+
+    @Test
+    fun keepsTheNewSleepTimerWhenItIsChangedWhileCountingDown() {
+        turnOnSleepTimer("10000")
+        click("Play")
+        hasText(R.id.white_noise_status, "Playing, stops at")
+
+        click(R.id.sleep_timer_edit_btn)
+        enterDuration("5")
+
+        isFalse { TestUtils.isPlayingMusic() }
+        hasText(R.id.white_noise_status, "Off")
+        isChecked(R.id.sleep_timer_switch)
+    }
+
+    @Test
+    fun turnsTheSleepTimerBackOffWhenNoDurationIsChosen() {
+        click(R.id.sleep_timer_switch)
+        click("Cancel")
+        isNotChecked(R.id.sleep_timer_switch)
+        hasText(R.id.sleep_timer_duration, "Off")
     }
 
     @Test
@@ -84,79 +107,69 @@ class ToolWhiteNoiseTest : ToolTestBase(Tools.WHITE_NOISE) {
 
     @Test
     fun canSaveLoadAndDeleteAMix() {
-        click("Custom")
-        click("Summer night")
-        clickOk()
-        hasText("Crickets, Katydids, Low insects, High insects")
+        chooseMix("Summer night")
+        hasSounds("Crickets", "Katydids", "Low insects", "High insects")
 
         click(R.id.mix_menu_btn)
         click("Save as new")
         input("Name", "My mix")
         clickOk()
-        hasText("My mix")
+        hasText(R.id.mix_name, "My mix")
 
-        click("My mix")
-        click("Thunderstorm")
-        clickOk()
-        hasText("Rain, Thunder, Wind")
+        chooseMix("Thunderstorm")
+        hasSounds("Rain", "Thunder", "Wind")
 
-        click("Thunderstorm")
-        click("My mix")
-        clickOk()
-        hasText("Crickets, Katydids, Low insects, High insects")
+        chooseMix("My mix")
+        hasSounds("Crickets", "Katydids", "Low insects", "High insects")
 
         click(R.id.mix_menu_btn)
         click("Delete")
         clickOk()
-        hasText("Custom")
+        hasText(R.id.mix_name, "Custom")
 
-        click("Custom")
-        click("New mix")
+        chooseMix("New mix")
+        hasSounds("Pink noise")
+    }
+
+    private fun chooseMix(name: String) {
+        click(R.id.mix_name)
+        click(name)
         clickOk()
-        hasText("Pink noise")
+    }
+
+    private fun hasSounds(vararg names: String) {
+        names.forEach { hasText(it) }
+    }
+
+    private fun turnOnSleepTimer(digits: String) {
+        click(R.id.sleep_timer_switch)
+        enterDuration(digits)
+    }
+
+    private fun enterDuration(digits: String) {
+        click(R.id.duration)
+        // WHY: The duration field reformats itself after each digit, so its text can't be set all at once
+        TestUtils.device.executeShellCommand("input text $digits")
+        clickOk()
     }
 
     private fun canChangeSleepSound() {
-        click("Pink noise")
+        click(R.id.choose_sounds_btn)
         click("Crickets")
         clickOk()
-        hasText("Crickets")
-    }
-
-    private fun canSetSleepTimer() {
-        click(R.id.sleep_timer_switch)
-        input(R.id.duration, "2")
-
-        click(R.id.white_noise_btn)
-
-        if (AutomationLibrary.packageName == null) {
-            waitFor {
-                notification(WhiteNoiseService.NOTIFICATION_ID)
-                    .hasTitle(R.string.tool_white_noise_title)
-            }
-        }
-
-        isTrue {
-            TestUtils.isPlayingMusic()
-        }
-
-
-        if (AutomationLibrary.packageName == null) {
-            not { notification(WhiteNoiseService.NOTIFICATION_ID) }
-        }
-        isFalse { TestUtils.isPlayingMusic() }
+        hasSounds("Pink noise", "Crickets")
     }
 
     private fun sleepTimerUiClearsAfterPlaybackStops() {
-        click(R.id.sleep_timer_switch)
-        click(R.id.white_noise_btn)
+        turnOnSleepTimer("10000")
+        click("Play")
         isTrue { TestUtils.isPlayingMusic() }
 
-        click(R.id.white_noise_btn)
+        click("Stop")
         isFalse { TestUtils.isPlayingMusic() }
 
         isNotChecked(R.id.sleep_timer_switch)
-        isNotVisible(R.id.sleep_timer_picker)
+        isNotVisible(R.id.sleep_timer_edit_btn)
     }
 
     private fun verifyQuickAction() {

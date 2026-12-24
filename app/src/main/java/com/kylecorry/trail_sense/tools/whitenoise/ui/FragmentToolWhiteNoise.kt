@@ -6,8 +6,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.google.android.material.button.MaterialButton
 import androidx.core.view.isVisible
-import com.google.android.material.slider.LabelFormatter
-import com.google.android.material.slider.Slider
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.kylecorry.andromeda.alerts.Alerts
 import com.kylecorry.andromeda.core.ui.useService
@@ -17,16 +15,15 @@ import com.kylecorry.andromeda.pickers.Pickers
 import com.kylecorry.luna.time.CoroutineTimer
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.main.getAppService
+import com.kylecorry.trail_sense.shared.CustomUiUtils
+import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.extensions.TrailSenseReactiveFragment
 import com.kylecorry.trail_sense.shared.extensions.useResumeEffect
 import com.kylecorry.trail_sense.shared.extensions.useToolEventListener
 import com.kylecorry.trail_sense.shared.extensions.useTrigger
 import com.kylecorry.trail_sense.shared.permissions.requestNotifications
 import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
-import com.kylecorry.trail_sense.shared.views.DurationInputView
-import com.kylecorry.trail_sense.shared.views.MaterialMultiSpinnerView
-import com.kylecorry.trail_sense.shared.views.MaterialSpinnerView
-import com.kylecorry.trail_sense.shared.views.TileButton
+import com.kylecorry.trail_sense.shared.views.LabeledSliderView
 import com.kylecorry.trail_sense.tools.whitenoise.WhiteNoiseToolRegistration
 import com.kylecorry.trail_sense.tools.whitenoise.infrastructure.SleepSound
 import com.kylecorry.trail_sense.tools.whitenoise.infrastructure.SleepSoundMix
@@ -41,16 +38,21 @@ class FragmentToolWhiteNoise :
     private var isStoppedToApplySleepTimer = false
 
     override fun update() {
-        val whiteNoiseButtonView = useView<TileButton>(R.id.white_noise_btn)
-        val sleepTimerSwitchView = useView<MaterialSwitch>(R.id.sleep_timer_switch)
-        val sleepTimerPickerView = useView<DurationInputView>(R.id.sleep_timer_picker)
-        val mixSelectorView = useView<MaterialSpinnerView>(R.id.mix_spinner)
+        val mixNameView = useView<TextView>(R.id.mix_name)
+        val statusView = useView<TextView>(R.id.white_noise_status)
         val mixMenuView = useView<MaterialButton>(R.id.mix_menu_btn)
-        val soundSelectorView = useView<MaterialMultiSpinnerView>(R.id.sound_spinner)
-        val overallVolumeView = useView<Slider>(R.id.white_noise_volume)
+        val chooseSoundsView = useView<MaterialButton>(R.id.choose_sounds_btn)
+        val singleSoundView = useView<TextView>(R.id.single_sound)
         val volumeListView = useView<LinearLayout>(R.id.sound_volumes)
+        val overallVolumeView = useView<LabeledSliderView>(R.id.overall_volume)
+        val sleepTimerDurationView = useView<TextView>(R.id.sleep_timer_duration)
+        val sleepTimerEditView = useView<MaterialButton>(R.id.sleep_timer_edit_btn)
+        val sleepTimerSwitchView = useView<MaterialSwitch>(R.id.sleep_timer_switch)
+        val playButtonView = useView<MaterialButton>(R.id.play_btn)
+        val stopButtonView = useView<MaterialButton>(R.id.stop_btn)
 
         val cache = useService<PreferencesSubsystem>().preferences
+        val formatter = useService<FormatService>()
         val context = useAndroidContext()
 
         val soundTypes = useMemo {
@@ -74,7 +76,11 @@ class FragmentToolWhiteNoise :
 
         val (isPlaying, setIsPlaying) = useState(WhiteNoiseService.isRunning)
         val (playbackJustFinished, setPlaybackJustFinished) = useState(false)
-        val (isTimerRunning, setIsTimerRunning) = useState(false)
+        val (isTimerEnabled, setIsTimerEnabled) = useState(false)
+        val (timerDuration, setTimerDuration) = useState<Duration?>(null)
+        val (stopTime, setStopTime) = useState<Instant?>(null)
+        val (timeRemaining, setTimeRemaining) = useState<Duration?>(null)
+        val (timerSwitchKey, refreshTimerSwitch) = useTrigger()
         val (selectedSounds, setSelectedSounds) = useState(WhiteNoiseService.getSelectedSounds(cache))
         val (mixesKey, refreshMixes) = useTrigger()
         val (selectionKey, refreshSelection) = useTrigger()
@@ -82,30 +88,25 @@ class FragmentToolWhiteNoise :
         val mixRepo = useService<SleepSoundMixRepo>()
         val mixes = useBackgroundMemo(mixRepo, mixesKey) { mixRepo.getAll() } ?: emptyList()
 
-        useEffect(whiteNoiseButtonView, isPlaying) {
-            whiteNoiseButtonView.setState(isPlaying)
+        useEffect(playButtonView, stopButtonView, isPlaying) {
+            playButtonView.isVisible = !isPlaying
+            stopButtonView.isVisible = isPlaying
         }
 
-        useEffect(mixSelectorView, mixes, selectedSounds, selectionKey) {
-            val selectedId = mixRepo.selectedId
-            val current = mixes.indexOfFirst { mix ->
-                mix.id == selectedId && mix.matches(selectedSounds) {
-                    WhiteNoiseService.getVolume(cache, it)
+        useEffect(statusView, formatter, isPlaying, stopTime) {
+            statusView.text = getStatus(formatter, isPlaying, stopTime)
+        }
+
+        useEffect(mixNameView, mixes, selectedSounds, selectionKey) {
+            val current = getCurrentMix(mixRepo, mixes, selectedSounds)
+            mixNameView.text = current?.name ?: getString(R.string.sleep_mix_custom)
+            mixNameView.setOnClickListener {
+                pickMix(mixRepo, mixes, current) {
+                    setSelectedSounds(WhiteNoiseService.getSelectedSounds(cache))
+                    refreshVolumeSliders()
+                    refreshSelection()
+                    restartIfPlaying()
                 }
-            }
-            mixSelectorView.setHint(getString(R.string.sleep_mix))
-            mixSelectorView.emptyText = getString(R.string.sleep_mix_custom)
-            mixSelectorView.setItems(
-                listOf(getString(R.string.sleep_mix_new)) + mixes.map { it.name }
-            )
-            // WHY: The new mix option is first, so the saved mixes are offset by one
-            mixSelectorView.setSelection(if (current == -1) -1 else current + 1, notify = false)
-            mixSelectorView.setOnItemSelectedListener { position ->
-                loadMix(mixRepo, mixes, position ?: return@setOnItemSelectedListener)
-                setSelectedSounds(WhiteNoiseService.getSelectedSounds(cache))
-                refreshVolumeSliders()
-                refreshSelection()
-                restartIfPlaying()
             }
         }
 
@@ -119,121 +120,136 @@ class FragmentToolWhiteNoise :
             }
         }
 
-        useEffect(soundSelectorView, soundTypes, selectedSounds, cache) {
-            soundSelectorView.setHint(getString(R.string.sounds))
-            soundSelectorView.setItems(soundTypes.map { it.second })
-            soundSelectorView.setSelection(
-                soundTypes.indices.filter { soundTypes[it].first in selectedSounds },
-                notify = false
-            )
-
-            soundSelectorView.setOnSelectionChangeListener { positions ->
-                if (positions.isEmpty()) {
-                    soundSelectorView.setSelection(
-                        listOf(soundTypes.indexOfFirst { it.first == SleepSound.PinkNoise })
-                    )
-                } else {
-                    val sounds = positions.map { soundTypes[it].first }
-                    if (sounds.toSet() != selectedSounds.toSet()) {
-                        WhiteNoiseService.setSelectedSounds(cache, sounds)
-                        setSelectedSounds(sounds)
-                        restartIfPlaying()
-                    }
+        useEffect(chooseSoundsView, soundTypes, selectedSounds, cache) {
+            chooseSoundsView.setOnClickListener {
+                pickSounds(soundTypes, selectedSounds) { sounds ->
+                    WhiteNoiseService.setSelectedSounds(cache, sounds)
+                    setSelectedSounds(sounds)
+                    restartIfPlaying()
                 }
             }
+        }
+
+        useEffect(
+            singleSoundView,
+            volumeListView,
+            soundTypes,
+            selectedSounds,
+            volumeSlidersKey,
+            cache
+        ) {
+            val sounds = soundTypes.filter { it.first in selectedSounds }
+            // WHY: A sound playing alone ignores its own volume, so only the overall volume applies
+            singleSoundView.isVisible = sounds.size == 1
+            singleSoundView.text = sounds.first().second
+            volumeListView.isVisible = sounds.size > 1
+            showSoundVolumes(volumeListView, sounds) { refreshSelection() }
         }
 
         useEffect(overallVolumeView, cache) {
-            overallVolumeView.value = WhiteNoiseService.getOverallVolume(cache)
-            overallVolumeView.addOnChangeListener { _, value, fromUser ->
-                if (fromUser) {
-                    WhiteNoiseService.setOverallVolume(cache, value)
-                }
+            showVolume(
+                overallVolumeView,
+                getString(R.string.sleep_sounds_all),
+                WhiteNoiseService.getOverallVolume(cache)
+            ) {
+                WhiteNoiseService.setOverallVolume(cache, it)
             }
         }
 
-        useEffect(volumeListView, soundTypes, selectedSounds, volumeSlidersKey, cache) {
-            volumeListView.removeAllViews()
-            if (selectedSounds.size < 2) {
-                return@useEffect
-            }
-            soundTypes.filter { it.first in selectedSounds }.forEach { (sound, name) ->
-                val label = TextView(context)
-                label.text = name
-                volumeListView.addView(label)
-
-                val slider = Slider(context)
-                slider.contentDescription = name
-                slider.labelBehavior = LabelFormatter.LABEL_GONE
-                slider.value = WhiteNoiseService.getVolume(cache, sound)
-                slider.addOnChangeListener { _, value, fromUser ->
-                    if (fromUser) {
-                        WhiteNoiseService.setVolume(cache, sound, value)
-                        refreshSelection()
-                    }
-                }
-                volumeListView.addView(slider)
-            }
+        val setSleepTimer = { isEnabled: Boolean, duration: Duration? ->
+            stopToApplySleepTimer(context)
+            setStopTime(null)
+            setIsTimerEnabled(isEnabled)
+            setTimerDuration(duration)
         }
 
-        useEffect(context, cache, sleepTimerSwitchView, sleepTimerPickerView) {
-            val stopTime = cache.getInstant(WhiteNoiseService.CACHE_KEY_OFF_TIME)
-            sleepTimerSwitchView.isChecked = stopTime != null && stopTime > Instant.now()
-            sleepTimerPickerView.isVisible = sleepTimerSwitchView.isChecked
+        val currentTimer = timeRemaining ?: timerDuration
 
-            sleepTimerSwitchView.setOnCheckedChangeListener { _, isChecked ->
-                stopToApplySleepTimer(context)
-                sleepTimerPickerView.isVisible = isChecked
-            }
-
-            sleepTimerPickerView.setOnDurationChangeListener {
-                stopToApplySleepTimer(context)
-            }
-        }
-
-        useEffect(context, whiteNoiseButtonView, sleepTimerSwitchView, sleepTimerPickerView) {
-            whiteNoiseButtonView.setOnClickListener {
-                if (WhiteNoiseService.isRunning) {
-                    WhiteNoiseService.stop(requireContext())
+        val pickSleepTimer = {
+            CustomUiUtils.pickDuration(
+                context,
+                currentTimer,
+                getString(R.string.sleep_timer),
+                showSeconds = true
+            ) { duration ->
+                if (duration == null || duration.isZero) {
+                    refreshTimerSwitch()
                 } else {
-                    val duration = sleepTimerPickerView.duration
-                    val useSleepTimer = sleepTimerSwitchView.isChecked
-                    requestNotifications {
-                        WhiteNoiseService.play(context, null, if (useSleepTimer) duration else null)
-                    }
+                    setSleepTimer(true, duration)
                 }
             }
         }
 
-        useEffectWithCleanup(sleepTimerPickerView, cache, isPlaying, resetOnResume) {
-            val stopTime = cache.getInstant(WhiteNoiseService.CACHE_KEY_OFF_TIME)
-            val now = Instant.now()
-            if (stopTime != null && stopTime > now) {
-                setIsTimerRunning(true)
-                val updateCountdown = {
-                    val currentTime = Instant.now()
-                    if (stopTime > currentTime) {
-                        sleepTimerPickerView.updateDuration(Duration.between(currentTime, stopTime))
-                    } else {
-                        setPlaybackJustFinished(true)
-                    }
-                }
-                updateCountdown()
+        useEffect(
+            sleepTimerDurationView,
+            sleepTimerEditView,
+            formatter,
+            isTimerEnabled,
+            currentTimer
+        ) {
+            sleepTimerDurationView.text = currentTimer?.takeIf { isTimerEnabled }
+                ?.let { formatter.formatDuration(it, includeSeconds = true) }
+                ?: getString(R.string.off)
+            sleepTimerEditView.isVisible = isTimerEnabled
+            sleepTimerEditView.setOnClickListener { pickSleepTimer() }
+        }
 
-                val timer = CoroutineTimer { updateCountdown() }
-                // WHY: Aligned to the second so the countdown updates in sync with the white noise timer
-                val initialDelayMillis = Duration.between(now, stopTime).toMillis() % 1000
-                timer.interval(1000, initialDelayMillis = initialDelayMillis)
-                return@useEffectWithCleanup {
-                    updateCountdown()
-                    timer.stop()
+        useEffect(sleepTimerSwitchView, isTimerEnabled, timerDuration, timerSwitchKey) {
+            // WHY: Set before the state so that syncing the switch isn't handled as a user change
+            sleepTimerSwitchView.setOnCheckedChangeListener { _, isChecked ->
+                when {
+                    isChecked == isTimerEnabled -> Unit
+                    isChecked && timerDuration == null -> pickSleepTimer()
+                    else -> setSleepTimer(isChecked, timerDuration)
                 }
-            } else if (isTimerRunning) {
+            }
+            sleepTimerSwitchView.isChecked = isTimerEnabled
+        }
+
+        useEffect(context, playButtonView, isTimerEnabled, currentTimer) {
+            playButtonView.setOnClickListener {
+                requestNotifications {
+                    WhiteNoiseService.play(context, null, if (isTimerEnabled) currentTimer else null)
+                }
+            }
+        }
+
+        useEffect(context, stopButtonView) {
+            stopButtonView.setOnClickListener { WhiteNoiseService.stop(context) }
+        }
+
+        useEffect(cache, isPlaying, resetOnResume) {
+            val newStopTime = cache.getInstant(WhiteNoiseService.CACHE_KEY_OFF_TIME)
+                ?.takeIf { it > Instant.now() }
+            if (newStopTime != null) {
+                setIsTimerEnabled(true)
+            } else if (stopTime != null) {
                 // WHY: The timer may have ended while the tool was closed, so the finished event was missed
-                setIsTimerRunning(false)
                 setPlaybackJustFinished(true)
             }
-            return@useEffectWithCleanup {}
+            setStopTime(newStopTime)
+        }
+
+        useEffectWithCleanup(stopTime, resetOnResume) {
+            if (stopTime == null) {
+                setTimeRemaining(null)
+                return@useEffectWithCleanup {}
+            }
+            val updateCountdown = {
+                val now = Instant.now()
+                if (stopTime > now) {
+                    setTimeRemaining(Duration.between(now, stopTime))
+                } else {
+                    setPlaybackJustFinished(true)
+                }
+            }
+            updateCountdown()
+
+            val timer = CoroutineTimer { updateCountdown() }
+            // WHY: Aligned to the second so the countdown updates in sync with the white noise timer
+            val initialDelayMillis = Duration.between(Instant.now(), stopTime).toMillis() % 1000
+            timer.interval(1000, initialDelayMillis = initialDelayMillis.coerceAtLeast(0))
+            return@useEffectWithCleanup { timer.stop() }
         }
 
         useToolEventListener(WhiteNoiseToolRegistration.BROADCAST_PLAYBACK_FINISHED) {
@@ -253,23 +269,108 @@ class FragmentToolWhiteNoise :
         }
 
         // WHY: The timer is cleared even when the user stops playback
-        useEffect(sleepTimerSwitchView, sleepTimerPickerView, playbackJustFinished) {
+        useEffect(playbackJustFinished) {
             if (playbackJustFinished) {
-                sleepTimerSwitchView.isChecked = false
-                sleepTimerPickerView.isVisible = false
-                sleepTimerPickerView.updateDuration(null)
-                setIsTimerRunning(false)
+                setIsTimerEnabled(false)
+                setTimerDuration(null)
+                setStopTime(null)
                 setPlaybackJustFinished(false)
             }
         }
     }
 
-    private fun loadMix(repo: SleepSoundMixRepo, mixes: List<SleepSoundMix>, position: Int) {
-        // WHY: The new mix option is first, so the saved mixes are offset by one
-        if (position == 0) {
-            repo.loadNew()
-        } else {
-            mixes.getOrNull(position - 1)?.let { repo.load(it) }
+    private fun getStatus(
+        formatter: FormatService,
+        isPlaying: Boolean,
+        stopTime: Instant?
+    ): String {
+        return when {
+            !isPlaying -> getString(R.string.off)
+            stopTime == null -> getString(R.string.sleep_sounds_playing)
+            else -> getString(
+                R.string.sleep_sounds_playing_until,
+                formatter.formatTime(stopTime, includeSeconds = false)
+            )
+        }
+    }
+
+    private fun pickSounds(
+        soundTypes: List<Pair<SleepSound, String>>,
+        selected: List<SleepSound>,
+        onChange: (List<SleepSound>) -> Unit
+    ) {
+        Pickers.items(
+            requireContext(),
+            getString(R.string.sounds),
+            soundTypes.map { it.second },
+            soundTypes.indices.filter { soundTypes[it].first in selected }
+        ) { positions ->
+            positions ?: return@items
+            val sounds = positions.map { soundTypes[it].first }
+                .ifEmpty { listOf(SleepSound.PinkNoise) }
+            if (sounds.toSet() != selected.toSet()) {
+                onChange(sounds)
+            }
+        }
+    }
+
+    private fun showSoundVolumes(
+        listView: LinearLayout,
+        sounds: List<Pair<SleepSound, String>>,
+        onChange: () -> Unit
+    ) {
+        val cache = getAppService<PreferencesSubsystem>().preferences
+        listView.removeAllViews()
+        sounds.forEach { (sound, name) ->
+            val slider = LabeledSliderView(requireContext())
+            showVolume(slider, name, WhiteNoiseService.getVolume(cache, sound)) {
+                WhiteNoiseService.setVolume(cache, sound, it)
+                onChange()
+            }
+            listView.addView(slider)
+        }
+    }
+
+    private fun showVolume(
+        slider: LabeledSliderView,
+        name: String,
+        volume: Float,
+        onChange: (Float) -> Unit
+    ) {
+        val formatter = getAppService<FormatService>()
+        slider.label = name
+        slider.value = volume
+        slider.valueFormatter = { formatter.formatPercentage(it * 100) }
+        slider.setOnUserChangeListener(onChange)
+    }
+
+    private fun getCurrentMix(
+        repo: SleepSoundMixRepo,
+        mixes: List<SleepSoundMix>,
+        sounds: List<SleepSound>
+    ): SleepSoundMix? {
+        val cache = getAppService<PreferencesSubsystem>().preferences
+        return mixes.firstOrNull { it.id == repo.selectedId }
+            ?.takeIf { mix -> mix.matches(sounds) { WhiteNoiseService.getVolume(cache, it) } }
+    }
+
+    private fun pickMix(
+        repo: SleepSoundMixRepo,
+        mixes: List<SleepSoundMix>,
+        current: SleepSoundMix?,
+        onLoad: () -> Unit
+    ) {
+        val options = listOf(null) + mixes
+        Pickers.item(
+            requireContext(),
+            getString(R.string.sleep_mix),
+            options.map { it?.name ?: getString(R.string.sleep_mix_new) },
+            if (current == null) -1 else options.indexOf(current)
+        ) { position ->
+            position ?: return@item
+            val mix = options[position]
+            if (mix == null) repo.loadNew() else repo.load(mix)
+            onLoad()
         }
     }
 

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:parentTag="android.widget.FrameLayout">
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_gravity="center_vertical"
+        android:layout_marginHorizontal="16dp"
+        android:background="@drawable/labeled_slider_track" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/labeled_slider_slider"
+        style="@style/Widget.Material3Expressive.Slider.Large"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="-8dp"
+        android:layout_marginVertical="4dp"
+        android:saveEnabled="false"
+        app:labelBehavior="gone"
+        app:thumbColor="?attr/colorOnSurface"
+        app:thumbHeight="38dp"
+        app:trackColorActive="?attr/colorOutlineVariant"
+        app:trackColorInactive="@android:color/transparent"
+        app:trackCornerSize="16dp"
+        app:trackHeight="52dp"
+        app:trackInsideCornerSize="4dp"
+        app:trackStopIndicatorSize="0dp" />
+
+    <TextView
+        android:id="@+id/labeled_slider_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="start|center_vertical"
+        android:layout_marginStart="40dp"
+        android:importantForAccessibility="no"
+        android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+        android:textColor="?attr/colorOnSurface"
+        tools:text="Campfire" />
+
+    <TextView
+        android:id="@+id/labeled_slider_value"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end|center_vertical"
+        android:layout_marginEnd="34dp"
+        android:importantForAccessibility="no"
+        android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+        android:textColor="?attr/colorOnSurface"
+        tools:text="80%" />
+</merge>

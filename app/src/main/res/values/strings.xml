@@ -2007,6 +2007,16 @@
     <string name="sleep_sound_katydids">Katydids</string>
     <string name="sleep_sound_wind">Wind</string>
     <string name="sleep_sound_stream">Stream</string>
+    <string name="sleep_sounds_choose">Choose sounds</string>
+    <!-- The volume of every sleep sound together -->
+    <string name="sleep_sounds_all">All sounds</string>
+    <!-- Starts the sleep sounds -->
+    <string name="play">Play</string>
+    <!-- The sleep sounds are playing -->
+    <string name="sleep_sounds_playing">Playing</string>
+    <!-- %s is the time the sleep sounds stop (ex. 10:28 PM) -->
+    <string name="sleep_sounds_playing_until">Playing, stops at %s</string>
+    <string name="sleep_timer_change">Change sleep timer</string>
     <string name="sleep_mix">Mix</string>
     <string name="sleep_mix_custom">Custom</string>
     <string name="sleep_mix_new">New mix</string>
