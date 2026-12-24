@@ -8,6 +8,7 @@ import com.kylecorry.sol.math.arithmetic.Arithmetic
 import com.kylecorry.sol.science.geology.Geology
 import com.kylecorry.sol.science.geophysics.Geophysics
 import com.kylecorry.sol.units.CompassDirection
+import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.alerts.MultiLoadingIndicator
@@ -25,7 +26,8 @@ class ToolDeclinationFragment : TrailSenseReactiveFragment(R.layout.fragment_too
         val declinationArrowView = useView<DeclinationView>(R.id.declination)
         val (initialLocation, isLocationUpToDate) = useLocation()
         val formatter = useService<FormatService>()
-        val (location, setLocation) = useState(initialLocation)
+        val (enteredLocation, setEnteredLocation) = useState<Coordinate?>(null)
+        val location = enteredLocation ?: initialLocation
         val declination = useBackgroundMemo(location) {
             Geophysics.getGeomagneticDeclination(location)
         }
@@ -45,7 +47,7 @@ class ToolDeclinationFragment : TrailSenseReactiveFragment(R.layout.fragment_too
             locationView.coordinate = initialLocation
             locationView.setOnCoordinateChangeListener {
                 if (it != null) {
-                    setLocation(it)
+                    setEnteredLocation(it)
                 }
             }
         }
