@@ -527,6 +527,10 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
     }
 
     private fun hasOptions(vararg options: String) {
+        // WHY: Single choice dialogs open scrolled to the selected item
+        optional(OPTIONAL_WAIT_FOR_TIMEOUT) {
+            scrollToStart()
+        }
         for (option in options) {
             scrollUntil {
                 hasText(option)

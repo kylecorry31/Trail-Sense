@@ -154,7 +154,7 @@ class ToolMapTest : ToolTestBase(Tools.MAP, location) {
         openLayers()
 
         scrollUntil { click("Additional layers") }
-        click("Slope")
+        scrollUntil { click("Slope") }
         clickOk()
 
         // New layers are added above the others
