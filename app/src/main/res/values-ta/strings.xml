@@ -762,7 +762,6 @@
     <string name="pref_privacy_screenshot_protection_title">திரை சாட்களைத் தடுக்கவும்</string>
     <string name="units">அலகுகள்</string>
     <string name="privacy">தனியுரிமை</string>
-    <string name="pref_experimental_metal_direction_title">உலோக திசையைக் காட்டு</string>
     <string name="location_mocked">கேலி செய்யப்பட்ட இடத்தைப் பயன்படுத்துதல்</string>
     <string name="location_not_mocked">உண்மையான இருப்பிடத்தைப் பயன்படுத்துதல்</string>
     <string name="pref_tiles_enabled_title">கணினி ஓடுகள்</string>

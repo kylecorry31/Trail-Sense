@@ -34,15 +34,3 @@ To use it, turn on the **High sensitivity** switch.
 
 ## Turn on audio feedback
 To play a tone when metal is detected, tap the speaker icon in the top-right corner. The volume increases with the field strength.
-
-## Find the direction of metal (experimental)
-This experimental feature tries to show the direction of the metal with two dots on the screen. One dot points toward the metal, and the other points away from it. It isn't possible to tell which is which. This feature requires a gyroscope sensor.
-
-To turn it on, enable **Settings > Experimental > Show metal direction**.
-
-To find the metal, do the following:
-
-1. Move your phone toward one of the dots.
-2. Check the number in the center of the screen. If the number increases, you are getting closer to the metal.
-
-If the dots swap, you have likely just passed over the metal.

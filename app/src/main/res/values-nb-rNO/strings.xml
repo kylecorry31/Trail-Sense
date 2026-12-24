@@ -483,7 +483,6 @@
     <string name="no_beacons">Ingen navigeringsmarkører</string>
     <string name="backtrack">Tilbakesporing</string>
     <string name="qr_code">QR-kode</string>
-    <string name="pref_experimental_metal_direction_title">Vis retning til metall</string>
     <string name="pref_backtrack_save_cell_title">Registrer mobiltelefonsignal</string>
     <string name="pref_backtrack_save_cell_summary">Registrerer mobiltelefonsignal på rutepunktet. Bruker ikke Internett.</string>
     <string name="pack_sort_weight_high_to_low">Vekt (høy til lav)</string>

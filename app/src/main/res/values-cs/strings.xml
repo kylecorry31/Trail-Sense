@@ -533,7 +533,6 @@
     <string name="delete_path_group_message">%s a všechny jeho cesty budou smazány.</string>
     <string name="pref_cell_signal_refresh_cache_title">Aktualizovat mezipaměť signálu</string>
     <string name="location_mocked">Pomocí falešné polohy</string>
-    <string name="pref_experimental_metal_direction_title">Zobrazit směr magnetického pole kovu</string>
     <string name="location_not_mocked">Pomocí skutečné polohy</string>
     <string name="days">Dny</string>
     <string name="pref_auto_low_power_summary">Když je baterie téměř vybitá</string>

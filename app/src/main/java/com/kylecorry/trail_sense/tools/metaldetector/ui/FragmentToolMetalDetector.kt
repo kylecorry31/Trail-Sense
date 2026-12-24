@@ -17,11 +17,8 @@ import com.kylecorry.luna.concurrency.onDefault
 import com.kylecorry.luna.concurrency.onMain
 import com.kylecorry.luna.time.CoroutineTimer
 import com.kylecorry.luna.time.Throttle
-import com.kylecorry.sol.math.Quaternion
-import com.kylecorry.sol.math.Vector3
 import com.kylecorry.sol.math.filters.LowPassFilter
 import com.kylecorry.sol.math.interpolation.Interpolation
-import com.kylecorry.sol.science.physics.Physics
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.databinding.FragmentToolMetalDetectorBinding
 import com.kylecorry.trail_sense.settings.ui.ImproveAccuracyAlerter
@@ -37,9 +34,6 @@ class FragmentToolMetalDetector : BoundFragment<FragmentToolMetalDetectorBinding
     private val sensors by lazy { SensorService(requireContext()) }
     private val magnetometer by lazy { sensors.getMagnetometer() }
     private val formatService by lazy { FormatService.getInstance(requireContext()) }
-    private val lowPassMagnetometer by lazy { sensors.getMagnetometer(true) }
-    private val orientation by lazy { SensorService(requireContext()).getGyroscope() }
-    private val gravity by lazy { sensors.getGravity() }
 
     private val filter = LowPassFilter(0.2f, 0f)
 
@@ -56,8 +50,6 @@ class FragmentToolMetalDetector : BoundFragment<FragmentToolMetalDetectorBinding
     private val prefs by lazy { UserPreferences(requireContext()) }
 
     private var isHighSensitivity = false
-    private var calibratedField = Vector3.zero
-    private var calibratedOrientation = Quaternion.zero
     private var referenceMagnitude = 0f
 
     private val calibrateTimer = CoroutineTimer {
@@ -79,7 +71,6 @@ class FragmentToolMetalDetector : BoundFragment<FragmentToolMetalDetectorBinding
         }
         binding.accuracyView.setSensors(null, magnetometer)
         binding.accuracyView.setOnClickListener { displayAccuracyTips() }
-        binding.magnetometerView.isVisible = prefs.metalDetector.showMetalDirection
         binding.threshold.valueFrom = 0f
         binding.threshold.valueTo = 100f
         binding.threshold.value = 50f
@@ -123,13 +114,7 @@ class FragmentToolMetalDetector : BoundFragment<FragmentToolMetalDetectorBinding
 
     override fun onResume() {
         super.onResume()
-        binding.magnetometerView.setSinglePoleMode(prefs.metalDetector.showSinglePole)
         magnetometer.start(this::onMagnetometerUpdate)
-        if (prefs.metalDetector.showMetalDirection) {
-            lowPassMagnetometer.start(this::onLowPassMagnetometerUpdate)
-            orientation.start(this::onMagnetometerUpdate)
-            gravity.start(this::onMagnetometerUpdate)
-        }
         calibrateTimer.once(Duration.ofSeconds(2))
 
 
@@ -142,11 +127,6 @@ class FragmentToolMetalDetector : BoundFragment<FragmentToolMetalDetectorBinding
     override fun onPause() {
         super.onPause()
         magnetometer.stop(this::onMagnetometerUpdate)
-        if (prefs.metalDetector.showMetalDirection) {
-            lowPassMagnetometer.stop(this::onLowPassMagnetometerUpdate)
-            orientation.stop(this::onMagnetometerUpdate)
-            gravity.stop(this::onMagnetometerUpdate)
-        }
         calibrateTimer.stop()
         haptics.off()
         isVibrating = false
@@ -160,35 +140,13 @@ class FragmentToolMetalDetector : BoundFragment<FragmentToolMetalDetectorBinding
 
     private fun calibrate() {
         referenceMagnitude = readings.takeLast(20).average().toFloat()
-        calibratedField = lowPassMagnetometer.magneticField
-        calibratedOrientation = orientation.orientation
         calibrateTimer.stop()
-    }
-
-    private fun onLowPassMagnetometerUpdate(): Boolean {
-        update()
-        return true
     }
 
     private fun update() {
 
         if (throttle.isThrottled()) {
             return
-        }
-
-        if (prefs.metalDetector.showMetalDirection) {
-            val metal = Physics.removeGeomagneticField(
-                lowPassMagnetometer.magneticField,
-                calibratedField,
-                null
-            )
-            val direction = Physics.getMetalDirection(
-                metal,
-                gravity.acceleration
-            )
-            binding.magnetometerView.setFieldStrength(metal.magnitude())
-            binding.magnetometerView.setMetalDirection(direction)
-            binding.magnetometerView.setSensitivity(prefs.metalDetector.directionSensitivity)
         }
 
         val magneticField = getCurrentMagneticFieldStrength()

@@ -901,7 +901,6 @@
     <string name="cross">十字</string>
     <string name="dashed">虛線</string>
     <string name="diamond">菱形</string>
-    <string name="pref_experimental_metal_direction_title">騷埋金屬方向</string>
     <string name="old">舊</string>
     <string name="estimate_step_length">斷估步幅</string>
     <string name="high_sensitivity">高敏感度</string>

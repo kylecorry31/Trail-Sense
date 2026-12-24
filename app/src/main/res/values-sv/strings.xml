@@ -620,7 +620,6 @@
     <string name="pref_privacy_screenshot_protection_title">Förhindra skärmbilder</string>
     <string name="units">Enheter</string>
     <string name="privacy">Integritet</string>
-    <string name="pref_experimental_metal_direction_title">Visa metallens riktning</string>
     <string name="pref_large_tile_cache_title">Använd stor cache för kartbilder</string>
     <string name="location_mocked">Använder simulerad position</string>
     <string name="location_not_mocked">Använder verklig position</string>

@@ -464,7 +464,6 @@
     <string name="location_not_mocked">Używanie rzeczywistej lokalizacji</string>
     <string name="roll_pitch_yaw">Przechylenie: %1$s, Nachylenie: %2$s, Odchylenie: %3$s</string>
     <string name="sleep_timer">Minutnik</string>
-    <string name="pref_experimental_metal_direction_title">Pokaż kierunek wykrytego metalu</string>
     <string name="pref_backtrack_history_days_title">Historia Szlaku powrotnego</string>
     <string name="location_mocked">Używanie pozorowanej lokalizacji</string>
     <string name="pref_tiles_enabled_summary">Może zapobiec zatrzymaniu Trail Sense przez aplikacje oszczędzające baterię</string>

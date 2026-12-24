@@ -465,7 +465,6 @@
     <string name="pref_barometer_info_summary">La pression peut différer des stations alentours</string>
     <string name="import_map">Importer une carte</string>
     <string name="roll_pitch_yaw">Roulis : %1$s, Tangage : %2$s, Lacet : %3$s</string>
-    <string name="pref_experimental_metal_direction_title">Afficher la direction du métal</string>
     <string name="location_not_mocked">Utilise la position réelle</string>
     <string name="pref_tiles_enabled_title">Tuiles système</string>
     <string name="pref_tiles_enabled_summary">Peut empêcher des applications d’économie de batterie de forcer l’arrêt de Trail Sense</string>

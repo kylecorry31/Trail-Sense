@@ -623,7 +623,6 @@
     <string name="yards_format">%s yd</string>
     <string name="altostratus_forecast">Dapat mengindikasikan curah hujan dalam %d jam berikutnya.</string>
     <string name="nimbostratus_forecast">Mungkin ada curah hujan selama %d jam ke depan.</string>
-    <string name="pref_experimental_metal_direction_title">Tampilkan arah logam</string>
     <string name="location_not_mocked">Menggunakan lokasi sebenarnya</string>
     <string name="liter_format">%s l</string>
     <string name="milliliter_format">%s ml</string>

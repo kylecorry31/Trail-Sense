@@ -556,7 +556,6 @@
     <string name="pref_privacy_screenshot_protection_title">Evitar capturas de pantalla</string>
     <string name="units">Unidades</string>
     <string name="privacy">Privacidad</string>
-    <string name="pref_experimental_metal_direction_title">Mostrar dirección del metal</string>
     <string name="location_mocked">Usar ubicación simulada</string>
     <string name="pref_tiles_enabled_title">Mosaico del sistema</string>
     <string name="pref_flashlight_toggle_with_volume_title">Alternar con botones de volumen</string>

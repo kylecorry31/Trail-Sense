@@ -244,7 +244,6 @@
     <string name="tool_user_guide_title">Käyttöohjeet</string>
     <string name="gps_cache">GPS-välimuisti</string>
     <string name="path_exported">Polku viety</string>
-    <string name="pref_experimental_metal_direction_title">Näytä metallin suunta</string>
     <string name="distance_alert_distance_reached">Olet saavuttanut %s</string>
     <string name="onboarding_privacy">- Trail Sense kunnioittaa yksityisyyttäsi ja sijaintitietosi eivät koskaan poistu laitteestasi\n\n- Trail Sense ei koskaan tarvitse lupaa Internetin käyttöön\n\n- Katso [tietosuojakäytäntö](https://kylecorry.com/Trail-Sense/privacy_policy.html) (avautuu puhelimesi selaimessa)\n\n- Osa Trail Sensen ominaisuuksista vaativat pääsyn sijaintiisi\n\n- Sijaintiluvan myöntäminen mahdollistaa seuraavat ominaisuudet:\n\n\t- Navigointi tallennetuille majakoille\n\n\t- Parannettu sääennusteen tarkkuus (ei käytettävissä kaikissa laitteissa)\n\n\t- Reitintallennus\n\n\t- Aurinko- ja kuuajat nykyiselle sijainnillesi (auringonlaskuhälytykset saattavat vaatia taustasijainnin)\n\n- Jos et anna sijaintilupaa, voit syöttää manuaalisen sijainnin kohdassa Trail Sensen Asetukset &gt; Anturit &gt; GPS-kalibrointi -valikosta.\n\n- Kun napautat Jatka, sinua pyydetään myöntämään sijaintilupa. Tämän luvan kieltäminen estää Trail Senseä pääsemästä sijaintiisi, joten sijainnin manuaalinen syöttäminen on suositeltavaa.</string>
     <string name="autofill">Automaattinen täyttö</string>

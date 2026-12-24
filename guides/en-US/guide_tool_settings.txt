@@ -262,7 +262,6 @@ Experimental features aren't ready for general use and might not work as expecte
 ### Experimental tools
 The following experimental options are available:
 
-- **Show metal direction**: Shows the experimental metal direction indicator in the Metal Detector tool. This requires a compass and gyroscope. For more information, see the Metal Detector guide.
 - **Cliff Height**: Adds the Cliff Height tool to the tool list.
 
 ### Zero shutter lag

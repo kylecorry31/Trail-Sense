@@ -588,7 +588,6 @@
     <string name="hours">Ore</string>
     <string name="pref_tiles_enabled_title">Riquadri di sistema</string>
     <string name="roll_pitch_yaw">Beccheggio: %1$s, Rollio: %2$s, Imbardata: %3$s</string>
-    <string name="pref_experimental_metal_direction_title">Mostra la direzione del metallo</string>
     <string name="cup_format">%s t</string>
     <string name="us_ounces_volume">Once USA</string>
     <string name="us_gallons">Galloni USA</string>

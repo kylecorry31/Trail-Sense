@@ -306,7 +306,6 @@
     <string name="no_tides">Nincsenek árapályok</string>
     <string name="whistle_signal_acknowledged">Értettem</string>
     <string name="units">Mértékegységek</string>
-    <string name="pref_experimental_metal_direction_title">Fém irányának mutatása</string>
     <string name="pint_format">%s pt</string>
     <string name="elevation_history_length">Magasság előzmények hossza</string>
     <string name="difficulty">Nehézség</string>

@@ -594,7 +594,6 @@
     <string name="pref_tiles_enabled_title">Системные плитки</string>
     <string name="location_not_mocked">Использование фактического местоположения</string>
     <string name="location_mocked">Использование фиктивного местоположения</string>
-    <string name="pref_experimental_metal_direction_title">Показать направление металла</string>
     <string name="privacy">Конфиденциальность</string>
     <string name="units">Единицы измерения</string>
     <string name="pref_privacy_screenshot_protection_title">Запретить снимки экрана</string>

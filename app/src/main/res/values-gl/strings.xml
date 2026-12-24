@@ -530,7 +530,6 @@
     <string name="pref_privacy_screenshot_protection_title">Evitar capturas de pantalla</string>
     <string name="units">Unidades</string>
     <string name="privacy">Privacidade</string>
-    <string name="pref_experimental_metal_direction_title">Amosar a dirección do metal</string>
     <string name="location_mocked">Usando unha localización simulada</string>
     <string name="location_not_mocked">Usando a localización real</string>
     <string name="pref_tiles_enabled_title">Mosaicos do sistema</string>

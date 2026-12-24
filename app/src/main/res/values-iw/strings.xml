@@ -611,7 +611,6 @@
     <string name="sensor_gyroscope">ג\'ירוסקופ</string>
     <string name="pref_backtrack_history_days_title">היסטוריית מסלול חזרה</string>
     <string name="pref_privacy_screenshot_protection_title">מניעת צילומי מסך</string>
-    <string name="pref_experimental_metal_direction_title">הצגת כיוון מתכת</string>
     <string name="pref_auto_low_power_summary">כשהסוללה שלך חלשה</string>
     <string name="cup_format">%s כוס</string>
     <string name="pint_format">%s pt</string>

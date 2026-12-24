@@ -503,7 +503,6 @@
     <string name="pref_tiles_enabled_title">系统磁贴</string>
     <string name="location_not_mocked">使用实际位置</string>
     <string name="location_mocked">使用模拟位置</string>
-    <string name="pref_experimental_metal_direction_title">显示金属方向</string>
     <string name="privacy">隐私</string>
     <string name="pref_privacy_screenshot_protection_title">防止截屏</string>
     <string name="pref_flashlight_toggle_with_volume_title">用音量键切换</string>

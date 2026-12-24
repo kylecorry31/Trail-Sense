@@ -178,7 +178,6 @@
     <string name="whistle_signal_where_are_you">شما کجا هستید؟</string>
     <string name="weight">وزن</string>
     <string name="units">واحدها</string>
-    <string name="pref_experimental_metal_direction_title">جهت فلز را نشان دهید</string>
     <string name="location_mocked">استفاده از مکان مسخره شده</string>
     <string name="pref_tiles_enabled_battery_log_summary">درصد باتری را هر ساعت ثبت می کند تا زمان خالی شدن را تخمین بزند</string>
     <string name="time">زمان</string>

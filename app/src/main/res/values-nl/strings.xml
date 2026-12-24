@@ -494,7 +494,6 @@
     <string name="pref_tiles_enabled_title">Systeemtegels</string>
     <string name="location_not_mocked">Werkelijke locatie gebruiken</string>
     <string name="location_mocked">Bespotte locatie gebruiken</string>
-    <string name="pref_experimental_metal_direction_title">Richting van metaal weergeven</string>
     <string name="privacy">Privacy</string>
     <string name="pref_privacy_screenshot_protection_title">Schermafbeeldingen voorkomen</string>
     <plurals name="number_days">

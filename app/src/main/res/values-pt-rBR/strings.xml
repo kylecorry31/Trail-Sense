@@ -448,7 +448,6 @@
     <string name="pref_tiles_enabled_title">Tiles do sistema</string>
     <string name="location_not_mocked">Usando localização real</string>
     <string name="location_mocked">Usando localização simulada</string>
-    <string name="pref_experimental_metal_direction_title">Mostrar a direção do metal</string>
     <string name="privacy">Privacidade</string>
     <string name="units">Unidades</string>
     <string name="pref_privacy_screenshot_protection_title">Impedir capturas da tela</string>

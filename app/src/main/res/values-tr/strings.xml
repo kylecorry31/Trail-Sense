@@ -485,7 +485,6 @@
     <string name="pref_tiles_enabled_summary">Şarj koruma uygulamalarının Trail Sense\'i durdurmasını önleyebilir</string>
     <string name="location_not_mocked">Gerçek konum kullanılıyor</string>
     <string name="location_mocked">Sahte konum kullanılıyor</string>
-    <string name="pref_experimental_metal_direction_title">Metal yönünü göster</string>
     <string name="privacy">Gizlilik</string>
     <string name="units">Birimler</string>
     <string name="pref_privacy_screenshot_protection_title">Ekran görüntüsü alınmasını engelle</string>
