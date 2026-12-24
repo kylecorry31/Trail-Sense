@@ -427,7 +427,6 @@
     <string name="notification_storm_alert_text">Можливо, наближається шторм</string>
     <string name="storm_alerts">Штормові попередження</string>
     <string name="alerts">Попередження</string>
-    <string name="pressure_reading_time_ago">%1$s - %2$s тому</string>
     <string name="pressure_format">%1$s %2$s</string>
     <string name="pressure_tendency_format_2">%s / 3 год</string>
     <string name="stop">Зупин</string>
@@ -822,8 +821,6 @@
     <string name="weather_storm">Буря</string>
     <string name="pressure_tendency">Тенденція</string>
     <string name="weather_no_change">Без змін</string>
-    <string name="humidity_history">Історія вологості – остан. %s</string>
-    <string name="temperature_history">Історія температури - остан. %s</string>
     <string name="tool_temperature_estimation_title">Оцінка температури</string>
     <string name="tool_temperature_estimation_description">Спрогнозувати температуру на іншій висоті</string>
     <string name="explore">Вивчити</string>

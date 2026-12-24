@@ -29,7 +29,6 @@
     <string name="notification_storm_alert_text">S-ar putea să se apropie o furtună</string>
     <string name="storm_alerts">Alerte de furtună</string>
     <string name="alerts">Alerte</string>
-    <string name="pressure_reading_time_ago">%1$s - %2$s în urmă</string>
     <string name="pressure_format">%1$s %2$s</string>
     <string name="pressure_tendency_format_2">%s / 3h</string>
     <string name="stop">Oprire</string>

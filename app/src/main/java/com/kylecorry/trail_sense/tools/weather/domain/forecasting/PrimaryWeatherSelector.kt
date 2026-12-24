@@ -3,44 +3,35 @@ package com.kylecorry.trail_sense.tools.weather.domain.forecasting
 internal class PrimaryWeatherSelector {
 
     /**
-     * @return the thunder, snow, rain or wind, in that order, otherwise the sky
+     * @param conditions the predicted conditions, which have reached the forecast sensitivity
+     * @param precipitationChance from 0 to 1
      */
-    fun getPrimary(conditions: List<ForecastCondition>): ForecastCondition? {
-        return conditions.filter { it.condition in HEADLINE_ORDER }
-            .minByOrNull { HEADLINE_ORDER.indexOf(it.condition) } ?: getSky(conditions)
+    fun getPrimary(conditions: List<ForecastCondition>, precipitationChance: Float): ForecastCondition? {
+        return getLikelyThunder(conditions, precipitationChance)
+            ?: conditions.firstOrNull { it.condition in PRECIPITATION }
+            ?: getLikelyWind(conditions)
+            ?: conditions.firstOrNull { it.condition.isSky }
     }
 
-    /**
-     * @return wind alongside precipitation, otherwise the sky when an event is primary, unless precipitation is likely
-     */
-    fun getSecondary(conditions: List<ForecastCondition>): ForecastCondition? {
-        val primary = getPrimary(conditions) ?: return null
-        if (primary.condition.isSky) {
-            return null
+    private fun getLikelyThunder(
+        conditions: List<ForecastCondition>,
+        precipitationChance: Float
+    ): ForecastCondition? {
+        return conditions.firstOrNull {
+            it.condition == WeatherCondition.Thunder &&
+                    it.probability >= precipitationChance * MINIMUM_THUNDER_SHARE_OF_PRECIPITATION
         }
-        val isWet = primary.condition in WET_CONDITIONS
-        if (isWet) {
-            conditions.firstOrNull { it.condition == WeatherCondition.Wind }?.let { return it }
-        }
-        val isLikelyWet = isWet && (primary.likelihood ?: ForecastLikelihood.Expected) >= ForecastLikelihood.Likely
-        return if (isLikelyWet) null else getSky(conditions)
     }
 
-    private fun getSky(conditions: List<ForecastCondition>): ForecastCondition? {
-        return conditions.firstOrNull { it.condition.isSky }
+    private fun getLikelyWind(conditions: List<ForecastCondition>): ForecastCondition? {
+        return conditions.firstOrNull {
+            it.condition == WeatherCondition.Wind && it.probability >= MINIMUM_WIND_CHANCE
+        }
     }
 
     companion object {
-        private val HEADLINE_ORDER = listOf(
-            WeatherCondition.Thunder,
-            WeatherCondition.Snow,
-            WeatherCondition.Rain,
-            WeatherCondition.Wind
-        )
-        private val WET_CONDITIONS = setOf(
-            WeatherCondition.Thunder,
-            WeatherCondition.Snow,
-            WeatherCondition.Rain
-        )
+        private val PRECIPITATION = setOf(WeatherCondition.Rain, WeatherCondition.Snow)
+        private const val MINIMUM_THUNDER_SHARE_OF_PRECIPITATION = 0.5f
+        private const val MINIMUM_WIND_CHANCE = 0.5f
     }
 }

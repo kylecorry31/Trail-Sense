@@ -96,7 +96,6 @@
     <string name="beacon_comment">Anmerkungen (optional)</string>
     <string name="pressure_tendency_format_2">%s / 3h</string>
     <string name="pressure_format">%1$s %2$s</string>
-    <string name="pressure_reading_time_ago">vor %1$s - %2$s</string>
     <string name="pref_altimeter_calibration_title">Höhenmesser</string>
     <string name="request_permission">Berechtigung anfordern</string>
     <string name="location">Standort</string>
@@ -801,8 +800,6 @@
         <item quantity="one">%d Gezeit</item>
         <item quantity="other">%d Gezeiten</item>
     </plurals>
-    <string name="humidity_history">Luftfeuchtigkeitsverlauf - letzte %s</string>
-    <string name="temperature_history">Temperaturverlauf - letzte %s</string>
     <string name="tool_temperature_estimation_title">Temperaturschätzung</string>
     <string name="tool_temperature_estimation_description">Temperatur, Windgeschwindigkeit und Luftfeuchte in einer anderen Höhenlage schätzen</string>
     <string name="pressure_tendency">Tendenz</string>

@@ -114,7 +114,6 @@
     <string name="notification_storm_alert_text">Er komt misschien een storm aan</string>
     <string name="storm_alerts">Stormwaarschuwingen</string>
     <string name="alerts">Waarschuwingen</string>
-    <string name="pressure_reading_time_ago">%1$s - %2$s geleden</string>
     <string name="pressure_format">%1$s %2$s</string>
     <string name="pressure_tendency_format_2">%s / 3u</string>
     <string name="units_inhg_short">in</string>
@@ -659,8 +658,6 @@
     <string name="done">Voltooid</string>
     <string name="diamond">Ruit</string>
     <string name="square">Vierkant</string>
-    <string name="humidity_history">Geschiedenis luchtvochtigheid - laatst %s</string>
-    <string name="temperature_history">Temperatuurverloop - laatste %s</string>
     <string name="old">Oud</string>
     <string name="no_paths">Geen paden</string>
     <string name="new_text">Nieuw</string>
@@ -1647,18 +1644,12 @@
     <string name="use_app_theme_for_widgets_summary">Widgets volgen de dynamische kleuren van de app, in plaats van de systeemkleuren</string>
     <string name="pref_release_notes_title">Publicatieopmerkingen</string>
     <string name="medium">Gemiddeld</string>
-    <string name="weather_within_hours" tools:ignore="PluralsCandidate">Binnen %d uur</string>
-    <string name="weather_in_hour_range">over %1$d tot %2$d uur</string>
-    <string name="weather_likelihood_slight_chance">Kleine kans</string>
-    <string name="weather_likelihood_possible">Mogelijk</string>
-    <string name="weather_likelihood_likely">Waarschijnlijk</string>
     <string name="turn_on">Inschakelen</string>
     <string name="weather_updated_time_ago">%s geleden bijgewerkt</string>
     <string name="weather_based_on_readings">Gebaseerd op %s van metingen</string>
     <string name="weather_not_enough_history">Druk opnemen. De voorspelling heeft %s van metingen nodig.</string>
     <string name="typical_temperature_range">Normaal %1$s tot %2$s</string>
     <string name="dew_point_value">Dauwpunt %s</string>
-    <string name="seen_time_ago">%s geleden gezien</string>
     <string name="pressure_system_value">Druksysteem: %s</string>
     <string name="pressure_falling_fast">Snel dalend</string>
     <string name="pressure_falling">Dalend</string>
@@ -1674,7 +1665,6 @@
     <string name="weather_monitor_off_banner">Weervoorspelling staat uit. De verwachting wordt niet bijgewerkt op de achtergrond.</string>
     <string name="weather_readings_out_of_date">Geen drukmetingen in de laatste %s. De verwachting wordt bijgewerkt na de volgende meting.</string>
     <string name="packed_amounts_cleared">Ingepakte aantallen gewist</string>
-    <string name="weather_likelihood_arrival">%1$s %2$s</string>
     <string name="lunitidal_interval_source_automatic">Automatisch</string>
     <string name="lunitidal_interval_source_local">Lokaal</string>
     <string name="lunitidal_interval_source_utc">UTC</string>

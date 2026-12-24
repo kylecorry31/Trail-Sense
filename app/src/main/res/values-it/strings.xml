@@ -175,7 +175,6 @@
     <string name="notification_storm_alert_text">Potrebbe essere in arrivo un temporale</string>
     <string name="storm_alerts">Allarme temporali</string>
     <string name="alerts">Allarmi</string>
-    <string name="pressure_reading_time_ago">%1$s - %2$s fa</string>
     <string name="quality_good">Buono</string>
     <string name="quality_poor">Debole</string>
     <string name="unavailable">Non disponibile</string>
@@ -649,7 +648,6 @@
     <string name="new_text">Nuovo</string>
     <string name="avalanche_risk">Rischio valanga</string>
     <string name="reduce_map_resolution">Riduci la risoluzione della mappa</string>
-    <string name="humidity_history">Evoluzione dell\'umidità - ultime %s</string>
     <string name="move_to">Sposta in</string>
     <string name="moved_to">Sposta in %s</string>
     <string name="base_elevation">Altitudine di partenza</string>
@@ -667,7 +665,6 @@
     <string name="duration">Durata</string>
     <string name="waypoint">Punto intermedio</string>
     <string name="pref_show_last_signal_beacon_title">Ultimo punto in cui è possibile avere copertura di rete</string>
-    <string name="temperature_history">Evoluzione della temperatura - ultime %s</string>
     <string name="pref_flashlight_toggle_with_volume_summary">Mentre Trail Sense è aperta</string>
     <string name="imperial_pints">Pinte imperiali</string>
     <string name="imperial_ounces_volume">Once imperiali</string>

@@ -38,77 +38,11 @@
                 android:layout_marginHorizontal="16dp"
                 android:layout_marginTop="16dp">
 
-                <LinearLayout
+                <com.kylecorry.trail_sense.shared.views.chart.StatChartView
+                    android:id="@+id/climate_chart"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="8dp">
-
-                    <com.kylecorry.trail_sense.shared.views.chart.ChartMarkerLabelView
-                        android:id="@+id/chart_selection"
-                        style="@style/Widget.App.ChartMarkerLabel"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        tools:text="Jan 3  38 °F / 22 °F" />
-
-                    <com.kylecorry.andromeda.views.chart.Chart
-                        android:id="@+id/climate_chart"
-                        android:layout_width="match_parent"
-                        android:layout_height="@dimen/chart_height"
-                        android:layout_marginTop="-8dp" />
-
-                    <TextView
-                        android:id="@+id/chart_source"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="end"
-                        android:layout_marginEnd="8dp"
-                        android:textColor="?android:textColorSecondary"
-                        android:textSize="10sp"
-                        tools:text="@string/source_merra_2" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:orientation="horizontal">
-
-                        <com.kylecorry.trail_sense.shared.views.SelectableStatCardView
-                            android:id="@+id/temperature_card"
-                            style="@style/Widget.App.SelectableCard"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1" />
-
-                        <com.kylecorry.trail_sense.shared.views.SelectableStatCardView
-                            android:id="@+id/precipitation_card"
-                            style="@style/Widget.App.SelectableCard"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:orientation="horizontal">
-
-                        <com.kylecorry.trail_sense.shared.views.SelectableStatCardView
-                            android:id="@+id/wind_card"
-                            style="@style/Widget.App.SelectableCard"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1" />
-
-                        <com.kylecorry.trail_sense.shared.views.SelectableStatCardView
-                            android:id="@+id/clouds_card"
-                            style="@style/Widget.App.SelectableCard"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1" />
-                    </LinearLayout>
-                </LinearLayout>
+                    android:padding="8dp" />
             </com.google.android.material.card.MaterialCardView>
 
             <TextView

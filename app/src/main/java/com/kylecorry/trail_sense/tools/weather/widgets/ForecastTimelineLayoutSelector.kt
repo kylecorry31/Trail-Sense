@@ -2,33 +2,38 @@ package com.kylecorry.trail_sense.tools.weather.widgets
 
 import kotlin.math.max
 
-internal data class ForecastTimelineEntryLayout(val showConditionNames: Boolean, val entriesPerPeriod: Int)
+/**
+ * @param conditionLines 0 to hide the condition's name
+ */
+internal data class ForecastTimelineLayout(val showTime: Boolean, val conditionLines: Int)
 
-internal class ForecastTimelineLayoutSelector(private val mostEntries: Int, fontScale: Float) {
+internal class ForecastTimelineLayoutSelector(fontScale: Float) {
 
     private val textScale = max(1f, fontScale)
-    private val headerHeight = PERIOD_TIME_HEIGHT_DP * textScale + WIDGET_PADDING_DP
-    private val compactEntryHeight = COMPACT_ENTRY_HEIGHT_DP * textScale
-    private val namedEntryHeight = NAMED_ENTRY_HEIGHT_DP * textScale
 
-    fun getBreakpointHeights(): Set<Float> {
-        val compact = (1..mostEntries).map { headerHeight + it * compactEntryHeight }
-        return (compact + (headerHeight + mostEntries * namedEntryHeight)).toSet() + 0f
+    /**
+     * @return each layout by the smallest height in dp it can be used at, where the icon and the chance are always shown
+     */
+    fun getLayouts(): Map<Float, ForecastTimelineLayout> {
+        return LAYOUTS.associateBy { getHeight(it) } + (0f to SMALLEST_LAYOUT)
     }
 
-    fun getLayout(heightDp: Float): ForecastTimelineEntryLayout {
-        val available = heightDp - headerHeight
-        if (available >= mostEntries * namedEntryHeight) {
-            return ForecastTimelineEntryLayout(showConditionNames = true, mostEntries)
-        }
-        val compactEntries = (available / compactEntryHeight).toInt().coerceIn(1, mostEntries)
-        return ForecastTimelineEntryLayout(showConditionNames = false, compactEntries)
+    private fun getHeight(layout: ForecastTimelineLayout): Float {
+        val lines = CHANCE_LINES + layout.conditionLines + if (layout.showTime) 1 else 0
+        return PADDING_DP + ICON_HEIGHT_DP + lines * LINE_HEIGHT_DP * textScale
     }
 
-    private companion object {
-        const val WIDGET_PADDING_DP = 22f
-        const val PERIOD_TIME_HEIGHT_DP = 20f
-        const val COMPACT_ENTRY_HEIGHT_DP = 26f
-        const val NAMED_ENTRY_HEIGHT_DP = 41f
+    companion object {
+        private val SMALLEST_LAYOUT = ForecastTimelineLayout(showTime = false, conditionLines = 0)
+        val LARGEST_LAYOUT = ForecastTimelineLayout(showTime = true, conditionLines = 2)
+        private val LAYOUTS = listOf(
+            ForecastTimelineLayout(showTime = true, conditionLines = 0),
+            ForecastTimelineLayout(showTime = true, conditionLines = 1),
+            LARGEST_LAYOUT
+        )
+        private const val PADDING_DP = 24f
+        private const val ICON_HEIGHT_DP = 36f
+        private const val LINE_HEIGHT_DP = 20f
+        private const val CHANCE_LINES = 1
     }
 }

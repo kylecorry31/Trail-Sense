@@ -77,7 +77,6 @@
     <string name="units_mbar">மிபார்</string>
     <string name="pressure_tendency_format_2">%s / 3h</string>
     <string name="pressure_format">%1$s %2$s</string>
-    <string name="pressure_reading_time_ago">%1$s - %2$s முன்பு</string>
     <string name="notification_monitoring_weather">பின்னணியில் வானிலை கண்காணித்தல்</string>
     <string name="precise_temp_f_format">%s ° f</string>
     <string name="precise_temp_c_format">%s °சி</string>
@@ -397,8 +396,6 @@
     <string name="map_auto_rotated">வரைபட சுழற்சி அளவுத்திருத்தத்துடன் சரிசெய்யப்பட்டது</string>
     <string name="actual_frequency_disclaimer">சில சாதனங்கள் பின்னணி வரம்புகளைக் கொண்டிருப்பதால் உண்மையான அதிர்வெண் மாறுபடலாம்.</string>
     <string name="battery_history">பேட்டரி வரலாறு - கடைசி %s</string>
-    <string name="humidity_history">ஈரப்பதம் வரலாறு - கடைசி %s</string>
-    <string name="temperature_history">வெப்பநிலை வரலாறு - கடைசி %s</string>
     <string name="pref_cell_signal_refresh_cache_title">சிக்னல் தற்காலிக சேமிப்பை புதுப்பிக்கவும்</string>
     <string name="import_map">வரைபடத்தை இறக்குமதி செய்யுங்கள்</string>
     <string name="sensor_gyroscope">கைரோச்கோப்</string>

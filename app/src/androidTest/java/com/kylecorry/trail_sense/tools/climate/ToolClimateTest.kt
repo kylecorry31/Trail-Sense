@@ -97,7 +97,7 @@ class ToolClimateTest : ToolTestBase(Tools.CLIMATE, Coordinate(42.0, -72.0)) {
         slideAcrossChart()
         hasText(R.id.chart_selection, "Dec 31")
 
-        click(R.id.climate_chart, xPercent = 0.25f, yPercent = 0.5f)
+        click(R.id.chart, xPercent = 0.25f, yPercent = 0.5f)
         hasText(R.id.chart_selection, "Mar ")
 
         click(R.id.precipitation_card)
@@ -111,7 +111,7 @@ class ToolClimateTest : ToolTestBase(Tools.CLIMATE, Coordinate(42.0, -72.0)) {
     }
 
     private fun slideAcrossChart() {
-        val bounds = view(R.id.climate_chart).uiObject.visibleBounds
+        val bounds = view(R.id.chart).uiObject.visibleBounds
         val start = Point(bounds.centerX(), bounds.centerY())
         val end = Point(bounds.right - 1, bounds.centerY())
         // WHY: The last move of a swipe stops short of its end point, so hold there to reach it

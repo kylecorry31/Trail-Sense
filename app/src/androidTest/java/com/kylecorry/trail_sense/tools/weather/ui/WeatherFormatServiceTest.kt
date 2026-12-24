@@ -23,63 +23,37 @@ class WeatherFormatServiceTest {
     private val formatter = WeatherFormatService(context)
     private val issuedAt = Instant.parse("2026-12-15T12:00:00Z")
 
-    private fun period(vararg conditions: ForecastCondition) =
-        ForecastPeriod(issuedAt, issuedAt.plus(Duration.ofHours(3)), conditions.toList())
+    private fun period(primary: WeatherCondition, precipitation: ForecastCondition) = ForecastPeriod(
+        issuedAt,
+        issuedAt.plus(Duration.ofHours(3)),
+        listOf(ForecastCondition(primary, 0.6f)),
+        precipitation
+    )
 
     @Test
-    fun summaryHasTheLikelihoodAndArrivalOfThePrimaryCondition() {
-        val period = period(ForecastCondition(WeatherCondition.Rain, 0.8f))
-        val rain = period.primaryCondition!!
+    fun forecastHasThePrimaryConditionAndTheRainChance() {
+        val period = period(WeatherCondition.Cloudy, ForecastCondition(WeatherCondition.Rain, 0.12f))
 
-        val summary = formatter.formatForecastSummary(issuedAt, period)
-
-        assertEquals(formatter.formatForecastCondition(rain, issuedAt, period), summary)
-        assertTrue(summary.length > formatter.formatWeather(WeatherCondition.Rain).length)
+        assertEquals("Cloudy • 12% rain", formatter.formatForecast(period))
     }
 
     @Test
-    fun summaryAddsTheSecondaryConditionWhenItIsNotTheSky() {
-        val period = period(
-            ForecastCondition(WeatherCondition.Rain, 0.8f),
-            ForecastCondition(WeatherCondition.Wind, 0.5f)
-        )
-        val primary = formatter.formatForecastCondition(period.primaryCondition!!, issuedAt, period)
-        val secondary = formatter.formatForecastCondition(period.secondaryCondition!!, issuedAt, period)
+    fun precipitationChanceIsOfSnowWhenSnowIsExpected() {
+        val period = period(WeatherCondition.Snow, ForecastCondition(WeatherCondition.Snow, 0.6f))
 
-        val summary = formatter.formatForecastSummary(issuedAt, period)
-
-        assertEquals("$primary, ${secondary.lowercase()}", summary)
+        assertEquals("60% snow", formatter.formatPrecipitationChance(period))
     }
 
     @Test
-    fun summaryLeavesOutASkySecondaryCondition() {
-        val period = period(
-            ForecastCondition(WeatherCondition.Rain, 0.8f),
-            ForecastCondition(WeatherCondition.Cloudy, 0.9f)
-        )
-        val primary = formatter.formatForecastCondition(period.primaryCondition!!, issuedAt, period)
-
-        assertEquals(primary, formatter.formatForecastSummary(issuedAt, period))
+    fun aSmallChanceIsNotShownAsZero() {
+        assertEquals("<1%", formatter.formatProbability(0.002f))
+        assertEquals("1%", formatter.formatProbability(0.006f))
     }
 
     @Test
-    fun summaryIsNoChangeForAPeriodWithoutAPrimaryCondition() {
-        assertEquals(
-            context.getString(R.string.weather_no_change),
-            formatter.formatForecastSummary(issuedAt, period())
-        )
-    }
-
-    @Test
-    fun summaryIsNoForecastWithoutAPeriod() {
-        assertEquals(
-            context.getString(R.string.weather_no_forecast),
-            formatter.formatForecastSummary(issuedAt, null)
-        )
-        assertEquals(
-            context.getString(R.string.weather_no_forecast),
-            formatter.formatPrimaryWeather(null)
-        )
+    fun forecastIsNoForecastWithoutAPeriod() {
+        assertEquals(context.getString(R.string.weather_no_forecast), formatter.formatForecast(null))
+        assertEquals(context.getString(R.string.weather_no_forecast), formatter.formatPrimaryWeather(null))
     }
 
     @Test

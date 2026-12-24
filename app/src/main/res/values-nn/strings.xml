@@ -88,7 +88,6 @@
     <string name="stop">Stogg</string>
     <string name="pressure_tendency_format_2">%s / 3t</string>
     <string name="pressure_format">%1$s %2$s</string>
-    <string name="pressure_reading_time_ago">%1$s - %2$s sidan</string>
     <string name="alerts">Varsel</string>
     <string name="storm_alerts">Stormvarsel</string>
     <string name="notification_storm_alert_text">Det kan verta storm</string>
@@ -404,7 +403,6 @@
     <string name="difficulty">Vanskegrad</string>
     <string name="merging">Samanslåing</string>
     <string name="merge">Slå saman</string>
-    <string name="temperature_history">Temperatursoge - siste %s</string>
     <string name="convert">Rekn om</string>
     <string name="distance">Fråstand</string>
     <string name="coordinates_tab">Koordinatar</string>

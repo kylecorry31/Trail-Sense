@@ -61,7 +61,6 @@
     <string name="notification_storm_alert_title">Προειδοποίηση για καταιγίδα</string>
     <string name="tap_to_turn_off">Πατήστε για να απενεργοποιήσετε</string>
     <string name="pref_use_24_hour_title">Χρήση εικοσιτετραώρου</string>
-    <string name="pressure_reading_time_ago">%1$s - %2$s πριν</string>
     <string name="precise_kilometers_format">%s km</string>
     <string name="waxing_gibbous">Αύξων Αμφίκυρτος</string>
     <string name="flashlight_title">Φακός</string>
@@ -185,7 +184,6 @@
     <string name="thunder">Βροντή</string>
     <string name="pref_category_about">Σχετικά</string>
     <string name="hours">Ώρες</string>
-    <string name="temperature_history">Ιστορικό θερμοκρασίας ‐ τελευταίες %s</string>
     <string name="pref_barometer_info_summary">Η βαρομετρική πίεση ίσως διαφέρει από αυτή των κοντινών σταθμών</string>
     <string name="estimated">Εκτιμώμενη</string>
     <string name="tide_table">Παλιρροϊκοί πίνακες</string>
@@ -591,7 +589,6 @@
     <string name="pref_show_temperature_in_notification_title">Εμφάνιση της θερμοκρασίας στις ειδοποιήσεις</string>
     <string name="speedometer">Ταχύμετρο</string>
     <string name="delete_beacon_group_message">%s και τα τοπόσημά του θα διαγραφούν.</string>
-    <string name="humidity_history">Ιστορικό τοποθεσίας ‐ τελευταίες %s</string>
     <string name="low_tide_letter">L</string>
     <string name="humidity">Υγρασία</string>
     <string name="note_title_hint">Τίτλος</string>

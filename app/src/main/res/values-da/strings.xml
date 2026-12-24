@@ -91,7 +91,6 @@
     <string name="turn_off">Sluk</string>
     <string name="name">Navn</string>
     <string name="beacon_comment">Bemærkninger (valgfrit)</string>
-    <string name="pressure_reading_time_ago">%1$s - %2$s siden</string>
     <string name="alerts">Advarsler</string>
     <string name="notification_storm_alert_text">En storm kan være på vej</string>
     <string name="notification_monitoring_weather">Overvåger vejret i baggrunden</string>
@@ -338,7 +337,6 @@
     <string name="pref_weather_show_detailed_icon_title">Vis farvet notifikationsikon</string>
     <string name="whistle_signal_come_here">Kom her</string>
     <string name="weather_monitor">Vejrmonitor</string>
-    <string name="humidity_history">Fugtighedshistorik - sidste %s</string>
     <string name="preview">Forhåndsvisning</string>
     <string name="yards_format">%s yd</string>
     <string name="pref_auto_low_power_title">Automatisk strømbesparelse</string>
@@ -685,7 +683,6 @@
     <string name="pref_show_last_signal_beacon_summary">Opretter et beacon for den sidste cellesignalplacering</string>
     <string name="whistle_signal_where_are_you">Hvor er du\?</string>
     <string name="battery_history">Batterihistorik - sidste %s</string>
-    <string name="temperature_history">Temperaturhistorik - sidste %s</string>
     <string name="convert">Konverter</string>
     <string name="pref_cell_signal_refresh_cache_title">Opdater signalcache</string>
     <string name="import_map">Importer kort</string>

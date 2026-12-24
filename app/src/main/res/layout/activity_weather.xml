@@ -23,7 +23,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="12dp"
+            android:paddingHorizontal="16dp"
             android:paddingBottom="8dp">
 
             <com.google.android.material.card.MaterialCardView
@@ -62,51 +62,106 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <com.kylecorry.trail_sense.tools.weather.ui.ForecastCardView
-                android:id="@+id/forecast_card"
-                style="@style/Widget.Material3.CardView.Elevated"
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.App.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginVertical="4dp" />
+                android:layout_marginTop="4dp">
 
-            <com.kylecorry.trail_sense.tools.weather.ui.PressureCardView
-                android:id="@+id/pressure_card"
-                style="@style/Widget.Material3.CardView.Elevated"
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="8dp">
+
+                    <com.kylecorry.trail_sense.tools.weather.ui.ForecastView
+                        android:id="@+id/forecast"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
+
+                    <com.google.android.material.divider.MaterialDivider
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="8dp"
+                        android:layout_marginTop="4dp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginVertical="4dp"
+                        android:gravity="center_vertical"
+                        android:minHeight="64dp"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="8dp">
+
+                        <TextView
+                            android:id="@+id/history_duration"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="16dp"
+                            android:background="?attr/selectableItemBackground"
+                            android:drawablePadding="4dp"
+                            android:gravity="center_vertical"
+                            android:minHeight="48dp"
+                            android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
+                            app:drawableEndCompat="@drawable/ic_drop_down"
+                            tools:text="Last 24h" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="end"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/reading_description"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:drawablePadding="4dp"
+                                android:gravity="end|center_vertical"
+                                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                                tools:text="Falling • -0.07 in / 3h" />
+
+                            <TextView
+                                android:id="@+id/reading_link"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="?attr/selectableItemBackground"
+                                android:gravity="end|center_vertical"
+                                android:minHeight="40dp"
+                                android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+                                android:textColor="?attr/colorPrimary"
+                                tools:text="Pressure system: High" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <com.kylecorry.trail_sense.shared.views.chart.StatChartView
+                        android:id="@+id/history_chart"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:id="@+id/forecast_footer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginVertical="4dp" />
+                android:layout_marginHorizontal="8dp"
+                android:layout_marginTop="12dp"
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                android:textColor="?android:textColorSecondary"
+                tools:text="Based on 47h of readings • Updated 1m ago" />
 
-            <com.google.android.flexbox.FlexboxLayout
+            <TextView
+                android:id="@+id/forecast_disclaimer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:alignItems="stretch"
-                app:flexWrap="wrap"
-                app:justifyContent="space_between">
-
-                <com.kylecorry.trail_sense.tools.weather.ui.WeatherStatCardView
-                    android:id="@+id/temperature_card"
-                    style="@style/Widget.Material3.CardView.Elevated"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginVertical="4dp"
-                    app:layout_flexBasisPercent="48%" />
-
-                <com.kylecorry.trail_sense.tools.weather.ui.WeatherStatCardView
-                    android:id="@+id/humidity_card"
-                    style="@style/Widget.Material3.CardView.Elevated"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginVertical="4dp"
-                    app:layout_flexBasisPercent="48%" />
-
-                <com.kylecorry.trail_sense.tools.weather.ui.WeatherStatCardView
-                    android:id="@+id/clouds_card"
-                    style="@style/Widget.Material3.CardView.Elevated"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginVertical="4dp"
-                    app:layout_flexBasisPercent="48%" />
-            </com.google.android.flexbox.FlexboxLayout>
+                android:layout_marginHorizontal="8dp"
+                android:layout_marginTop="4dp"
+                android:text="@string/weather_forecast_disclaimer"
+                android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+                android:textColor="?android:textColorSecondary" />
 
             <TextView
                 android:id="@+id/weather_updating"

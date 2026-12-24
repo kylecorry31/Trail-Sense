@@ -18,9 +18,9 @@ Preconditions:
 - `$T doctor` ends with `doctor: OK` after `$T app seed`.
 - `$T env geo 42.3601 -71.0589 20`.
 
-- **Chart.** Open the tool. Run `$T open climate`. One chart (`id=climate_chart`) with the selected date and value above it (`id=chart_selection`), and the climate zone below the card.
+- **Chart.** Open the tool. Run `$T open climate`. One chart (`id=chart`) with the selected date and value above it (`id=chart_selection`), and the climate zone below the card.
 - **Switch charts.** Tap `id=temperature_card`, `id=precipitation_card`, `id=wind_card` or `id=clouds_card`. `chart_selection` and `chart_source` change.
-- **Change the date on the chart.** Tap the chart, or slide with `$T ui dragxy X1 Y X2 Y` using coordinates inside `id=climate_chart`. The date picker (`id=date_btn`) and all four values change. A vertical drag that starts on the chart scrolls the page and keeps the date.
+- **Change the date on the chart.** Tap the chart, or slide with `$T ui dragxy X1 Y X2 Y` using coordinates inside `id=chart`. The date picker (`id=date_btn`) and all four values change. A vertical drag that starts on the chart scrolls the page and keeps the date.
 - **Change location.** Tap `id=toolbar_right_button`, then type into `id=utm` and the elevation field in the sheet. Values change for the new location.
 - **Ecology.** Tap an activity row to open its detailed timing.
 - **Proof.** Snap before and after changing location or date.

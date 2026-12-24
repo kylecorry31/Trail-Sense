@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <item name="quick_action_picker" type="id" />
+    <item name="temperature_card" type="id" />
+    <item name="precipitation_card" type="id" />
+    <item name="wind_card" type="id" />
+    <item name="clouds_card" type="id" />
+    <item name="pressure_card" type="id" />
+    <item name="humidity_card" type="id" />
 </resources>

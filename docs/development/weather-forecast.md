@@ -32,6 +32,12 @@ The app shows:
 - **Precipitation, wind and thunderstorm** in each window where the chance reaches the threshold for the forecast sensitivity. The medium threshold maximizes HSS; low and high forecast the event 2/3 and 1.5 times as often.
 - **Rain or snow** in place of precipitation, by whether the snow chance for that window reaches its threshold.
 - **The sky** (clear, mostly clear, partly cloudy or cloudy) in each window, whichever is likeliest.
+- **The chance of rain or snow** in each window, which is the precipitation chance, even when it is below the threshold.
+- **A primary condition** for each window (`PrimaryWeatherSelector`), used by the screen, the widget and the notifications. It is the first of these which the window has:
+  1. A thunderstorm, if its chance is at least half the precipitation chance.
+  2. Rain or snow.
+  3. Wind, if its chance is at least 50%.
+  4. The sky.
 - **The storm alert** when the storm chance in the next 3 hours reaches the threshold for the storm sensitivity, which maximizes the F0.5 score at medium.
 
 ## Architecture

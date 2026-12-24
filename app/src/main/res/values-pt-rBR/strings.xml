@@ -39,7 +39,6 @@
     <string name="units_mbar">mbar</string>
     <string name="units_psi">PSI</string>
     <string name="pressure_format">%1$s %2$s</string>
-    <string name="pressure_reading_time_ago">%1$s - há %2$s</string>
     <!--Weather Tab - Forecasts-->
     <!--Astronomy Tab-->
     <string name="sun_does_not_set">não se põe</string>
@@ -794,8 +793,6 @@
     <string name="pref_start_on_boot_title">Executar ao iniciar</string>
     <string name="duration_second_format">%ds</string>
     <string name="pref_default_path_color_title">Cor padrão do percurso</string>
-    <string name="humidity_history">Histórico de umidade - último %s</string>
-    <string name="temperature_history">Histórico de temperatura - último %s</string>
     <string name="estimate_step_length">Estimar distância do passo</string>
     <string name="step_length_stand_still">Fique parado</string>
     <string name="disclaimer_estimated_tide">As marés previstas podem ser imprecisas. Por favor, use uma tabela oficial de marés para os horários exatos.</string>

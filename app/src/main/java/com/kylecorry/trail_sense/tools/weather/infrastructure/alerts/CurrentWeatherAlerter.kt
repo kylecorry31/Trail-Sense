@@ -32,14 +32,13 @@ class CurrentWeatherAlerter(
 
     override fun alert(value: WeatherForecast) {
         val period = value.periods.firstOrNull()
-        val primary = period?.primaryCondition
         val tendency = value.current.pressureTendency
         val lastPressure = value.current.observation?.pressureReading()?.value?.convertTo(pressureUnits)
         val lastTemperature = value.current.observation?.temperature?.convertTo(temperatureUnits)
-        val icon = weatherFormatter.getWeatherImage(primary?.condition)
+        val icon = weatherFormatter.getWeatherImage(period?.primaryCondition?.condition)
 
         val descriptionStringBuilder = StringBuilder()
-        descriptionStringBuilder.append(weatherFormatter.formatForecastSummary(value.issuedAt, period))
+        descriptionStringBuilder.append(weatherFormatter.formatForecast(period))
 
         if (prefs.shouldShowTemperatureInNotification && lastTemperature != null) {
             descriptionStringBuilder.append(" ${context.getString(R.string.dot)} ")

@@ -62,23 +62,26 @@ internal class WeatherModel(
 
     private fun getPeriod(chances: Map<String, ModelChance>, window: ModelWindow, time: Instant): ForecastPeriod {
         val sky = getSkyCondition(chances, window)
-        val events = EVENTS.mapNotNull { getCondition(chances, it, window) }
-        return ForecastPeriod(time.plus(window.start), time.plus(window.end), listOf(sky) + events)
+        val events = EVENTS
+            .filter { isPredicted(chances.getValue(it.output(window.name))) }
+            .map { getCondition(chances, it, window) }
+        return ForecastPeriod(
+            time.plus(window.start),
+            time.plus(window.end),
+            listOf(sky) + events,
+            getCondition(chances, PRECIPITATION, window)
+        )
     }
 
     private fun getCondition(
         chances: Map<String, ModelChance>,
         event: ModelEvent,
         window: ModelWindow
-    ): ForecastCondition? {
-        val chance = chances.getValue(event.output(window.name))
-        if (!isPredicted(chance)) {
-            return null
-        }
+    ): ForecastCondition {
         val alternative = event.alternative
         val isAlternative = alternative != null && isPredicted(chances.getValue(alternative.output(window.name)))
         val condition = if (isAlternative) alternative.condition else event.condition
-        return ForecastCondition(condition, chance.chance)
+        return ForecastCondition(condition, chances.getValue(event.output(window.name)).chance)
     }
 
     private fun getSkyCondition(chances: Map<String, ModelChance>, window: ModelWindow): ForecastCondition {
@@ -163,8 +166,10 @@ internal class WeatherModel(
             ModelWindow("3_6h", Duration.ofHours(3), Duration.ofHours(6)),
             ModelWindow("6_14h", Duration.ofHours(6), Duration.ofHours(14))
         )
+        private val PRECIPITATION =
+            ModelEvent(WeatherCondition.Rain, ModelAlternative(WeatherCondition.Snow) { "snow_$it" }) { "wet_$it" }
         private val EVENTS = listOf(
-            ModelEvent(WeatherCondition.Rain, ModelAlternative(WeatherCondition.Snow) { "snow_$it" }) { "wet_$it" },
+            PRECIPITATION,
             ModelEvent(WeatherCondition.Wind) { "wind_$it" },
             ModelEvent(WeatherCondition.Thunder) { "thunder_$it" }
         )

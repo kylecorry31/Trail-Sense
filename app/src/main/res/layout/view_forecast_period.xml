@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WHY: The widget shares this, and RemoteViews only support framework views -->
+<android.widget.LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="0dp"
+    android:layout_height="match_parent"
+    android:layout_weight="1"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:padding="8dp">
+
+    <android.widget.TextView
+        android:id="@+id/forecast_period_time"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+        android:textColor="?android:attr/textColorSecondary"
+        tools:text="10 AM – 7 PM" />
+
+    <android.widget.ImageView
+        android:id="@+id/forecast_period_icon"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_marginVertical="4dp"
+        tools:ignore="ContentDescription"
+        tools:src="@drawable/cloudy" />
+
+    <android.widget.TextView
+        android:id="@+id/forecast_period_condition"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:hyphenationFrequency="full"
+        android:maxLines="2"
+        android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
+        android:textColor="?android:attr/textColorPrimary"
+        tools:text="Partly cloudy" />
+
+    <android.widget.TextView
+        android:id="@+id/forecast_period_chance"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+        android:textColor="?android:attr/textColorSecondary"
+        tools:text="25% rain" />
+
+</android.widget.LinearLayout>

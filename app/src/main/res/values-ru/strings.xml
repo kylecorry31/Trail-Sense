@@ -93,7 +93,6 @@
     <string name="access_background_location">Обновить настройки местоположения</string>
     <string name="copied_to_clipboard_toast">Скопировано в буфер обмена</string>
     <string name="tools">Инструменты</string>
-    <string name="pressure_reading_time_ago">%1$s - %2$s тому назад</string>
     <string name="pressure_format">%1$s %2$s</string>
     <string name="pressure_tendency_format_2">%s / 3ч</string>
     <string name="pref_show_pressure_in_notification_title">Показывать давление в уведомлении</string>
@@ -799,9 +798,7 @@
     <string name="disclaimer_estimated_tide">Приблизительное время приливов может быть неточным. Используйте официальную таблицу приливов для точного времени.</string>
     <string name="pressure_tendency">Тенденция</string>
     <string name="weather_no_change">Без изменений</string>
-    <string name="temperature_history">История температуры - последняя %s</string>
     <string name="tool_temperature_estimation_title">Оценка температуры</string>
-    <string name="humidity_history">История влажности - последняя %s</string>
     <string name="tool_temperature_estimation_description">Предсказать температуру на другой высоте</string>
     <string name="onboarding_explore">- Предназначен для походов, путешествий, кемпинга и геокэшинга
 \n

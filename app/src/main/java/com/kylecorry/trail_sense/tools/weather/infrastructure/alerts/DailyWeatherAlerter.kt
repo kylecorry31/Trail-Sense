@@ -27,11 +27,8 @@ class DailyWeatherAlerter(
         } else {
             today
         }
-        val forecast = period?.primaryCondition
-        val icon = weatherFormatter.getWeatherImage(forecast?.condition)
-        val name = weatherFormatter.formatPrimaryWeather(period)
-        val likelihood = weatherFormatter.formatLikelihood(forecast?.likelihood).lowercase()
-        val condition = if (likelihood.isEmpty()) name else "$name $likelihood"
+        val icon = weatherFormatter.getWeatherImage(period?.primaryCondition?.condition)
+        val condition = weatherFormatter.formatForecast(period)
 
         val low = value.dailyTemperatureRange?.start
         val high = value.dailyTemperatureRange?.end

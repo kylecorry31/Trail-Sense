@@ -443,7 +443,6 @@
     <string name="notification_storm_alert_text">Možda se bliži oluja</string>
     <string name="storm_alerts">Upozorenja za oluju</string>
     <string name="alerts">Upozorenja</string>
-    <string name="pressure_reading_time_ago">prije %1$s - %2$s</string>
     <string name="pressure_format">%1$s %2$s</string>
     <string name="pressure_tendency_format_2">%s / 3h</string>
     <string name="units_inhg_short">in</string>
@@ -666,7 +665,6 @@
 \n
 \n### Rezolucija
 \n%4$s</string>
-    <string name="temperature_history">Povijest temperature - zadnjih %s</string>
     <string name="auto">Automatski</string>
     <string name="units_mmhg_short">mm</string>
     <string name="old">Staro</string>
@@ -818,7 +816,6 @@
     <string name="cumulus_forecast">Može ukazivati na lijepo vrijeme. Ako raste, može ukazivati na padavine ili grmljavinu u narednih %d sati.</string>
     <string name="cumulonimbus_forecast">Može ukazivati na grmljavinu za nekoliko minuta.</string>
     <string name="diamond">Dijamant</string>
-    <string name="humidity_history">Povijest vlažnosti - zadnjih %s</string>
     <string name="elevation_history_length">Dužina povijesti nadmorske visine</string>
     <string name="gps_signal_lost">GPS signal izgubljen</string>
     <string name="quarter_moon">Četvrt mjeseca</string>

@@ -56,7 +56,6 @@
     <string name="notification_storm_alert_text">Podría estar acercándose una tormenta</string>
     <string name="storm_alerts">Alertas de tormenta</string>
     <string name="alerts">Alertas</string>
-    <string name="pressure_reading_time_ago">%1$s - hace %2$s</string>
     <string name="pressure_format">%1$s %2$s</string>
     <string name="pressure_tendency_format_2">%s / 3h</string>
     <string name="beacon_comment">Notas (opcional)</string>
@@ -764,7 +763,6 @@
     <string name="weather_monitor_disabled_resolution">Habilita el seguimiento meteorológico en ajustes</string>
     <string name="estimated">Estimado</string>
     <string name="disclaimer_estimated_tide">Las mareas estimadas podrían no ser precisas. Use una tabla de mareas oficial para saber los tiempos exactos.</string>
-    <string name="temperature_history">Historial de temperatura - últimas %s</string>
     <string name="explore">Explorar</string>
     <string name="file">Archivo</string>
     <string name="onboarding_explore">- Diseñado para senderismo, backpacking, camping, y geocaching \n \n- Coloca balizas y navega hacia ellas \n \n- Sigue rutas \n \n- Vuelve sobre tus pasos con retroceder \n \n- Planea qué llevar \n \n- Recibe alertas antes de que se ponga el sol \n \n- Predice el tiempo \n \n- Usa el teléfono como linterna \n \n- ¡Y mucho más!</string>
@@ -774,7 +772,6 @@
     <string name="square">Cuadrado</string>
     <string name="diamond">Diamante</string>
     <string name="cross">Cruz</string>
-    <string name="humidity_history">Historial de humedad - últimas %s</string>
     <string name="steps">Pasos</string>
     <string name="estimate_step_length">Estimar longitud de zancada</string>
     <string name="step_length_stand_still">Manténgase inmóvil</string>

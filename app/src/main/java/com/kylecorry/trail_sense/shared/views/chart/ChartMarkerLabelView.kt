@@ -8,6 +8,7 @@ import androidx.core.text.buildSpannedString
 import androidx.core.text.color
 import com.kylecorry.andromeda.core.system.Resources
 import com.kylecorry.andromeda.views.chart.Chart
+import com.kylecorry.sol.math.Vector2
 
 class ChartMarkerLabelView(context: Context, attrs: AttributeSet?) :
     AppCompatTextView(context, attrs) {
@@ -23,13 +24,19 @@ class ChartMarkerLabelView(context: Context, attrs: AttributeSet?) :
     }
 
     /**
-     * Centers this on a position in the chart, without going past the chart's sides. The chart and this must have the
-     * same parent.
+     * Centers this on a position in the chart, without covering the y axis labels or going past the chart's
+     * sides. The chart and this must have the same parent.
      * @param chartX the x pixel, relative to the chart view
      */
     fun moveTo(chart: Chart, chartX: Float) {
-        val start = chart.x
-        val end = (start + chart.width - width).coerceAtLeast(start)
-        x = (start + chartX - width / 2f).coerceIn(start, end)
+        val dataStart = chart.toPixel(Vector2(chart.xRange.start, chart.yRange.start)).x
+        val start = chart.x + dataStart - Resources.dp(context, CHART_MARGIN_DP)
+        val end = (chart.x + chart.width - width).coerceAtLeast(start)
+        x = (chart.x + chartX - width / 2f).coerceIn(start, end)
+    }
+
+    private companion object {
+        // WHY: The chart keeps this margin around its data and doesn't expose it
+        const val CHART_MARGIN_DP = 8f
     }
 }

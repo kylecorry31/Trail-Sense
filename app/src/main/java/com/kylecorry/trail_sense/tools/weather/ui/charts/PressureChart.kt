@@ -4,10 +4,8 @@ import com.kylecorry.andromeda.core.system.Resources
 import com.kylecorry.andromeda.core.ui.Colors.withAlpha
 import com.kylecorry.andromeda.views.chart.Chart
 import com.kylecorry.andromeda.views.chart.data.LineChartLayer
-import com.kylecorry.andromeda.views.chart.data.ScatterChartLayer
 import com.kylecorry.andromeda.views.chart.label.NumberChartLabelFormatter
 import com.kylecorry.sol.math.MathExtensions.roundPlaces
-import com.kylecorry.sol.math.Vector2
 import com.kylecorry.sol.units.Pressure
 import com.kylecorry.sol.units.PressureUnits
 import com.kylecorry.sol.units.Reading
@@ -16,21 +14,16 @@ import com.kylecorry.trail_sense.shared.CustomUiUtils.getPrimaryColor
 import com.kylecorry.trail_sense.shared.Units
 import com.kylecorry.trail_sense.shared.colors.AppColor
 import com.kylecorry.trail_sense.shared.views.chart.label.HourChartLabelFormatter
-import java.time.Duration
 import java.time.Instant
 
 
-class PressureChart(
-    private val chart: Chart,
-    private val selectionListener: ((timeAgo: Duration?, pressure: Float?) -> Unit)? = null
-) {
+class PressureChart(private val chart: Chart) {
 
     private var startTime = Instant.now()
 
     private var minRange = MIN_RANGE
     private var precision = 1
     private var margin = 1f
-    private var clickable = selectionListener != null
 
     private val color = Resources.getPrimaryColor(chart.context)
 
@@ -42,14 +35,6 @@ class PressureChart(
     private val line = LineChartLayer(
         emptyList(),
         color
-    ) {
-        onClick(it)
-    }
-
-    private val highlight = ScatterChartLayer(
-        emptyList(),
-        Resources.androidTextColorPrimary(chart.context),
-        8f
     )
 
     init {
@@ -69,25 +54,13 @@ class PressureChart(
 
         chart.setShouldRerenderEveryCycle(false)
 
-        chart.plot(rawLine, line, highlight)
-    }
-
-    private fun onClick(value: Vector2): Boolean {
-        if (!clickable || selectionListener == null) {
-            return false
-        }
-        val seconds = value.x * 60 * 60
-        val duration = Duration.between(startTime.plusSeconds(seconds.toLong()), Instant.now())
-        selectionListener.invoke(duration, value.y)
-        highlight.data = listOf(value)
-        chart.invalidate()
-        return true
+        chart.plot(rawLine, line)
     }
 
     private fun setUnits(units: PressureUnits) {
         minRange = Pressure.hpa(MIN_RANGE).convertTo(units).value
         precision = (Units.getDecimalPlaces(units) - 1).coerceAtLeast(0)
-        margin = Pressure.hpa(1f).convertTo(units).value.roundPlaces(2)
+        margin = Pressure.hpa(MARGIN).convertTo(units).value.roundPlaces(2)
     }
 
     fun plot(
@@ -122,15 +95,8 @@ class PressureChart(
         chart.invalidate()
     }
 
-    fun clear() {
-        rawLine.data = emptyList()
-        line.data = emptyList()
-        highlight.data = emptyList()
-        selectionListener?.invoke(null, null)
-        chart.configureYAxis()
-    }
-
     companion object {
         const val MIN_RANGE = 40f
+        const val MARGIN = 1f
     }
 }

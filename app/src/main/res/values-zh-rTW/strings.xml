@@ -211,7 +211,6 @@
     <string name="precise_temp_c_format">%s °C</string>
     <string name="precise_temp_f_format">%s °F</string>
     <string name="notification_storm_alert_title">暴風雨警報</string>
-    <string name="pressure_reading_time_ago">%1$s - %2$s 之前</string>
     <string name="pressure_tendency_format_2">%s／3 小時</string>
     <string name="share_action_send">傳送</string>
     <string name="accuracy_info_title">改善感測器數據準確度的訣竅</string>
@@ -407,7 +406,6 @@
     <string name="whistle_signal_acknowledged">已確認</string>
     <string name="weather_monitor">天氣監測器</string>
     <string name="whistle_signal_come_here">過來這裏</string>
-    <string name="humidity_history">濕度歷史記錄—過去 %s</string>
     <plurals name="number_days">
         <item quantity="other">%d 天</item>
     </plurals>
@@ -484,7 +482,6 @@
     <string name="pref_show_last_signal_beacon_summary">為最後一個手機訊號位置建立信標</string>
     <string name="battery_history">電池歷史記錄—過去 %s</string>
     <string name="activity_recognition_permission_denied">體能活動權限被拒絕，無法開啟計步器功能。你可以在設定中啟用它。</string>
-    <string name="temperature_history">溫度歷史記錄—過去 %s</string>
     <string name="pref_barometer_info_summary">氣壓可能與附近的監測站不同</string>
     <string name="pref_auto_low_power_summary">當你的電池電量低時</string>
     <string name="time">時間</string>
@@ -1626,11 +1623,6 @@
     <string name="use_app_theme_for_widgets">將應用程式主題套用至小工具</string>
     <string name="use_app_theme_for_widgets_summary">小工具會採用應用程式的動態色彩設定，而非一律使用系統色彩</string>
     <string name="pref_show_zoom_buttons_title">顯示縮放按鈕</string>
-    <string name="weather_within_hours" tools:ignore="PluralsCandidate">%d 小時內</string>
-    <string name="weather_likelihood_slight_chance">不太可能</string>
-    <string name="weather_likelihood_possible">可能</string>
-    <string name="weather_likelihood_likely">較有可能</string>
-    <string name="weather_in_hour_range">%1$d 至 %2$d 小時內</string>
     <string name="weather_time_range">%1$s — %2$s</string>
     <string name="weather_forecast">預測</string>
     <string name="turn_on">開啟</string>
@@ -1646,10 +1638,8 @@
     <string name="weather_mostly_clear">大致晴朗</string>
     <string name="weather_partly_cloudy">局部多雲</string>
     <string name="weather_cloudy">多雲</string>
-    <string name="weather_likelihood_arrival">%1$s %2$s</string>
     <string name="weather_monitor_off_banner">天氣監測器已關閉。天氣預測不會在背景更新。</string>
     <string name="weather_based_on_readings">基於 %s 的讀數</string>
     <string name="weather_not_enough_history">記錄氣壓中。預測需要 %s 的讀數。</string>
     <string name="weather_readings_out_of_date">過去 %s內沒有氣壓讀數。預測將在下次讀數後更新。</string>
-    <string name="seen_time_ago">%s前見到</string>
 </resources>

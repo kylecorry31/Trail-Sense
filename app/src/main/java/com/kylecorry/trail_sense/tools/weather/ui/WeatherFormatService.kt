@@ -2,17 +2,17 @@ package com.kylecorry.trail_sense.tools.weather.ui
 
 import android.content.Context
 import androidx.annotation.DrawableRes
+import com.kylecorry.sol.math.Range
 import com.kylecorry.sol.time.Time.toZonedDateTime
+import com.kylecorry.sol.units.Temperature
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.UserPreferences
-import com.kylecorry.trail_sense.tools.weather.domain.forecasting.ForecastCondition
-import com.kylecorry.trail_sense.tools.weather.domain.forecasting.ForecastLikelihood
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.ForecastPeriod
+import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherAlert
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherAlertType
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherCondition
 import com.kylecorry.trail_sense.tools.weather.domain.forecasting.WeatherForecast
-import java.time.Duration
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 
@@ -62,55 +62,27 @@ class WeatherFormatService(private val context: Context) {
         return formatWeather(period.primaryCondition?.condition)
     }
 
-    fun formatLikelihood(likelihood: ForecastLikelihood?): String {
-        return when (likelihood) {
-            ForecastLikelihood.SlightChance -> context.getString(R.string.weather_likelihood_slight_chance)
-            ForecastLikelihood.Chance -> context.getString(R.string.weather_likelihood_possible)
-            ForecastLikelihood.Likely -> context.getString(R.string.weather_likelihood_likely)
-            ForecastLikelihood.Expected, null -> ""
-        }
-    }
-
-    fun formatLikelihoodAndArrival(
-        likelihood: ForecastLikelihood?,
-        issuedAt: Instant,
-        period: ForecastPeriod
-    ): String {
-        val likelihoodText = formatLikelihood(likelihood)
-        val arrivalText = formatWeatherArrival(issuedAt, period)
-        return when {
-            likelihoodText.isEmpty() -> arrivalText
-            arrivalText.isEmpty() -> likelihoodText
-            else -> context.getString(R.string.weather_likelihood_arrival, likelihoodText, arrivalText)
-        }
-    }
-
-    fun formatForecastCondition(forecast: ForecastCondition, issuedAt: Instant, period: ForecastPeriod): String {
-        val likelihoodAndArrival = formatLikelihoodAndArrival(forecast.likelihood, issuedAt, period).lowercase()
-        return "${formatWeather(forecast.condition)} $likelihoodAndArrival".trim()
-    }
-
     /**
      * @param period null when there is no forecast
      */
-    fun formatForecastSummary(issuedAt: Instant, period: ForecastPeriod?): String {
+    fun formatForecast(period: ForecastPeriod?): String {
         period ?: return formatNoForecast()
-        val primary = period.primaryCondition
-        val primaryText = primary?.let { formatForecastCondition(it, issuedAt, period) } ?: formatWeather(null)
-        val secondaryText = period.secondaryCondition
-            ?.takeUnless { it.condition.isSky }
-            ?.let { formatForecastCondition(it, issuedAt, period).lowercase() }
-        return listOfNotNull(primaryText, secondaryText).joinToString(", ")
+        return context.getString(
+            R.string.dot_separated_pair,
+            formatPrimaryWeather(period),
+            formatPrecipitationChance(period)
+        )
     }
 
-    fun formatWeatherArrival(issuedAt: Instant, period: ForecastPeriod): String {
-        val start = Duration.between(issuedAt, period.validFrom).toHours().toInt()
-        val end = Duration.between(issuedAt, period.validTo).toHours().toInt()
-        return if (start <= 0) {
-            context.getString(R.string.weather_within_hours, end)
-        } else {
-            context.getString(R.string.weather_in_hour_range, start, end)
-        }
+    fun formatPrecipitationChance(period: ForecastPeriod): String {
+        val chance = formatProbability(period.precipitation.probability)
+        val isSnow = period.precipitation.condition == WeatherCondition.Snow
+        return context.getString(if (isSnow) R.string.weather_snow_chance else R.string.weather_rain_chance, chance)
+    }
+
+    fun formatProbability(probability: Float): String {
+        val percent = probability * 100
+        return if (percent < 0.5f) "<${formatter.formatPercentage(1f)}" else formatter.formatPercentage(percent)
     }
 
     fun formatPeriodTime(issuedAt: Instant, period: ForecastPeriod): String {
@@ -135,6 +107,20 @@ class WeatherFormatService(private val context: Context) {
             formatter.formatPercentage(probability * 100),
             formatTimeRange(forecast.issuedAt, storm.validFrom, storm.validTo)
         )
+    }
+
+    fun formatTypicalTemperatures(range: Range<Temperature>): String {
+        return context.getString(
+            R.string.typical_temperature_range,
+            formatter.formatTemperature(range.start.convertTo(prefs.temperatureUnits)),
+            formatter.formatTemperature(range.end.convertTo(prefs.temperatureUnits))
+        )
+    }
+
+    fun formatAlert(alert: WeatherAlert): String {
+        val name = formatAlert(alert.type)
+        val probability = alert.probability ?: return name
+        return context.getString(R.string.weather_alert_chance, name, formatter.formatPercentage(probability * 100))
     }
 
     fun formatAlert(type: WeatherAlertType): String {

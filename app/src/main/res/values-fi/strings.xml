@@ -7,7 +7,6 @@
     <string name="notification_storm_alert_text">Myrsky saattaa lähestyä</string>
     <string name="storm_alerts">Myrskyvaroitukset</string>
     <string name="alerts">Varoitukset</string>
-    <string name="pressure_reading_time_ago">%1$s - %2$s sitten</string>
     <string name="pressure_format">%1$s %2$s</string>
     <string name="pressure_tendency_format_2">%s / 3h</string>
     <string name="stop">Lopeta</string>
@@ -196,7 +195,6 @@
     <string name="tide_deleted">Vuorovesi poistettu</string>
     <string name="thunder">Ukkonen</string>
     <string name="hours">Tuntia</string>
-    <string name="temperature_history">Lämpötilahistoria - viimeinen %s</string>
     <string name="pref_barometer_info_summary">Mitattu Ilmanpaine saattaa poiketa lähellä olevien sääasemien paineista</string>
     <string name="estimated">Arvioitu</string>
     <string name="actual_frequency_disclaimer">Todellinen taajuus saattaa vaihdella, koska joillakin laitteilla on taustarajoituksia.</string>
@@ -676,7 +674,6 @@
     <string name="delete_beacon_group_message">%s ja kaikki sen majakat poistetaan.</string>
     <string name="exact_alarm_permission_denied">Herätysten ja muistutusten lupa evätty, herätykset voivat olla epätarkkoja.</string>
     <string name="map_calibration">Kartan kalibrointi</string>
-    <string name="humidity_history">Kosteushistoria – viimeinen %s</string>
     <string name="temperature_high_low">Lämpimin / Kylmin</string>
     <string name="saving">Tallennetaan</string>
     <string name="average_speed">Keskinopeus</string>

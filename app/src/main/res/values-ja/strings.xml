@@ -46,7 +46,6 @@
 \n- この値を 1 に設定する。
 \n- Trail Sense のものさしの長さを実際のものさしで測る。
 \n- ここに計測された長さを入力する。</string>
-    <string name="pressure_reading_time_ago">%1$s - %2$s 前</string>
     <string name="degree_format">%.0f°</string>
     <string name="pref_email_title">Email developer</string>
     <string name="pref_github_title">GitHub</string>

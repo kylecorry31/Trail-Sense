@@ -122,7 +122,6 @@
     <string name="recording">Recording</string>
     <string name="pressure_tendency_format_2">%s / 3h</string>
     <string name="pressure_format">%1$s %2$s</string>
-    <string name="pressure_reading_time_ago">%1$s - %2$s ago</string>
     <string name="alerts">Alerts</string>
     <string name="storm_alerts">Storm alerts</string>
     <string name="notification_storm_alert_text">A storm might be approaching</string>
@@ -777,8 +776,6 @@
     <string name="whistle_signal_come_here">Come here</string>
     <string name="weather_monitor">Weather monitor</string>
     <string name="battery_history">Battery history - last %s</string>
-    <string name="humidity_history">Humidity history - last %s</string>
-    <string name="temperature_history">Temperature history - last %s</string>
     <string name="pref_barometer_info_holder" translatable="false">pref_barometer_info_holder</string>
     <string name="pref_barometer_info_summary">The pressure may differ from that of nearby stations</string>
     <string name="pref_barometer_pressure_smoothing" translatable="false">pref_barometer_pressure_smoothing</string>
@@ -1302,16 +1299,12 @@
     <string name="wind_speed">Wind speed</string>
     <!--As in, Precipitation Later-->
     <string name="later">Later</string>
-    <string name="weather_within_hours" tools:ignore="PluralsCandidate">within %d hours</string>
-    <!--Shown under a forecast condition, ex. Slight chance within 3 hours.-->
-    <string name="weather_likelihood_slight_chance">Slight chance</string>
-    <!--Shown under a forecast condition, ex. Possible within 3 hours.-->
-    <string name="weather_likelihood_possible">Possible</string>
-    <!--Shown under a forecast condition, ex. Likely within 3 hours.-->
-    <string name="weather_likelihood_likely">Likely</string>
-    <!--%1$s is how likely the weather is, ex. Likely. %2$s is when it arrives, ex. within 3 hours.-->
-    <string name="weather_likelihood_arrival">%1$s %2$s</string>
-    <string name="weather_in_hour_range">in %1$d to %2$d hours</string>
+    <!--A weather alert and its chance, ex. Storm, 36% chance.-->
+    <string name="weather_alert_chance">%1$s, %2$s chance</string>
+    <!--The chance of rain, ex. 10% rain.-->
+    <string name="weather_rain_chance">%s rain</string>
+    <!--The chance of snow, ex. 10% snow.-->
+    <string name="weather_snow_chance">%s snow</string>
     <string name="weather_time_range">%1$s – %2$s</string>
     <string name="weather_forecast">Forecast</string>
     <!--The weather monitor is the background process that records barometer readings to forecast the weather. It is not a physical device. Use the same name as the weather_monitor string.-->
@@ -1327,7 +1320,6 @@
     <!--The usual temperature range for this place and time of year, based on historic data. Not an example value. %1$s is the low and %2$s is the high, ex. Typical 40°F to 60°F.-->
     <string name="typical_temperature_range">Typical %1$s to %2$s</string>
     <string name="dew_point_value">Dew point %s</string>
-    <string name="seen_time_ago">Seen %s ago</string>
     <string name="pressure_system_value">Pressure system: %s</string>
     <string name="pressure_falling_fast">Falling fast</string>
     <string name="pressure_falling">Falling</string>

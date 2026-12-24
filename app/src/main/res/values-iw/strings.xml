@@ -258,7 +258,6 @@
     <string name="weather_storm">סערה</string>
     <string name="units_inhg_short">אינץ\'</string>
     <string name="pressure_tendency_format_2">%s / 3ש</string>
-    <string name="pressure_reading_time_ago">לפני %1$s - %2$s</string>
     <string name="notification_storm_alert_title">התראת סערה</string>
     <string name="notification_monitoring_weather">ניטור מזג האוויר ברקע</string>
     <string name="temp_f_short">°F</string>
@@ -584,7 +583,6 @@
     <string name="whistle_signal_where_are_you">איפה אתה\?</string>
     <string name="whistle_signal_acknowledged">הוכר</string>
     <string name="weather_monitor">מוניטור מזג אוויר</string>
-    <string name="temperature_history">היסטוריית טמפרטורה - אחרונה %s</string>
     <string name="pref_barometer_info_summary">הלחץ עשוי להיות שונה מזה של תחנות סמוכות</string>
     <string name="preview">תצוגה מקדימה</string>
     <string name="pref_cell_signal_refresh_cache_summary">מאלץ טעינת עוצמת האות העדכנית ביותר</string>
@@ -601,7 +599,6 @@
     <string name="ounces_weight">אונקיות</string>
     <string name="delete_pack">למחוק חבילה\?</string>
     <string name="whistle_signal_come_here">בוא הנה</string>
-    <string name="humidity_history">היסטוריית לחות - אחרונה %s</string>
     <string name="distance">מרחק</string>
     <string name="coordinates_tab">קואורדינטות</string>
     <string name="no_groups">אין קבוצות</string>

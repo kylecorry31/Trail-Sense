@@ -215,6 +215,15 @@ internal class WeatherForecasterTest {
         assertEquals(listOf(1, 1, 1), skyPeriods)
     }
 
+    @Test
+    fun everyPeriodHasAPrecipitationChanceEvenWhenItIsNotPredicted() = runBlocking {
+        val observations = fallingPressure(Duration.ofHours(24), 1030f, 1030f, temperateLocation)
+
+        val weather = forecaster().forecast(observations, emptyList(), temperateLocation)
+
+        assertTrue(weather.periods.all { it.precipitation.condition !in it.conditions.map { c -> c.condition } })
+        assertTrue(weather.periods.all { it.precipitation.probability > 0f })
+    }
 
     @Test
     fun steadyHighPressureIsLessCloudyThanSteadyLowPressure() = runBlocking {

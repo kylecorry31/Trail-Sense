@@ -154,7 +154,6 @@
     <string name="notification_storm_alert_title">Výstraha před bouří</string>
     <string name="storm_alerts">Výstrahy před bouřemi</string>
     <string name="alerts">Výstrahy</string>
-    <string name="pressure_reading_time_ago">před %1$s - %2$s</string>
     <string name="turn_off">Vypnout</string>
     <string name="precise_percent_format">%s%%</string>
     <string name="degree">%s°</string>
@@ -517,8 +516,6 @@
     <string name="move">Přesunout</string>
     <string name="move_to">Přesunout do</string>
     <string name="moved_to">Přesunuto do %s</string>
-    <string name="humidity_history">Historie vlhkosti - poslední %s</string>
-    <string name="temperature_history">Historie teploty - poslední %s</string>
     <string name="no_groups">Žádné skupiny</string>
     <string name="weather_monitor">Monitor počasí</string>
     <string name="coordinates_tab">Souřadnice</string>

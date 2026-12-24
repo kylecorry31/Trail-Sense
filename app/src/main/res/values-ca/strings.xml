@@ -62,7 +62,6 @@
     <string name="notification_storm_alert_text">Una tempesta podria estar apropant-se</string>
     <string name="storm_alerts">Alertes de tempesta</string>
     <string name="alerts">Alertes</string>
-    <string name="pressure_reading_time_ago">fa %1$s - %2$s</string>
     <string name="pressure_format">%1$s %2$s</string>
     <string name="pressure_tendency_format_2">%s / 3h</string>
     <string name="stop">Aturar</string>

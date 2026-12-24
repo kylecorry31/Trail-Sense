@@ -379,7 +379,6 @@
     <string name="distance_alert_distance_reached">لقد وصلت إلى %s</string>
     <string name="saved">تم الحفظ</string>
     <string name="share_action_send">إرسال</string>
-    <string name="pressure_reading_time_ago">%1$s - منذ %2$s</string>
     <string name="notification_storm_alert_text">قد تكون عاصفة تقترب</string>
     <string name="sun_does_not_set">لا تغرب</string>
     <string name="waning_crescent">الهلال المتضائل</string>

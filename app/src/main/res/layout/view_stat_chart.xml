@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:orientation="vertical"
+    tools:parentTag="android.widget.LinearLayout">
+
+    <com.kylecorry.trail_sense.shared.views.chart.ChartMarkerLabelView
+        android:id="@+id/chart_selection"
+        style="@style/Widget.App.ChartMarkerLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        tools:text="Jan 3  38 °F / 22 °F" />
+
+    <com.kylecorry.andromeda.views.chart.Chart
+        android:id="@+id/chart"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/chart_height"
+        android:layout_marginTop="-8dp" />
+
+    <TextView
+        android:id="@+id/chart_source"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:layout_marginEnd="8dp"
+        android:textColor="?android:textColorSecondary"
+        android:textSize="10sp"
+        android:visibility="gone"
+        tools:text="@string/source_merra_2"
+        tools:visibility="visible" />
+
+    <com.google.android.flexbox.FlexboxLayout
+        android:id="@+id/chart_stats"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        app:alignItems="stretch"
+        app:flexWrap="wrap" />
+</merge>

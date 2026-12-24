@@ -11,10 +11,11 @@ import com.kylecorry.trail_sense.test_utils.AutomationLibrary.doesNotHaveNotific
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.doesNotHaveText
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.hasNotification
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.hasText
+import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isChecked
+import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isNotChecked
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isVisible
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.not
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.optional
-import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollToStart
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollUntil
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.string
 import com.kylecorry.trail_sense.test_utils.ManualLaunch
@@ -40,39 +41,29 @@ class ToolWeatherTest : ToolTestBase(Tools.WEATHER) {
             hasText("Updating weather")
         }
 
-        hasText(R.id.forecast_condition) {
-            it == string(R.string.weather_no_forecast) ||
-                    it == string(R.string.weather_cloudy) ||
-                    it == string(R.string.weather_clear)
-        }
+        hasText(R.id.forecast_empty, string(R.string.weather_no_forecast))
 
+        scrollUntil { isVisible(R.id.pressure_card) }
         waitFor(15000) {
-            // The readings may still be loading while scrolling
-            scrollToStart()
-            scrollUntil { isVisible(R.id.pressure_value) }
+            hasText(R.id.pressure_card, Regex("\\d+(\\.\\d+)? in"))
         }
-        hasText(Regex("\\d+(\\.\\d+)? in"))
+        isVisible(R.id.chart)
+        isChecked(R.id.pressure_card)
 
-        optional {
-            scrollUntil { hasText(string(R.string.temperature)) }
-            hasText(Regex("\\d+(\\.\\d+)? °F"))
-            hasText(Regex("Typical \\d+(\\.\\d+)? °F to \\d+(\\.\\d+)? °F"))
-        }
+        click(R.id.temperature_card)
+        isChecked(R.id.temperature_card)
+        isNotChecked(R.id.pressure_card)
+        hasText(R.id.temperature_card, Regex("\\d+(\\.\\d+)? °F"))
+        hasText(R.id.reading_description, Regex("Typical \\d+(\\.\\d+)? °F to \\d+(\\.\\d+)? °F"))
+        click(R.id.reading_link)
+        hasText(string(R.string.next_24_hours))
+        clickOk()
 
-        scrollToStart()
-        scrollUntil { isVisible(R.id.forecast_footer) }
-        hasText(R.id.forecast_footer, Regex("Updated .+ ago"))
-        scrollToStart()
+        click(R.id.history_duration)
+        click("12h")
+        hasText(R.id.history_duration, "Last 12h")
 
-        scrollUntil { isVisible(R.id.chart) }
-
-        optional {
-            scrollUntil { hasText(Regex("Typical .+")) }
-            click(Regex("Typical .+"))
-            hasText(string(R.string.next_24_hours))
-            isVisible(R.id.chart)
-            clickOk()
-        }
+        scrollUntil { hasText(R.id.forecast_footer, Regex("Updated .+ ago")) }
     }
 
     @Test
@@ -141,7 +132,7 @@ class ToolWeatherTest : ToolTestBase(Tools.WEATHER) {
 
         // 6 hPa lost over 6 hours is a 3 hPa drop every 3 hours
         hasTendency(-3f)
-        hasText("1012.0 hPa", exact = true)
+        scrollUntil { hasText("1012.0 hPa", exact = true) }
         scrollUntil { isVisible(R.id.chart) }
         doesNotHaveText(string(R.string.weather_storm), waitForTime = 0)
     }
@@ -151,19 +142,18 @@ class ToolWeatherTest : ToolTestBase(Tools.WEATHER) {
     fun rapidlyFallingPressureShowsAStormAlert() {
         openWithPressureTrend(1020f, 1010f, Duration.ofHours(3))
 
-        hasText(R.id.forecast_condition) {
-            it.startsWith(string(R.string.weather_storm)) ||
-                    it.startsWith(string(R.string.precipitation_rain)) ||
-                    it.startsWith(string(R.string.precipitation_snow))
-        }
-        hasText(R.id.forecast_arrival) { it.startsWith(string(R.string.now)) }
+        hasText(R.id.forecast_period_time) { it.startsWith(string(R.string.now)) }
+        hasText(R.id.forecast_period_chance, Regex("\\d+% (rain|snow)"))
+        click(R.id.forecast_period_time)
+        hasText(Regex("Rain|Snow"))
+        clickOk()
         hasText(R.id.forecast_alerts, string(R.string.weather_storm))
         click(R.id.alert_title)
         hasText(string(R.string.weather_alert_storm_description))
         clickOk()
 
         hasTendency(-10f)
-        hasText("1010.0 hPa", exact = true)
+        scrollUntil { hasText("1010.0 hPa", exact = true) }
     }
 
     @Test
@@ -177,7 +167,7 @@ class ToolWeatherTest : ToolTestBase(Tools.WEATHER) {
             interval = Duration.ofMinutes(1)
         )
 
-        hasText(R.id.forecast_condition, string(R.string.weather_no_forecast))
+        hasText(R.id.forecast_empty, string(R.string.weather_no_forecast))
         doesNotHaveText(string(R.string.weather_storm), waitForTime = 0)
     }
 
@@ -192,7 +182,7 @@ class ToolWeatherTest : ToolTestBase(Tools.WEATHER) {
     // WHY: The forecast removes the daily pressure tide, which shifts the tendency by up to about 0.2 hPa at Tromsø depending on the time of day
     private fun hasTendency(hpa: Float) {
         val accepted = (-TENDENCY_TOLERANCE_HUNDREDTHS..TENDENCY_TOLERANCE_HUNDREDTHS).map { "%.2f hPa / 3h".format(hpa + it / 100f) }.distinct()
-        scrollUntil { hasText(Regex(accepted.joinToString("|") { Regex.escape(it) }), exact = true) }
+        scrollUntil { hasText(R.id.reading_description, Regex(".*(${accepted.joinToString("|") { Regex.escape(it) }})")) }
     }
 
     private fun setPressureUnits(units: String) {
