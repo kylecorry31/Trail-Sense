@@ -196,7 +196,7 @@
     <string name="time_ago">%s geleden</string>
     <string name="quality_good">Goed</string>
     <string name="quality_poor">Slecht</string>
-    <string name="unavailable">Onbeschikbaar</string>
+    <string name="unavailable">Niet beschikbaar</string>
     <string name="gps_searching">Zoekend</string>
     <string name="gps_user">Gebruiker</string>
     <string name="import_btn">Importeren</string>
@@ -532,7 +532,7 @@
     <string name="actual_frequency_disclaimer">De werkelijke frequentie kan variëren, omdat sommige apparaten achtergrondlimieten hebben.</string>
     <string name="search">Zoeken</string>
     <string name="pref_odometer_reset_daily_title">Dagelijks opnieuw instellen</string>
-    <string name="sleep_timer">Slaaptimer</string>
+    <string name="sleep_timer">Slaapwekker</string>
     <string name="importing_map">Kaart Importeren</string>
     <string name="import_gpx">GPX Importeren</string>
     <string name="map_auto_calibrated">Kaart automatisch gekalibreerd, controleer de nauwkeurigheid ervan</string>
@@ -1057,7 +1057,7 @@
     <string name="pref_tiles_battery_log">Batterijlogboek</string>
     <string name="pref_dialog_battery_log_summary">Het batterijlogboek is uitgeschakeld, geschiedenis en tijd tot ontlading zijn mogelijk niet beschikbaar. Deze functie kan opnieuw worden ingeschakeld in de instellingen</string>
     <string name="pref_tiles_enabled_battery_log_summary">Registreert elk uur het batterijpercentage om de tijd totdat de batterij leeg is te schatten</string>
-    <string name="feature_unavailable">%s onbeschikbaar</string>
+    <string name="feature_unavailable">%s niet beschikbaar</string>
     <string name="audio_error_messsage">Er is een fout opgetreden tijdens het afspelen van audio.</string>
     <string name="ar_calibration_instructions_hint">Om het Aangevulde Realiteit-hulpmiddel te kalibreren, klik op het pictogram in de linkerbovenhoek van het scherm en volg de instructies die verschijnen.</string>
     <string name="projection_estimated_intrinsics">Geschat binnenmatrix</string>
@@ -1748,4 +1748,17 @@
     <string name="recent_sightings">Recente waarnemingen</string>
     <string name="categories">Categorieën</string>
     <string name="pref_backtrack_keep_automated_summary">Anderzins worden automatisch gestarte paden na de terugweggeschiedenis verwijderd</string>
+    <string name="gps_elevation_unavailable">GPS-hoogte niet beschikbaar</string>
+    <string name="point_not_added_no_gps_signal">Punt niet toegevoegd, geen GPS-signaal</string>
+    <string name="weather_alert_chance">%1$s, %2$s kans</string>
+    <string name="weather_rain_chance">%s regen</string>
+    <string name="weather_snow_chance">%s sneeuw</string>
+    <string name="climate_monthly_total">%s maandelijks totaal</string>
+    <string name="freezing">IJskoud</string>
+    <string name="sleep_sounds_choose">Geluiden kiezen</string>
+    <string name="sleep_sounds_all">Alle geluiden</string>
+    <string name="play">Afspelen</string>
+    <string name="sleep_sounds_playing">Aan het afspelen</string>
+    <string name="sleep_sounds_playing_until">Aan het afspelen, stopt om %s</string>
+    <string name="sleep_timer_change">Slaapwekker aanpassen</string>
 </resources>
