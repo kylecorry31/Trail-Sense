@@ -1773,4 +1773,6 @@
     <string name="sleep_sounds_playing">En cours de lecture</string>
     <string name="sleep_sounds_playing_until">Lecture, s\'arrête à %s</string>
     <string name="sleep_timer_change">Modifier la minuterie de mise en veille</string>
+    <string name="below_freezing">En dessous de zéro</string>
+    <string name="match_background_to_line_style">Adapter l\'arrière-plan au style de la ligne</string>
 </resources>
