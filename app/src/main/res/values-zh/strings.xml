@@ -1735,4 +1735,6 @@
     <string name="sleep_sounds_playing">正在播放</string>
     <string name="sleep_sounds_playing_until">播放中，%s 停止</string>
     <string name="sleep_timer_change">更改睡眠定时器</string>
+    <string name="climate_monthly_total">月度总计 %s</string>
+    <string name="freezing">冰点</string>
 </resources>
