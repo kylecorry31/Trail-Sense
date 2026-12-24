@@ -12,18 +12,22 @@ internal class ForecastTimelineLayoutSelectorTest {
     fun showsMoreAsTheHeightGrows() {
         assertEquals(
             listOf(
-                ForecastTimelineLayout(showTime = false, conditionLines = 0),
-                ForecastTimelineLayout(showTime = true, conditionLines = 0),
-                ForecastTimelineLayout(showTime = true, conditionLines = 1),
-                ForecastTimelineLayout(showTime = true, conditionLines = 2)
+                Triple(0, 12f, 0f),
+                Triple(0, 16f, 0f),
+                Triple(0, 20f, 0f),
+                Triple(0, 28f, 0f),
+                Triple(0, 28f, 4f),
+                Triple(0, 28f, 4f),
+                Triple(1, 28f, 4f),
+                Triple(2, 28f, 4f)
             ),
-            layouts.toSortedMap().values.toList()
+            layouts.toSortedMap().values.map { Triple(it.conditionLines, it.iconSizeDp, it.iconMarginDp) }
         )
     }
 
     @Test
-    fun hasALayoutForTheSmallestWidget() {
-        assertEquals(ForecastTimelineLayout(showTime = false, conditionLines = 0), layouts[0f])
+    fun shrinksTheIconForTheSmallestWidget() {
+        assertEquals(12f, layouts.getValue(0f).iconSizeDp)
     }
 
     @Test
