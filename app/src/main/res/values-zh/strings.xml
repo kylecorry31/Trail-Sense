@@ -1728,4 +1728,5 @@
     <string name="recent_sightings">最近目击</string>
     <string name="categories">类别</string>
     <string name="gps_elevation_unavailable">GPS 海拔不可用</string>
+    <string name="point_not_added_no_gps_signal">未添加航点，无 GPS 信号</string>
 </resources>
