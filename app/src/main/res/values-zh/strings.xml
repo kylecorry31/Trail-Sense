@@ -1727,4 +1727,5 @@
     <string name="map_snap_to_trail_map">拍摄至路线地图</string>
     <string name="recent_sightings">最近目击</string>
     <string name="categories">类别</string>
+    <string name="gps_elevation_unavailable">GPS 海拔不可用</string>
 </resources>
