@@ -24,13 +24,13 @@ import com.kylecorry.trail_sense.shared.views.DatePickerView
 import com.kylecorry.trail_sense.shared.views.Toolbar
 import com.kylecorry.trail_sense.tools.tides.infrastructure.TideService
 import com.kylecorry.trail_sense.tools.tides.domain.CurrentTideData
+import com.kylecorry.trail_sense.tools.tides.domain.TideListEntry
 import com.kylecorry.trail_sense.tools.tides.domain.TideLocationKey
 import com.kylecorry.trail_sense.tools.tides.domain.TideSource
 import com.kylecorry.trail_sense.tools.tides.infrastructure.TidePreferences
 import com.kylecorry.trail_sense.tools.tides.infrastructure.commands.CurrentTideCommand
 import com.kylecorry.trail_sense.tools.tides.infrastructure.commands.DailyTideCommand
 import com.kylecorry.trail_sense.tools.tides.infrastructure.commands.LoadTideSourceCommand
-import com.kylecorry.trail_sense.tools.tides.ui.mappers.TideListEntry
 import com.kylecorry.trail_sense.tools.tides.ui.mappers.TideListItemMapper
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive

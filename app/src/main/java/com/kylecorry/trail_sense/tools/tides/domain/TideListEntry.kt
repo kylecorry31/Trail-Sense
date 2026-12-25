@@ -1,7 +1,6 @@
-package com.kylecorry.trail_sense.tools.tides.ui.mappers
+package com.kylecorry.trail_sense.tools.tides.domain
 
 import com.kylecorry.sol.science.oceanography.Tide
-import com.kylecorry.trail_sense.tools.tides.domain.TideSource
 
 /**
  * @param tide the tide, with a null height when its height is not known

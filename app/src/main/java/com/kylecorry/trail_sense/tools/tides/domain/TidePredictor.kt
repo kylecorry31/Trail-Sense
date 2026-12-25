@@ -15,6 +15,7 @@ import com.kylecorry.trail_sense.shared.extensions.range
 import com.kylecorry.trail_sense.tools.tides.domain.range.TideSourceRangeCalculator
 import com.kylecorry.trail_sense.tools.tides.domain.waterlevel.TideWaterLevelCalculatorFactory
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -81,6 +82,37 @@ class TidePredictor(
         return TideSourceRangeCalculator().getRange(source)
     }
 
+    /**
+     * @param end the last day to include
+     */
+    fun getWaterLevelRange(start: LocalDate, end: LocalDate): Range<Float> {
+        val zone = ZoneId.systemDefault()
+        val levels = Time.getReadings(
+            start.atStartOfDay(zone),
+            end.plusDays(1).atStartOfDay(zone),
+            Duration.ofHours(1)
+        ) {
+            getWaterLevel(it)
+        }
+        return levels.map { it.value }.range() ?: getRange()
+    }
+
+    /**
+     * Entered tides without a height are given one to draw the curve, so the water level around them isn't a real height
+     */
+    fun getKnownHeightTimes(): List<Range<Instant>> {
+        if (source.usesHarmonics) {
+            return listOf(Range(Instant.MIN, Instant.MAX))
+        }
+        val tidesWithHeights = source.tides.filter { it.height != null }.map { it to it }
+        val pairsWithHeights = source.tides.sortedBy { it.time }.zipWithNext().filter { (first, second) ->
+            first.height != null && second.height != null && areConsecutive(first, second)
+        }
+        return (tidesWithHeights + pairsWithHeights).map { (first, second) ->
+            Range(first.time.toInstant(), second.time.toInstant())
+        }
+    }
+
     fun getCurrentTideData(time: ZonedDateTime): CurrentTideData {
         val level = getWaterLevel(time)
         val isLevelKnown = source.usesHarmonics || isWithinTideTimes(time)
@@ -108,12 +140,16 @@ class TidePredictor(
         val sortedTides = source.tides.sortedBy { it.time }
         for (i in 0 until sortedTides.lastIndex) {
             if (sortedTides[i].time <= time && sortedTides[i + 1].time >= time) {
-                val period = Duration.between(sortedTides[i].time, sortedTides[i + 1].time)
-                val maxPeriod = Time.hours(180 / source.principalFrequency + 3.0)
-                return !(sortedTides[i].isHigh == sortedTides[i + 1].isHigh || period > maxPeriod)
+                return areConsecutive(sortedTides[i], sortedTides[i + 1])
             }
         }
         return false
+    }
+
+    private fun areConsecutive(first: Tide, second: Tide): Boolean {
+        val period = Duration.between(first.time, second.time)
+        val maxPeriod = Time.hours(180 / source.principalFrequency + 3.0)
+        return first.isHigh != second.isHigh && period <= maxPeriod
     }
 
     fun getCurrentTide(time: ZonedDateTime): TideType? {

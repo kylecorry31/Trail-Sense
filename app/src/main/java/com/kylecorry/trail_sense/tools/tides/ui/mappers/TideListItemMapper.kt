@@ -7,6 +7,7 @@ import com.kylecorry.andromeda.views.list.ResourceListIcon
 import com.kylecorry.sol.science.oceanography.TideType
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.FormatService
+import com.kylecorry.trail_sense.tools.tides.domain.TideListEntry
 import com.kylecorry.trail_sense.tools.tides.ui.TideFormatService
 
 class TideListItemMapper(private val context: Context) : ListItemMapper<TideListEntry> {

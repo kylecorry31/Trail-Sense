@@ -56,4 +56,7 @@
     <color name="md_theme_surfaceContainer">#22201f</color>
     <color name="md_theme_surfaceContainerHigh">#2D2A29</color>
     <color name="md_theme_surfaceContainerHighest">#383533</color>
+
+    <!--Tides-->
+    <color name="tide_daylight">#FFDD55</color>
 </resources>

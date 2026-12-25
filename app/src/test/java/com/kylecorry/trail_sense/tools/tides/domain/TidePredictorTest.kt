@@ -21,6 +21,30 @@ import java.util.stream.Stream
 internal class TidePredictorTest {
 
     @Test
+    fun getKnownHeightTimes() {
+        val source = TideSource(
+            0, listOf(
+                Tide.high(time(10, 1, 0), 3f),
+                Tide.low(time(10, 7, 0), 1f),
+                Tide.high(time(10, 13, 0)),
+                Tide.low(time(10, 19, 0), 1f),
+                Tide.high(time(12, 1, 0), 3f)
+            )
+        )
+
+        val times = TidePredictor(source).getKnownHeightTimes()
+
+        fun isKnown(time: ZonedDateTime) = times.any { time.toInstant() in it }
+        assertEquals(true, isKnown(time(10, 1, 0)))
+        assertEquals(true, isKnown(time(10, 4, 0)))
+        assertEquals(false, isKnown(time(10, 0, 0)))
+        assertEquals(false, isKnown(time(10, 10, 0)))
+        assertEquals(false, isKnown(time(10, 13, 0)))
+        assertEquals(true, isKnown(time(10, 19, 0)))
+        assertEquals(false, isKnown(time(11, 10, 0)))
+    }
+
+    @Test
     fun getTides() {
         val source = TideSource(
             0, listOf(
