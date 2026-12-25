@@ -547,7 +547,6 @@
     <string name="sun_civil">Almindelig</string>
     <string name="delete_map_group_message">%s og alle dens kort vil blive slettet.</string>
     <string name="no_group">Ingen gruppe</string>
-    <string name="tap_sun_moon_hint">Tryk på sol eller måne for positionsdetaljer</string>
     <string name="forecasts_category">Prognoser</string>
     <string name="navigation_nearby_category">Nærved</string>
     <string name="tool_bubble_level_title">Vaterpas</string>
@@ -733,10 +732,6 @@
     <string name="up_to_amount">Op til %s</string>
     <string name="pref_export_weather_csv_title">Eksporter vejrdata</string>
     <string name="weather_exported">Vejrdata eksporteret</string>
-    <string name="sun_moon_position_template">### %1$s
-\n**Højde**: %2$s
-\n
-\n**Azimut**: %3$s</string>
     <string name="moon">Måne</string>
     <string name="precipitation_drizzle">Støvregn</string>
     <string name="keep_forever">Behold for evigt</string>

@@ -199,7 +199,6 @@
     <string name="navigation_nearby_category">Yakındakiler</string>
     <string name="forecasts_category">Hava durumu tahminleri</string>
     <string name="advanced">Gelişmiş</string>
-    <string name="tap_sun_moon_hint">Pozisyon detayları için aya veya güneşe dokunun</string>
     <string name="no_group">Grup yok</string>
     <string name="group">Grup</string>
     <string name="tool_user_guide_summary">Trail Sense için kullanım kılavuzu</string>
@@ -636,10 +635,6 @@
     <string name="weather_exported">Hava durumu dışa aktarıldı</string>
     <string name="pref_show_nearest_tide_title">En yakın gelgiti göster</string>
     <string name="duration_of_charge">Şarj süresi</string>
-    <string name="sun_moon_position_template">### %1$s
-\n**Rakım**: %2$s
-\n
-\n**Azimut**: %3$s</string>
     <string name="moon">Ay</string>
     <string name="precipitation_none">Yağış yok</string>
     <string name="precipitation_rain">Yağmur</string>
@@ -913,7 +908,6 @@
     <string name="rate">Oran</string>
     <string name="enter_manually">Elle gir</string>
     <string name="rotation_amount">Dönüş: %s</string>
-    <string name="horizon">Ufuk</string>
     <string name="augmented_reality">Artırılmış Gerçeklik</string>
     <string name="restore_failure_newer_version">Bu yedekleme daha yeni bir %s sürümü ile oluşturuldu. Lütfen uygulamayı güncelleyin ve tekrar deneyin.</string>
     <string name="gps_satellites">GPS uyduları</string>
@@ -932,7 +926,6 @@
     <string name="my_location">Konumum</string>
     <string name="compass_source_legacy_ts">Eski (Trail Sense)</string>
     <string name="distance_away_from_destination">hedeften %s</string>
-    <string name="until_sunset">Gün batımına kadar</string>
     <string name="allow_schedule_exact_alarms">%s için alarmları ve hatırlatıcıları ayarlama izni verin</string>
     <string name="yes">Evet</string>
     <string name="notifications_channel">Bildirimler (%s)</string>
@@ -949,8 +942,6 @@
     <string name="crop_map_instructions_long">Ana hatlarını çizmek için kutunun köşelerini haritanın köşelerine sürükleyin. Kırpma haritanın çözünürlüğünü azaltır.</string>
     <string name="map_auto_rotated">Harita yönü kalibrasyon ile ayarlandı</string>
     <string name="backup">Yedekle</string>
-    <string name="times">Zamanlar</string>
-    <string name="daylight_duration">%s gün ışığı</string>
     <string name="accelerometer">İvmeölçer</string>
     <string name="map_file">Dosya (JPG, PNG, PDF)</string>
     <string name="astronomy_set">Batış</string>
@@ -967,7 +958,6 @@
     <string name="backing_up_loading_message">Yedekleniyor…</string>
     <string name="gps_location_accuracy">GPS konum doğruluğu</string>
     <string name="restore_complete_message">Geri yükleme başarılı, değişikliklerin uygulanması için yeniden başlatılıyor</string>
-    <string name="until_sunrise">Gün doğumuna kadar</string>
     <string name="location_to_triangulate">Üçgenleme yapılacak konum</string>
     <string name="exact_alarm_permission_denied">Alarmlar ve hatırlatıcılar izni reddedildi, uyarılar hatalı olabilir.</string>
     <string name="map_calibration">Harita kalibrasyonu</string>
@@ -1041,7 +1031,6 @@
     <string name="audio_error_messsage">Ses oynatmaya çalışırken bir hata oluştu.</string>
     <string name="ar_calibration_instructions_hint">Artırılmış Gerçeklik aracını kalibre etmek için ekranın sol üst köşesindeki simgeye dokunun ve gösterilen talimatları izleyin.</string>
     <string name="projection_type">Artırılmış gerçeklik iz düşümü</string>
-    <string name="astronomy_altitude">Rakım</string>
     <string name="layers">Katmanlar</string>
     <string name="visible">Görünür</string>
     <string name="grid">Izgara</string>

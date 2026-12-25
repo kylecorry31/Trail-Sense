@@ -125,7 +125,6 @@
     <string name="tilt">להטות</string>
     <string name="weather_exported">מזג האוויר מיוצא</string>
     <string name="pref_show_nearest_tide_title">הצג את הגאות הקרובה ביותר</string>
-    <string name="sun_moon_position_template">### %1$s\n**גובה**: %2$s\n\n**אזימוט**: %3$s</string>
     <string name="sun">שמש</string>
     <string name="no_clouds">ללא עננים</string>
     <string name="moon">ירח</string>
@@ -438,7 +437,6 @@
     <string name="thunder">רעם</string>
     <string name="waypoint_time_format">%1$s, %2$s</string>
     <string name="pref_backtrack_enabled_summary">רושם היסטוריית מיקומים</string>
-    <string name="tap_sun_moon_hint">הקש על שמש או ירח לקבלת פרטי מיקום</string>
     <string name="advanced">מתקדם</string>
     <string name="tool_bubble_level_summary">קבע אם המשטחים שטוחים</string>
     <string name="pref_backtrack_frequency_title">מרווח מסלול חזרה</string>
@@ -892,7 +890,6 @@
     <string name="descent">מוצא</string>
     <string name="cloud_stratus_forecast" tools:ignore="PluralsCandidate">עשוי להצביע על מזג אוויר בהיר ל-%d שעות הבאות אם יהיה ערפילי, אחרת זה עשוי להצביע על משקעים בקרוב.</string>
     <string name="then_weather">ואז %s</string>
-    <string name="horizon">אופק</string>
     <string name="map_calibration_instructions">יש להקיש על מיקום ידוע במפה, ואז להזין את הקואורדינטות בעולם האמיתי. ניתן לשמור את הכיול על ידי לחיצה על כפתור \"סיום\".\n\nדוגמאות לנקודות כיול טובות הן מגרש חניה, נקודת שילוט, נקודת ציון או צומת לאורך שביל.</string>
     <string name="reduce_map_resolution_crop_disclaimer">חיתוך המפה עדיין יפחית את הרזולוציה. אם ברצונך לחתוך את המפה ברזולוציה גבוהה, יש להשתמש ביישום עורך תמונות. יש צפי לתקן את זה בעתיד.</string>
     <string name="allow_schedule_exact_alarms_instructions">הדבר מאפשר ל-%1$s להגדיר התראות ותזכורות מדויקות, כגון התראות שקיעה. בלי זה, ייתכן שההתראות לא יופעלו בזמן הנכון.\n\nכדי להתיר, יש ללחוץ על \'%2$s\' ולהפעיל את ההגדרה המאפשרת התראות ותזכורות.</string>
@@ -904,14 +901,10 @@
     <string name="path_slope_flat">שטוח</string>
     <string name="compass_source_mag_gyro">מגנטומטר + ג\'ירו</string>
     <string name="accelerometer">מד תאוצה</string>
-    <string name="daylight_duration">%s אור יום</string>
-    <string name="times">זמנים</string>
     <string name="yes">כן</string>
     <string name="no">לא</string>
     <string name="rate">ציון</string>
     <string name="season">עונה</string>
-    <string name="until_sunset">עד השקיעה</string>
-    <string name="until_sunrise">עד הזריחה</string>
     <string name="astronomy_set">שוקע</string>
     <string name="astronomy_rise">זורח</string>
     <string name="no_sensor_message">להתקן שלך אין חיישן %s</string>
@@ -1098,7 +1091,6 @@
     <string name="us_teaspoons">כפיות אמריקאיות</string>
     <string name="automatic_backup_invalid_directory">תיקייה לא חוקית</string>
     <string name="widget_updater">מעדכן ווידג\'טים</string>
-    <string name="astronomy_altitude">גובה</string>
     <string name="ar_calibration_instructions">יש למרכז את %s במסך וללחוץ על \"כיול\"</string>
     <string name="climate_tropical_monsoon">מונסון טרופי</string>
     <string name="climate_tropical_savanna">סוואנה טרופית</string>

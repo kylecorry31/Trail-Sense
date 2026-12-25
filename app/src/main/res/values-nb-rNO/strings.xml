@@ -137,7 +137,6 @@
     <string name="waning_gibbous">Minkende måne (ne)</string>
     <string name="third_quarter">Halvmåne (ne)</string>
     <string name="waning_crescent">Månesigd (ne)</string>
-    <string name="tap_sun_moon_hint">Trykk på solen eller månen for posisjonsdetaljer</string>
     <string name="pref_storm_alert_sensitivity_title">Uværfølsomhet</string>
     <string name="pref_forecast_sensitivity_title">Værvarselfølsomhet</string>
     <string name="tool_cliff_height_disclaimer">Bruk bare dette verktøyet når det er trygt å gjøre det, og sørg for å sjekke hva som er under klippen for å unngå skade. Se brukerveiledningen for instruksjoner.</string>
@@ -571,10 +570,6 @@
     <string name="season_fall">Høst</string>
     <string name="pref_export_weather_csv_title">Eksporter væravlesninger</string>
     <string name="find_next_occurrence">Finn neste hendelse</string>
-    <string name="sun_moon_position_template">### %1$s
-\n**Høyde**: %2$s
-\n
-\n**Asimut**: %3$s</string>
     <string name="weather_monitoring_disabled">Værovervåking slått av</string>
     <string name="supermoon">Supermåne</string>
     <string name="weather_exported">Værdata eksportert</string>
@@ -890,14 +885,9 @@
     <string name="map_calibration_instructions">Velg to punkt som du både kan identifisere på kartet og i virkeligheten. For hvert punkt, trykk på punktets nøyaktige posisjon, deretter angi de virkelige koordinatene.\n \nGode kalibreringspunkter er langt unna hverandre og lett gjenkjennbare. Som for eksempel starten av en sti, parkeringsplass, et skilt, et landemerke, kryss mellom kartrutenett, eller et stikryss.\n\nHvis begge punkter er gyldige, trykk \"Fullfør kalibrering\". Hvis du kun har ett punkt, eller vil fullføre senere, trykk på \"Lagre utkast\".</string>
     <string name="accelerometer">Akselerometer</string>
     <string name="yes">Ja</string>
-    <string name="times">Tider</string>
     <string name="astronomy_rise">Oppgang</string>
-    <string name="daylight_duration">%s dagslys</string>
-    <string name="until_sunrise">til soloppgang</string>
-    <string name="until_sunset">til solnedgang</string>
     <string name="no">Nei</string>
     <string name="map_file">Fil (JPG, PNG, PDF, Mapsforge)</string>
-    <string name="horizon">Horisont</string>
     <string name="astronomy_set">Nedgang</string>
     <string name="rotation_amount">Rotasjon: %s</string>
     <string name="illumination">Opplyst</string>
@@ -959,7 +949,6 @@
     <string name="cloud_scanner">Sky-skanner</string>
     <string name="dynamic_colors">Dynamiske farger</string>
     <string name="quick_actions">Hurtighandlinger</string>
-    <string name="astronomy_altitude">Høyde</string>
     <string name="no_qr_code_detected">Ingen QR-kode oppdaget</string>
     <string name="direction">Retning</string>
     <string name="pref_enable_analog_title">Analog klokke</string>

@@ -24,7 +24,6 @@ import com.kylecorry.sol.time.Time.atStartOfDay
 import com.kylecorry.sol.time.Time.toZonedDateTime
 import com.kylecorry.sol.units.Bearing
 import com.kylecorry.sol.units.Coordinate
-import com.kylecorry.sol.units.Reading
 import kotlinx.coroutines.ensureActive
 import java.time.Clock
 import java.time.Duration
@@ -58,31 +57,6 @@ class AstronomyService(private val clock: Clock = Clock.systemDefaultZone()) {
             date.atStartOfDay().toZonedDateTime(),
             location
         )
-    }
-
-    fun getCenteredMoonAltitudes(
-        location: Coordinate,
-        time: ZonedDateTime
-    ): List<Reading<Float>> {
-        val startTime = time.minusHours(12)
-        val endTime = time.plusHours(12)
-        return Time.getReadings(
-            startTime,
-            endTime,
-            altitudeGranularity
-        ) {
-            getMoonPosition(location, it).altitude
-        }
-    }
-
-    fun getMoonAltitudes(location: Coordinate, date: LocalDate): List<Reading<Float>> {
-        return Time.getReadings(
-            date,
-            ZoneId.systemDefault(),
-            altitudeGranularity
-        ) {
-            getMoonPosition(location, it).altitude
-        }
     }
 
     fun getMoonPosition(
@@ -157,31 +131,6 @@ class AstronomyService(private val clock: Clock = Clock.systemDefaultZone()) {
 
     fun getTomorrowSunTimes(location: Coordinate, sunTimesMode: SunTimesMode): RiseSetTransitTimes {
         return getSunTimes(location, sunTimesMode, LocalDate.now(clock).plusDays(1))
-    }
-
-    fun getSunAltitudes(location: Coordinate, date: LocalDate): List<Reading<Float>> {
-        return Time.getReadings(
-            date,
-            ZoneId.systemDefault(),
-            altitudeGranularity
-        ) {
-            getSunPosition(location, it).altitude
-        }
-    }
-
-    fun getCenteredSunAltitudes(
-        location: Coordinate,
-        time: ZonedDateTime
-    ): List<Reading<Float>> {
-        val startTime = time.minusHours(12)
-        val endTime = time.plusHours(12)
-        return Time.getReadings(
-            startTime,
-            endTime,
-            altitudeGranularity
-        ) {
-            getSunPosition(location, it).altitude
-        }
     }
 
     fun getNextSunset(
@@ -450,7 +399,6 @@ class AstronomyService(private val clock: Clock = Clock.systemDefaultZone()) {
     }
 
     companion object {
-        private val altitudeGranularity = Duration.ofMinutes(10)
         const val SUN_MIN_ALTITUDE_ACTUAL = -0.8333f
         const val SUN_MIN_ALTITUDE_CIVIL = -6f
         const val SUN_MIN_ALTITUDE_NAUTICAL = -12f

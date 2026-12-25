@@ -391,7 +391,6 @@
     <string name="delete_map_group_message">%s and all its maps will be deleted.</string>
     <string name="group">Group</string>
     <string name="no_group">No group</string>
-    <string name="tap_sun_moon_hint">Tap sun or moon for position details</string>
     <string name="advanced">Advanced</string>
     <string name="forecasts_category">Forecasts</string>
     <string name="navigation_nearby_category">Nearby</string>
@@ -743,8 +742,6 @@
     <string name="search">Search</string>
     <string name="pref_weather_quick_action_left" translatable="false">pref_weather_quick_action_left</string>
     <string name="pref_weather_quick_action_right" translatable="false">pref_weather_quick_action_right</string>
-    <string name="pref_astronomy_quick_action_left" translatable="false">pref_astronomy_quick_action_left</string>
-    <string name="pref_astronomy_quick_action_right" translatable="false">pref_astronomy_quick_action_right</string>
     <string name="actual_frequency_disclaimer">The actual frequency may vary as some devices have background limits in place.</string>
     <string name="pref_weather_show_detailed_icon" translatable="false">pref_weather_show_detailed_icon</string>
     <string name="pref_weather_show_detailed_icon_title">Show colored notification icon</string>
@@ -1055,7 +1052,6 @@
     <string name="obscuration">Obscuration</string>
     <!--  The astronomical altitude of the sun / moon in the sky  -->
     <string name="astronomy_altitude_peak">Peak altitude</string>
-    <string name="astronomy_altitude">Altitude</string>
     <string name="astronomy_direction_peak">Peak direction</string>
     <string name="supermoon">Supermoon</string>
     <string name="season_winter">Winter</string>
@@ -1072,8 +1068,6 @@
     <string name="weather_exported">Weather exported</string>
     <string name="pref_show_nearest_tide" translatable="false">pref_show_nearest_tide</string>
     <string name="pref_show_nearest_tide_title">Show closest tide</string>
-    <!--This is in markdown formatting - the first %s is either Sun or Moon-->
-    <string name="sun_moon_position_template">### %1$s\n**Altitude**: %2$s\n\n**Azimuth**: %3$s</string>
     <string name="sun">Sun</string>
     <string name="moon">Moon</string>
     <string name="weather_monitoring_disabled">Weather monitoring disabled</string>
@@ -1405,24 +1399,15 @@
     <string name="pref_keep_map_facing_up" translatable="false">pref_keep_map_facing_up</string>
     <string name="pref_keep_map_facing_up_title">Keep map facing up</string>
     <string name="pref_keep_map_facing_up_summary">The map will align with the top of the screen instead of True North.</string>
-    <string name="daylight_duration">%s daylight</string>
-    <!--    As in times of day, ex. 12:00 PM - also used for rise / set times of the moon-->
-    <string name="times">Times</string>
     <string name="yes">Yes</string>
     <string name="no">No</string>
     <!--    Rate of occurrence / frequency-->
     <string name="rate">Rate</string>
     <string name="season">Season</string>
-    <!--    Displayed in lower case as it is a continuation of the title. Ex. 11h until sunset-->
-    <string name="until_sunset">Until sunset</string>
-    <!--    Displayed in lower case as it is a continuation of the title. Ex. 11h until sunrise-->
-    <string name="until_sunrise">Until sunrise</string>
     <!--    as in sun / moon set-->
     <string name="astronomy_set">Set</string>
     <!--    as in sun / moon rise-->
     <string name="astronomy_rise">Rise</string>
-    <string name="astronomy_rise_set_direction">Rise / set direction</string>
-    <string name="horizon">Horizon</string>
     <string name="offline_maps_summary">Use photos, PDFs, and map files offline</string>
     <string name="photo_map_disclaimer">Always carry a physical map for backup and verify the accuracy of Trail Sense.\n\nMap files are not included with Trail Sense and must be downloaded or calibrated from a photo. You can find maps to download at https://kylecorry.com/Trail-Sense/offline_maps.html</string>
     <string name="photo_map_disclaimer_shown" translatable="false">photo_map_disclaimer_shown_v2</string>
@@ -2089,8 +2074,6 @@
     <!--Bearing as in a navigation direction (compass bearing)-->
     <string name="bearing_length_description">The length of the bearing line when a bearing is active</string>
     <string name="bearing_length_max">Max: %s</string>
-    <string name="pref_show_astronomy_bands_title">Show sunrise/set bands</string>
-    <string name="pref_show_astronomy_bands" translatable="false">pref_show_astronomy_bands</string>
     <string name="settings_copied">Settings copied</string>
     <string name="copy_settings_to_other_maps">Copy settings to other maps</string>
     <!--Terrain ruggedness-->

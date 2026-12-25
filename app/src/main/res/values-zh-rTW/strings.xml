@@ -188,7 +188,6 @@
     <string name="pref_sensor_details_title">感測器細節</string>
     <string name="start">開始</string>
     <string name="navigation_nearby_category">鄰近</string>
-    <string name="tap_sun_moon_hint">輕觸太陽或月亮可知悉詳細位置</string>
     <string name="error_occurred_message">Trail Sense 遇到錯誤。請向開發人員發送電子郵件以解決此問題。</string>
     <string name="error_occurred">發生錯誤</string>
     <string name="pref_open_source_licenses_title">許可證</string>
@@ -371,7 +370,6 @@
     <string name="weather_wind">風</string>
     <string name="now">現在</string>
     <string name="sensor">感測器</string>
-    <string name="times">時間</string>
     <string name="now_value">現在：%s</string>
     <string name="updating">正在更新</string>
     <string name="backup">備份</string>
@@ -569,8 +567,6 @@
     <string name="highest_point_elevation">最高點</string>
     <string name="updating_weather">正在更新天氣</string>
     <string name="smoothing">平滑化</string>
-    <string name="until_sunset">直至日落</string>
-    <string name="until_sunrise">直至日出</string>
     <string name="augmented_reality">擴增實境</string>
     <string name="pref_enable_analog_title">指針時鐘</string>
     <string name="gps_cache">GPS 快取</string>
@@ -698,7 +694,6 @@
     <string name="service_update_frequency">每 %s 更新一次</string>
     <string name="low_tide">潮退</string>
     <string name="location_to_triangulate">三角測量的位置</string>
-    <string name="astronomy_altitude">海拔</string>
     <string name="up_to_amount">最多 %s</string>
     <string name="moon">月亮</string>
     <string name="precipitation_rain">雨</string>
@@ -929,7 +924,6 @@
     <string name="quarter_moon">上弦月</string>
     <string name="kwh_per_meter_squared_format">%s 千瓦時／平方米</string>
     <string name="precipitation_snow_grains">雪粒</string>
-    <string name="horizon">地平線</string>
     <string name="offline_maps_summary">使用照片作為地圖</string>
     <string name="background">背景</string>
     <string name="local_talk">本地交談</string>
@@ -1015,7 +1009,6 @@
     <string name="triangulate_self_location_1_instructions">選擇你可以看到的已知位置並記錄從你所在位置到該位置的方向。</string>
     <string name="triangulate_destination_location_2_instructions">從第一個位置移動至少 %s，並再次記錄你的位置和到達目的地的方向。</string>
     <string name="magnetic_north">地磁北極</string>
-    <string name="daylight_duration">%s 日光</string>
     <string name="zero_shutter_lag">零快門延遲</string>
     <string name="magnetometer_gyro_custom">磁強計 + 陀螺儀（自訂）</string>
     <string name="ar_calibration_instructions">將 %s 置於螢幕中央並按「校正」</string>
@@ -1047,10 +1040,6 @@
     <string name="pref_tiles_enabled_title">系統排列</string>
     <string name="weather_alert_hot_description">為應對酷熱天氣做好準備。採取額外的預防措施以防止熱衰竭和中暑。</string>
     <string name="points">點數</string>
-    <string name="sun_moon_position_template">### %1$s
-\n**仰角：** %2$s
-\n
-\n**方位角：** %3$s</string>
     <string name="astronomy_direction_peak">峰值方向</string>
     <string name="tool_temperature_estimation_description">預測於不同的海拔、風速和濕度下的溫度</string>
     <string name="find_next_occurrence">尋找下一次發生</string>
@@ -1384,7 +1373,6 @@
     <string name="copy_error">複製錯誤</string>
     <string name="reopen_tool">重新開啟工具</string>
     <string name="restart_app">重新啟動應用程式</string>
-    <string name="pref_show_astronomy_bands_title">顯示日出／日落帶</string>
     <string name="draw_accurate_shadows">繪製準確的陰影</string>
     <string name="map_layer_my_elevation_description">你目前的海拔</string>
     <string name="map_layer_beacons_description">你已儲存的信標</string>

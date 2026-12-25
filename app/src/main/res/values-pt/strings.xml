@@ -170,7 +170,6 @@
     <string name="navigation_nearby_category">Nas proximidades</string>
     <string name="forecasts_category">Previsões</string>
     <string name="advanced">Avançado</string>
-    <string name="tap_sun_moon_hint">Toque no sol ou na lua para detalhes da posição</string>
     <string name="no_group">Nenhum grupo</string>
     <string name="group">Grupo</string>
     <string name="delete_beacon_group_message">%s e todos os alfinetes pertencentes serão eliminados.</string>
@@ -660,10 +659,6 @@
     <string name="pref_show_nearest_tide_title">Mostrar maré mais próxima</string>
     <string name="moon">Lua</string>
     <string name="sun">Sol</string>
-    <string name="sun_moon_position_template">### %1$s
-\n**Altitude**: %2$s
-\n
-\n**Azimute**: %3$s</string>
     <string name="weather_monitoring_disabled">Monitorização da meteorologia desativada</string>
     <string name="no_clouds">Nenhuma nuvem</string>
     <string name="precipitation_none">Sem precipitação</string>
@@ -950,12 +945,9 @@
     <string name="gps_elevation_accuracy">Precisão da elevação do GPS</string>
     <string name="gps_satellites">Satélites GPS</string>
     <string name="illumination">Iluminação</string>
-    <string name="times">Horários</string>
     <string name="restore">Restaurar</string>
     <string name="pref_keep_map_facing_up_summary">O mapa se alinhará com a parte superior do ecrã em vez do Norte verdadeiro.</string>
-    <string name="daylight_duration">%s luz do dia</string>
     <string name="restore_complete_message">Restauração concluída, reiniciando para aplicar as mudanças</string>
-    <string name="horizon">Horizonte</string>
     <string name="magnetic_north">Norte Magnético</string>
     <string name="astronomy_rise">Nascente</string>
     <string name="exact_alarm_permission_denied">Alarmes e lembretes negados, os alertas podem ser imprecisos.</string>
@@ -965,7 +957,6 @@
     <string name="unpin">Desafixar</string>
     <string name="pin">Fixar</string>
     <string name="yes">Sim</string>
-    <string name="until_sunset">até o pôr-do sol</string>
     <string name="astronomy_set">Poente</string>
     <string name="no">Não</string>
     <string name="distance_away_from_self">%s distante</string>
@@ -992,7 +983,6 @@
     <string name="season">Estação</string>
     <string name="offline_maps_summary">Usar uma foto como mapa</string>
     <string name="triangulate_destination_location_1_instructions">Ponha a sua posição e a direção do destino.</string>
-    <string name="astronomy_altitude">Altitude</string>
     <string name="pref_tiles_battery_log">Log de pilha</string>
     <string name="pref_dialog_battery_log_summary">O log de pilha está desativado, o histórico e o tempo até que descarregue podem estar indisponíveis. Pode reativar isto nas configurações</string>
     <string name="pref_tiles_enabled_battery_log_summary">Faz um log da percentagem da pilha a cada hora para estimar o tempo até estar descarregada</string>
@@ -1019,7 +1009,6 @@
     <string name="sunset_alert_scheduled">Alerta marcado para %s do pôr-do-sol</string>
     <string name="backup_restore">Backup / restauração</string>
     <string name="restore_failure_newer_version">Esse backup foi criado com uma versão do %s mais recente. Atualize a app e tente novamente.</string>
-    <string name="until_sunrise">até o nascer do sol</string>
     <string name="pref_enable_analog_title">Relógio analógico</string>
     <string name="pref_keep_map_facing_up_title">Manter o mapa voltado para cima</string>
     <string name="rate">Taxa</string>
@@ -1455,7 +1444,6 @@
     <string name="remember_map_state">Lembrar status do mapa</string>
     <string name="lock_bearing_to_location">Bloquear rumo na localização</string>
     <string name="lock_bearing_to_location_description">Bloqueia a linha de rumo no seu ponto de partida</string>
-    <string name="pref_show_astronomy_bands_title">Mostrar gráficos do nascer e pôr do sol</string>
     <string name="settings_copied">Configurações copiadas</string>
     <string name="copy_settings_to_other_maps">Copiar configurações para outros mapas</string>
     <string name="ruggedness">Irregularidade</string>

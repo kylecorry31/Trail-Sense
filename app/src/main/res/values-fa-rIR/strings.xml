@@ -513,17 +513,12 @@
     <string name="pref_altimeter_calibration_title">ارتفاع سنج</string>
     <string name="pref_privacy_policy_title">سیاست حفظ حریم خصوصی</string>
     <string name="tool_cliff_height_title">ارتفاع صخره</string>
-    <string name="astronomy_altitude">ارتفاع</string>
     <string name="supermoon">سوپرماه</string>
     <string name="season_summer">تابستان</string>
     <string name="season_fall">سقوط</string>
     <string name="kwh_per_meter_squared_format">%s kWh / m²</string>
     <string name="tilt">کج کردن</string>
     <string name="pref_export_weather_csv_title">صادرات قرائت آب و هوا</string>
-    <string name="sun_moon_position_template">### %1$s
-\n **ارتفاع**: %2$s
-\n
-\n **آزیموت**: %3$s</string>
     <string name="weather_monitoring_disabled">نظارت بر آب و هوا غیرفعال است</string>
     <string name="no_clouds">بدون ابر</string>
     <string name="precipitation_rain">باران</string>
@@ -596,7 +591,6 @@
     <string name="tool_user_guide_title">راهنمای کاربر</string>
     <string name="delete_beacon_group_message">%s و تمام بیکن های آن حذف خواهند شد.</string>
     <string name="group">گروه</string>
-    <string name="tap_sun_moon_hint">برای جزئیات موقعیت روی خورشید یا ماه ضربه بزنید</string>
     <string name="navigation_nearby_category">همین نزدیکی</string>
     <string name="distance_from">از</string>
     <string name="unit_feet">فوت</string>

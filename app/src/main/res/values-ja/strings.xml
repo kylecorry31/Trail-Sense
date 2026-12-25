@@ -202,7 +202,6 @@
     <string name="battery_health_over_voltage">過電圧</string>
     <string name="delete_beacon_group_message">%sとそのすべてのビーコンを削除します。</string>
     <string name="no_group">グループなし</string>
-    <string name="tap_sun_moon_hint">太陽または月をタップして位置を表示</string>
     <string name="unit_meters">メートル</string>
     <string name="inventory_empty_text">アイテムがありません</string>
     <string name="distance_to">まで</string>

@@ -206,7 +206,6 @@
     <string name="sensor_gyroscope">ไจโรสโคป</string>
     <string name="off">ปิด</string>
     <string name="offline_maps_summary">ใช้ภาพถ่ายเป็นแผนที่</string>
-    <string name="horizon">เส้นขอบฟ้า</string>
     <string name="view_in_3d">ดูแบบ 3D</string>
     <string name="calibrate_compass_dialog_content">หมุนอุปกรณ์ของคุณเป็นรูปเลขแปดในหลายทิศทางหลายๆรอบ, แตะ %s เมื่อเสร็จแล้ว</string>
     <string name="yesterday">เมื่อวาน</string>
@@ -215,7 +214,6 @@
     <string name="sun_down_no_set">พระอาทิตย์ยก</string>
     <string name="unavailable">ไม่พร้อมใช้งาน</string>
     <string name="most_recent">ล่าสุด</string>
-    <string name="until_sunset">จนถึงพระอาทิตย์ตก</string>
     <string name="compass_dynamic_colors">สีของเข็มทิศแบบไดนามิก</string>
     <string name="reduce_photo_resolution">ลดความละเอียดรูปภาพ</string>
     <string name="pref_include_leading_zero_title">เพื่มเลขศูนย์นำหน้าไว้ในเวลา</string>

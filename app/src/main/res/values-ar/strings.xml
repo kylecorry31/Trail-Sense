@@ -225,7 +225,6 @@
     <string name="delete_beacon_group_message">سيتم حذف %s وجميع مناراتها.</string>
     <string name="delete_path_group_message">سيتم حذف %s وجميع مساراتها.</string>
     <string name="delete_map_group_message">سيتم حذف %s وجميع خرائطها.</string>
-    <string name="tap_sun_moon_hint">اضغط على الشمس أو القمر للحصول على تفاصيل الموقع</string>
     <string name="advanced">متقدم</string>
     <string name="forecasts_category">التوقعات</string>
     <string name="navigation_nearby_category">القريب</string>

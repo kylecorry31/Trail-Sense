@@ -199,7 +199,6 @@
     <string name="delete_beacon_group_message">%s a všechny jeho majáky budou odstraněny.</string>
     <string name="group">Skupina</string>
     <string name="no_group">Žádná skupina</string>
-    <string name="tap_sun_moon_hint">Klepnutím na Slunce nebo Měsíc zobrazíte podrobnosti o poloze</string>
     <string name="advanced">Pokročilé</string>
     <string name="forecasts_category">Předpovědi</string>
     <string name="navigation_nearby_category">Poblíž</string>
@@ -751,10 +750,6 @@
     <string name="precipitation_snow_pellets">Sněhové kroupy</string>
     <string name="sun">Slunce</string>
     <string name="moon">Měsíc</string>
-    <string name="sun_moon_position_template">### %1$s
-\n**Nadmořská výška**: %2$s
-\n
-\n**Azimut**: %3$s</string>
     <string name="weather_monitoring_disabled">Monitorování počasí zakázáno</string>
     <string name="hide">Skrýt</string>
     <string name="show">Ukázat</string>
@@ -952,11 +947,8 @@
     <string name="yes">Ano</string>
     <string name="pref_keep_map_facing_up_title">Směrovat mapu nahoru</string>
     <string name="pref_keep_map_facing_up_summary">Mapa bude zarovnaná s vrchem obrazovky místo pravého severu.</string>
-    <string name="daylight_duration">%s denního světla</string>
     <string name="no">Ne</string>
     <string name="season">Období</string>
-    <string name="until_sunset">Do soumraku</string>
-    <string name="until_sunrise">Do svítání</string>
     <string name="astronomy_set">Západ</string>
     <string name="astronomy_rise">Východ</string>
     <string name="offline_maps_summary">Použít fotku jako mapu</string>
@@ -975,9 +967,7 @@
     <string name="reduce_map_resolution_crop_disclaimer">Oříznutí mapy sníží rozlišení. Pokud potřebujete oříznout mapu ve vysokém rozlišení, použijte program na úpravu obrázků. Tuto chybu plánujeme v budoucnu vyřešit.</string>
     <string name="crop_map_instructions_long">Přesuňte rohy výběru na rohy obrysu mapy. Oříznutím snížíte rozlišení mapy.</string>
     <string name="map_auto_rotated">Otáčení mapy upraveno kalibrací</string>
-    <string name="times">Časy</string>
     <string name="rate">Četnost</string>
-    <string name="horizon">Horizont</string>
     <string name="weather_thunderstorm">Bouřka</string>
     <string name="astronomy_direction_peak">Špičkový směr</string>
     <string name="map_calibration_instructions">Klepněte na známou pozici na mapě a poté zadejte její skutečné souřadnice. Kalibraci můžete uložit klepnutím na tlačítko „Hotovo“. \n \nPříklady dobrých bodů kalibrace: parkoviště, bod značení, orientační bod nebo křižovatka podél stezky.</string>
@@ -1085,7 +1075,6 @@
     <string name="feature_unavailable">Funkce %s není dostupná</string>
     <string name="audio_error_messsage">Při pokusu o přehrání zvuku došlo k chybě.</string>
     <string name="ar_calibration_instructions_hint">Pro kalibraci nástroje rozšířené reality klepněte na ikonu v levém horním rohu obrazovky a řiďte se zobrazenými pokyny.</string>
-    <string name="astronomy_altitude">Nadmořská výška</string>
     <string name="projection_type">Projekce rozšířené reality</string>
     <string name="layers">Vrstvy</string>
     <string name="visible">Viditelné</string>
@@ -1423,7 +1412,6 @@
     <string name="pref_night_mode_fullscreen_title">Celá obrazovka v nočním režimu</string>
     <string name="pref_night_mode_fullscreen_summary">Skrýt systémové rozhraní pro lepší zachování nočního vidění</string>
     <string name="show_below_horizon">Zobrazit pod horizontem</string>
-    <string name="pref_show_astronomy_bands_title">Zobrazit pásma východu/západu slunce</string>
     <string name="pref_bubble_level_threshold_title">Práh úrovně</string>
     <string name="settings_copied">Nastavení zkopírována</string>
     <string name="copy_settings_to_other_maps">Zkopírovat nastavení do ostatních map</string>

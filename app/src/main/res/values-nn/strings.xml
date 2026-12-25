@@ -229,7 +229,6 @@
     <string name="name">Namn</string>
     <string name="field_guide_name_display">Namnesynar</string>
     <string name="no_group">Inga gruppe</string>
-    <string name="tap_sun_moon_hint">Trykk på sola eller månen for å sjå meir om stillinga</string>
     <string name="advanced">Innfløkt</string>
     <string name="forecasts_category">Vêrmeldingar</string>
     <string name="navigation_nearby_category">Nær</string>
@@ -432,15 +431,12 @@
     <string name="elevation_history_length">Lengd på høgdesoge</string>
     <string name="gps_signal_lost">Miste GPS-samband</string>
     <string name="pref_sunset_alert_time_title">Klokkeslett for solegladvarsling</string>
-    <string name="until_sunset">Til sola gladar</string>
     <string name="sunset_alerts_background_location_disclaimer">Solegladvarsel kan vera galne når du er på ferd</string>
     <string name="sunset_alert_scheduled">Varsling %s før sola gladar</string>
     <string name="sunset">Sola gladar</string>
     <string name="pref_sunrise_alert_time_title">Klokkeslett for solrenningsvarsel</string>
-    <string name="until_sunrise">Til sola renn</string>
     <string name="sunrise_alert_scheduled">Varsling %s før sola renn</string>
     <string name="sunrise">Sola renn</string>
-    <string name="pref_show_astronomy_bands_title">Syn band for solrenning og soleglad</string>
     <string name="plugin_unavailable">Tillegget er utilgjengeleg eller ikkje tilkopla lenger.</string>
     <string name="connected_plugins">Tilkopla tillegg</string>
     <string name="available_plugins">Tilgjengelege tillegg</string>

@@ -209,7 +209,6 @@
     <string name="precise_inches_format">%s cali</string>
     <string name="inventory_empty_text">Brak przedmiotów</string>
     <string name="error_occurred_message">Wystąpił błąd w aplikacji. Napisz do dewelopera, aby rozwiązać problem.</string>
-    <string name="tap_sun_moon_hint">Naciśnij słońce lub księżyc, aby wyświetlić szczegóły ich pozycji</string>
     <string name="delete_beacon_group_message">%s oraz wszystkie zawarte punkty nawigacyjne zostaną usunięte.</string>
     <string name="pref_center_sun_and_moon_title">Utrzymuj wyśrodkowane słońce/księżyc</string>
     <string name="compass_accuracy_improved">Dokładność kompasu zwiększona do %s</string>
@@ -599,10 +598,6 @@
     <string name="kwh_per_meter_squared_format">%s kWh/m²</string>
     <string name="moon">Księżyc</string>
     <string name="sun">Słońce</string>
-    <string name="sun_moon_position_template">### %1$s
-\n**Wysokość**: %2$s
-\n
-\n**Azymut**: %3$s</string>
     <string name="pref_show_nearest_tide_title">Pokaż najbliższy przypływ</string>
     <string name="weather_exported">Wyeksportowano odczyt pogody</string>
     <string name="pref_export_weather_csv_title">Eksportuj odczyt pogody</string>
@@ -804,7 +799,6 @@
     <string name="yes">Tak</string>
     <string name="rate">Częstość</string>
     <string name="season">Sezon</string>
-    <string name="times">Czasy</string>
     <string name="no">Nie</string>
     <string name="historic_temperatures_full_disclaimer" tools:ignore="PluralsCandidate">Temperatury są oparte na %d letniej średniej danych historycznych oraz mogą nie odzwierciedlać aktualnych warunków pogodowych.</string>
     <string name="tool_climate_summary">Wyświetl historyczne temperatury</string>
@@ -850,10 +844,8 @@
     <string name="pref_keep_map_facing_up_title">Zablokuj orientację mapy, aby północ była na górze</string>
     <string name="pref_keep_map_facing_up_summary">Wyrównaj mapę do górnej krawędzi ekranu, zamiast do rzeczywistej północy.</string>
     <string name="illumination">Oświetlenie</string>
-    <string name="until_sunrise">do wschodu słońca</string>
     <string name="astronomy_set">Zachód</string>
     <string name="astronomy_rise">Wschód</string>
-    <string name="horizon">Horyzont</string>
     <string name="reduce_map_resolution_crop_disclaimer">Przycięcie mapy zmniejszy rozdzielczość. Aby przyciąć mapę w wysokiej rozdzielczości, użyj aplikacji do edycji zdjęć. Istnieją plany naprawy w przyszłości.</string>
     <string name="allow_ignore_battery_restrictions_instructions">Ustawienie użycia baterii w tle na \"Nieograniczone\" dla Trail Sense może poprawić dokładność. \n \nKliknij \"%s\", następnie przejdź do wszystkich aplikacji oraz ustaw użycie baterii w tle na \"Nieograniczone\" dla Trail Sense. \n \nOdwiedź stronę [Don\'t kill my app](https://dontkillmyapp.com/), aby uzyskać instrukcje dotyczące konkretnego urządzenia.</string>
     <string name="crop_map_instructions_long">Przeciągnij rogi ramki do rogów mapy, aby obrysować. Przycięcie mapy zmniejszy rozdzielczość.</string>
@@ -864,9 +856,7 @@
     <string name="map_calibration">Kalibracja mapy</string>
     <string name="peak_time">Górowanie</string>
     <string name="unable_to_find_next_astronomy">Nie można znaleźć następnego %s</string>
-    <string name="until_sunset">do zachodu słońca</string>
     <string name="exact_alarm_permission_denied">Odmówiono uprawnień dostępu do alarmów i przypomnień, powiadomienia mogą być niedokładne. Możesz to zmienić w ustawieniach.</string>
-    <string name="daylight_duration">%s światła dziennego</string>
     <string name="solar_eclipses">Zaćmienia słońca</string>
     <string name="high_tide_letter">P</string>
     <string name="weather_clear">Bezchmurno</string>
@@ -895,7 +885,6 @@
     <string name="square">Kwadrat</string>
     <string name="estimate_step_length">Szacowana długość kroku</string>
     <string name="cross">Krzyż</string>
-    <string name="astronomy_altitude">Wysokość</string>
     <string name="theme_system_black">Systemowy (Czarny)</string>
     <string name="pref_enable_analog_title">Zegar analogowy</string>
     <string name="scanning_image">Skanowanie obrazu</string>
@@ -1342,7 +1331,6 @@
     <string name="remember_map_state">Zachowaj stan mapy</string>
     <string name="lock_bearing_to_location">Zablokuj namiar na lokalizację</string>
     <string name="lock_bearing_to_location_description">Zablokuj linię namiaru względem lokalizacji początkowej</string>
-    <string name="pref_show_astronomy_bands_title">Pokaż strefy wschodu/zachodu slońca</string>
     <string name="settings_copied">Skopiowano ustawienia</string>
     <string name="copy_settings_to_other_maps">Kopiuj ustawienia do innych map</string>
     <string name="ruggedness">Nierówność</string>

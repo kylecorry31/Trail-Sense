@@ -213,10 +213,6 @@
     <string name="season_fall">Ősz</string>
     <string name="up_to_amount">Legfeljebb %s</string>
     <string name="kwh_per_meter_squared_format">%s kWh / m²</string>
-    <string name="sun_moon_position_template">### %1$s
-\n**Magasság**: %2$s
-\n
-\n**Azimut**: %3$s</string>
     <string name="weather_monitoring_disabled">Időjárás figyelése letiltva</string>
     <string name="precipitation_none">Nincs csapadék</string>
     <string name="precipitation_drizzle">Szitálás</string>
@@ -390,7 +386,6 @@
     <string name="pref_sun_time_mode_title">Napkelte / Napnyugta időpontjai</string>
     <string name="error_occurred_message">A Trail Sense hibába futott. Kérlek, írj e-mailt a fejlesztőnek a hiba javításához.</string>
     <string name="pref_sunset_alert_time_title">Napnyugta figyelmeztetés ideje</string>
-    <string name="tap_sun_moon_hint">Nyomj a Napra vagy a Holdra a pozíció részleteiért</string>
     <string name="forecasts_category">Előrejelzések</string>
     <string name="navigation_nearby_category">Közeli</string>
     <string name="pref_privacy_policy_title">Adatvédelmi irányelvek</string>
@@ -878,7 +873,6 @@
     <string name="rate">Gyakoriság</string>
     <string name="end_time">Vég</string>
     <string name="rotation_amount">Elfordulás: %s</string>
-    <string name="horizon">Horizont</string>
     <string name="gps_satellites">GPS műholdak</string>
     <string name="start_time">Kezdet</string>
     <string name="weather_alert_hot_description">Készülj fel a forró hőmérsékletre. Tégy fokozott óvintézkedéseket a hőkimerülés és a hőguta ellen.</string>
@@ -898,7 +892,6 @@
     <string name="restore">Visszaállítás</string>
     <string name="compass_source_legacy_android">Régi (Android)</string>
     <string name="compass_source_legacy_ts">Régi (Trail Sense)</string>
-    <string name="until_sunset">Napnyugtáig</string>
     <string name="cold">Hideg</string>
     <string name="weather_alert_cold_description">Készülj fel a hideg hőmérsékletre. Tégy fokozott óvintézkedéseket a kihűlés és fagyás ellen.</string>
     <string name="allow_schedule_exact_alarms">Engedélyezd a %s számára riasztások és emlékeztetők beállítását</string>
@@ -917,8 +910,6 @@
     <string name="map_auto_rotated">A térkép elforgatása kalibrálással igazított</string>
     <string name="pref_backfill_temperatures_title">Rögzített hőmérsékletek frissítése</string>
     <string name="backup">Biztonsági mentés</string>
-    <string name="times">Idők</string>
-    <string name="daylight_duration">%s nappali fény</string>
     <string name="accelerometer">Gyorsulásmérő</string>
     <string name="historic_temperature_years" tools:ignore="PluralsCandidate">Történelmi (%d év)</string>
     <string name="map_file">Fájl (JPG, PNG, PDF)</string>
@@ -936,7 +927,6 @@
     <string name="pref_backfill_temperatures_description">Minden rögzített hőmérséklet helyett a kalibrált történelmi hőmérséklet lesz megadva.</string>
     <string name="battery_settings_limit_accuracy">Az akkumulátorra vonatkozó korlátozások csökkenthetik a pontosságot</string>
     <string name="gps_location_accuracy">GPS hely pontossága</string>
-    <string name="until_sunrise">Napkeltéig</string>
     <string name="at_time">%s-kor</string>
     <string name="pref_show_temperature_in_notification_title">Hőmérséklet megjelenítése az értesítésben</string>
     <string name="exact_alarm_permission_denied">A riasztások és emlékeztetők engedélye megtagadva, a riasztások pontatlanok lehetnek.</string>
@@ -1065,7 +1055,6 @@
     <string name="shelter">Menedék és ruházat</string>
     <string name="overview">Áttekintés</string>
     <string name="crafting">Barkácsolás</string>
-    <string name="astronomy_altitude">Magasság</string>
     <string name="pref_flashlight_control_screen_with_volume_title">Kijelző zseblámpa fényerejének állítása a hangerőgombokkal</string>
     <string name="compass_dynamic_colors">Iránytű dinamikus színekben</string>
     <string name="compass_dynamic_colors_summary">Dinamikus színek használata a kiemelt irányokhoz</string>

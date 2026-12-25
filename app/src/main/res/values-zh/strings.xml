@@ -203,7 +203,6 @@
     <string name="navigation_nearby_category">附近</string>
     <string name="forecasts_category">预测</string>
     <string name="advanced">高级设置</string>
-    <string name="tap_sun_moon_hint">点按太阳或月亮了解位置详情</string>
     <string name="no_group">无群组</string>
     <string name="group">群组</string>
     <string name="delete_beacon_group_message">%s 及其所有信标都将被删除。</string>
@@ -646,7 +645,6 @@
     <string name="weather_exported">已导出气温</string>
     <string name="pref_show_nearest_tide_title">显示最近的潮汐</string>
     <string name="sun">太阳</string>
-    <string name="sun_moon_position_template">### %1$s \n**仰角**: %2$s \n \n**方位角**: %3$s</string>
     <string name="moon">月亮</string>
     <string name="weather_monitoring_disabled">已禁用天气检测</string>
     <string name="no_clouds">没有云</string>
@@ -923,18 +921,14 @@
     <string name="compass_source_legacy_android">传统（Android）</string>
     <string name="accelerometer">加速度计</string>
     <string name="pref_keep_map_facing_up_summary">地图将与屏幕顶部对齐，而不是真北。</string>
-    <string name="daylight_duration">%s 白昼</string>
-    <string name="times">时间</string>
     <string name="illumination">照度</string>
     <string name="map_auto_rotated">已通过校准调整了地图旋转</string>
     <string name="pref_keep_map_facing_up_title">保持地图正面朝上</string>
     <string name="yes">是</string>
     <string name="rate">频率</string>
     <string name="season">季节</string>
-    <string name="until_sunrise">直到日出</string>
     <string name="astronomy_set">落下</string>
     <string name="astronomy_rise">升起</string>
-    <string name="horizon">水平</string>
     <string name="no">否</string>
     <string name="map_file">文件（JPG, PNG, PDF, Mapsforge）</string>
     <string name="photo_map_disclaimer">始终携带一份纸质地图作为备份并验证 Trail Sense 的精确度。\n\n本应用不含地图，必须单独下载或从照片校准。你可以在 https://kylecorry.com/Trail-Sense/offline_maps.html 找到要下载的地图</string>
@@ -1050,7 +1044,6 @@
     <string name="layers">图层</string>
     <string name="visible">可见</string>
     <string name="ar_layer_override_message">图层设置可能会被指南（例如“天文学”指南）覆盖。</string>
-    <string name="astronomy_altitude">仰角</string>
     <string name="grid">网格</string>
     <string name="projection_type">增强现实投影</string>
     <string name="ar_calibration_disclaimer">在每次使用“增强现实”工具前，请先验证太阳或月亮图标与真实世界的正确对齐。如果不是的话，请点击屏幕左上角的指南针图标，按照指示进行校准。</string>
@@ -1383,7 +1376,6 @@
     <string name="pref_night_mode_fullscreen_title">夜间模式下全屏</string>
     <string name="pref_night_mode_fullscreen_summary">隐藏系统用户界面更好保留夜视能力</string>
     <string name="show_below_horizon">显示在地平线下方</string>
-    <string name="pref_show_astronomy_bands_title">显示日出/日落带</string>
     <string name="pref_bubble_level_threshold_title">等级阈值</string>
     <string name="settings_copied">已复制设置</string>
     <string name="copy_settings_to_other_maps">复制设置到其他地图</string>
@@ -1549,7 +1541,6 @@
     <string name="map_error_unable_to_copy">无法复制地图文件</string>
     <string name="color_by_classification">按分类着色</string>
     <string name="bearing_length_max">最大：%s</string>
-    <string name="until_sunset">直到日落</string>
     <string name="scientific_name">学名</string>
     <string name="field_guide_name_display">名称显示</string>
     <string name="common_name">通用名</string>

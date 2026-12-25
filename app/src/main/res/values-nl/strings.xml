@@ -347,7 +347,6 @@
     <string name="navigation_nearby_category">In de buurt</string>
     <string name="forecasts_category">Voorspellingen</string>
     <string name="advanced">Geavanceerd</string>
-    <string name="tap_sun_moon_hint">Tik op zon of maan voor positiedetails</string>
     <string name="no_group">Geen groep</string>
     <string name="group">Groep</string>
     <string name="delete_beacon_group_message">%s en al zijn bakens zullen worden verwijderd.</string>
@@ -797,10 +796,6 @@
     <string name="difficulty">Moeilijkheid</string>
     <string name="errors">Fouten</string>
     <string name="tide_diurnal">Dagelijks</string>
-    <string name="sun_moon_position_template">### %1$s
-\n**Hoogte**: %2$s
-\n
-\n**Azimuth**: %3$s</string>
     <string name="sun">Zon</string>
     <string name="moon">Maan</string>
     <string name="humidity">Luchtvochtigheid</string>
@@ -901,7 +896,6 @@
     <string name="end_time">Eind</string>
     <string name="tool_climate_summary">Bekijk historische temperaturen</string>
     <string name="rotation_amount">Rotatie: %s</string>
-    <string name="horizon">Horizon</string>
     <string name="restore_failure_newer_version">Deze back-up was gemaakt met een nieuwere versie van %s. Werk a.u.b de app bij en probeer opnieuw.</string>
     <string name="gps_satellites">GPS-satellieten</string>
     <string name="start_time">Begin</string>
@@ -923,7 +917,6 @@
     <string name="my_location">Mijn locatie</string>
     <string name="compass_source_legacy_ts">Verouderd (Trail Sense)</string>
     <string name="distance_away_from_destination">%s van bestemming</string>
-    <string name="until_sunset">Tot zonsondergang</string>
     <string name="cold">Koud</string>
     <string name="weather_alert_cold_description">Bereid je voor op lage temperaturen. Neem extra voorzorgsmaatregelen tegen onderkoeling en bevriezing.</string>
     <string name="allow_schedule_exact_alarms">%s toelaten wekkers en meldingen te starten</string>
@@ -949,8 +942,6 @@
     <string name="map_auto_rotated">Kaartrotatie aangepast met kalibratie</string>
     <string name="pref_backfill_temperatures_title">Werk opgenomen temperaturen bij</string>
     <string name="backup">Back-up</string>
-    <string name="times">Tijd</string>
-    <string name="daylight_duration">%s daglicht</string>
     <string name="accelerometer">Versnellingsmeter</string>
     <string name="historic_temperature_years" tools:ignore="PluralsCandidate">Historisch (%d jaar)</string>
     <string name="map_file">Bestand (JPG, PNG, PDF, Mapsforge)</string>
@@ -979,7 +970,6 @@
     <string name="backing_up_loading_message">Reservekopie maken…</string>
     <string name="gps_location_accuracy">GPS-locatienauwkeurigheid</string>
     <string name="restore_complete_message">Herstel geslaagd, herstarten om veranderingen toe te passen</string>
-    <string name="until_sunrise">Tot zonsopkomst</string>
     <string name="at_time">om %s</string>
     <string name="location_to_triangulate">Locatie om te trianguleren</string>
     <string name="pref_show_temperature_in_notification_title">Temperatuur in melding weergeven</string>
@@ -1068,7 +1058,6 @@
     <string name="default_string">Standaard</string>
     <string name="grid">Rooster</string>
     <string name="ar_calibration_disclaimer">Controleer vóór gebruik van de Aangevulde Realiteit of de zon- of maanpictogrammen zich in de juiste positie bevinden ten opzichte van de echte wereld. Als dit niet het geval is, klik op het kompaspictogram linksboven in het scherm en volg de instructies om te kalibreren.</string>
-    <string name="astronomy_altitude">Hoogte</string>
     <string name="layers">Lagen</string>
     <string name="visible">Weergeven</string>
     <string name="pref_enable_analog_title">Analoge klok</string>
@@ -1401,7 +1390,6 @@
     <string name="pref_night_mode_fullscreen_title">Volledig scherm in nachtmodus</string>
     <string name="pref_night_mode_fullscreen_summary">Verberg systeemelementen voor een beter nachtzicht</string>
     <string name="show_below_horizon">Onder de horizon weergeven</string>
-    <string name="pref_show_astronomy_bands_title">Zonsopkomst/ondergangszones weergeven</string>
     <string name="pref_bubble_level_threshold_title">Niveaudrempel</string>
     <string name="settings_copied">Instellingen gekopieerd</string>
     <string name="copy_settings_to_other_maps">Instellingen kopiëren naar andere kaarten</string>

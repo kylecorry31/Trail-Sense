@@ -156,36 +156,6 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun sunAltitudePeaksAtTheExpectedAngleAtSolarNoon() {
-        // 90 - latitude + solar declination (23.44 degrees at the June solstice)
-        val expectedPeak = 90f - 42.36f + 23.44f
-
-        val altitudes = service.getSunAltitudes(boston, LocalDate.of(2025, 6, 21))
-
-        assertEquals(expectedPeak, altitudes.maxOf { it.value }, 1.5f)
-        assertTrue(altitudes.minOf { it.value } < 0f)
-    }
-
-    @Test
-    fun sunAltitudesCoverTheWholeDay() {
-        val altitudes = service.getSunAltitudes(boston, LocalDate.of(2025, 6, 21))
-
-        assertEquals(LocalDate.of(2025, 6, 21), altitudes.first().time.atZone(zone).toLocalDate())
-        assertEquals(LocalDate.of(2025, 6, 21), altitudes.last().time.atZone(zone).toLocalDate())
-        assertTrue(Duration.between(altitudes.first().time, altitudes.last().time) >= Duration.ofHours(23))
-    }
-
-    @Test
-    fun centeredAltitudesSpanTwelveHoursEitherSideOfTheTime() {
-        val time = ZonedDateTime.of(2025, 6, 21, 12, 0, 0, 0, zone)
-
-        val altitudes = service.getCenteredSunAltitudes(boston, time)
-
-        assertEquals(time.minusHours(12).toInstant(), altitudes.first().time)
-        assertEquals(time.plusHours(12).toInstant(), altitudes.last().time)
-    }
-
-    @Test
     fun seasonsAreOppositeInEachHemisphere() {
         // The day after each solstice, since seasons are evaluated from the start of the day
         val june = LocalDate.of(2025, 6, 22)

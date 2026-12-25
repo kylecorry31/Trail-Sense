@@ -238,7 +238,6 @@
     <string name="category_food">Cibo</string>
     <string name="other">Altro</string>
     <string name="tool_bubble_level_title">Livella a bolla</string>
-    <string name="tap_sun_moon_hint">Clicca il sole o la luna per dettagli sulla posizione</string>
     <string name="no_group">Nessun gruppo</string>
     <string name="group">Gruppo</string>
     <string name="delete_beacon_group_message">%s e tutti I suoi Segnaposto verranno cancellati.</string>
@@ -733,10 +732,6 @@
         <item quantity="other">%d percorsi importati</item>
     </plurals>
     <string name="reset_calibration">Reimposta calibrazione</string>
-    <string name="sun_moon_position_template">### %1$s
-\n**Altitudine**: %2$s
-\n
-\n**Azimut**: %3$s</string>
     <string name="line_style">Stile linea</string>
     <string name="permission_alarms_and_reminders">Sveglie e promemoria</string>
     <string name="learn_more">Per saperne di più</string>
@@ -787,7 +782,6 @@
     <string name="yes">Si</string>
     <string name="rate">Frequenza</string>
     <string name="season">Stagione</string>
-    <string name="until_sunrise">All\'alba</string>
     <string name="astronomy_rise">Alba</string>
     <string name="astronomy_set">Tramonto</string>
     <string name="season_summer">Estate</string>
@@ -849,8 +843,6 @@
     <string name="astronomy_altitude_peak">Altitudine di picco</string>
     <string name="astronomy_direction_peak">Direzione picco</string>
     <string name="crop_map_instructions_long">Trascina i bordi del riquadro fino ai bordi della mappa per delinearne i bordi. Il ritaglio riduce la risoluzione della mappa.</string>
-    <string name="horizon">Orizzonte</string>
-    <string name="times">Orari</string>
     <string name="rotation_amount">Rotazione: %s</string>
     <string name="now">Ora</string>
     <string name="clouds_clear">Assenti</string>
@@ -907,7 +899,6 @@
     <string name="offline_maps_summary">Utilizza una fotografia come mappa</string>
     <string name="paths">Percorsi</string>
     <string name="remove_distance_alert">Rimuovere l\'avviso di distanza (%s)\?</string>
-    <string name="until_sunset">Al tramonto</string>
     <plurals name="waypoints_deleted">
         <item quantity="one">%d punto intermedio eliminato</item>
         <item quantity="many">%d punti intermedi eliminato</item>
@@ -976,7 +967,6 @@
     <string name="weather_alert_hot_description">Prepararsi ad alte temperature. Prendere precauzioni extra contro esaurimenti da calore e colpi di calore.</string>
     <string name="pref_backfill_temperatures_title">Aggiorna le temperature registrate</string>
     <string name="at_time">Alle %s</string>
-    <string name="daylight_duration">%s luce diurna</string>
     <string name="i_agree">Accetto</string>
     <string name="pref_backfill_temperatures_description">Tutte le temperature registrate saranno sostituite con le temperature storiche calibrate.</string>
     <string name="print">Stampa</string>
@@ -1065,7 +1055,6 @@
     <string name="projection_linear">Lineare</string>
     <string name="default_string">Predefinito</string>
     <string name="projection_type">Proiezione per la realtà aumentata</string>
-    <string name="astronomy_altitude">Altitudine</string>
     <string name="ar_calibration_instructions">Centra %s sullo schermo e premi \"Calibra\"</string>
     <string name="use_gyroscope_after_calibration">Usa il giroscopio dopo la calibrazione</string>
     <string name="projection_estimated_intrinsics">Intrinseche stimate</string>
@@ -1534,7 +1523,6 @@
     <string name="bearing_length">lunghezza del rilevamento</string>
     <string name="bearing_length_description">Lunghezza della linea di rilevamento quando il rilevamento è attivo</string>
     <string name="bearing_length_max">Max: %s</string>
-    <string name="pref_show_astronomy_bands_title">Mostra le fasce di alba/tramonto</string>
     <string name="settings_copied">Impostazioni copiate</string>
     <string name="copy_settings_to_other_maps">Copia le impostazioni su altre mappe</string>
     <string name="my_elevation">La mia altitudine</string>

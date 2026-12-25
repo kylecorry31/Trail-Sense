@@ -253,7 +253,6 @@
     <string name="source">மூலம்</string>
     <string name="cold">குளிர்</string>
     <string name="yes">ஆம்</string>
-    <string name="until_sunset">சூரிய மறைவு வரை</string>
     <string name="triangulate_destination_location_2_instructions">முதல் இடத்திலிருந்து குறைந்தது %s ஐ நகர்த்தி, உங்கள் இருப்பிடத்தையும் திசையையும் மீண்டும் இலக்குக்கு பதிவு செய்யுங்கள்.</string>
     <string name="triangulate_self_location_2_instructions">நீங்கள் காணக்கூடிய மற்றொரு அறியப்பட்ட இருப்பிடத்தைத் தேர்ந்தெடுத்து, நீங்கள் இருக்கும் இடத்திலிருந்து அந்த இடத்திற்கு திசையை பதிவு செய்யுங்கள்.</string>
     <string name="location_to_triangulate">முக்கோணத்திற்கு இடம்</string>
@@ -345,7 +344,6 @@
     <string name="error_occurred">பிழை ஏற்பட்டது</string>
     <string name="group">குழு</string>
     <string name="no_group">குழு இல்லை</string>
-    <string name="tap_sun_moon_hint">நிலை விவரங்களுக்கு சூரியன் அல்லது சந்திரனைத் தட்டவும்</string>
     <string name="advanced">மேம்பட்ட</string>
     <string name="forecasts_category">கணிப்புகள்</string>
     <string name="navigation_nearby_category">அருகில்</string>
@@ -476,7 +474,6 @@
     <string name="temperature_high_low">உயர் / குறைந்த</string>
     <string name="altimeter_cache">நைட்டிமீட்டர் கேச்</string>
     <string name="pref_keep_map_facing_up_title">வரைபடத்தை எதிர்கொள்ளுங்கள்</string>
-    <string name="daylight_duration">%s பகல்</string>
     <string name="allow_ignore_battery_restrictions">பேட்டரி கட்டுப்பாடுகளை புறக்கணிக்க %s ஐ அனுமதிக்கவும்</string>
     <string name="allow_schedule_exact_alarms">அலாரங்கள் மற்றும் நினைவூட்டல்களை அமைக்க %s ஐ அனுமதிக்கவும்</string>
     <string name="backtrack_no_permission">பின்னடைவை இயக்க இருப்பிட இசைவு தேவை</string>
@@ -871,7 +868,6 @@
     <string name="magnitude">வீச்சளவு</string>
     <string name="obscuration">தெளிவின்மை</string>
     <string name="astronomy_altitude_peak">உச்ச உயரம்</string>
-    <string name="astronomy_altitude">குத்துயரம்</string>
     <string name="astronomy_direction_peak">உச்ச திசை</string>
     <string name="supermoon">சூப்பர்மூன்</string>
     <string name="season_winter">குளிர்காலம்</string>
@@ -881,7 +877,6 @@
     <string name="up_to_amount">%s வரை</string>
     <string name="kwh_per_meter_squared_format">%s kwh / m²</string>
     <string name="pref_show_nearest_tide_title">நெருங்கிய அலைகளைக் காட்டுங்கள்</string>
-    <string name="sun_moon_position_template">### %1$s\n ** உயரம் **: %2$s\n\n ** அசிமுத் **: %3$s</string>
     <string name="sun">சூரியன்</string>
     <string name="moon">சந்திரன்</string>
     <string name="weather_monitoring_disabled">வானிலை கண்காணிப்பு முடக்கப்பட்டுள்ளது</string>
@@ -1022,14 +1017,11 @@
     <string name="compass_source_legacy_android">மரபு (ஆண்ட்ராய்டு)</string>
     <string name="accelerometer">முடுக்கமானி</string>
     <string name="pref_keep_map_facing_up_summary">உண்மையான வடக்கே பதிலாக திரையின் மேற்புறத்துடன் வரைபடம் சீரமைக்கப்படும்.</string>
-    <string name="times">பெருக்கல்</string>
     <string name="no">இல்லை</string>
     <string name="rate">விகிதம்</string>
     <string name="season">சீசன்</string>
-    <string name="until_sunrise">சூரிய தோன்றுகை வரை</string>
     <string name="astronomy_set">கணம்</string>
     <string name="astronomy_rise">எழுச்சி</string>
-    <string name="horizon">அடிவானம்</string>
     <string name="offline_maps_summary">ஒரு வரைபடமாக புகைப்படத்தைப் பயன்படுத்தவும்</string>
     <string name="reduce_map_resolution_crop_disclaimer">வரைபடத்தை பயிர் செய்வது இன்னும் தீர்மானத்தை குறைக்கும். உயர் தெளிவுத்திறனில் நீங்கள் வரைபடத்தை பயிர் செய்ய வேண்டும் என்றால், தயவுசெய்து புகைப்பட எடிட்டர் பயன்பாட்டைப் பயன்படுத்தவும். எதிர்காலத்தில் இதை சரிசெய்ய திட்டங்கள் உள்ளன.</string>
     <string name="crop_map_instructions_long">பெட்டியின் மூலைகளை வரைபடத்தின் மூலைகளுக்கு கோடிட்டுக் காட்ட இழுக்கவும். பயிர் செய்வது வரைபடத்தின் தீர்மானத்தை குறைக்கும்.</string>

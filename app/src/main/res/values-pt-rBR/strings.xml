@@ -158,7 +158,6 @@
     <string name="navigation_nearby_category">Nas proximidades</string>
     <string name="forecasts_category">Previsões</string>
     <string name="advanced">Avançado</string>
-    <string name="tap_sun_moon_hint">Toque no sol ou na lua para obter detalhes da posição</string>
     <string name="no_group">Nenhum grupo</string>
     <string name="group">Grupo</string>
     <string name="delete_beacon_group_message">%s e todos os seus pontos de orientação serão excluídos.</string>
@@ -655,10 +654,6 @@
     <string name="tilt">Inclinação</string>
     <string name="moon">Lua</string>
     <string name="sun">Sol</string>
-    <string name="sun_moon_position_template">### %1$s
-\n**Altitude**: %2$s
-\n
-\n**Azimute**: %3$s</string>
     <string name="pref_show_nearest_tide_title">Mostrar maré mais próxima</string>
     <string name="sort_by">Ordenar: %s</string>
     <string name="longest">Mais longo</string>
@@ -917,7 +912,6 @@
     <string name="map_is_not_calibrated">O mapa não está calibrado</string>
     <string name="map_calibration">Calibração do mapa</string>
     <string name="gps_location_accuracy">Precisão da localização de GPS</string>
-    <string name="astronomy_altitude">Altitude</string>
     <string name="gps_elevation_accuracy">Precisão da altitude do GPS</string>
     <string name="gps_satellites">Satélites de GPS</string>
     <string name="at_time">às %s</string>
@@ -932,7 +926,6 @@
     <string name="season">Estação</string>
     <string name="learn_more">Saiba mais</string>
     <string name="yes">Sim</string>
-    <string name="daylight_duration">%s luz do dia</string>
     <string name="rotation_amount">Rotação: %s</string>
     <string name="backtrack_no_permission">A função \"Recuar\" necessita da permissão de localização para funcionar</string>
     <string name="restore">Restaurar</string>
@@ -945,7 +938,6 @@
     <string name="backup_disclaimer">Será feito um arquivo de backup contendo todos os seus dados atuais. Ele incluirá configurações, percursos, pontos de orientação, mapas, etc.\n\nEsse arquivo não é criptografado. Não o compartilhe com ninguém que não seja de sua confiança.</string>
     <string name="invalid_backup_file">Arquivo de backup inválido</string>
     <string name="map_calibration_instructions">Toque em um local conhecido no mapa e insira as coordenadas do mundo real. Você pode salvar a calibração ao tocar no botão “Concluído”. \n \nExemplos de bons pontos de calibração são um estacionamento, um ponto de sinalização, um ponto de referência ou uma junção ao longo de uma trilha.</string>
-    <string name="until_sunset">até o pôr-do sol</string>
     <string name="reset_calibration">Restaurar calibragem</string>
     <string name="sunset_alert_scheduled">Alerta agendado para %s antes do pôr-do-sol</string>
     <string name="backup">Backup</string>
@@ -953,13 +945,11 @@
     <string name="pref_keep_map_facing_up_title">Manter o mapa voltado para cima</string>
     <string name="restore_failure_newer_version">Esse backup foi feito com uma versão do %s mais recente. Atualize o aplicativo e tente novamente.</string>
     <string name="rate">Frequência</string>
-    <string name="until_sunrise">até o nascer do sol</string>
     <string name="reduce_map_resolution_crop_disclaimer">O corte do mapa ainda reduzirá a resolução. Se precisar cortar o mapa em alta resolução, use um aplicativo de edição de fotos. Há planos para corrigir isso no futuro.</string>
     <string name="zero_shutter_lag">Sem atraso no obturador</string>
     <string name="triangulate_destination_location_2_instructions">Mova-se pelo menos %s da primeira localização e coloque a nova localização e a direção do destino novamente.</string>
     <string name="restoring_loading_message">Restaurando…</string>
     <string name="pref_keep_map_facing_up_summary">O mapa se alinhará com a parte superior da tela em vez do Norte verdadeiro.</string>
-    <string name="times">Horários</string>
     <string name="astronomy_set">Poente</string>
     <string name="astronomy_rise">Nascente</string>
     <string name="crop_map_instructions_long">Alinhe os cantos da caixa com os cantos do mapa para salvá-lo. O corte reduzirá a resolução do mapa.</string>
@@ -986,7 +976,6 @@
     <string name="battery_usage_allowed">Uso da bateria permitido</string>
     <string name="allow_ignore_battery_restrictions">Permitir que %s ignore as restrições de bateria</string>
     <string name="sunset_alerts_background_location_disclaimer">Os alertas de pôr do sol podem ser imprecisos durante a viagem</string>
-    <string name="horizon">Horizonte</string>
     <string name="allow_schedule_exact_alarms">Permitir que %s crie alarmes e lembretes</string>
     <string name="allow_schedule_exact_alarms_instructions">Isso permite que %1$s defina alarmes e lembretes exatos, como alertas de pôr do sol. Sem isso, os alarmes podem não ser acionados no horário correto. \n \nPara permitir, toque em \"%2$s\" e ative a configuração para permitir alarmes e lembretes.</string>
     <string name="exact_alarm_permission_denied">Alarmes e lembretes negados, os alertas podem ser imprecisos.</string>
@@ -1371,7 +1360,6 @@
     <string name="pref_night_mode_fullscreen_title">Tela cheia no modo noturno</string>
     <string name="pref_night_mode_fullscreen_summary">Ocultar a interface do sistema para melhor preservação da visão noturna</string>
     <string name="show_below_horizon">Mostrar abaixo do horizonte</string>
-    <string name="pref_show_astronomy_bands_title">Mostrar gráficos do nascer e pôr do sol</string>
     <string name="pref_ruler_flip_direction_title">Inverter direção da régua</string>
     <string name="quick_action_recalibrate_altimeter">Recalibrar altímetro</string>
     <string name="recalibrating">Recalibrando</string>

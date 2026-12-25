@@ -248,7 +248,6 @@
     <string name="pref_open_source_licenses_title">Lisensi</string>
     <string name="no_group">Tidak ada grup</string>
     <string name="advanced">Lanjutan</string>
-    <string name="tap_sun_moon_hint">Ketuk matahari atau bulan untuk rincian posisi</string>
     <string name="forecasts_category">Prakiraan</string>
     <string name="pref_show_pressure_in_notification_title">Tunjukkan tekanan dalam notifikasi</string>
     <string name="pref_sun_time_mode_title">Waktu matahari terbit/terbenam</string>
@@ -716,10 +715,6 @@
     <string name="precipitation_ice_pellets">Butiran es</string>
     <string name="duration_of_charge">Durasi pengisian</string>
     <string name="pref_export_weather_csv_title">Ekspor pembacaan cuaca</string>
-    <string name="sun_moon_position_template">### %1$s
-\n**Ketinggian**: %2$s
-\n
-\n**Azimuth**: %3$s</string>
     <string name="precipitation_drizzle">Gerimis</string>
     <string name="precipitation_snow_pellets">Pelet salju</string>
     <string name="precipitation_hail">Hujan es</string>
@@ -906,7 +901,6 @@
     <string name="magnitude">Magnitudo</string>
     <string name="obscuration">Obscurasi</string>
     <string name="astronomy_altitude_peak">Ketinggian puncak</string>
-    <string name="astronomy_altitude">Ketinggian</string>
     <string name="astronomy_direction_peak">Arah puncak</string>
     <string name="pref_enable_analog_title">Jam analog</string>
     <string name="exported">Diekspor</string>
@@ -969,17 +963,12 @@
     <string name="accelerometer">Akselerometer</string>
     <string name="pref_keep_map_facing_up_title">Pertahankan peta menghadap ke atas</string>
     <string name="pref_keep_map_facing_up_summary">Peta akan sejajar dengan bagian atas layar, bukan Utara Sejati.</string>
-    <string name="daylight_duration">%s siang hari</string>
-    <string name="times">Waktu</string>
     <string name="yes">Ya</string>
     <string name="no">Tidak</string>
     <string name="rate">Nilai</string>
     <string name="season">Musim</string>
-    <string name="until_sunset">Hingga matahari terbenam</string>
-    <string name="until_sunrise">Hingga matahari terbit</string>
     <string name="astronomy_set">Terbenam</string>
     <string name="astronomy_rise">Terbit</string>
-    <string name="horizon">Cakrawala</string>
     <string name="offline_maps_summary">Gunakan foto sebagai peta</string>
     <string name="reduce_map_resolution_crop_disclaimer">Memotong peta tetap akan mengurangi resolusi. Jika Anda perlu memotong peta dengan resolusi tinggi, gunakan aplikasi editor foto. Ada rencana untuk memperbaiki ini di masa mendatang.</string>
     <string name="crop_map_instructions_long">Seret sudut kotak ke sudut peta yang ingin digariskan. Pemotongan akan mengurangi resolusi peta.</string>
@@ -1404,7 +1393,6 @@
     <string name="remember_map_state">Ingat status peta</string>
     <string name="lock_bearing_to_location">Kunci bearing ke lokasi</string>
     <string name="lock_bearing_to_location_description">Kunci garis bearing ke lokasi awal Anda</string>
-    <string name="pref_show_astronomy_bands_title">Tampilkan pita terbit/terbenam matahari</string>
     <string name="settings_copied">Pengaturan disalin</string>
     <string name="copy_settings_to_other_maps">Salin pengaturan ke peta lain</string>
     <string name="ruggedness">Kekasaran medan</string>

@@ -163,7 +163,6 @@
     <string name="navigation_nearby_category">Cercanas</string>
     <string name="forecasts_category">Pronósticos</string>
     <string name="advanced">Avanzado</string>
-    <string name="tap_sun_moon_hint">Tocar sol o luna para detalles de posición</string>
     <string name="no_group">Sin grupo</string>
     <string name="group">Grupo</string>
     <string name="delete_beacon_group_message">%s y todas sus balizas se eliminarán.</string>
@@ -531,7 +530,6 @@
     <string name="point_style">Estilo de punto</string>
     <string name="line_style">Estilo de línea</string>
     <string name="path_color">Color de ruta</string>
-    <string name="sun_moon_position_template">### %1$s \n** Altitud **:%2$s \n \n** Acimut **:%3$s</string>
     <string name="hide">Ocultar</string>
     <string name="show">Mostrar</string>
     <string name="sensor_gyroscope">Giróscopo</string>
@@ -907,17 +905,12 @@
     <string name="map_auto_rotated">Rotación del mapa ajustada por calibración</string>
     <string name="pref_keep_map_facing_up_title">Mapa orientado hacia arriba</string>
     <string name="pref_keep_map_facing_up_summary">El mapa se alineará con la parte superior de la pantalla en lugar de con el Norte verdadero.</string>
-    <string name="daylight_duration">%s luz diurna</string>
-    <string name="times">Horas</string>
     <string name="yes">Sí</string>
     <string name="no">No</string>
     <string name="rate">Tasa</string>
     <string name="season">Estación</string>
-    <string name="until_sunset">Hasta el atardecer</string>
-    <string name="until_sunrise">Hasta el amanecer</string>
     <string name="astronomy_set">Puesta</string>
     <string name="astronomy_rise">Salida</string>
-    <string name="horizon">Horizonte</string>
     <string name="map_file">Archivo (JPG, PNG, PDF, Mapsforge)</string>
     <string name="offline_maps_summary">Usar una imágen como mapa</string>
     <string name="crop_map_instructions_long">Arrastra las esquinas del recuadro hasta las esquinas del mapa que deseas contornear. Recortar reducirá la resolución del mapa.</string>
@@ -1023,7 +1016,6 @@
     <string name="audio_error_messsage">Se produjo un error al intentar reproducir audio.</string>
     <string name="ar_calibration_instructions_hint">Para calibrar la herramienta de Realidad Aumentada, pulsa el ícono en la parte superior izquierda de la pantalla y sigue las instrucciones.</string>
     <string name="projection_type">Proyección de realidad aumentada</string>
-    <string name="astronomy_altitude">Altitud</string>
     <string name="visible">Visible</string>
     <string name="grid">Red</string>
     <string name="layers">Capas</string>
@@ -1360,7 +1352,6 @@
     <string name="pref_night_mode_fullscreen_title">Pantalla completa en modo noche</string>
     <string name="pref_night_mode_fullscreen_summary">Oculta la interfaz para preservar mejor la visión nocturna</string>
     <string name="show_below_horizon">Mostrar bajo el horizonte</string>
-    <string name="pref_show_astronomy_bands_title">Mostrar bandas en salida y puesta de sol</string>
     <string name="pref_bubble_level_threshold_title">Umbral del nivel</string>
     <string name="guide_map_layers">Capas de mapa</string>
     <string name="settings_copied">Ajustes copiados</string>

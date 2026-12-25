@@ -400,7 +400,6 @@
     <string name="navigation_nearby_category">U blizini</string>
     <string name="forecasts_category">Prognoze</string>
     <string name="advanced">Napredno</string>
-    <string name="tap_sun_moon_hint">Za detalje položaja dodirnite sunce ili mjesec</string>
     <string name="no_group">Bez grupe</string>
     <string name="group">Grupa</string>
     <string name="delete_beacon_group_message">%s i svi njegovi svjetionici će biti izbrisani.</string>
@@ -677,10 +676,6 @@
     <string name="astronomy_alerts">Astronomska upozorenja</string>
     <string name="up_to_amount">Do %s</string>
     <string name="weather_exported">Vrijeme izvezeno</string>
-    <string name="sun_moon_position_template">### %1$s
-\n**Visina**: %2$s
-\n
-\n**Azimut**: %3$s</string>
     <string name="season_spring">Proljeće</string>
     <string name="season_summer">Ljeto</string>
     <string name="season_fall">Jesen</string>

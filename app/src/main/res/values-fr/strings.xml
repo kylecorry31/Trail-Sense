@@ -164,7 +164,6 @@
     <string name="navigation_nearby_category">À proximité</string>
     <string name="forecasts_category">Prévisions</string>
     <string name="advanced">Avancé</string>
-    <string name="tap_sun_moon_hint">Appuyer sur les astres pour obtenir des détails sur leur position</string>
     <string name="tool_bubble_level_summary">Déterminer si les surfaces sont planes</string>
     <string name="tool_bubble_level_title">Niveau à bulle</string>
     <string name="tool_user_guide_summary">Un manuel pour la prise en main de Trail Sense</string>
@@ -670,10 +669,6 @@
     <string name="avalanche_risk">Risque d’avalanche</string>
     <string name="pref_export_weather_csv_title">Exporter les données météo</string>
     <string name="sun">Soleil</string>
-    <string name="sun_moon_position_template">### %1$s
-\n**Altitude** : %2$s
-\n
-\n**Azimuth** : %3$s</string>
     <string name="weather_monitoring_disabled">Moniteur météo désactivé</string>
     <string name="no_clouds">Pas de nuages</string>
     <string name="points">Points</string>
@@ -924,8 +919,6 @@
     <string name="loading">Chargement</string>
     <string name="notifications_channel">Notifications (%s)</string>
     <string name="at_time">à %s</string>
-    <string name="daylight_duration">%s lumière du jour</string>
-    <string name="times">Heures</string>
     <string name="yes">Oui</string>
     <string name="rate">Taux</string>
     <string name="season">Saison</string>
@@ -938,7 +931,6 @@
     <string name="exact_alarm_permission_denied">Alarmes et rappels refusés, les alertes peuvent être imprécises.</string>
     <string name="sunset_alert_scheduled">Alerte programmée pour %s avant le coucher du soleil</string>
     <string name="historic_temperature_years" tools:ignore="PluralsCandidate">Historique (%d année)</string>
-    <string name="horizon">Horizon</string>
     <string name="battery_settings_limit_accuracy">Les restrictions de batterie peuvent réduire la précision</string>
     <string name="backup_disclaimer">Un fichier de sauvegarde va être créé avec toutes vos données actuelles. Cela comprend les paramètres, chemins, repères, cartes, etc.
 \n
@@ -957,7 +949,6 @@
     <string name="learn_more">En savoir plus</string>
     <string name="peak_time">Culminer</string>
     <string name="unable_to_find_next_astronomy">Impossible de trouver le suivant %s</string>
-    <string name="until_sunrise">jusqu’au lever du soleil</string>
     <string name="map_calibration">Calibration de la carte</string>
     <string name="map_calibration_instructions">Choisissez deux points que vous pouvez identifier à la fois sur cette carte et dans la réalité. Pour chaque point, appuyez sur sa position exacte sur la carte, puis saisissez ses coordonnées réelles.\n\nLes points appropriés sont éloignés les uns des autres et faciles à reconnaître, comme le départ d\'un sentier, un parking, un panneau, un point de repère, une intersection de la grille cartographique ou un croisement de sentiers.\n\nSi les deux points sont valides, appuyez sur « Terminer l\'étalonnage ». Si vous n\'avez qu\'un seul point ou si vous souhaitez terminer plus tard, appuyez sur « Enregistrer le brouillon ».</string>
     <string name="compass_source_legacy_ts">Héritage (Trail Sense)</string>
@@ -987,7 +978,6 @@
     <string name="compass_source_mag_gyro">Magnétomètre + Gyroscope</string>
     <string name="pref_keep_map_facing_up_title">Gardez la carte orientée vers le haut</string>
     <string name="pref_keep_map_facing_up_summary">La carte s\'alignera avec le haut de l\'écran au lieu du Nord Vrai.</string>
-    <string name="until_sunset">jusqu\'au coucher du soleil</string>
     <string name="reduce_map_resolution_crop_disclaimer">Recadrer la carte réduira toujours la résolution. Si vous avez besoin de recadrer la carte avec une haute résolution, veuillez utiliser une application d\'édition de photos. Il est prévu de résoudre ce problème à l’avenir.</string>
     <string name="sunset_alerts_background_location_disclaimer">Les alertes de coucher de soleil peuvent être imprécises en voyage</string>
     <string name="map_file">Fichier (JPG, PNG, PDF, Mapsforge)</string>
@@ -1029,7 +1019,6 @@
     <string name="pref_sunrise_alert_time_title">Heure d\'alerte du lever du soleil</string>
     <string name="pref_enable_analog_title">Horloge analogique</string>
     <string name="exported">Exporté</string>
-    <string name="astronomy_altitude">Altitude</string>
     <string name="theme_system_black">Système (noir)</string>
     <string name="no_qr_code_detected">Aucun code QR détecté</string>
     <string name="continuous_calibration">Étalonnage continu</string>
@@ -1433,7 +1422,6 @@
     <string name="remember_map_state">Mémoriser l\'état de la carte</string>
     <string name="lock_bearing_to_location">Verrouiller le roulement à son emplacement</string>
     <string name="lock_bearing_to_location_description">Verrouillez la ligne de repère à votre emplacement de départ</string>
-    <string name="pref_show_astronomy_bands_title">Afficher les bandes lever/coucher du soleil</string>
     <string name="settings_copied">Paramètres copiés</string>
     <string name="copy_settings_to_other_maps">Copier les paramètres vers d\'autres cartes</string>
     <string name="ruggedness">Robustesse</string>

@@ -14,7 +14,6 @@
     <string name="navigation_nearby_category">Properes</string>
     <string name="forecasts_category">Previsions</string>
     <string name="advanced">Avançat</string>
-    <string name="tap_sun_moon_hint">Premeu sol o lluna per obtenir els detalls de posició</string>
     <string name="no_group">Sense grup</string>
     <string name="group">Grup</string>
     <string name="delete_beacon_group_message">%s i totes les fites seran eliminades.</string>

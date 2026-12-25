@@ -295,7 +295,6 @@
     </plurals>
     <string name="threshold">Όριο</string>
     <string name="left_quick_action">Αριστερή γρήγορη ενέργεια</string>
-    <string name="tap_sun_moon_hint">Αγγίξτε στον ήλιο ή τη σελήνη για λεπτομέρειες τοποθεσίας</string>
     <string name="height">Ύψος</string>
     <string name="on_map">Στον χάρτη</string>
     <string name="pref_tiles_enabled_summary">Μπορεί να αποτρέψει εφαρμογές εξοικονόμισης μπαταρίας απο το να σταματήσουν εντελώς το Trail Sense</string>
@@ -847,7 +846,6 @@
     <string name="point_added">Ο δείκτης προστέθηκε στη διαδρομή</string>
     <string name="done">Ολοκλήρωση</string>
     <string name="source">Πηγή</string>
-    <string name="until_sunrise">έως την Ανατολή του ηλίου</string>
     <string name="compass_source_mag_gyro">Μαγνητόμετρο + Γυροσκόπιο</string>
     <string name="astronomy_set">Δύση</string>
     <string name="notifications_channel">Ειδοποιήσεις (%s)</string>
@@ -945,12 +943,10 @@
     <string name="weather_wind">Άνεμος</string>
     <string name="later">Αργότερα</string>
     <string name="map_calibration">Βαθμονόμηση χάρτη</string>
-    <string name="until_sunset">έως τη Δύση του ηλίου</string>
     <string name="map_export_error">Η εξαγωγή του χάρτη στο επιλεγμένο αρχείο δεν είναι δυνατή</string>
     <string name="now">Τώρα</string>
     <string name="now_value">Τώρα: %s</string>
     <string name="offline_maps_summary">Χρήση εικόνας ως χάρτη</string>
-    <string name="horizon">Ορίζοντας</string>
     <string name="season">Εποχή</string>
     <string name="no_qr_code_detected">Δεν βρέθηκε ραβδοκώδικας γρήγορης ανάγνωσης (QR code)</string>
     <string name="then_weather">μετά %s</string>

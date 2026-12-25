@@ -639,11 +639,6 @@
     <string name="daylight">天有光</string>
     <string name="lightning_dangerously_close">閃電殺到埋身喇</string>
     <string name="average_speed_pedometer">平均速度 (步程計)</string>
-    <string name="sun_moon_position_template">### %1$s
-\n**仰角**：%2$s
-\n
-\n**方位角**：%3$s</string>
-    <string name="tap_sun_moon_hint">撳一下日月有得睇位置詳細</string>
     <string name="noon">中天</string>
     <string name="whistle_signal_acknowledged">收到</string>
     <string name="whistle_signal_come_here">過嚟吖</string>
@@ -672,16 +667,11 @@
     <string name="compass_source_legacy_android">舊版 (Android)</string>
     <string name="compass_source_mag_gyro">磁強計 + 陀螺儀</string>
     <string name="accelerometer">加速度計</string>
-    <string name="daylight_duration">%s日光</string>
-    <string name="times">時間</string>
     <string name="yes">係</string>
     <string name="no">唔係</string>
     <string name="season">季節</string>
-    <string name="until_sunset">就會日落</string>
-    <string name="until_sunrise">就會日出</string>
     <string name="astronomy_set">落山</string>
     <string name="astronomy_rise">上山</string>
-    <string name="horizon">地平線</string>
     <string name="illumination">亮面</string>
     <string name="offline_maps_summary">用幅相做地圖</string>
     <string name="map_file">檔案 (JPG、PNG、PDF)</string>
@@ -938,7 +928,6 @@
     <string name="kwh_per_meter_squared_format">每平方米 %s 千瓦時</string>
     <string name="feature_unavailable">%s欠奉</string>
     <string name="obscuration">掩蓋面積比</string>
-    <string name="astronomy_altitude">仰角</string>
     <string name="sighting_compass">觀摩羅經</string>
     <string name="precipitation_snow_grains">毛毛雪</string>
     <string name="temporary">臨時</string>

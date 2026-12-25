@@ -227,7 +227,6 @@
     <string name="delete_map_group_message">Eliminaranse %s e tódolos seus mapas.</string>
     <string name="group">Grupo</string>
     <string name="no_group">Sen grupo</string>
-    <string name="tap_sun_moon_hint">Toca o sol ou a lúa para obter detalles da posición</string>
     <string name="advanced">Avanzado</string>
     <string name="forecasts_category">Previsións</string>
     <string name="navigation_nearby_category">Preto</string>
@@ -678,7 +677,6 @@
     <string name="magnitude">Magnitude</string>
     <string name="obscuration">Escurecemento</string>
     <string name="astronomy_altitude_peak">Altitude máxima</string>
-    <string name="astronomy_altitude">Altitude</string>
     <string name="astronomy_direction_peak">Dirección do pico</string>
     <string name="supermoon">Superlúa</string>
     <string name="season_winter">Inverno</string>
@@ -692,7 +690,6 @@
     <string name="pref_export_weather_csv_title">Exportar lecturas meteorolóxicas</string>
     <string name="weather_exported">Datos meteorolóxicos exportados</string>
     <string name="pref_show_nearest_tide_title">Amosar a marea máis próxima</string>
-    <string name="sun_moon_position_template">### %1$s\n**Altitude**: %2$s\n\n**Acimut**: %3$s</string>
     <string name="sun">Sol</string>
     <string name="moon">Lúa</string>
     <string name="weather_monitoring_disabled">Monitorización meteorolóxica desactivada</string>
@@ -893,17 +890,12 @@
     <string name="accelerometer">Acelerómetro</string>
     <string name="pref_keep_map_facing_up_title">Manteña o mapa cara arriba</string>
     <string name="pref_keep_map_facing_up_summary">O mapa aliñarase coa parte superior da pantalla en lugar do norte verdadeiro.</string>
-    <string name="daylight_duration">%s de luz diúrna</string>
-    <string name="times">Horas</string>
     <string name="yes">Sí</string>
     <string name="no">Non</string>
     <string name="rate">Taxa</string>
     <string name="season">Estación</string>
-    <string name="until_sunset">Ata o solpor</string>
-    <string name="until_sunrise">Ata o abrente</string>
     <string name="astronomy_set">Posta</string>
     <string name="astronomy_rise">Saída</string>
-    <string name="horizon">Horizonte</string>
     <string name="offline_maps_summary">Usar unha foto como mapa</string>
     <string name="reduce_map_resolution_crop_disclaimer">Recortar o mapa seguirá reducindo a resolución. Se precisa recortar o mapa a alta resolución, use unha aplicación de edición de fotos. Hai plans para solucionar isto no futuro.</string>
     <string name="crop_map_instructions_long">Arrastre as esquinas da caixa ata as esquinas do mapa para delimitar. Recortar reducirá a resolución do mapa.</string>
@@ -1331,7 +1323,6 @@
     <string name="remember_map_state">Lembrar o estado do mapa</string>
     <string name="lock_bearing_to_location">Fixar o rumbo á localización</string>
     <string name="lock_bearing_to_location_description">Bloquea a liña de rumbo na túa localización inicial</string>
-    <string name="pref_show_astronomy_bands_title">Amosar as bandas do abrente/solpor</string>
     <string name="settings_copied">Copiáronse as configuracións</string>
     <string name="copy_settings_to_other_maps">Copiar a configuración noutros mapas</string>
     <string name="ruggedness">Rugosidade</string>

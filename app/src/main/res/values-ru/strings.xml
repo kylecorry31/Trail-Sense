@@ -175,7 +175,6 @@
     <string name="delete_beacon_group_message">%s и все его ориентиры будут удалены.</string>
     <string name="group">Группа</string>
     <string name="no_group">Не в группе</string>
-    <string name="tap_sun_moon_hint">Коснитесь Солнца или Луны, чтобы узнать о местоположении</string>
     <string name="forecasts_category">Прогнозы</string>
     <string name="category_natural">Природное</string>
     <string name="category_safety">Безопасность</string>
@@ -635,10 +634,6 @@
     <string name="weather_monitoring_disabled">Мониторинг погоды отключен</string>
     <string name="moon">Луна</string>
     <string name="sun">Солнце</string>
-    <string name="sun_moon_position_template">### %1$s
-\n**Высота**: %2$s
-\n
-\n**Азимут**: %3$s</string>
     <string name="pref_show_nearest_tide_title">Показать ближайший прилив</string>
     <string name="weather_exported">Погода экспортирована</string>
     <string name="pref_export_weather_csv_title">Экспорт показаний погоды</string>
@@ -948,8 +943,6 @@
     <string name="learn_more">Подробнее</string>
     <string name="end_time">Конец</string>
     <string name="peak_time">Пик</string>
-    <string name="daylight_duration">%s дневной свет</string>
-    <string name="times">Времена</string>
     <string name="astronomy_set">Закат</string>
     <string name="magnitude">Величина</string>
     <string name="unable_to_find_next_astronomy">Не удается найти следующий %s</string>
@@ -987,7 +980,6 @@
     <string name="gps_accuracy_tip">Убедитесь что у вас беспрепятственный обзор неба, и отойдите от высоких зданий и деревьев.</string>
     <string name="gps_elevation_accuracy">Точность высоты GPS</string>
     <string name="map_auto_rotated">Вращение карты с калибровкой</string>
-    <string name="astronomy_altitude">Высота над уровнем моря</string>
     <string name="create_path">Создать путь</string>
     <string name="loading">Загрузка</string>
     <string name="print">Печать</string>
@@ -995,7 +987,6 @@
     <string name="pref_keep_map_facing_up_summary">Карта будет совмещена с верхней частью экрана а не с настоящим севером.</string>
     <string name="yes">Да</string>
     <string name="season">Сезон</string>
-    <string name="horizon">Горизонт</string>
     <string name="crop_map_instructions_long">Перетащите углы прямоугольника в углы карты чтобы наметить контур.</string>
     <string name="rotation_amount">Вращение: %s</string>
     <string name="i_agree">Принимаю</string>
@@ -1008,7 +999,6 @@
     <string name="backing_up_loading_message">Резервное копирование…</string>
     <string name="restoring_loading_message">Восстановление…</string>
     <string name="astronomy_rise">Восход</string>
-    <string name="until_sunset">до заката</string>
     <string name="restore_complete_message">Восстановлено, перезапус для применения изменений</string>
     <string name="backup_restore">Резервное копирование / Восстановление</string>
     <string name="destination">Место назначения</string>
@@ -1093,7 +1083,6 @@
     <string name="use_gyroscope_after_calibration_description">Вместо компаса (избегает магнитного дрейфа)</string>
     <string name="ar_calibration_instructions_hint">Чтобы откалибровать инструмент Дополнительная Реальность, нажмите на значок в верхней левой части экрана и следуйте инструкциям которые появятся.</string>
     <string name="ar_calibration_disclaimer">Перед каждым использованием инструмента Дополненной Реальности, убедитесь что значки Солнца или Луны должным образом выровнены с реальным миром. Если нет, нажмите на значок компаса слева от экрана и следуйте инструкциям по калибровке.</string>
-    <string name="until_sunrise">до восхода</string>
     <string name="restore_failure_newer_version">Эта резервная копия была создана с более новой версией %s. Пожалуйста, обновите приложение и попробуйте снова.</string>
     <string name="sunrise_alert_notification_title">Солнце скоро взойдёт</string>
     <string name="sunrise_alert_channel_title">Солнце скоро взойдёт</string>

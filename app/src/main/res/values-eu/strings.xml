@@ -360,7 +360,6 @@
     <string name="pref_elevation_override_sea_level_title">Ezaguna den presio atmosferikoa erabiltzen</string>
     <string name="tool_user_guide_summary">Trail Sense-en gidaliburua</string>
     <string name="delete_beacon_group_message">%s eta bere baliza guztiak ezabatuko dira.</string>
-    <string name="tap_sun_moon_hint">Sakatu eguzki edo ilargian posizioaren xehetasunetarako</string>
     <string name="action_inventory_clear_confirm">Gordetako kopuru guztiak ezabatu\?</string>
     <string name="clock_waiting_for_gps">GPS bidez ordua eguneratzen…</string>
     <string name="declination_override_updated_toast">Deklinazioaren ordezkapena eguneratua</string>
