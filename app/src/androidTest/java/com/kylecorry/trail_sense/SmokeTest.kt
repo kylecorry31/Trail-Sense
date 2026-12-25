@@ -195,6 +195,7 @@ class SmokeTest {
         click({ viewWithResourceId("$packageName:id/toolbar_right_button") })
         click("Test beacon")
         click("Navigate")
+        click(string(R.string.done))
         optional { clickOk() }
         hasText("Test beacon")
         click({ viewWithResourceId("$packageName:id/navigation_cancel") })
