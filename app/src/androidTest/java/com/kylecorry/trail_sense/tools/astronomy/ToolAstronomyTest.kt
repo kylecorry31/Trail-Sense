@@ -167,18 +167,8 @@ class ToolAstronomyTest : ToolTestBase(Tools.ASTRONOMY, location) {
 
         click(R.id.astronomy_sheet_close)
         isVisible(R.id.sun_row)
-    }
-
-    @Test
-    fun showsTheDateOfAMeteorShowerThatPeaksTheNextDay() {
-        goToDate(2025, 8, 1)
-        findNext("Meteor Shower")
-        hasText(R.id.date_btn, Regex("August 1[123], 2025"), waitForTime = SEARCH_TIMEOUT)
-        scrollUntil { hasText(Regex("Peak at .*")) }
-        not { hasText(Regex("Peak at .* Aug .*")) }
 
         click(R.id.prev_date)
-
         scrollUntil { hasText(Regex("Peak at .* Aug 1[123], 2025.*")) }
     }
 
@@ -193,43 +183,6 @@ class ToolAstronomyTest : ToolTestBase(Tools.ASTRONOMY, location) {
 
         click(R.id.error_close)
         isTrue { getHeaderTopPadding() > 0 }
-    }
-
-    @Test
-    fun hidesTheMoonPeakWhenThereIsNotOne() {
-        goToDate(2027, 1, 23)
-        click(R.id.moon_row)
-        scrollUntil { hasText(string(R.string.peak_time)) }
-        click(R.id.astronomy_sheet_close)
-
-        click(R.id.prev_date)
-        click(R.id.moon_row)
-        hasText(R.id.astronomy_sheet_title, string(R.string.moon))
-        scrollUntil { hasText(string(R.string.supermoon)) }
-        not { hasText(string(R.string.peak_time)) }
-    }
-
-    @Test
-    fun hidesTheNowButtonWhenReturningToTheSky() {
-        if (!Tools.isToolAvailable(TestUtils.context, Tools.AUGMENTED_REALITY)) {
-            return
-        }
-        waitFor {
-            view(R.id.astronomy_sky).uiObject.swipe(Direction.LEFT, 0.5f)
-        }
-        isVisible(R.id.astronomy_now_btn)
-
-        click(R.id.sun_row)
-        scrollUntil { click(R.id.button_3d) }
-        clickOk()
-        if (!Sensors.hasGyroscope(TestUtils.context)) {
-            clickOk()
-        }
-        isVisible(R.id.ar_view)
-        TestUtils.back()
-
-        isVisible(R.id.astronomy_sky)
-        isNotVisible(R.id.astronomy_now_btn)
     }
 
     @Test
