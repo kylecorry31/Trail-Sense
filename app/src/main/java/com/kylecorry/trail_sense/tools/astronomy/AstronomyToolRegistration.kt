@@ -9,6 +9,7 @@ import com.kylecorry.trail_sense.shared.map_layers.preferences.repo.MapLayerPref
 import com.kylecorry.trail_sense.shared.map_layers.preferences.repo.MapLayerPreferenceType
 import com.kylecorry.trail_sense.shared.map_layers.preferences.repo.MapLayerType
 import com.kylecorry.trail_sense.tools.astronomy.domain.AstronomySubsystem
+import com.kylecorry.trail_sense.tools.astronomy.infrastructure.AstronomyViewMode
 import com.kylecorry.trail_sense.tools.astronomy.infrastructure.commands.AstronomyAlertCommand
 import com.kylecorry.trail_sense.tools.astronomy.infrastructure.commands.SunriseAlarmCommand
 import com.kylecorry.trail_sense.tools.astronomy.infrastructure.commands.SunsetAlarmCommand
@@ -36,6 +37,7 @@ import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolQuickAction
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolRegistration
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolSummarySize
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolWidget
+import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolWidgetSetting
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import com.kylecorry.trail_sense.tools.tools.infrastructure.diagnostics.ToolDiagnosticFactory
 import java.time.Duration
@@ -90,7 +92,17 @@ object AstronomyToolRegistration : ToolRegistration {
                     ToolSummarySize.Full,
                     SunAndMoonChartToolWidgetView(),
                     AppWidgetSunAndMoonChart::class.java,
-                    usesLocation = true
+                    usesLocation = true,
+                    settings = listOf(
+                        ToolWidgetSetting(
+                            SunAndMoonChartToolWidgetView.SETTING_VIEW_MODE,
+                            context.getString(R.string.pref_astronomy_view_mode_title),
+                            listOf(
+                                AstronomyViewMode.Time.value to context.getString(R.string.time),
+                                AstronomyViewMode.Direction.value to context.getString(R.string.direction)
+                            )
+                        )
+                    )
                 )
             ),
             notificationChannelGroups = listOf(

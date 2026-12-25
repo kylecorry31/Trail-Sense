@@ -25,6 +25,12 @@ class AstronomyPreferences(private val context: Context) {
             }
         }
 
+    val showAtmosphere by BooleanPreference(
+        cache,
+        context.getString(R.string.pref_astronomy_show_atmosphere),
+        true
+    )
+
     val centerSunAndMoon: Boolean
         get() {
             return cache.getBoolean(context.getString(R.string.pref_center_sun_and_moon)) ?: false
