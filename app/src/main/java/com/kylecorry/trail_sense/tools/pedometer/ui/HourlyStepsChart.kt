@@ -1,7 +1,7 @@
 package com.kylecorry.trail_sense.tools.pedometer.ui
 
+import com.google.android.material.color.MaterialColors
 import com.kylecorry.andromeda.core.system.Resources
-import com.kylecorry.andromeda.core.ui.Colors.withAlpha
 import com.kylecorry.andromeda.views.chart.Chart
 import com.kylecorry.andromeda.views.chart.label.NumberChartLabelFormatter
 import com.kylecorry.sol.math.Vector2
@@ -12,6 +12,7 @@ import com.kylecorry.trail_sense.shared.views.chart.data.BarChartLayer
 import com.kylecorry.trail_sense.shared.views.chart.label.HourChartLabelFormatter
 import com.kylecorry.trail_sense.tools.pedometer.domain.HourlyStepCount
 import java.time.Instant
+import com.google.android.material.R as MaterialR
 
 class HourlyStepsChart(
     private val chart: Chart,
@@ -24,8 +25,8 @@ class HourlyStepsChart(
 
     private val bars = BarChartLayer(
         emptyList(),
-        valueColor = Resources.androidTextColorPrimary(chart.context).withAlpha(70),
-        placeholderColor = Resources.androidTextColorPrimary(chart.context).withAlpha(40),
+        valueColor = MaterialColors.getColor(chart, MaterialR.attr.colorOutline),
+        placeholderColor = MaterialColors.getColor(chart, MaterialR.attr.colorOutlineVariant),
         selectedColor = Resources.getPrimaryColor(chart.context)
     )
 
