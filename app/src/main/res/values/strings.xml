@@ -146,6 +146,8 @@
     <string name="today">Today</string>
     <string name="tomorrow">Tomorrow</string>
     <string name="yesterday">Yesterday</string>
+    <string name="previous_day">Previous day</string>
+    <string name="next_day">Next day</string>
     <string name="sunrise_label">Sunrise</string>
     <string name="sunset_label">Sunset</string>
     <string name="new_moon">New moon</string>

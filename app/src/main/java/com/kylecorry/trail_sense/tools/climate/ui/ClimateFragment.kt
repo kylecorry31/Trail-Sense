@@ -140,6 +140,7 @@ class ClimateFragment : TrailSenseReactiveFragment(R.layout.fragment_tool_climat
 
         useEffect(lifecycleHookTrigger.onResume(), datePickerInput, titleView) {
             titleView.subtitle.text = getString(R.string.historic_temperature_years, 30)
+            datePickerInput.showWeekDay = false
             datePickerInput.date = LocalDate.now()
             datePickerInput.setOnDateChangeListener {
                 setDate(it)

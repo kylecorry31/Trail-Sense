@@ -259,6 +259,7 @@ class FragmentToolPedometer : BoundFragment<FragmentToolPedometerBinding>() {
         super.onUpdate()
         val lastReset = lastResetTime?.toZonedDateTime()
 
+        binding.hourlyStepsDate.latestDate = LocalDate.now()
         binding.pedometerTitle.rightButton.isChecked = prefs.pedometer.alertDistance != null
 
         if (lastReset != null) {

@@ -21,6 +21,9 @@ import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.google.android.material.datepicker.CalendarConstraints
+import com.google.android.material.datepicker.DateValidatorPointBackward
+import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
@@ -56,9 +59,11 @@ import com.kylecorry.trail_sense.tools.beacons.domain.BeaconIcon
 import com.kylecorry.trail_sense.tools.qr.ui.ScanQRBottomSheet
 import com.kylecorry.trail_sense.tools.qr.ui.ViewQRBottomSheet
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.ZoneOffset
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 
@@ -82,7 +87,10 @@ object CustomUiUtils {
             repeatAction = object : Runnable {
                 override fun run() {
                     action()
-                    repeatHandler.postDelayed(this, repeatDelay)
+                    // WHY: Android doesn't send touch events to the listener of a disabled view, so the release is never seen
+                    if (view.isEnabled) {
+                        repeatHandler.postDelayed(this, repeatDelay)
+                    }
                 }
             }
             repeatAction?.run()
@@ -287,9 +295,18 @@ object CustomUiUtils {
         context: Context,
         date: LocalDate = LocalDate.now(),
         dayViewDecorator: AndromedaDayViewDecorator? = null,
+        latestDate: LocalDate? = null,
         onDatePick: (date: LocalDate?) -> Unit
     ) {
-        if (context is FragmentActivity) {
+        if (context is FragmentActivity && latestDate != null) {
+            MaterialPickers.date(
+                context.supportFragmentManager,
+                date,
+                dayViewDecorator,
+                latestDate,
+                onDatePick
+            )
+        } else if (context is FragmentActivity) {
             MaterialPickers.date(context.supportFragmentManager, date, dayViewDecorator, onDatePick)
         } else {
             Pickers.date(context, date, onDatePick)
@@ -493,6 +510,39 @@ object CustomUiUtils {
                 onDatetimePick(null)
             }
         }
+    }
+
+    fun MaterialPickers.date(
+        fragmentManager: FragmentManager,
+        default: LocalDate,
+        dayViewDecorator: AndromedaDayViewDecorator?,
+        latestDate: LocalDate,
+        onDatePick: (date: LocalDate?) -> Unit
+    ) {
+        val latestMillis = latestDate.toUtcMillis()
+        val constraints = CalendarConstraints.Builder()
+            .setEnd(latestMillis)
+            .setValidator(DateValidatorPointBackward.before(latestMillis))
+            .build()
+
+        val picker = MaterialDatePicker.Builder.datePicker()
+            .setSelection(default.toUtcMillis())
+            .setCalendarConstraints(constraints)
+            .setDayViewDecorator(dayViewDecorator?.toMaterialDayViewDecorator())
+            .build()
+
+        picker.addOnPositiveButtonClickListener {
+            onDatePick(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate())
+        }
+
+        picker.addOnCancelListener { onDatePick(null) }
+        picker.addOnNegativeButtonClickListener { onDatePick(null) }
+
+        picker.show(fragmentManager, picker.toString())
+    }
+
+    private fun LocalDate.toUtcMillis(): Long {
+        return atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
     }
 
     fun MaterialPickers.time(

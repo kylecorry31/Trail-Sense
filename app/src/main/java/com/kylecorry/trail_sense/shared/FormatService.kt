@@ -80,7 +80,11 @@ class FormatService private constructor(private val context: Context) {
         ) + " " + formatTime(time.toLocalTime(), includeSeconds, includeMinutes)
     }
 
-    fun formatRelativeDate(date: LocalDate, abbreviateMonth: Boolean = false): String {
+    fun formatRelativeDate(
+        date: LocalDate,
+        abbreviateMonth: Boolean = false,
+        includeWeekDay: Boolean = false
+    ): String {
         val now = LocalDate.now()
 
         return when (date) {
@@ -100,7 +104,7 @@ class FormatService private constructor(private val context: Context) {
                 DateUtils.formatDateTime(
                     context,
                     date.atStartOfDay().toEpochMillis(),
-                    DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_RELATIVE or (if (abbreviateMonth) DateUtils.FORMAT_ABBREV_MONTH else 0)
+                    DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_RELATIVE or (if (abbreviateMonth) DateUtils.FORMAT_ABBREV_MONTH else 0) or (if (includeWeekDay) DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_WEEKDAY else 0)
                 )
             }
         }

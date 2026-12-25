@@ -56,7 +56,7 @@ class ToolAstronomyTest : ToolTestBase(Tools.ASTRONOMY, location) {
     @Test
     fun showsTheSunAndMoonTimesForADate() {
         goToDate(2024, 6, 21)
-        hasText(R.id.date_btn, "June 21, 2024")
+        hasText(R.id.date_btn, "Fri, Jun 21, 2024")
 
         // USNO Astronomical Applications API, 42.03 N 71.97 W, 2024-06-21 (EDT):
         // sunrise 5:12 AM, solar noon 12:50 PM, sunset 8:27 PM, moonset 4:15 AM, moonrise 8:47 PM
@@ -149,11 +149,11 @@ class ToolAstronomyTest : ToolTestBase(Tools.ASTRONOMY, location) {
 
         findNext("Full Moon")
         // Full moon: March 14, 2025 06:55 UTC
-        hasText(R.id.date_btn, Regex("March 1[345], 2025"), waitForTime = SEARCH_TIMEOUT)
+        hasText(R.id.date_btn, Regex("\\w{3}, Mar 1[345], 2025"), waitForTime = SEARCH_TIMEOUT)
 
         findNext("New Moon")
         // New moon: March 29, 2025 10:58 UTC
-        hasText(R.id.date_btn, Regex("March (28|29|30), 2025"), waitForTime = SEARCH_TIMEOUT)
+        hasText(R.id.date_btn, Regex("\\w{3}, Mar (28|29|30), 2025"), waitForTime = SEARCH_TIMEOUT)
     }
 
     @Test

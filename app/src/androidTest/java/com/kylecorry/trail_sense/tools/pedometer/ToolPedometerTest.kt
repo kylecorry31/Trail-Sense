@@ -17,10 +17,13 @@ import com.kylecorry.trail_sense.test_utils.AutomationLibrary.string
 import com.kylecorry.trail_sense.test_utils.TestUtils.closeQuickActions
 import com.kylecorry.trail_sense.test_utils.TestUtils.context
 import com.kylecorry.trail_sense.test_utils.TestUtils.openQuickActions
+import com.kylecorry.trail_sense.test_utils.TestUtils.waitFor
 import com.kylecorry.trail_sense.test_utils.ToolTestBase
+import com.kylecorry.trail_sense.test_utils.views.view
 import com.kylecorry.trail_sense.tools.pedometer.infrastructure.DistanceAlerter
 import com.kylecorry.trail_sense.tools.pedometer.infrastructure.StepCounterService
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
+import org.junit.Assert.assertFalse
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 
@@ -104,6 +107,7 @@ class ToolPedometerTest : ToolTestBase(Tools.PEDOMETER) {
         }
 
         hasText(R.id.hourly_steps_date, string(R.string.today))
+        waitFor { assertFalse(view(R.id.next_date).uiObject.isEnabled) }
         hasText(R.id.hourly_steps_total_steps, "0")
         hasText(R.id.hourly_steps_total_steps, string(R.string.steps))
         hasText(R.id.hourly_steps_total_distance, "0 ft")

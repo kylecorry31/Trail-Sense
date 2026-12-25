@@ -2,6 +2,7 @@ package com.kylecorry.trail_sense.shared.views
 
 import android.content.Context
 import android.util.AttributeSet
+import android.view.View
 import android.widget.FrameLayout
 import androidx.core.view.isVisible
 import com.google.android.material.button.MaterialButton
@@ -15,23 +16,44 @@ class DatePickerView(context: Context, attrs: AttributeSet?) : FrameLayout(conte
 
     var date: LocalDate = LocalDate.now()
         set(value) {
-            val changed = field != value
-            field = value
-            calendar.text = formatter.formatRelativeDate(value)
+            val newDate = latestDate?.takeIf { value > it } ?: value
+            val changed = field != newDate
+            field = newDate
+            updateDateViews()
             if (changed) {
-                onDateChange(value)
+                onDateChange(newDate)
             }
+        }
+
+    var latestDate: LocalDate? = null
+        set(value) {
+            if (field == value) {
+                return
+            }
+            field = value
+            if (value != null && date > value) {
+                date = value
+            }
+            updateDateViews()
+        }
+
+    var showWeekDay: Boolean = true
+        set(value) {
+            field = value
+            updateDateViews()
         }
 
     var searchEnabled: Boolean = false
         set(value) {
             field = value
             search.isVisible = value
+            searchBalance.isVisible = value
         }
 
     private val formatter = FormatService.getInstance(context)
     private val calendar: MaterialButton
     private val search: MaterialButton
+    private val searchBalance: View
     private val next: MaterialButton
     private val previous: MaterialButton
     private var onDateChange: (LocalDate) -> Unit = {}
@@ -42,13 +64,14 @@ class DatePickerView(context: Context, attrs: AttributeSet?) : FrameLayout(conte
         inflate(context, R.layout.view_date_picker, this)
         calendar = findViewById(R.id.date_btn)
         search = findViewById(R.id.search_btn)
+        searchBalance = findViewById(R.id.search_balance)
         next = findViewById(R.id.next_date)
         previous = findViewById(R.id.prev_date)
 
-        calendar.text = formatter.formatRelativeDate(date)
+        updateDateViews()
 
         calendar.setOnClickListener {
-            CustomUiUtils.pickDate(context, date, dayViewDecorator) {
+            CustomUiUtils.pickDate(context, date, dayViewDecorator, latestDate) {
                 if (it != null) {
                     date = it
                 }
@@ -94,6 +117,15 @@ class DatePickerView(context: Context, attrs: AttributeSet?) : FrameLayout(conte
 
     fun reset() {
         date = LocalDate.now()
+    }
+
+    private fun updateDateViews() {
+        calendar.text = formatter.formatRelativeDate(
+            date,
+            abbreviateMonth = showWeekDay,
+            includeWeekDay = showWeekDay
+        )
+        next.isEnabled = date != latestDate
     }
 
 }
