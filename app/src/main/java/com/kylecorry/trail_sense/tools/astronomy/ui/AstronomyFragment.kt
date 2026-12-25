@@ -27,6 +27,7 @@ import com.kylecorry.trail_sense.databinding.ViewAstronomyEventRowBinding
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.declination.DeclinationFactory
+import com.kylecorry.trail_sense.shared.extensions.CurrentLocation
 import com.kylecorry.trail_sense.shared.extensions.Loaded
 import com.kylecorry.trail_sense.shared.extensions.SelectedTime
 import com.kylecorry.trail_sense.shared.extensions.TrailSenseReactiveFragment
@@ -86,7 +87,8 @@ class AstronomyFragment : TrailSenseReactiveFragment(R.layout.activity_astronomy
                 isLowPowerModeOn
             )
         }
-        val location = useAstronomyLocation()
+        val currentLocation = useLocation(resetOnResume)
+        val location = useAstronomyLocation(currentLocation)
         val declination = useDeclination(location)
         val selected = useSelectedTime()
         val selector = selected.selector
@@ -126,7 +128,7 @@ class AstronomyFragment : TrailSenseReactiveFragment(R.layout.activity_astronomy
         val imageFactory = useMemo(context) { SkyImageFactory(context) }
         val images = useSkyImages(screen, imageFactory)
 
-        useHeader(binding, screen)
+        useHeader(binding, screen, isLoading = screen == null && (location != null || !currentLocation.isTimedOut))
         useSky(binding, screen, images, selected, settings)
         useDate(binding, location, selected) {
             if (sheet is AstronomySheet.Event) {
@@ -140,16 +142,15 @@ class AstronomyFragment : TrailSenseReactiveFragment(R.layout.activity_astronomy
     }
 
     /**
-     * @return the location, or null while waiting for the GPS to find the first one
+     * @return the location, or null if the GPS hasn't found the first one
      */
-    private fun useAstronomyLocation(): Coordinate? {
+    private fun useAstronomyLocation(current: CurrentLocation): Coordinate? {
         val context = useAndroidContext()
-        val (location) = useLocation(resetOnResume)
         val usesGPS = useMemo(context, resetOnResume) {
             GPSSourceSelector(context).getSource(useCache = false) == GPSSource.Device
         }
-        useLocationErrorBanner(location, resetOnResume)
-        return location.takeIf { it != Coordinate.zero || !usesGPS }
+        useLocationErrorBanner(current, resetOnResume)
+        return current.location.takeIf { it != Coordinate.zero || !usesGPS }
     }
 
     /**
@@ -163,7 +164,7 @@ class AstronomyFragment : TrailSenseReactiveFragment(R.layout.activity_astronomy
         }
     }
 
-    private fun useHeader(binding: ActivityAstronomyBinding, screen: AstronomyScreen?) {
+    private fun useHeader(binding: ActivityAstronomyBinding, screen: AstronomyScreen?, isLoading: Boolean) {
         val header = binding.astronomyHeader
         val (topInset, setTopInset) = useState(0)
 
@@ -176,10 +177,10 @@ class AstronomyFragment : TrailSenseReactiveFragment(R.layout.activity_astronomy
         useStatusBarIcons(areWhite = topInset > 0 && screen != null)
 
         useRender(screen) {
-            binding.astronomyLoading.isVisible = it == null
             header.isInvisible = it == null
             it?.let { showHeader(header, it) }
         }
+        useRender(isLoading) { binding.astronomyLoading.isVisible = it }
     }
 
     private fun useSky(
