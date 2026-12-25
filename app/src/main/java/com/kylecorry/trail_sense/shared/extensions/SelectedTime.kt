@@ -50,7 +50,7 @@ class TimeSelector(private val onSelect: (time: Instant?) -> Unit) {
     companion object {
         private val NOW_THRESHOLD = Duration.ofMinutes(5)
 
-        internal fun isNear(time: Instant, now: Instant): Boolean {
+        private fun isNear(time: Instant, now: Instant): Boolean {
             return Duration.between(time, now).abs() < NOW_THRESHOLD
         }
     }
@@ -63,8 +63,7 @@ fun ReactiveComponent.useSelectedTime(): SelectedTime {
     val (selected, setSelected) = useState<Instant?>(null)
     val (now, setNow) = useState(Instant.now())
     useTimer(Duration.ofMinutes(1).toMillis()) { setNow(Instant.now()) }
-    val isNow = selected == null || TimeSelector.isNear(selected, now)
-    val time = if (isNow) now else selected
+    val time = selected ?: now
     val selector = useMemo {
         TimeSelector {
             setNow(Instant.now())
@@ -72,7 +71,7 @@ fun ReactiveComponent.useSelectedTime(): SelectedTime {
         }
     }
     useEffect(selector, time) { selector.latest = time }
-    return SelectedTime(time, now, isNow, selector)
+    return SelectedTime(time, now, selected == null, selector)
 }
 
 /**
