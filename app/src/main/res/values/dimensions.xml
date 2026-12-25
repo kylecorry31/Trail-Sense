@@ -9,4 +9,5 @@
     <dimen name="chart_height">150dp</dimen>
     <dimen name="gesture_zone">32dp</dimen>
     <dimen name="tool_header_title_height">40dp</dimen>
+    <dimen name="tide_table_day_width">56sp</dimen>
 </resources>

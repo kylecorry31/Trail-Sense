@@ -2204,4 +2204,8 @@
     <string name="close">Close</string>
     <string name="retry">Retry</string>
     <string name="no_gps_signal_using_last_location">No GPS signal, using your last known location</string>
+    <!-- Marks a tide in the tide table that the user entered from an official tide table -->
+    <string name="official_tide">Official</string>
+    <!-- "Official" must match the official_tide string -->
+    <string name="tide_table_official_note">Times are estimated unless marked Official.</string>
 </resources>
