@@ -1742,4 +1742,6 @@
     <string name="weather_snow_chance">降雪概率 %s</string>
     <string name="below_freezing">冰点以下</string>
     <string name="match_background_to_line_style">背景色匹配线条式样</string>
+    <string name="previous_day">前一天</string>
+    <string name="next_day">后一天</string>
 </resources>
