@@ -343,6 +343,7 @@ class AstronomyFragment : TrailSenseReactiveFragment(R.layout.activity_astronomy
         }
 
         useEffect(skyView, chartView, timeline, selector) {
+            setLookingAround(false)
             skyView.onLookAround = setLookingAround
             for (view in listOf(timeline, chartView)) {
                 view.onTimeSelected = selector::select

@@ -196,6 +196,29 @@ class ToolAstronomyTest : ToolTestBase(Tools.ASTRONOMY, location) {
     }
 
     @Test
+    fun hidesTheNowButtonWhenReturningToTheSky() {
+        if (!Tools.isToolAvailable(TestUtils.context, Tools.AUGMENTED_REALITY)) {
+            return
+        }
+        waitFor {
+            view(R.id.astronomy_sky).uiObject.swipe(Direction.LEFT, 0.5f)
+        }
+        isVisible(R.id.astronomy_now_btn)
+
+        click(R.id.sun_row)
+        scrollUntil { click(R.id.button_3d) }
+        clickOk()
+        if (!Sensors.hasGyroscope(TestUtils.context)) {
+            clickOk()
+        }
+        isVisible(R.id.ar_view)
+        TestUtils.back()
+
+        isVisible(R.id.astronomy_sky)
+        isNotVisible(R.id.astronomy_now_btn)
+    }
+
+    @Test
     fun canChangeTheTimeAndGoBackToNow() {
         dragToAnotherTime(R.id.astronomy_timeline)
     }
