@@ -1,5 +1,6 @@
 package com.kylecorry.trail_sense.tools.astronomy
 
+import android.view.View
 import androidx.test.uiautomator.Direction
 import com.kylecorry.andromeda.sense.Sensors
 import com.kylecorry.sol.units.Coordinate
@@ -12,6 +13,7 @@ import com.kylecorry.trail_sense.test_utils.AutomationLibrary.clickOk
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.clickQuickAction
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.hasText
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isNotVisible
+import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isTrue
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isVisible
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.longClick
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.not
@@ -168,6 +170,19 @@ class ToolAstronomyTest : ToolTestBase(Tools.ASTRONOMY, location) {
     }
 
     @Test
+    fun showsTheSkyWhenTheManualLocationIsNotSet() {
+        relaunchTool { TestUtils.setLocationOverride(Coordinate.zero) }
+
+        isVisible(R.id.astronomy_sky)
+        isVisible(R.id.sun_row)
+        hasText(string(R.string.location_not_set))
+        isTrue { getHeaderTopPadding() == 0 }
+
+        click(R.id.error_close)
+        isTrue { getHeaderTopPadding() > 0 }
+    }
+
+    @Test
     fun canChangeTheTimeAndGoBackToNow() {
         dragToAnotherTime(R.id.astronomy_timeline)
     }
@@ -196,6 +211,12 @@ class ToolAstronomyTest : ToolTestBase(Tools.ASTRONOMY, location) {
         click(R.id.astronomy_now_btn)
         hasText(R.id.tool_header_status, Regex("Until (sunset|sunrise) at .*"))
         isNotVisible(R.id.astronomy_now_btn)
+    }
+
+    private fun getHeaderTopPadding(): Int {
+        var padding = -1
+        scenario.onActivity { padding = it.findViewById<View>(R.id.astronomy_header).paddingTop }
+        return padding
     }
 
     private fun goToDate(year: Int, month: Int, day: Int) {

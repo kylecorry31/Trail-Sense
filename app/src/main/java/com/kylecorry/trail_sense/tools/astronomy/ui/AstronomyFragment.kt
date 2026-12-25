@@ -42,7 +42,7 @@ import com.kylecorry.trail_sense.shared.extensions.useSelectedTime
 import com.kylecorry.trail_sense.shared.extensions.useStatusBarIcons
 import com.kylecorry.trail_sense.shared.extensions.withCancelableLoading
 import com.kylecorry.trail_sense.shared.sensors.SensorService
-import com.kylecorry.trail_sense.shared.sensors.gps.MockedGPS
+import com.kylecorry.trail_sense.shared.sensors.gps.InactiveGPS
 import com.kylecorry.trail_sense.shared.sensors.overrides.CachedGPS
 import com.kylecorry.trail_sense.shared.views.DatePickerView
 import com.kylecorry.trail_sense.shared.views.DetailsView
@@ -193,7 +193,7 @@ class AstronomyFragment : TrailSenseReactiveFragment(R.layout.activity_astronomy
         usePauseEffect(gps, onLocation) { gps.stop(onLocation) }
 
         useEffect(gps, activity) {
-            if (gps is MockedGPS && prefs.gps.locationOverride == Coordinate.zero) {
+            if (gps is InactiveGPS && prefs.gps.locationOverride == Coordinate.zero) {
                 val navController = findNavController()
                 activity.errorBanner.report(
                     UserError(
@@ -216,8 +216,7 @@ class AstronomyFragment : TrailSenseReactiveFragment(R.layout.activity_astronomy
         val declination = useMemo(gps, location, prefs) {
             DeclinationFactory().getDeclinationForNorthReference(prefs, gps)
         }
-        val hasNoSource = gps is MockedGPS || gps is CachedGPS
-        return location.takeIf { it != Coordinate.zero || hasNoSource } to declination
+        return location.takeIf { it != Coordinate.zero || gps is InactiveGPS } to declination
     }
 
     private fun useHeader(displayed: DisplayedSky?, isNow: Boolean, sheet: AstronomySheet?, resumed: Any?) {
