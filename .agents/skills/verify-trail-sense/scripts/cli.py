@@ -589,7 +589,7 @@ def cmd_emu_start(ctx):
         time.sleep(3)
     else:
         raise Failed(f"Emulator did not boot within {a.timeout}s; see {log_file}. Stop it with `tsctl emu stop`.")
-    for setting in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
+    for setting in ANIMATION_SETTINGS:
         run(["adb", "-s", serial, "shell", "settings", "put", "global", setting, "0"], check=False)
     for extra in (["svc", "power", "stayon", "true"], ["input", "keyevent", "KEYCODE_WAKEUP"], ["wm", "dismiss-keyguard"]):
         run(["adb", "-s", serial, "shell", *extra], check=False)
@@ -1274,7 +1274,8 @@ def cmd_logs(ctx):
     return Out({"lines": out.splitlines()}, out.rstrip())
 
 
-DISPLAY_SETTINGS = ("size", "density", "font-scale", "dark", "rotation")
+DISPLAY_SETTINGS = ("size", "density", "font-scale", "dark", "rotation", "animations")
+ANIMATION_SETTINGS = ("window_animation_scale", "transition_animation_scale", "animator_duration_scale")
 
 
 def cmd_display(ctx):
@@ -1295,10 +1296,17 @@ def cmd_display(ctx):
             "font-scale": text(sh("settings", "get", "system", "font_scale")).strip(),
             "dark": text(sh("cmd", "uimode", "night")).strip(),
             "rotation": text(sh("settings", "get", "system", "user_rotation")).strip(),
+            "animations": text(sh("settings", "get", "global", "animator_duration_scale")).strip(),
         }
         return Out(data, "\n".join(f"{k}: {v}" for k, v in data.items()))
     if a.value is None:
         raise UsageError(f"usage: tsctl env display {a.setting} VALUE")
+    if a.setting == "animations":
+        if a.value not in ("on", "off"):
+            raise UsageError("animations must be on or off")
+        for setting in ANIMATION_SETTINGS:
+            sh("settings", "put", "global", setting, "1" if a.value == "on" else "0")
+        return Out({a.setting: a.value}, f"animations = {a.value} (`emu start` turns them off; `env display reset` leaves them alone)")
     commands = {
         "size": ("wm", "size", a.value),
         "density": ("wm", "density", a.value),
@@ -1699,7 +1707,7 @@ def build_parser():
     lg.add_argument("--grep", help="keep only lines matching this regex")
 
     dp = leaf(env, "display", cmd_display, EMULATOR,
-              "screen size, density, font scale, dark mode, or rotation; undo with `env display reset`",
+              "screen size, density, font scale, dark mode, rotation, or animations; undo with `env display reset`",
               "examples: tsctl env display size 720x1280 ; tsctl env display font-scale 1.3 ; tsctl env display dark on ; tsctl env display reset")
     dp.add_argument("setting", choices=[*DISPLAY_SETTINGS, "status", "reset"])
     dp.add_argument("value", nargs="?")

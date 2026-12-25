@@ -196,6 +196,7 @@ $T db pull /some/dir
 ```bash
 $T env display size 720x1280 ; $T env display density 480 ; $T env display font-scale 1.3
 $T env display dark on ; $T env display rotation 1
+$T env display animations on             # `emu start` turns them off; turn them off again before `test android`
 $T env display status ; $T env display reset    # always reset when done
 ```
 
