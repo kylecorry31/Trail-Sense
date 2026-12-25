@@ -20,6 +20,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.get
+import androidx.core.view.isVisible
 import androidx.core.view.size
 import androidx.core.view.updateLayoutParams
 import androidx.navigation.NavController
@@ -81,8 +82,9 @@ class MainActivity : AndromedaActivity() {
     private val themeProvider = ThemeProvider()
 
     private var statusBarInset = 0
-    var extendsUnderStatusBar = false
-        private set
+    private var toolExtendsUnderStatusBar = false
+    val extendsUnderStatusBar: Boolean
+        get() = toolExtendsUnderStatusBar && _binding?.errorBanner?.isVisible != true
 
     private var appInitialized = false
     private var isOnboarding = false
@@ -165,11 +167,9 @@ class MainActivity : AndromedaActivity() {
 
         binding.bottomNavigation.menu.findItem(idToSelect)?.isChecked = true
 
-        extendsUnderStatusBar = userPrefs.extendToolsUnderStatusBar &&
+        toolExtendsUnderStatusBar = userPrefs.extendToolsUnderStatusBar &&
                 selectedTool?.extendsUnderStatusBar(currentNavId ?: 0) == true
         updateStatusBarInset()
-        // WHY: Screens already showing must re-read whether they apply the status bar inset
-        ViewCompat.requestApplyInsets(binding.root)
 
         lastKnownFragment = getFragment()?.javaClass?.simpleName
     }
@@ -212,18 +212,23 @@ class MainActivity : AndromedaActivity() {
                 rightMargin = insets.right
                 bottomMargin = (ime.bottom - binding.bottomNavigation.height).coerceAtLeast(0)
             }
-            updateStatusBarInset()
+            applyStatusBarInset()
             windowInsets
         }
+        binding.errorBanner.onVisibilityChange = ::updateStatusBarInset
     }
 
     private fun updateStatusBarInset() {
         val binding = _binding ?: return
+        applyStatusBarInset()
+        // WHY: Screens already showing must re-read whether they apply the status bar inset
+        ViewCompat.requestApplyInsets(binding.root)
+    }
+
+    private fun applyStatusBarInset() {
+        val binding = _binding ?: return
         binding.root.updateLayoutParams<ViewGroup.MarginLayoutParams> {
             topMargin = if (extendsUnderStatusBar) 0 else statusBarInset
-        }
-        binding.errorBanner.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-            topMargin = if (extendsUnderStatusBar) statusBarInset else 0
         }
     }
 

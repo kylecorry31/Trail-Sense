@@ -17,6 +17,8 @@ class ErrorBannerView(context: Context, attrs: AttributeSet?) : ConstraintLayout
 
     private val prefs by lazy { UserPreferences(this.context) }
 
+    var onVisibilityChange: () -> Unit = {}
+
     private var onAction: (() -> Unit)? = null
     private var overallAction: (() -> Unit)? = null
 
@@ -93,10 +95,12 @@ class ErrorBannerView(context: Context, attrs: AttributeSet?) : ConstraintLayout
 
     fun show() {
         isVisible = true
+        onVisibilityChange()
     }
 
     fun hide() {
         isVisible = false
+        onVisibilityChange()
     }
 
 }
