@@ -303,6 +303,7 @@
     <string name="always">Always</string>
     <string name="sun_moon_compass_when_up">When up</string>
     <string name="pref_center_sun_and_moon_title">Keep sun/moon centered</string>
+    <string name="pref_center_sun_and_moon_summary">Applies to the Time view and the sun &amp; moon chart widget</string>
     <string name="pref_sunset_alert_time_title">Sunset alert time</string>
     <string name="pref_sunrise_alert_time_title">Sunrise alert time</string>
     <!--Settings - About-->

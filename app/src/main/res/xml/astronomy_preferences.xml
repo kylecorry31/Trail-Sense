@@ -26,6 +26,7 @@
             app:useSimpleSummaryProvider="true" />
 
         <SwitchPreferenceCompat
+            android:summary="@string/pref_center_sun_and_moon_summary"
             app:defaultValue="false"
             app:iconSpaceReserved="false"
             app:key="@string/pref_center_sun_and_moon"

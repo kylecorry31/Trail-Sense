@@ -25,7 +25,7 @@ To show a plain blue sky at all times, without the colors of daylight and twilig
 
 To see the altitude of the sun and moon throughout the day instead, set **Settings > Astronomy > Show sun/moon by** to **Time**. The X-axis is the time, and the Y-axis is the altitude. Drag or tap the chart or the timeline below it to see another time.
 
-In the Time view, use **Settings > Astronomy > Keep sun/moon centered**. It keeps the current time centered in the chart and shows 12 hours before and after it. For times outside of that range, the chart shows the entire day.
+In the Time view and the sun & moon chart widget, use **Settings > Astronomy > Keep sun/moon centered**. It keeps the current time centered in the chart and shows 12 hours before and after it. For times outside of that range, the chart shows the entire day.
 
 ## Sun
 The time until sunrise or sunset is shown at the top of the screen. The time of sunrise and sunset is shown below the date. These times follow the **Settings > Astronomy > Sunrise / sunset times** setting.
