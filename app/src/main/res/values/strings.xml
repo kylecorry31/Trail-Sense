@@ -2200,4 +2200,6 @@
     <string name="navigation_remaining_loss">Remaining loss</string>
     <!-- %s is the time of arrival (ex. 5:00 PM) -->
     <string name="navigation_arrive_format">Arrive %s</string>
+    <string name="back_to_now">Back to now</string>
+    <string name="close">Close</string>
 </resources>
