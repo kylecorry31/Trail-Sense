@@ -17,6 +17,7 @@ import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.alerts.AlertMode
 import com.kylecorry.trail_sense.shared.io.IOFactory
 import com.kylecorry.trail_sense.shared.permissions.requestNotifications
+import com.kylecorry.trail_sense.shared.preferences.setOptions
 import com.kylecorry.trail_sense.shared.preferences.setupAlertModeSetting
 import com.kylecorry.trail_sense.shared.preferences.setupNotificationSetting
 import com.kylecorry.trail_sense.shared.requireMainActivity
@@ -77,15 +78,9 @@ class WeatherSettingsFragment : AndromedaPreferenceFragment() {
         prefs = userPrefs
         bindPreferences()
 
-        val actions = Tools.getQuickActions(requireContext())
-        val actionNames = actions.map { it.name }
-        val actionValues = actions.map { it.id.toString() }
-
-        prefleftButton?.entries = actionNames.toTypedArray()
-        prefrightButton?.entries = actionNames.toTypedArray()
-
-        prefleftButton?.entryValues = actionValues.toTypedArray()
-        prefrightButton?.entryValues = actionValues.toTypedArray()
+        val quickActions = Tools.getQuickActions(requireContext()).associate { it.id to it.name }
+        prefleftButton?.setOptions(quickActions)
+        prefrightButton?.setOptions(quickActions)
 
         prefMonitorWeather?.isEnabled = !weatherMonitorService.isBlocked()
         prefMonitorWeather?.setOnPreferenceClickListener {

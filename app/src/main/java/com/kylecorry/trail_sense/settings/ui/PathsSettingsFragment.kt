@@ -4,14 +4,13 @@ import android.os.Bundle
 import android.view.View
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.ListPreference
-import androidx.preference.SwitchPreferenceCompat
 import com.kylecorry.andromeda.fragments.AndromedaPreferenceFragment
 import com.kylecorry.andromeda.pickers.Pickers
 import com.kylecorry.luna.concurrency.onDefault
 import com.kylecorry.luna.concurrency.onIO
-import com.kylecorry.luna.concurrency.onMain
 import com.kylecorry.sol.units.Distance
 import com.kylecorry.trail_sense.R
+import com.kylecorry.trail_sense.shared.preferences.setOptions
 import com.kylecorry.trail_sense.tools.paths.infrastructure.BacktrackAutomations
 import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.CustomUiUtils
@@ -25,6 +24,7 @@ import com.kylecorry.trail_sense.shared.permissions.requestBacktrackPermission
 import com.kylecorry.trail_sense.shared.permissions.requestNotifications
 import com.kylecorry.trail_sense.shared.preferences.setupDistanceSetting
 import com.kylecorry.trail_sense.shared.preferences.setupNotificationSetting
+import com.kylecorry.trail_sense.shared.preferences.setupSetting
 import com.kylecorry.trail_sense.shared.sensors.gps.GPSPowerMode
 import com.kylecorry.trail_sense.tools.paths.PathsToolRegistration
 import com.kylecorry.trail_sense.tools.paths.domain.PathPoint
@@ -44,25 +44,12 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class PathsSettingsFragment : AndromedaPreferenceFragment() {
 
-    private var prefBacktrack: SwitchPreferenceCompat? = null
     private val formatService by lazy { FormatService.getInstance(requireContext()) }
     private val prefs by lazy { UserPreferences(requireContext()) }
     private val elevationSmoothingChart
         get() = findPreference<ElevationSmoothingChartPreference>(getString(R.string.pref_holder_elevation_smoothing_chart))
     private var elevationPreviewPath = emptyList<PathPoint>()
     private var elevationPreviewJob: Job? = null
-
-    override fun onResume() {
-        super.onResume()
-        Tools.subscribe(
-            PathsToolRegistration.BROADCAST_BACKTRACK_ENABLED,
-            ::onBacktrackEnabled
-        )
-        Tools.subscribe(
-            PathsToolRegistration.BROADCAST_BACKTRACK_DISABLED,
-            ::onBacktrackDisabled
-        )
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -72,12 +59,6 @@ class PathsSettingsFragment : AndromedaPreferenceFragment() {
     override fun onDestroyView() {
         elevationSmoothingChart?.releaseChart()
         super.onDestroyView()
-    }
-
-    override fun onPause() {
-        super.onPause()
-        Tools.unsubscribe(PathsToolRegistration.BROADCAST_BACKTRACK_ENABLED, ::onBacktrackEnabled)
-        Tools.unsubscribe(PathsToolRegistration.BROADCAST_BACKTRACK_DISABLED, ::onBacktrackDisabled)
     }
 
     private fun setupElevationSmoothingPreview() {
@@ -108,81 +89,61 @@ class PathsSettingsFragment : AndromedaPreferenceFragment() {
         }
     }
 
-    private suspend fun onBacktrackEnabled(data: Bundle) = onMain {
-        prefBacktrack?.isChecked = true
-    }
-
-    private suspend fun onBacktrackDisabled(data: Bundle) = onMain {
-        prefBacktrack?.isChecked = false
-    }
-
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.paths_preferences, rootKey)
-        prefBacktrack = switch(R.string.pref_backtrack_enabled)
         setupBacktrackAutomation()
+        setupElevationSmoothing()
+        setupBacktrack()
+    }
 
-        seekBar(R.string.pref_elevation_smoothing)?.apply {
-            value = (prefs.paths.elevationSmoothing * prefs.paths.elevationSmoothingScale).toInt()
-            summary = formatService.formatPercentage(prefs.paths.elevationSmoothing * 100)
-            setOnPreferenceChangeListener { _, newValue ->
-                val smoothing = newValue.toString().toFloat() / prefs.paths.elevationSmoothingScale
-                summary = formatService.formatPercentage(smoothing * 100)
-                updateElevationSmoothingPreview(smoothing)
-                true
-            }
-        }
+    private fun setupElevationSmoothing() {
+        setupSetting(
+            seekBar(R.string.pref_elevation_smoothing),
+            setup = {
+                value = (prefs.paths.elevationSmoothing * prefs.paths.elevationSmoothingScale).toInt()
+                onChange(this) {
+                    updateElevationSmoothingPreview(it.toString().toFloat() / prefs.paths.elevationSmoothingScale)
+                }
+            },
+            render = { summary = formatService.formatPercentage(prefs.paths.elevationSmoothing * 100) }
+        )
+    }
 
+    private fun setupBacktrack() {
         val backtrackService =
             Tools.getService(requireContext(), PathsToolRegistration.SERVICE_BACKTRACK) ?: return
 
-        prefBacktrack?.isEnabled = !backtrackService.isBlocked()
+        setupSetting(
+            switch(R.string.pref_backtrack_enabled),
+            setup = { isEnabled = !backtrackService.isBlocked() },
+            render = { isChecked = prefs.paths.backtrackEnabled },
+            onClick = { ToggleBacktrackCommand(this) { it.isChecked = false }.execute() }
+        )
 
-        prefBacktrack?.setOnPreferenceClickListener {
-            val command = ToggleBacktrackCommand(this) {
-                prefBacktrack?.isChecked = false
-            }
-            command.execute()
-            true
-        }
+        onChange(switch(R.string.pref_backtrack_keep_awake)) { restartBacktrack() }
 
-        switch(R.string.pref_backtrack_keep_awake)?.setOnPreferenceChangeListener { _, newValue ->
-            val keepAwake = newValue as Boolean
-            list(R.string.pref_backtrack_gps_power_usage)?.isVisible = !keepAwake
-            lifecycleScope.launch {
-                BacktrackScheduler.restart(requireContext())
-            }
-            true
-        }
+        val gpsPowerModeNames = mapOf(
+            GPSPowerMode.Inherit to getString(R.string.gps_power_usage_inherit),
+            GPSPowerMode.Low to getString(R.string.gps_power_usage_low),
+            GPSPowerMode.Balanced to getString(R.string.gps_power_usage_balanced),
+            GPSPowerMode.High to getString(R.string.gps_power_usage_high)
+        )
+        setupSetting(
+            list(R.string.pref_backtrack_gps_power_usage),
+            setup = {
+                setOptions(gpsPowerModeNames) { it.id.toString() }
+                onChange(this) { restartBacktrack() }
+            },
+            render = { isVisible = !prefs.paths.backtrackKeepDeviceAwake }
+        )
 
-        list(R.string.pref_backtrack_gps_power_usage)?.apply {
-            val names = mapOf(
-                GPSPowerMode.Inherit to getString(R.string.gps_power_usage_inherit),
-                GPSPowerMode.Low to getString(R.string.gps_power_usage_low),
-                GPSPowerMode.Balanced to getString(R.string.gps_power_usage_balanced),
-                GPSPowerMode.High to getString(R.string.gps_power_usage_high)
-            )
-            entries = names.values.toTypedArray()
-            entryValues = names.keys.map { it.id.toString() }.toTypedArray()
-            isVisible = !prefs.paths.backtrackKeepDeviceAwake
-            setOnPreferenceChangeListener { _, _ ->
-                lifecycleScope.launch {
-                    BacktrackScheduler.restart(requireContext())
-                }
-                true
-            }
-        }
-
-        val prefBacktrackInterval = preference(R.string.pref_backtrack_interval)
-        prefBacktrackInterval?.summary =
-            formatService.formatDuration(prefs.paths.backtrackRecordFrequency, includeSeconds = true)
-
-        prefBacktrackInterval?.setOnPreferenceClickListener {
-            ChangeBacktrackFrequencyCommand(requireContext(), lifecycleScope) {
-                prefBacktrackInterval.summary =
-                    formatService.formatDuration(it, includeSeconds = true)
-            }.execute()
-            true
-        }
+        setupSetting(
+            preference(R.string.pref_backtrack_interval),
+            render = {
+                summary = formatService.formatDuration(prefs.paths.backtrackRecordFrequency, includeSeconds = true)
+            },
+            onClick = { ChangeBacktrackFrequencyCommand(requireContext(), lifecycleScope) { }.execute() }
+        )
 
         setupDistanceSetting(
             getString(R.string.pref_backtrack_min_distance_holder),
@@ -198,51 +159,43 @@ class PathsSettingsFragment : AndromedaPreferenceFragment() {
             description = getString(R.string.pref_backtrack_min_distance_summary)
         )
 
-        val prefBacktrackPathColor = preference(R.string.pref_backtrack_path_color)
-        prefBacktrackPathColor?.icon?.setTint(
-            prefs.paths.defaultPathColor.color
+        setupSetting(
+            preference(R.string.pref_backtrack_path_color),
+            render = { icon?.setTint(prefs.paths.defaultPathColor.color) },
+            onClick = {
+                CustomUiUtils.pickColor(requireContext(), prefs.paths.defaultPathColor, it.title.toString()) { color ->
+                    color?.let { prefs.paths.defaultPathColor = color }
+                }
+            }
         )
 
-        prefBacktrackPathColor?.setOnPreferenceClickListener {
-            CustomUiUtils.pickColor(
-                requireContext(),
-                prefs.paths.defaultPathColor,
-                it.title.toString()
-            ) {
-                if (it != null) {
-                    prefs.paths.defaultPathColor = it
-                    prefBacktrackPathColor.icon?.setTint(it.color)
+        setupSetting(
+            preference(R.string.pref_backtrack_history_days),
+            render = { summary = formatService.formatDays(prefs.paths.backtrackHistory.toDays().toInt()) },
+            onClick = {
+                Pickers.number(
+                    requireContext(),
+                    it.title.toString(),
+                    null,
+                    prefs.paths.backtrackHistory.toDays().toInt(),
+                    allowDecimals = false,
+                    allowNegative = false,
+                    hint = getString(R.string.days)
+                ) { days ->
+                    days?.let { prefs.paths.backtrackHistory = Duration.ofDays(days.toLong()) }
                 }
             }
-            true
-        }
-
-        val backtrackHistory = preference(R.string.pref_backtrack_history_days)
-        backtrackHistory?.summary =
-            formatService.formatDays(prefs.paths.backtrackHistory.toDays().toInt())
-        backtrackHistory?.setOnPreferenceClickListener {
-            Pickers.number(
-                requireContext(),
-                it.title.toString(),
-                null,
-                prefs.paths.backtrackHistory.toDays().toInt(),
-                allowDecimals = false,
-                allowNegative = false,
-                hint = getString(R.string.days)
-            ) { days ->
-                if (days != null) {
-                    prefs.paths.backtrackHistory = Duration.ofDays(days.toLong())
-                    it.summary = formatService.formatDays(if (days.toInt() > 0) days.toInt() else 1)
-                }
-            }
-            true
-        }
+        )
 
         setupNotificationSetting(
             getString(R.string.pref_backtrack_notifications_link),
             BacktrackService.FOREGROUND_CHANNEL_ID,
             getString(R.string.backtrack)
         )
+    }
+
+    private fun restartBacktrack() {
+        lifecycleScope.launch { BacktrackScheduler.restart(requireContext()) }
     }
 
     private fun setupBacktrackAutomation() {
@@ -258,9 +211,8 @@ class PathsSettingsFragment : AndromedaPreferenceFragment() {
 
         fun setupTrigger(preference: ListPreference, choices: List<Pair<Int, Automation>>, needsLocation: Boolean = false) {
             val options = choices.map { it.second }
-            val labels = choices.map { getString(it.first) }
-            preference.entries = (listOf(getString(R.string.manual)) + labels).toTypedArray()
-            preference.entryValues = (listOf(MANUAL) + options.map { it.broadcast }).toTypedArray()
+            val names = choices.associate { (name, automation) -> automation.broadcast to getString(name) }
+            preference.setOptions(mapOf(MANUAL to getString(R.string.manual)) + names)
             preference.setOnPreferenceChangeListener { _, value ->
                 val selected = options.firstOrNull { it.broadcast == value }
                 if (selected != null && needsLocation) {

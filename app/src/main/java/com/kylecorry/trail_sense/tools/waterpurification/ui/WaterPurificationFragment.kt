@@ -1,201 +1,125 @@
 package com.kylecorry.trail_sense.tools.waterpurification.ui
 
-import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
 import androidx.core.view.isVisible
+import com.kylecorry.andromeda.core.sensors.IAltimeter
+import com.kylecorry.andromeda.core.ui.useService
 import com.kylecorry.luna.concurrency.onDefault
-import com.kylecorry.luna.concurrency.onIO
-import com.kylecorry.luna.concurrency.onMain
-import com.kylecorry.andromeda.fragments.BoundFragment
-import com.kylecorry.andromeda.fragments.inBackground
-import com.kylecorry.luna.concurrency.CoroutineQueueRunner
 import com.kylecorry.sol.units.Distance
-import com.kylecorry.sol.units.DistanceUnits
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.databinding.FragmentToolWaterPurificationBinding
+import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.FormatService
+import com.kylecorry.trail_sense.shared.UserPreferences
+import com.kylecorry.trail_sense.shared.extensions.TrailSenseReactiveFragment
+import com.kylecorry.trail_sense.shared.extensions.useBinding
+import com.kylecorry.trail_sense.shared.extensions.useClick
+import com.kylecorry.trail_sense.shared.extensions.useLoaded
+import com.kylecorry.trail_sense.shared.extensions.useRender
+import com.kylecorry.trail_sense.shared.extensions.useSettings
 import com.kylecorry.trail_sense.shared.permissions.requestNotifications
-import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
 import com.kylecorry.trail_sense.shared.sensors.SensorService
 import com.kylecorry.trail_sense.tools.waterpurification.domain.WaterService
 import com.kylecorry.trail_sense.tools.waterpurification.infrastructure.WaterPurificationTimerService
-import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Duration
 import java.time.Instant
+import kotlinx.coroutines.withTimeoutOrNull
 
-class WaterPurificationFragment : BoundFragment<FragmentToolWaterPurificationBinding>() {
+class WaterPurificationFragment :
+    TrailSenseReactiveFragment(R.layout.fragment_tool_water_purification, forcedInterval = 500) {
 
-    private val sensorService by lazy { SensorService(requireContext()) }
+    override fun update() {
+        val binding = useBinding(FragmentToolWaterPurificationBinding::bind)
 
-    private val formatService by lazy { FormatService.getInstance(requireContext()) }
+        val formatter = useService<FormatService>()
+        val sensors = useService<SensorService>()
+        val altimeter = useMemo(sensors) { sensors.getAltimeter(tag = "WaterPurificationFragment") }
 
-    private val altimeter by lazy { sensorService.getAltimeter(tag = "WaterPurificationFragment") }
-    private val cache by lazy { PreferencesSubsystem.getInstance(requireContext()).preferences }
-    private var duration: Duration? = null
-    private val waterService = WaterService()
-    private var selectedTime = TimeSelection.Auto
-    private val runner = CoroutineQueueRunner()
+        val (selection, setSelection) = useState(BoilTimeSelection.Auto)
+        val timerEnd = useSettings { waterBoilTimer.timerEnd }
+        val boilTime = useLoaded(altimeter, selection, resetOnResume) { getBoilTime(altimeter, selection) }
+        val screen = WaterPurificationScreen.from(Instant.now(), timerEnd, boilTime)
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        binding.boilButton.setOnClickListener {
-            if (isRunning()) {
-                stop()
-            } else {
-                requestNotifications { start() }
+        useEffect(binding) {
+            getSelection(binding.timeChips.checkedButtonId)?.let(setSelection)
+            binding.timeChips.addOnButtonCheckedListener { _, checkedId, isChecked ->
+                if (isChecked) {
+                    getSelection(checkedId)?.let(setSelection)
+                }
             }
         }
 
-        binding.timeChips.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (!isChecked) {
-                return@addOnButtonCheckedListener
-            }
-
-            selectedTime = when (checkedId) {
-                R.id.chip_auto -> TimeSelection.Auto
-                R.id.chip_1_min -> TimeSelection.LowAltitude
-                R.id.chip_3_min -> TimeSelection.HighAltitude
-                else -> return@addOnButtonCheckedListener
-            }
-            updateSelectedDuration()
+        useRender(formatter) {
+            binding.chip1Min.text = formatter.formatDuration(Duration.ofMinutes(1), short = true)
+            binding.chip3Min.text = formatter.formatDuration(Duration.ofMinutes(3), short = true)
         }
 
-        binding.chip1Min.text = formatService.formatDuration(Duration.ofMinutes(1), short = true)
-        binding.chip3Min.text = formatService.formatDuration(Duration.ofMinutes(3), short = true)
-
-        scheduleUpdates(Duration.ofMillis(500))
-    }
-
-    override fun onResume() {
-        super.onResume()
-        updateSelectedDuration()
-    }
-
-    override fun onPause() {
-        super.onPause()
-        runner.cancel()
-    }
-
-    override fun onUpdate() {
-        super.onUpdate()
-        val remaining = getRemainingTime() ?: duration
-        if (remaining != null) {
-            binding.timeLeft.text = remaining.seconds.toString()
-            binding.boilLoading.isVisible = false
-            binding.timeLeft.isVisible = true
-            binding.boilButton.isVisible = true
-        } else {
-            binding.boilLoading.isVisible = true
-            binding.timeLeft.isVisible = false
-            binding.boilButton.isVisible = false
-        }
-
-        if (isRunning()) {
-            binding.boilButton.text = getString(android.R.string.cancel)
-            binding.timeChips.isVisible = false
-        } else {
-            binding.boilButton.text = getString(R.string.start)
-            binding.timeChips.isVisible = true
-        }
-    }
-
-    private fun start() {
-        stop(updateUI = false)
-        onUpdate()
-        inBackground {
-            val duration = duration ?: getSelectedDuration()
-            onIO {
-                cache.putInstant(
-                    WATER_PURIFICATION_END_TIME_KEY,
-                    Instant.now().plus(duration)
-                )
+        useClick(binding.boilButton) {
+            when (screen) {
+                WaterPurificationScreen.Loading -> Unit
+                is WaterPurificationScreen.Ready -> requestNotifications { startTimer(screen.boilTime) }
+                is WaterPurificationScreen.Running -> stopTimer()
             }
-            onMain {
-                WaterPurificationTimerService.start(requireContext(), duration.seconds)
-                onUpdate()
+        }
+
+        useRender(screen) {
+            val isLoading = screen is WaterPurificationScreen.Loading
+            binding.boilLoading.isVisible = isLoading
+            binding.timeLeft.isVisible = !isLoading
+            binding.boilButton.isVisible = !isLoading
+            binding.timeChips.isVisible = screen !is WaterPurificationScreen.Running
+
+            when (screen) {
+                WaterPurificationScreen.Loading -> Unit
+
+                is WaterPurificationScreen.Ready -> {
+                    binding.timeLeft.text = screen.boilTime.seconds.toString()
+                    binding.boilButton.text = getString(R.string.start)
+                }
+
+                is WaterPurificationScreen.Running -> {
+                    binding.timeLeft.text = screen.secondsLeft.toString()
+                    binding.boilButton.text = getString(android.R.string.cancel)
+                }
             }
         }
     }
 
-    private fun stop(updateUI: Boolean = true) {
-        cache.remove(WATER_PURIFICATION_END_TIME_KEY)
+    private fun startTimer(boilTime: Duration) {
+        stopTimer()
+        getAppService<UserPreferences>().waterBoilTimer.timerEnd = Instant.now().plus(boilTime)
+        WaterPurificationTimerService.start(requireContext(), boilTime.seconds)
+    }
+
+    private fun stopTimer() {
+        getAppService<UserPreferences>().waterBoilTimer.timerEnd = null
         WaterPurificationTimerService.stop(requireContext())
-        if (updateUI) {
-            updateSelectedDuration()
+    }
+
+    private fun getSelection(chipId: Int): BoilTimeSelection? {
+        return when (chipId) {
+            R.id.chip_auto -> BoilTimeSelection.Auto
+            R.id.chip_1_min -> BoilTimeSelection.LowAltitude
+            R.id.chip_3_min -> BoilTimeSelection.HighAltitude
+            else -> null
         }
     }
 
-    private fun updateSelectedDuration() {
-        duration = null
-        onUpdate()
-        inBackground {
-            runner.replace {
-                val duration = getSelectedDuration()
-
-                onMain {
-                    setBoilTime(duration)
-                    onUpdate()
+    private suspend fun getBoilTime(altimeter: IAltimeter, selection: BoilTimeSelection): Duration = onDefault {
+        when (selection) {
+            BoilTimeSelection.Auto -> {
+                if (!altimeter.hasValidReading) {
+                    withTimeoutOrNull(ALTITUDE_TIMEOUT.toMillis()) { altimeter.read() }
                 }
-            }
-        }
-    }
-
-    private suspend fun getSelectedDuration(): Duration = onDefault {
-        if (selectedTime == TimeSelection.Auto) {
-            if (!altimeter.hasValidReading) {
-                withTimeoutOrNull(Duration.ofSeconds(10).toMillis()) {
-                    altimeter.read()
-                }
+                val altitude = if (altimeter.hasValidReading) Distance.meters(altimeter.altitude) else null
+                WaterService().getPurificationTime(altitude)
             }
 
-            if (altimeter.hasValidReading) {
-                return@onDefault waterService.getPurificationTime(
-                    Distance.from(altimeter.altitude, DistanceUnits.Meters)
-                )
-            }
-        } else if (selectedTime == TimeSelection.LowAltitude) {
-            return@onDefault Duration.ofMinutes(1)
-        }
-
-        Duration.ofMinutes(3)
-    }
-
-    private fun setBoilTime(time: Duration) {
-        duration = time
-    }
-
-    private fun isRunning(): Boolean {
-        return getRemainingTime() != null
-    }
-
-    private fun getRemainingTime(): Duration? {
-        val lastEndTime =
-            cache.getInstant(WATER_PURIFICATION_END_TIME_KEY) ?: return null
-        val oldDuration = Duration.between(Instant.now(), lastEndTime)
-        return if (!oldDuration.isNegative && !oldDuration.isZero) {
-            oldDuration
-        } else {
-            null
+            BoilTimeSelection.LowAltitude -> Duration.ofMinutes(1)
+            BoilTimeSelection.HighAltitude -> Duration.ofMinutes(3)
         }
     }
 
     companion object {
-        const val WATER_PURIFICATION_END_TIME_KEY = "water_purification_start_time"
+        private val ALTITUDE_TIMEOUT = Duration.ofSeconds(10)
     }
-
-    private enum class TimeSelection {
-        Auto,
-        LowAltitude,
-        HighAltitude
-    }
-
-    override fun generateBinding(
-        layoutInflater: LayoutInflater,
-        container: ViewGroup?
-    ): FragmentToolWaterPurificationBinding {
-        return FragmentToolWaterPurificationBinding.inflate(layoutInflater, container, false)
-    }
-
 }

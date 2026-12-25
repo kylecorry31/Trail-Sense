@@ -13,6 +13,7 @@ import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.alerts.AlertMode
 import com.kylecorry.trail_sense.shared.permissions.requestNotifications
 import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
+import com.kylecorry.trail_sense.shared.preferences.setOptions
 import com.kylecorry.trail_sense.shared.preferences.setupAlertModeSetting
 import com.kylecorry.trail_sense.tools.astronomy.AstronomyToolRegistration
 import com.kylecorry.trail_sense.tools.astronomy.infrastructure.receivers.SunriseAlarmReceiver
@@ -92,15 +93,9 @@ class AstronomySettingsFragment : AndromedaPreferenceFragment() {
         prefSunsetAlerts = list(R.string.pref_sunset_alert_mode_holder)
         prefSunriseAlerts = list(R.string.pref_sunrise_alert_mode_holder)
 
-        val actions = Tools.getQuickActions(requireContext())
-        val actionNames = actions.map { it.name }
-        val actionValues = actions.map { it.id.toString() }
-
-        prefleftButton?.entries = actionNames.toTypedArray()
-        prefrightButton?.entries = actionNames.toTypedArray()
-
-        prefleftButton?.entryValues = actionValues.toTypedArray()
-        prefrightButton?.entryValues = actionValues.toTypedArray()
+        val quickActions = Tools.getQuickActions(requireContext()).associate { it.id to it.name }
+        prefleftButton?.setOptions(quickActions)
+        prefrightButton?.setOptions(quickActions)
 
         switch(R.string.pref_start_camera_in_3d_view)?.isVisible =
             Tools.isToolAvailable(requireContext(), Tools.AUGMENTED_REALITY)
@@ -180,11 +175,7 @@ class AstronomySettingsFragment : AndromedaPreferenceFragment() {
     }
 
     private fun setTimeEntries(pref: ListPreference, minutes: List<Long>) {
-        val entries = minutes.map { formatter.formatDuration(Duration.ofMinutes(it)) }
-            .toTypedArray()
-        val values = minutes.map { it.toString() }.toTypedArray()
-        pref.entries = entries
-        pref.entryValues = values
+        pref.setOptions(minutes.associateWith { formatter.formatDuration(Duration.ofMinutes(it)) })
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

@@ -25,6 +25,7 @@ import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.declination.DeclinationFactory
 import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
+import com.kylecorry.trail_sense.shared.preferences.setOptions
 import com.kylecorry.trail_sense.shared.sensors.SensorService
 import com.kylecorry.trail_sense.shared.sensors.compass.CompassSource
 import com.kylecorry.trail_sense.shared.sensors.providers.CompassProvider
@@ -112,10 +113,7 @@ class CalibrateCompassFragment : AndromedaPreferenceFragment() {
             CompassSource.CustomMagnetometer to getString(R.string.compass_source_legacy_ts),
             CompassSource.Orientation to getString(R.string.compass_source_legacy_android)
         ).filter { availableSources.contains(it.key) }
-        val ids = names.map { it.key.id }
-
-        compassSource.entries = names.values.toTypedArray()
-        compassSource.entryValues = ids.toTypedArray()
+        compassSource.setOptions(names) { it.id }
 
         autoDeclinationSwitch.setOnPreferenceClickListener {
             update()

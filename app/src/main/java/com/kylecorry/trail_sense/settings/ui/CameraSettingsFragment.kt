@@ -4,6 +4,7 @@ import android.os.Bundle
 import com.kylecorry.andromeda.fragments.AndromedaPreferenceFragment
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.settings.infrastructure.CameraPreferences
+import com.kylecorry.trail_sense.shared.preferences.setOptions
 
 class CameraSettingsFragment : AndromedaPreferenceFragment() {
 
@@ -18,10 +19,6 @@ class CameraSettingsFragment : AndromedaPreferenceFragment() {
             CameraPreferences.ProjectionType.Perspective to getString(R.string.projection_perspective),
             CameraPreferences.ProjectionType.Linear to getString(R.string.projection_linear)
         )
-        val ids = names.map { it.key.id }
-
-        val projectionType = list(R.string.pref_augmented_reality_mapper)
-        projectionType?.entries = names.values.toTypedArray()
-        projectionType?.entryValues = ids.toTypedArray()
+        list(R.string.pref_augmented_reality_mapper)?.setOptions(names) { it.id.toString() }
     }
 }

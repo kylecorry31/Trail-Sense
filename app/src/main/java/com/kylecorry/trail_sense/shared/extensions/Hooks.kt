@@ -328,9 +328,16 @@ fun <T> T.useBottomSheetBackPressedCallback(
 }
 
 fun <T> T.useUnsavedChangesPrompt(hasChanges: Boolean) where T : Fragment, T : ReactiveComponent {
+    useUnsavedChangesPrompt(hasChanges) { hasChanges }
+}
+
+fun <T> T.useUnsavedChangesPrompt(
+    vararg values: Any?,
+    hasChanges: () -> Boolean
+) where T : Fragment, T : ReactiveComponent {
     val activity = useActivity() as? FragmentActivity
-    useBackPressedCallback(hasChanges, activity) {
-        if (hasChanges && activity != null) {
+    useBackPressedCallback(*values, activity) {
+        if (activity != null && hasChanges()) {
             CustomUiUtils.confirmDiscardChanges(activity) {
                 remove()
                 activity.onBackPressedDispatcher.onBackPressed()
@@ -619,7 +626,7 @@ fun ReactiveComponent.useResumeEffect(vararg values: Any?, action: () -> Unit) {
 }
 
 
-fun <T : Any, V> ReactiveComponent.useLiveData(
+fun <T, V> ReactiveComponent.useLiveData(
     data: LiveData<T>,
     default: V,
     mapper: (T) -> V
@@ -636,7 +643,7 @@ fun <T : Any, V> ReactiveComponent.useLiveData(
     return state
 }
 
-fun <T : Any, V> ReactiveComponent.useLiveData(
+fun <T, V> ReactiveComponent.useLiveData(
     data: LiveData<T>,
     mapper: (T) -> V?
 ): V? {

@@ -18,6 +18,7 @@ import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.permissions.alertNoActivityRecognitionPermission
 import com.kylecorry.trail_sense.shared.permissions.requestActivityRecognition
 import com.kylecorry.trail_sense.shared.permissions.requestNotifications
+import com.kylecorry.trail_sense.shared.preferences.setOptions
 import com.kylecorry.trail_sense.shared.preferences.setupAlertModeSetting
 import com.kylecorry.trail_sense.shared.preferences.setupDistanceSetting
 import com.kylecorry.trail_sense.shared.preferences.setupNotificationSetting
@@ -117,9 +118,7 @@ class PedometerSettingsFragment : AndromedaPreferenceFragment() {
             AveragePaceTimeMode.Active to getString(R.string.active_time),
             AveragePaceTimeMode.Elapsed to getString(R.string.elapsed_time)
         )
-        val averagePaceTime = list(R.string.pref_pedometer_average_pace_time)
-        averagePaceTime?.entries = names.values.toTypedArray()
-        averagePaceTime?.entryValues = names.keys.map { it.id.toString() }.toTypedArray()
+        list(R.string.pref_pedometer_average_pace_time)?.setOptions(names) { it.id.toString() }
     }
 
     private fun setupStepHistorySetting() {

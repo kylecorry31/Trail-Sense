@@ -17,6 +17,24 @@ The `guides/en-US/*.txt` files are the source of truth for the user guides. All 
 
 Always use the android CLI and associated skills when applicable.
 
+## UI
+
+New and migrated screens extend `TrailSenseReactiveFragment`. In `update()`, read the data, turn it into one screen state, then draw it:
+- `useBinding`, `useSettings`, `useLoaded`: get the views, settings, and data that takes time to load
+- `XScreen.from(...)`: a plain function that builds the screen state, with unit tests
+- `useRender(state)`: the only place that changes views, apart from `useRenderTopic` for a fast sensor
+- `useClick`: button clicks. For other listeners, use `useEffect` with `useLatest`.
+- `launchAction`: user actions that suspend, with `confirm` and `askForText` for dialogs
+
+The hooks are in `shared/extensions/` (`ScreenHooks.kt`, `Loaded.kt`, `FragmentActions.kt`). Examples to copy, from small to large:
+- `WaterPurificationFragment`: a screen with loading, ready, and running states
+- `PackItemListFragment` and `CreateItemFragment`: a list and a form
+- `PathOverviewFragment`: a large screen split into one hook per section
+
+In settings screens, use `setupSetting` for a preference and `setOptions` for its list of choices. `PathsSettingsFragment` shows both.
+
+To convert an existing fragment, use the `trail-sense-reactive-fragment-migration` skill.
+
 ## Comments
 
 Do not write comments that say what code does. Make the code say it with names, types, and structure. The only allowed comment explains why some confusing or unclear code is needed, usually because of a behavior of Android, a device, a library, or a file format that we can't change. A rename or refactor can make a surprise in our own code obvious, so prefer that over a comment. Do not leave commented-out code, TODOs, or section banners.

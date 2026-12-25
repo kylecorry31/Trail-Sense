@@ -1,42 +1,33 @@
 package com.kylecorry.trail_sense.tools.paths.ui
 
-import android.graphics.Color
-import android.os.Bundle
-import android.view.LayoutInflater
+import android.content.Context
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import androidx.core.view.doOnLayout
+import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
+import androidx.lifecycle.withResumed
 import androidx.navigation.fragment.findNavController
 import com.kylecorry.andromeda.alerts.Alerts
 import com.kylecorry.andromeda.alerts.toast
 import com.kylecorry.andromeda.core.system.Resources
 import com.kylecorry.andromeda.core.tryOrNothing
 import com.kylecorry.andromeda.core.ui.Colors
-import com.kylecorry.andromeda.fragments.BoundFragment
-import com.kylecorry.andromeda.fragments.inBackground
-import com.kylecorry.andromeda.fragments.observe
+import com.kylecorry.andromeda.core.ui.useService
 import com.kylecorry.andromeda.fragments.show
-import com.kylecorry.andromeda.geojson.GeoJsonFeature
-import com.kylecorry.andromeda.geojson.GeoJsonFeatureCollection
-import com.kylecorry.andromeda.pickers.MenuItem
-import com.kylecorry.andromeda.pickers.Pickers
+import com.kylecorry.andromeda.fragments.useArgument
+import com.kylecorry.andromeda.fragments.useBackgroundEffect
+import com.kylecorry.andromeda.fragments.useBackgroundMemo
+import com.kylecorry.andromeda.sense.location.IGPS
 import com.kylecorry.luna.concurrency.onDefault
 import com.kylecorry.luna.concurrency.onIO
-import com.kylecorry.luna.concurrency.onMain
-import com.kylecorry.luna.result.Result
 import com.kylecorry.luna.result.unwrapError
-import com.kylecorry.luna.time.CoroutineTimer
-import com.kylecorry.sol.math.Range
-import com.kylecorry.sol.math.MathExtensions.roundPlaces
-import com.kylecorry.sol.math.statistics.Statistics
 import com.kylecorry.sol.science.geography.Geography
-import com.kylecorry.sol.science.geology.CoordinateBounds
+import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.Distance
 import com.kylecorry.trail_sense.R
-import com.kylecorry.trail_sense.tools.navigation.domain.paths.PathFollow
-import com.kylecorry.trail_sense.tools.navigation.infrastructure.Navigator
 import com.kylecorry.trail_sense.databinding.FragmentPathOverviewBinding
 import com.kylecorry.trail_sense.databinding.ListItemWaypointBinding
 import com.kylecorry.trail_sense.main.getAppService
@@ -46,9 +37,23 @@ import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.debugging.DebugPathElevationsCommand
 import com.kylecorry.trail_sense.shared.debugging.isDebug
 import com.kylecorry.trail_sense.shared.declination.DeclinationFactory
-import com.kylecorry.trail_sense.shared.extensions.lineString
-import com.kylecorry.trail_sense.shared.extensions.point
-import com.kylecorry.trail_sense.shared.extensions.range
+import com.kylecorry.trail_sense.shared.extensions.TrailSenseReactiveFragment
+import com.kylecorry.trail_sense.shared.extensions.launchAction
+import com.kylecorry.trail_sense.shared.extensions.showMenu
+import com.kylecorry.trail_sense.shared.extensions.useBinding
+import com.kylecorry.trail_sense.shared.extensions.useClick
+import com.kylecorry.trail_sense.shared.extensions.useCompassSensor
+import com.kylecorry.trail_sense.shared.extensions.useGPSSensor
+import com.kylecorry.trail_sense.shared.extensions.useLatest
+import com.kylecorry.trail_sense.shared.extensions.useLiveData
+import com.kylecorry.trail_sense.shared.extensions.usePauseEffect
+import com.kylecorry.trail_sense.shared.extensions.useRender
+import com.kylecorry.trail_sense.shared.extensions.useRenderTopic
+import com.kylecorry.trail_sense.shared.extensions.useResumeEffect
+import com.kylecorry.trail_sense.shared.extensions.useSettings
+import com.kylecorry.trail_sense.shared.extensions.useToolEventListener
+import com.kylecorry.trail_sense.shared.extensions.useTopicRefreshedOnResume
+import com.kylecorry.trail_sense.shared.extensions.useTrigger
 import com.kylecorry.trail_sense.shared.extensions.withCancelableLoading
 import com.kylecorry.trail_sense.shared.io.IOFactory
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.geojson.ConfigurableGeoJsonLayer
@@ -57,27 +62,20 @@ import com.kylecorry.trail_sense.shared.map_layers.ui.layers.setLayers
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.start
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.stop
 import com.kylecorry.trail_sense.shared.navigation.NavControllerAppNavigation
-import com.kylecorry.trail_sense.shared.sensors.SensorService
 import com.kylecorry.trail_sense.shared.sensors.compass.getTrueNorthBearing
-import com.kylecorry.trail_sense.shared.toRelativeDistance
 import com.kylecorry.trail_sense.tools.beacons.infrastructure.BeaconNavigator
-import com.kylecorry.trail_sense.tools.beacons.infrastructure.IBeaconNavigator
 import com.kylecorry.trail_sense.tools.beacons.infrastructure.persistence.BeaconService
-import com.kylecorry.trail_sense.tools.beacons.domain.BeaconIcon
 import com.kylecorry.trail_sense.tools.map.map_layers.MyLocationGeoJsonSource
 import com.kylecorry.trail_sense.tools.map.map_layers.ScaleBarLayer
+import com.kylecorry.trail_sense.tools.navigation.domain.paths.PathFollow
+import com.kylecorry.trail_sense.tools.navigation.infrastructure.Navigator
 import com.kylecorry.trail_sense.tools.paths.PathsToolRegistration
 import com.kylecorry.trail_sense.tools.paths.domain.AddPathPointError
 import com.kylecorry.trail_sense.tools.paths.domain.Path
 import com.kylecorry.trail_sense.tools.paths.domain.PathDirection
-import com.kylecorry.trail_sense.tools.paths.domain.PathDirectionRecommender
 import com.kylecorry.trail_sense.tools.paths.domain.PathPoint
 import com.kylecorry.trail_sense.tools.paths.domain.PathPointColoringStyle
-import com.kylecorry.trail_sense.tools.paths.domain.beacon.IPathPointBeaconConverter
 import com.kylecorry.trail_sense.tools.paths.domain.beacon.TemporaryPathPointBeaconConverter
-import com.kylecorry.trail_sense.tools.paths.domain.factories.IPointDisplayFactory
-import com.kylecorry.trail_sense.tools.paths.domain.hiking.HikingDifficulty
-import com.kylecorry.trail_sense.tools.paths.domain.hiking.HikingService
 import com.kylecorry.trail_sense.tools.paths.infrastructure.BacktrackScheduler
 import com.kylecorry.trail_sense.tools.paths.infrastructure.commands.AddPathPointCommand
 import com.kylecorry.trail_sense.tools.paths.infrastructure.persistence.PathService
@@ -95,748 +93,391 @@ import com.kylecorry.trail_sense.tools.paths.ui.commands.ReplacePathElevationsCo
 import com.kylecorry.trail_sense.tools.paths.ui.commands.SimplifyPathCommand
 import com.kylecorry.trail_sense.tools.paths.ui.commands.TogglePathVisibilityCommand
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
-import kotlinx.coroutines.launch
-import java.time.Duration
+import kotlinx.coroutines.async
 
+class PathOverviewFragment : TrailSenseReactiveFragment(R.layout.fragment_path_overview) {
 
-class PathOverviewFragment : BoundFragment<FragmentPathOverviewBinding>() {
-
-    private val prefs by lazy { UserPreferences(requireContext()) }
-    private val formatService by lazy { FormatService.getInstance(requireContext()) }
-    private var pathUpdateVersion by state(0L)
-
-    private val sensorService by lazy { SensorService(requireContext()) }
-    private val gps by lazy { sensorService.getGPS(tag = "PathOverviewFragment") }
-    private val compass by lazy { sensorService.getCompass() }
-    private val declinationProvider by lazy {
-        DeclinationFactory().getDeclinationStrategy(
-            prefs,
-            gps
-        )
-    }
-    private var isRecording = false
     private val pathService by lazy { PathService.getInstance(requireContext()) }
 
-    private var pointSheet: PathPointsListFragment? = null
+    override fun update() {
+        val binding = useBinding(FragmentPathOverviewBinding::bind)
+        val gps = useGPSSensor(tag = "PathOverviewFragment")
 
-    private lateinit var chart: PathElevationChart
-    private var path: Path? = null
-    private var waypoints: List<PathPoint> = emptyList()
-    private var pathId: Long = 0L
-    private var selectedPointId: Long? = null
-    private var calculatedDuration = Duration.ZERO
-    private var elevationGain = Distance.meters(0f)
-    private var elevationLoss = Distance.meters(0f)
-    private var elevationRange: Range<Distance>? = null
-    private var slopes: List<Triple<PathPoint, PathPoint, Float>> = emptyList()
-    private var difficulty = HikingDifficulty.Easy
+        val pathId = useArgument<Long>("path_id")!!
+        val (selectedId, setSelectedId) = useState<Long?>(null)
 
-    private val scaleBarLayer = ScaleBarLayer()
+        val settings = useSettings { PathOverviewSettings(baseDistanceUnits, paths.elevationSmoothing) }
+        val path = useLiveData(useMemo(pathId) { pathService.getLivePath(pathId) }) { it }
+        val waypoints = useLiveData(useMemo(pathId) { pathService.getWaypointsLive(pathId) }, emptyList()) { it }
+        val stats = useStats(waypoints, settings.elevationSmoothing)
+        val isRecording = useIsRecording(pathId, waypoints)
+        val position = useTopicRefreshedOnResume(gps, UserPosition(gps.location, null, false)) {
+            UserPosition(it.location, it.horizontalAccuracy?.let(Distance::meters), it.hasValidReading)
+        }
 
-    private var lastBounds = CoordinateBounds.empty
+        val screen = useMemo(path, stats, settings) { PathOverviewScreen.from(path, stats, settings.units) }
+        val selection = useMemo(screen, selectedId) { PathSelection.from(screen, selectedId) }
+        val latestSelectedId = useLatest(selectedId)
+        val toggleSelection = { point: PathPoint ->
+            setSelectedId(point.id.takeIf { it != latestSelectedId.current })
+        }
 
-    private val layer = ConfigurableGeoJsonLayer()
-    private val myLocationLayer =
-        GeoJsonLayer(MyLocationGeoJsonSource(), MyLocationGeoJsonSource.SOURCE_ID)
-    private val paceFactor = HikingService.DEFAULT_PACE_FACTOR
+        useTitle(binding, screen, toggleSelection)
+        useRecordingBanner(binding, isRecording)
+        useStyle(binding, screen)
+        useMap(binding, screen, selection, gps, position, toggleSelection)
+        useChart(binding, screen, selection, toggleSelection)
+        useSelectedPoint(binding, selection)
+        useFollowOptions(binding, screen, position, isRecording)
+        useStatistics(binding, screen, toggleSelection)
+        useTiming(binding, stats)
 
-    private var isFullscreen = false
-
-    private val converter: IPathPointBeaconConverter by lazy {
-        TemporaryPathPointBeaconConverter(
-            getString(R.string.waypoint)
-        )
+        useClick(binding.addPointBtn) { addPoint(pathId) }
     }
 
-    private val navigator by lazy { getAppService<Navigator>() }
+    private fun useStats(waypoints: List<PathPoint>, elevationSmoothing: Float): PathStats {
+        val context = useAndroidContext()
+        return useBackgroundMemo(waypoints, elevationSmoothing, cancelWhenRerun = true) {
+            val stats = onDefault { PathStats.from(waypoints, elevationSmoothing) }
+            onIO { DebugPathElevationsCommand(context, waypoints, stats.points).execute() }
+            stats
+        } ?: PathStats.empty
+    }
 
-    private val beaconNavigator: IBeaconNavigator by lazy {
-        BeaconNavigator(
+    private fun useIsRecording(pathId: Long, waypoints: List<PathPoint>): Boolean {
+        val context = useAndroidContext()
+        val (backtrackChanges, onBacktrackChanged) = useTrigger()
+        useToolEventListener(PathsToolRegistration.BROADCAST_BACKTRACK_STATE_CHANGED) { onBacktrackChanged() }
+        return useBackgroundMemo(waypoints, backtrackChanges, resetOnResume) {
+            onIO { pathService.getBacktrackPathId() == pathId && BacktrackScheduler.isOn(context) }
+        } ?: false
+    }
+
+    private fun useTitle(
+        binding: FragmentPathOverviewBinding,
+        screen: PathOverviewScreen?,
+        toggleSelection: (PathPoint) -> Unit
+    ) {
+        val context = useAndroidContext()
+        val path = screen?.path
+        val pointSheet = useRef<PathPointsListFragment?>(null)
+        val groupName = useBackgroundMemo(path, resetOnResume) {
+            path?.let { pathService.getGroup(it.parentId)?.name ?: getString(R.string.no_group) }
+        }
+
+        useClick(binding.pathTitle.subtitle, path) { movePath(it) }
+        useClick(binding.pathTitle.rightButton, screen) {
+            showPathMenu(binding.pathTitle.rightButton, it.path) {
+                binding.pathScroll.scrollTo(0, 0)
+                pointSheet.current = showPoints(it, toggleSelection)
+            }
+        }
+
+        useRender(screen) {
+            it ?: return@useRender
+            binding.pathTitle.title.text = PathNameFactory(context).getName(it.path)
+            pointSheet.current?.setPoints(it.stats.points)
+        }
+        useRender(groupName) { binding.pathTitle.subtitle.text = it }
+    }
+
+    private fun useRecordingBanner(binding: FragmentPathOverviewBinding, isRecording: Boolean) {
+        useClick(binding.stopRecordingBtn) { stopRecording() }
+        useRender(isRecording) { binding.pathRecordingBanner.isVisible = it }
+    }
+
+    private fun useStyle(binding: FragmentPathOverviewBinding, screen: PathOverviewScreen?) {
+        val context = useAndroidContext()
+        val path = screen?.path
+
+        useClick(binding.pathColor, path) { ChangePathColorCommand(context, this).execute(it) }
+        useClick(binding.pathLineStyle, path) { ChangePathLineStyleCommand(context, this).execute(it) }
+        useClick(binding.pathPointStyle, path) { ChangePointStyleCommand(context, this).execute(it) }
+
+        useRender(screen) {
+            it ?: return@useRender
+            val style = it.path.style
+            Colors.setImageColor(binding.pathColor, style.color)
+            binding.pathLineStyle.text = getLineStyleNames(context).getValue(style.line)
+            binding.pathPointStyle.text = getPointStyleNames(context).getValue(style.point)
+
+            val pointFactory = getPointFactory(context, style.point)
+            binding.pathLegend.colorScale = pointFactory.createColorScale(it.stats.points)
+            binding.pathLegend.labels = pointFactory.createLabelMap(it.stats.points)
+            binding.pathLegend.isVisible = style.point != PathPointColoringStyle.None
+        }
+    }
+
+    private fun useMap(
+        binding: FragmentPathOverviewBinding,
+        screen: PathOverviewScreen?,
+        selection: PathSelection?,
+        gps: IGPS,
+        position: UserPosition,
+        toggleSelection: (PathPoint) -> Unit
+    ) {
+        val context = useAndroidContext()
+        val prefs = useService<UserPreferences>()
+        val compass = useCompassSensor()
+        val map = binding.pathImage
+        val (isFullscreen, setIsFullscreen) = useState(false)
+        val latestSelection = useLatest(selection)
+        val pathLayer = useMemo {
+            ConfigurableGeoJsonLayer().also {
+                it.renderer.configureLineStringRenderer(shouldRenderWithDrawLines = prefs.paths.useFastPathRendering)
+            }
+        }
+        val declinationProvider = useMemo(prefs, gps) { DeclinationFactory().getDeclinationStrategy(prefs, gps) }
+        useBackgroundEffect(compass, declinationProvider, position) {
+            onIO { compass.declination = declinationProvider.getDeclination() }
+        }
+
+        useEffect(map, pathLayer) {
+            map.isInteractive = true
+            map.setOnTouchListener { _, event ->
+                binding.pathScroll.isScrollable = event.action == MotionEvent.ACTION_UP
+                false
+            }
+            pathLayer.setOnClickListener { feature ->
+                val point = latestSelection.current?.let {
+                    it.point ?: it.screen.stats.points.firstOrNull { point -> point.id == feature.id }
+                }
+                point?.let(toggleSelection)
+                point != null
+            }
+            map.setLayers(
+                listOf(
+                    pathLayer,
+                    GeoJsonLayer(MyLocationGeoJsonSource(), MyLocationGeoJsonSource.SOURCE_ID),
+                    ScaleBarLayer()
+                )
+            )
+        }
+        useResumeEffect(map) { map.start() }
+        usePauseEffect(map) { map.stop() }
+        useClick(binding.pathMapFullscreenToggle) { setIsFullscreen(!isFullscreen) }
+
+        useRender(screen) {
+            it ?: return@useRender
+            map.doOnLayout { _ -> map.fitIntoView(getBounds(it.stats.points)) }
+        }
+        useRender(selection) { it?.let { pathLayer.setData(PathMapFeatures.create(context, it)) } }
+        useRender(position) {
+            map.userLocation = it.location
+            map.userLocationAccuracy = it.accuracy
+        }
+        useRenderTopic(compass) { map.userAzimuth = it.getTrueNorthBearing() }
+        useRender(isFullscreen) { renderFullscreen(binding, it, screen?.stats?.points.orEmpty()) }
+    }
+
+    private fun useChart(
+        binding: FragmentPathOverviewBinding,
+        screen: PathOverviewScreen?,
+        selection: PathSelection?,
+        toggleSelection: (PathPoint) -> Unit
+    ) {
+        val chart = useMemo(binding) { PathElevationChart(binding.chart) }
+
+        useEffect(chart) { chart.setOnPointClickListener(toggleSelection) }
+
+        useRender(screen) {
+            it?.let { chart.plot(it.stats.points.reversed(), it.path.style.color) }
+        }
+        useRender(selection) {
+            it ?: return@useRender
+            if (it.point == null) chart.removeHighlight() else chart.highlight(it.point)
+        }
+    }
+
+    private fun useSelectedPoint(binding: FragmentPathOverviewBinding, selection: PathSelection?) {
+        val context = useAndroidContext()
+        val formatter = useService<FormatService>()
+
+        useRender(selection) {
+            binding.pathSelectedPoint.removeAllViews()
+            binding.pathSelectedPoint.isVisible = it?.point != null
+            val point = it?.point ?: return@useRender
+            val path = it.screen.path
+            WaypointListItem(
+                context,
+                formatter,
+                createBeacon = { CreateBeaconFromPointCommand(context).execute(path, it) },
+                delete = { DeletePointCommand(context, this).execute(path, it) },
+                navigate = { followPath(path, PathFollow.ToPoint(it.id)) },
+                navigateDirectly = { navigateDirectly(path, it) },
+                view = { },
+                canFollow = it.screen.canFollow
+            ).display(ListItemWaypointBinding.inflate(layoutInflater, binding.pathSelectedPoint, true), point)
+        }
+    }
+
+    private fun useFollowOptions(
+        binding: FragmentPathOverviewBinding,
+        screen: PathOverviewScreen?,
+        position: UserPosition,
+        isRecording: Boolean
+    ) {
+        val recommendedDirection =
+            screen?.stats?.getRecommendedDirection(position.location.takeIf { position.isValid }, isRecording)
+
+        useClick(binding.toStartBtn, screen?.path) { followPath(it, PathFollow.Direction(PathDirection.ToStart)) }
+        useClick(binding.toEndBtn, screen?.path) { followPath(it, PathFollow.Direction(PathDirection.ToEnd)) }
+
+        useRender(screen) { it?.let { binding.followOptions.isVisible = it.canFollow } }
+        useRender(recommendedDirection) {
+            binding.toStartBtn.setRecommended(it == PathDirection.ToStart)
+            binding.toEndBtn.setRecommended(it == PathDirection.ToEnd)
+        }
+    }
+
+    private fun useStatistics(
+        binding: FragmentPathOverviewBinding,
+        screen: PathOverviewScreen?,
+        toggleSelection: (PathPoint) -> Unit
+    ) {
+        val formatter = useService<FormatService>()
+
+        useClick(binding.pathElevationMin) { screen?.stats?.lowestPoint?.let(toggleSelection) }
+        useClick(binding.pathElevationMax) { screen?.stats?.highestPoint?.let(toggleSelection) }
+
+        useRender(screen) {
+            it ?: return@useRender
+            binding.pathDuration.title = formatter.formatDuration(it.duration, false)
+            binding.pathDistance.title = formatDistance(formatter, it.distance)
+            binding.pathWaypoints.title = it.path.metadata.waypoints.toString()
+            binding.pathDifficulty.title = formatter.formatHikingDifficulty(it.stats.difficulty)
+            binding.pathElevationGain.title = formatDistance(formatter, it.elevationGain)
+            binding.pathElevationLoss.title = formatDistance(formatter, it.elevationLoss)
+
+            binding.pathElevationMin.isVisible = it.elevationRange != null
+            binding.pathElevationMax.isVisible = it.elevationRange != null
+            it.elevationRange?.let { range ->
+                binding.pathElevationMin.title = formatDistance(formatter, range.start)
+                binding.pathElevationMax.title = formatDistance(formatter, range.end)
+            }
+        }
+    }
+
+    private fun useTiming(binding: FragmentPathOverviewBinding, stats: PathStats) {
+        val timing = useBackgroundMemo(stats) {
+            if (isDebug()) onDefault { PathTimingStats.getSummary(stats.points) } else null
+        }
+        useRender(timing) {
+            binding.pathsTiming.isVisible = isDebug()
+            binding.pathsTiming.text = it
+        }
+    }
+
+    private fun renderFullscreen(binding: FragmentPathOverviewBinding, isFullscreen: Boolean, points: List<PathPoint>) {
+        val map = binding.pathImage
+        val wasFullscreen = map.keepScreenOn
+        if (isFullscreen == wasFullscreen) {
+            return
+        }
+        map.keepScreenOn = isFullscreen
+        binding.pathMapFullscreenToggle.setImageResource(
+            if (isFullscreen) R.drawable.ic_fullscreen_exit else R.drawable.ic_recenter
+        )
+        binding.pathScroll.doOnLayout {
+            binding.pathMapHolder.layoutParams = getMapLayout(requireContext(), isFullscreen, it.height)
+            binding.pathMapHolder.doOnNextLayout { holder ->
+                binding.pathScroll.scrollTo(0, holder.top)
+                map.fitIntoView(getBounds(points))
+            }
+        }
+    }
+
+    private fun addPoint(pathId: Long) = launchAction {
+        val result = async { AddPathPointCommand(requireContext(), pathId).execute() }
+        Alerts.withCancelableLoading(
+            requireContext(),
+            getString(R.string.loading),
+            onCancel = { result.cancel() }
+        ) {
+            result.join()
+        }
+        if (result.isCancelled) {
+            return@launchAction
+        }
+        val added = result.await()
+        toast(if (added.isErr) getAddPointErrorMessage(added.unwrapError()) else getString(R.string.point_added))
+    }
+
+    private fun stopRecording() = launchAction {
+        Tools.getService(requireContext(), PathsToolRegistration.SERVICE_BACKTRACK)?.disable()
+    }
+
+    private fun movePath(path: Path) = launchAction {
+        MoveIPathCommand(requireContext(), pathService).execute(path)
+    }
+
+    private fun followPath(path: Path, follow: PathFollow) = launchAction {
+        getAppService<Navigator>().navigateAlongPath(path, follow)
+        withResumed { findNavController().navigate(R.id.action_navigation) }
+    }
+
+    private fun navigateDirectly(path: Path, point: PathPoint) {
+        val beaconNavigator = BeaconNavigator(
             BeaconService(requireContext()),
             NavControllerAppNavigation(findNavController()),
-            navigator
+            getAppService<Navigator>()
         )
-    }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        pathId = requireArguments().getLong("path_id")
-        layer.renderer.configureLineStringRenderer(shouldRenderWithDrawLines = prefs.paths.useFastPathRendering)
-        layer.setOnClickListener {
-            if (selectedPointId != null) {
-                deselectPoint()
-                return@setOnClickListener true
-            }
-            val point = waypoints.firstOrNull { point -> point.id == it.id }
-            if (point != null) {
-                viewWaypoint(point)
-                true
-            } else {
-                false
-            }
-        }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        updateUserLocation()
-
-        binding.pathImage.start()
-        Tools.subscribe(
-            PathsToolRegistration.BROADCAST_BACKTRACK_STATE_CHANGED,
-            this::onBacktrackChanged
-        )
-    }
-
-    override fun onPause() {
-        super.onPause()
-        binding.pathImage.stop()
-        Tools.unsubscribe(
-            PathsToolRegistration.BROADCAST_BACKTRACK_STATE_CHANGED,
-            this::onBacktrackChanged
-        )
-    }
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        chart = PathElevationChart(binding.chart)
-
-        binding.pathImage.isInteractive = true
-
-        binding.pathImage.setOnTouchListener { v, event ->
-            binding.pathScroll.isScrollable = event.action == MotionEvent.ACTION_UP
-            false
-        }
-
-        binding.pathMapFullscreenToggle.setOnClickListener {
-            isFullscreen = !isFullscreen
-            binding.pathImage.keepScreenOn = isFullscreen
-            binding.pathMapHolder.layoutParams = if (isFullscreen) {
-                val legendHeight = Resources.dp(requireContext(), 72f).toInt()
-                LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    binding.pathScroll.height - legendHeight
-                )
-            } else {
-                LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    Resources.dp(requireContext(), 250f).toInt()
-                ).also {
-                    it.marginStart = Resources.dp(requireContext(), 16f).toInt()
-                    it.marginEnd = Resources.dp(requireContext(), 16f).toInt()
-                }
-            }
-            binding.pathMapFullscreenToggle.setImageResource(if (isFullscreen) R.drawable.ic_fullscreen_exit else R.drawable.ic_recenter)
-            val timer = CoroutineTimer {
-                if (isBound) {
-                    binding.pathScroll.scrollTo(0, binding.pathMapHolder.top)
-                    binding.pathImage.fitIntoView(lastBounds)
-                }
-            }
-            timer.once(Duration.ofMillis(30))
-        }
-
-        binding.addPointBtn.setOnClickListener {
-            inBackground {
-                var result: Result<Unit, AddPathPointError>? = null
-                val job = launch {
-                    result = AddPathPointCommand(requireContext(), pathId).execute()
-                }
-
-                Alerts.withCancelableLoading(
-                    requireContext(),
-                    getString(R.string.loading),
-                    onCancel = { job.cancel() }) {
-                    job.join()
-                    result?.let {
-                        toast(
-                            if (it.isErr) {
-                                getAddPointErrorMessage(it.unwrapError())
-                            } else {
-                                getString(R.string.point_added)
-                            }
-                        )
-                    }
-                }
-            }
-        }
-
-        binding.stopRecordingBtn.setOnClickListener {
-            stopRecording()
-        }
-
-        binding.toEndBtn.setOnClickListener {
-            followPath(PathFollow.Direction(PathDirection.ToEnd))
-        }
-
-        binding.toStartBtn.setOnClickListener {
-            followPath(PathFollow.Direction(PathDirection.ToStart))
-        }
-
-        binding.pathTitle.rightButton.setOnClickListener {
-            showPathMenu()
-        }
-
-        binding.pathTitle.subtitle.setOnClickListener {
-            movePath()
-        }
-
-        chart.setOnPointClickListener {
-            viewWaypoint(it)
-        }
-
-        binding.pathElevationMin.setOnClickListener {
-            val point = waypoints.filter { it.elevation != null }.minByOrNull { it.elevation!! }
-            point?.let { viewWaypoint(it) }
-        }
-
-        binding.pathElevationMax.setOnClickListener {
-            val point = waypoints.filter { it.elevation != null }.maxByOrNull { it.elevation!! }
-            point?.let { viewWaypoint(it) }
-        }
-
-        observe(pathService.getLivePath(pathId)) {
-            path = it
-            binding.root.post {
-                if (!isAdded) {
-                    return@post
-                }
-                updateParent()
-                updateElevationPlot()
-                updatePointStyleLegend()
-                updatePathMap()
-                onPathChanged()
-            }
-        }
-
-        observe(pathService.getWaypointsLive(pathId)) {
-            onWaypointsChanged(it)
-        }
-
-        observe(gps) {
-            updateDeclination()
-            updateFollowEmphasis()
-            updateUserLocation()
-        }
-
-        observe(compass) {
-            binding.pathImage.userAzimuth = compass.getTrueNorthBearing()
-        }
-
-        binding.pathImage.setLayers(
-            listOf(layer, myLocationLayer, scaleBarLayer)
-        )
-
-        binding.pathLineStyle.setOnClickListener {
-            val path = path ?: return@setOnClickListener
-            val command = ChangePathLineStyleCommand(requireContext(), this)
-            command.execute(path)
-        }
-
-        binding.pathColor.setOnClickListener {
-            val path = path ?: return@setOnClickListener
-            val command = ChangePathColorCommand(requireContext(), this)
-            command.execute(path)
-        }
-
-        binding.pathPointStyle.setOnClickListener {
-            val path = path ?: return@setOnClickListener
-            val command = ChangePointStyleCommand(requireContext(), this)
-            command.execute(path)
-        }
-    }
-
-    private fun updateUserLocation() {
-        binding.pathImage.userLocation = gps.location
-        binding.pathImage.userLocationAccuracy =
-            gps.horizontalAccuracy?.let { Distance.meters(it) }
-    }
-
-    private fun onWaypointsChanged(waypoints: List<PathPoint>) {
-        inBackground {
-            onDefault {
-                this@PathOverviewFragment.waypoints =
-                    HikingService.correctElevations(
-                        waypoints.sortedBy { it.id },
-                        prefs.paths.elevationSmoothing
-                    ).reversed()
-            }
-            isRecording = isRecordingPath()
-            onIO {
-                DebugPathElevationsCommand(
-                    requireContext(),
-                    waypoints,
-                    this@PathOverviewFragment.waypoints
-                ).execute()
-            }
-            onMain {
-                val selected = selectedPointId
-                if (selected != null && waypoints.none { it.id == selected }) {
-                    deselectPoint()
-                }
-                pointSheet?.setPoints(this@PathOverviewFragment.waypoints)
-                updateRecordingBanner()
-                updateFollowEmphasis()
-                updateElevationOverview()
-                updateHikingStats()
-                updatePathMap()
-                updatePointStyleLegend()
-                onPathChanged()
-            }
-        }
-    }
-
-    private fun updateParent() {
-        val path = path ?: return
-        inBackground {
-            val parent = onIO { pathService.getGroup(path.parentId) }
-            if (isBound) {
-                binding.pathTitle.subtitle.text = parent?.name ?: getString(R.string.no_group)
-            }
-        }
-    }
-
-    private fun updateElevationPlot() {
-        chart.plot(
-            waypoints.reversed(),
-            path?.style?.color ?: prefs.paths.defaultPathColor.color
-        )
-    }
-
-    private suspend fun updateHikingStats() = onDefault {
-        val reversed = waypoints.reversed()
-        difficulty = HikingService.getHikingDifficulty(reversed)
-        calculatedDuration =
-            HikingService.getHikingDuration(reversed, paceFactor)
-    }
-
-    private fun movePath() {
-        val path = path ?: return
-        val command = MoveIPathCommand(requireContext(), pathService)
-        inBackground {
-            command.execute(path)
-        }
-    }
-
-    private suspend fun updateElevationOverview() {
-        onDefault {
-            val path = waypoints.reversed()
-
-            val (loss, gain) = HikingService.getElevationLossGain(path)
-
-            val units = prefs.baseDistanceUnits
-            elevationGain = gain.convertTo(units)
-            elevationLoss = loss.convertTo(units)
-            elevationRange =
-                path.mapNotNull { it.elevation?.let { Distance.meters(it).convertTo(units) } }
-                    .range()
-            slopes = HikingService.getSlopes(path)
-            slopes.forEach {
-                it.first.slope = it.third
-            }
-            val last = slopes.lastOrNull()
-            last?.second?.slope = last.third
-        }
-        onMain {
-            updateElevationPlot()
-        }
-    }
-
-    private fun showPathMenu() {
-        val path = path ?: return
-        val menuItems = listOfNotNull(
-            MenuItem(getString(R.string.rename)) {
-                renamePath(path)
-                true
-            },
-            if (path.temporary) {
-                MenuItem(getString(R.string.keep_forever)) {
-                    keepPath(path)
-                    true
-                }
-            } else {
-                null
-            },
-            MenuItem(getString(if (path.style.visible) R.string.hide else R.string.show)) {
-                togglePathVisibility(path)
-                true
-            },
-            MenuItem(getString(R.string.export)) {
-                exportPath(path)
-                true
-            },
-            MenuItem(getString(R.string.simplify)) {
-                simplifyPath(path)
-                true
-            },
-            MenuItem(getString(R.string.replace_elevations)) {
-                replaceElevations(path)
-                true
-            },
-            MenuItem(getString(R.string.points)) {
-                viewPoints()
-                true
-            }
-        )
-
-        Pickers.menu(binding.pathTitle.rightButton, menuItems)
-    }
-
-    private fun simplifyPath(path: Path) {
-        val command = SimplifyPathCommand(requireContext(), this, pathService)
-        command.execute(path)
-    }
-
-    private fun replaceElevations(path: Path) {
-        val command = ReplacePathElevationsCommand(requireContext(), this, pathService)
-        command.execute(path)
-    }
-
-    private fun exportPath(path: Path) {
-        val command = ExportPathCommand(
-            requireContext(),
-            this,
-            IOFactory().createGpxService(this),
-            pathService
-        )
-        command.execute(path)
-    }
-
-    private fun togglePathVisibility(path: Path) {
-        val command = TogglePathVisibilityCommand(requireContext(), this, pathService)
-        command.execute(path)
-    }
-
-    private fun renamePath(path: Path) {
-        val command = RenamePathCommand(requireContext(), this, pathService)
-        command.execute(path)
-    }
-
-    private fun keepPath(path: Path) {
-        val command = KeepPathCommand(requireContext(), this, pathService)
-        command.execute(path)
-    }
-
-    private fun updatePathMap() {
-        if (!isBound) {
-            return
-        }
-        lastBounds = Geography.getBounds(waypoints.map { it.coordinate })
-        binding.pathImage.fitIntoView(lastBounds)
-        updateMapLayer()
-    }
-
-    private fun updateRecordingBanner() {
-        if (!isBound) {
-            return
-        }
-        binding.pathRecordingBanner.isVisible = isRecording
-    }
-
-    private suspend fun isRecordingPath(): Boolean = onIO {
-        pathService.getBacktrackPathId() == pathId && BacktrackScheduler.isOn(requireContext())
-    }
-
-    @Suppress("UnusedParameter")
-    private suspend fun onBacktrackChanged(data: Bundle) = refreshRecording()
-
-    private suspend fun refreshRecording() {
-        isRecording = isRecordingPath()
-        onMain {
-            updateRecordingBanner()
-            updateFollowEmphasis()
-        }
-    }
-
-    private fun stopRecording() {
-        inBackground {
-            onIO {
-                Tools.getService(requireContext(), PathsToolRegistration.SERVICE_BACKTRACK)
-                    ?.disable()
-            }
-            refreshRecording()
-        }
-    }
-
-    private val canFollow: Boolean
-        get() = (path?.metadata?.distance?.value ?: 0f) > 0f
-
-    private fun updateFollowEmphasis() {
-        if (!isBound) {
-            return
-        }
-        // WHY: Waypoints are ordered newest to oldest
-        val start = waypoints.lastOrNull()?.coordinate
-        val end = waypoints.firstOrNull()?.coordinate
-        // WHY: A recording path ends at the user's location, so no GPS reading is needed
-        val hasLocation = isRecording || gps.hasValidReading
-        val recommended = if (start != null && end != null && hasLocation) {
-            PathDirectionRecommender.recommend(start, end, gps.location, isRecording)
-        } else {
-            null
-        }
-        binding.toStartBtn.setRecommended(recommended == PathDirection.ToStart)
-        binding.toEndBtn.setRecommended(recommended == PathDirection.ToEnd)
-    }
-
-    private fun onPathChanged() {
-        pathUpdateVersion++
-    }
-
-    override fun onUpdate() {
-        super.onUpdate()
-        if (!isBound) {
-            return
-        }
-        effect("path", pathUpdateVersion, resetOnResume) {
-            updatePathDetails()
-        }
-    }
-
-    private fun updatePathDetails() {
-        val path = path ?: return
-
-        binding.followOptions.isVisible = canFollow
-
-        binding.pathLineStyle.text = getLineStyleNames(requireContext()).getValue(path.style.line)
-
-        val distance =
-            path.metadata.distance.convertTo(prefs.baseDistanceUnits).toRelativeDistance()
-
-        binding.pathTitle.title.text = PathNameFactory(requireContext()).getName(path)
-
-        val duration = path.metadata.times
-            ?.let { Duration.between(it.start, it.end) }
-            ?.takeIf { it > Duration.ofMinutes(1) }
-            ?: calculatedDuration
-
-        binding.pathDuration.title = formatService.formatDuration(duration, false)
-        binding.pathWaypoints.title = path.metadata.waypoints.toString()
-
-        binding.pathElevationGain.title = formatService.formatDistance(
-            elevationGain,
-            Units.getDecimalPlaces(elevationGain.units),
-            false
-        )
-        binding.pathElevationLoss.title = formatService.formatDistance(
-            elevationLoss,
-            Units.getDecimalPlaces(elevationLoss.units),
-            false
-        )
-
-        val elevationRange = elevationRange
-        binding.pathElevationMin.isVisible = elevationRange != null
-        binding.pathElevationMax.isVisible = elevationRange != null
-
-        elevationRange?.let {
-            binding.pathElevationMin.title = formatService.formatDistance(
-                it.start,
-                Units.getDecimalPlaces(it.start.units),
-                false
-            )
-
-            binding.pathElevationMax.title = formatService.formatDistance(
-                it.end,
-                Units.getDecimalPlaces(it.end.units),
-                false
-            )
-        }
-
-        binding.pathDifficulty.title = formatService.formatHikingDifficulty(difficulty)
-
-        binding.pathDistance.title =
-            formatService.formatDistance(
-                distance,
-                Units.getDecimalPlaces(distance.units),
-                false
-            )
-
-        Colors.setImageColor(binding.pathColor, path.style.color)
-
-        updateMapLayer()
-
-        updateDebugStats()
-    }
-
-    private fun updateMapLayer() {
-        val path = path ?: return
-        val waypointFeatures = waypoints.asBeacons(
-            requireContext(),
-            path.style.point,
-            selectedPointId
-        ).map {
-            GeoJsonFeature.point(
-                it.coordinate,
-                it.id,
-                it.name,
-                color = it.color,
-                icon = it.icon?.id,
-                iconColor = Colors.mostContrastingColor(Color.WHITE, Color.BLACK, it.color),
-                size = 8f,
-                iconSize = 8f * 0.75f,
-                isClickable = true,
-                strokeColor = Color.TRANSPARENT
-            )
-        }
-        val endpointFeatures = listOfNotNull(
-            waypoints.minByOrNull { it.id }?.let {
-                GeoJsonFeature.point(
-                    it.coordinate,
-                    id = "path-start-${path.id}",
-                    color = path.style.color,
-                    strokeColor = Color.WHITE,
-                    strokeWeight = 1f,
-                    size = 8f
-                )
-            },
-            waypoints.maxByOrNull { it.id }?.let {
-                GeoJsonFeature.point(
-                    it.coordinate,
-                    id = "path-end-${path.id}",
-                    color = Color.WHITE,
-                    icon = BeaconIcon.Flag.id,
-                    iconColor = path.style.color,
-                    strokeColor = path.style.color,
-                    strokeWeight = 1f,
-                    size = 12f,
-                    iconSize = 8f
-                )
-            }
-        )
-
-        val pathFeature = GeoJsonFeature.lineString(
-            waypoints.map { it.coordinate },
-            path.id,
-            path.name,
-            lineStyle = path.style.line,
-            color = path.style.color
-        )
-
-        layer.setData(GeoJsonFeatureCollection(endpointFeatures + waypointFeatures + pathFeature))
-    }
-
-    private fun updateDeclination() {
-        inBackground {
-            onIO {
-                compass.declination = declinationProvider.getDeclination()
-            }
-        }
-    }
-
-    private fun deselectPoint() {
-        selectedPointId = null
-        binding.pathSelectedPoint.isVisible = false
-        chart.removeHighlight()
-        updateMapLayer()
-    }
-
-    private fun updatePointStyleLegend() {
-
-        val path = path ?: return
-
-        val factory = getPointFactory()
-
-        binding.pathPointStyle.text = getPointStyleNames(requireContext()).getValue(path.style.point)
-
-        binding.pathLegend.colorScale = factory.createColorScale(waypoints)
-        binding.pathLegend.labels = factory.createLabelMap(waypoints)
-        binding.pathLegend.isVisible = path.style.point != PathPointColoringStyle.None
-    }
-
-    override fun generateBinding(
-        layoutInflater: LayoutInflater,
-        container: ViewGroup?
-    ): FragmentPathOverviewBinding {
-        return FragmentPathOverviewBinding.inflate(layoutInflater, container, false)
-    }
-
-    private fun drawWaypointListItem(itemBinding: ListItemWaypointBinding, item: PathPoint) {
-        val itemStrategy = WaypointListItem(
-            requireContext(),
-            formatService,
-            { createBeacon(it) },
-            { deleteWaypoint(it) },
-            { navigateToWaypoint(it) },
-            { navigateDirectlyToWaypoint(it) },
-            { },
-            canFollow
-        )
-
-        itemStrategy.display(itemBinding, item)
-    }
-
-    private fun viewPoints() {
-        binding.pathScroll.scrollTo(0, 0)
-        val sheet = PathPointsListFragment()
-        pointSheet = sheet
-        sheet.canFollow = canFollow
-        sheet.show(this)
-        sheet.onCreateBeaconListener = { createBeacon(it) }
-        sheet.onDeletePointListener = { deleteWaypoint(it) }
-        sheet.onNavigateToPointListener = { navigateToWaypoint(it) }
-        sheet.onNavigateDirectlyToPointListener = { navigateDirectlyToWaypoint(it) }
-        sheet.onViewPointListener = { viewWaypoint(it) }
-        sheet.setPoints(waypoints)
-    }
-
-    private fun viewWaypoint(point: PathPoint) {
-        selectedPointId = if (selectedPointId == point.id) {
-            null
-        } else {
-            point.id
-        }
-
-        binding.pathSelectedPoint.removeAllViews()
-
-        if (selectedPointId != null) {
-            binding.pathSelectedPoint.isVisible = true
-            chart.highlight(point)
-            val binding =
-                ListItemWaypointBinding.inflate(layoutInflater, binding.pathSelectedPoint, true)
-            drawWaypointListItem(binding, point)
-        } else {
-            deselectPoint()
-        }
-
-        onPathChanged()
-    }
-
-    private fun navigateToWaypoint(point: PathPoint) {
-        followPath(PathFollow.ToPoint(point.id))
-    }
-
-    private fun followPath(follow: PathFollow) {
-        val selectedPath = path ?: return
-        inBackground {
-            navigator.navigateAlongPath(selectedPath, follow)
-            onMain {
-                findNavController().navigate(R.id.action_navigation)
-            }
-        }
-    }
-
-    private fun navigateDirectlyToWaypoint(point: PathPoint) {
-        val path = path ?: return
-        val command = NavigateToPointCommand(
-            this,
-            converter,
-            beaconNavigator
-        )
+        val converter = TemporaryPathPointBeaconConverter(getString(R.string.waypoint))
         tryOrNothing {
-            command.execute(path, point)
+            NavigateToPointCommand(this, converter, beaconNavigator).execute(path, point)
         }
     }
 
-    private fun deleteWaypoint(point: PathPoint) {
-        val path = path ?: return
-        val command = DeletePointCommand(requireContext(), this)
-        command.execute(path, point)
+    private fun showPathMenu(anchor: View, path: Path, showPoints: () -> Unit) {
+        val context = requireContext()
+        showMenu(
+            anchor,
+            R.string.rename to { RenamePathCommand(context, this, pathService).execute(path) },
+            (R.string.keep_forever to { KeepPathCommand(context, this, pathService).execute(path) })
+                .takeIf { path.temporary },
+            (if (path.style.visible) R.string.hide else R.string.show) to {
+                TogglePathVisibilityCommand(context, this, pathService).execute(path)
+            },
+            R.string.export to {
+                ExportPathCommand(context, this, IOFactory().createGpxService(this), pathService).execute(path)
+            },
+            R.string.simplify to { SimplifyPathCommand(context, this, pathService).execute(path) },
+            R.string.replace_elevations to { ReplacePathElevationsCommand(context, this, pathService).execute(path) },
+            R.string.points to showPoints
+        )
     }
 
-    private fun createBeacon(point: PathPoint) {
-        val path = path ?: return
-        val command = CreateBeaconFromPointCommand(requireContext())
-        command.execute(path, point)
+    private fun showPoints(screen: PathOverviewScreen, onView: (PathPoint) -> Unit): PathPointsListFragment {
+        val path = screen.path
+        val sheet = PathPointsListFragment()
+        sheet.canFollow = screen.canFollow
+        sheet.show(this)
+        sheet.onCreateBeaconListener = { CreateBeaconFromPointCommand(requireContext()).execute(path, it) }
+        sheet.onDeletePointListener = { DeletePointCommand(requireContext(), this).execute(path, it) }
+        sheet.onNavigateToPointListener = { followPath(path, PathFollow.ToPoint(it.id)) }
+        sheet.onNavigateDirectlyToPointListener = { navigateDirectly(path, it) }
+        sheet.onViewPointListener = onView
+        sheet.setPoints(screen.stats.points)
+        return sheet
+    }
+
+    private fun getMapLayout(context: Context, isFullscreen: Boolean, screenHeight: Int): LinearLayout.LayoutParams {
+        if (isFullscreen) {
+            val legendHeight = Resources.dp(context, 72f).toInt()
+            return LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, screenHeight - legendHeight)
+        }
+        val height = Resources.dp(context, 250f).toInt()
+        val margin = Resources.dp(context, 16f).toInt()
+        return LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height).also {
+            it.marginStart = margin
+            it.marginEnd = margin
+        }
+    }
+
+    private fun getBounds(points: List<PathPoint>) = Geography.getBounds(points.map { it.coordinate })
+
+    private fun formatDistance(formatter: FormatService, distance: Distance): String {
+        return formatter.formatDistance(distance, Units.getDecimalPlaces(distance.units), false)
     }
 
     private fun getAddPointErrorMessage(error: AddPathPointError): String {
@@ -845,46 +486,5 @@ class PathOverviewFragment : BoundFragment<FragmentPathOverviewBinding>() {
         }
     }
 
-    private fun getPointFactory(): IPointDisplayFactory {
-        return getPointFactory(requireContext(), path?.style?.point ?: PathPointColoringStyle.None)
-    }
-
-    private fun updateDebugStats() {
-        if (!isDebug()) {
-            return
-        }
-
-        binding.pathsTiming.isVisible = true
-
-        inBackground {
-            onDefault {
-                val readings = waypoints
-                    .filter { it.time != null }
-                    .sortedBy { it.time }
-                    .zipWithNext { a, b -> Duration.between(a.time, b.time).seconds / 60f }
-
-                if (readings.isEmpty()) {
-                    return@onDefault
-                }
-
-                val mean = Statistics.mean(readings).roundPlaces(2)
-                val stdev = Statistics.stdev(readings, mean = mean).roundPlaces(2)
-                val max = readings.maxOrNull()?.roundPlaces(2) ?: 0f
-                val median = Statistics.median(readings).roundPlaces(2)
-                val quantile75 = Statistics.quantile(readings, 0.75f).roundPlaces(2)
-                val quantile90 = Statistics.quantile(readings, 0.9f).roundPlaces(2)
-                onMain {
-                    @Suppress("SetTextI18n")
-                    binding.pathsTiming.text = """
-                        Mean: $mean
-                        Stdev: $stdev
-                        Max: $max
-                        Median: $median
-                        75th: $quantile75
-                        90th: $quantile90
-                    """.trimIndent()
-                }
-            }
-        }
-    }
+    private data class UserPosition(val location: Coordinate, val accuracy: Distance?, val isValid: Boolean)
 }

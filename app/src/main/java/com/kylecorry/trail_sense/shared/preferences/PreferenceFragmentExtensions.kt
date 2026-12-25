@@ -6,6 +6,7 @@ import androidx.preference.Preference
 import com.kylecorry.andromeda.alerts.Alerts
 import com.kylecorry.andromeda.core.system.Intents
 import com.kylecorry.andromeda.fragments.AndromedaPreferenceFragment
+import com.kylecorry.andromeda.fragments.observe
 import com.kylecorry.andromeda.notify.Notify
 import com.kylecorry.sol.units.Distance
 import com.kylecorry.sol.units.DistanceUnits
@@ -15,6 +16,37 @@ import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.Units
 import com.kylecorry.trail_sense.shared.alerts.AlertMode
 import kotlin.reflect.KMutableProperty0
+
+/**
+ * @param setup runs once, for anything that doesn't depend on the current settings
+ * @param render sets what the preference shows from the current settings. It runs again when any setting changes.
+ */
+fun <T : Preference> AndromedaPreferenceFragment.setupSetting(
+    preference: T?,
+    setup: T.() -> Unit = {},
+    render: T.() -> Unit,
+    onClick: ((preference: T) -> Unit)? = null
+) {
+    preference ?: return
+    preference.setup()
+    preference.render()
+    observe(PreferencesSubsystem.getInstance(requireContext()).preferences.onChange) { preference.render() }
+    onClick?.let {
+        preference.setOnPreferenceClickListener {
+            onClick(preference)
+            true
+        }
+    }
+}
+
+/**
+ * @param options the values the user can choose and their names, in the order to show them
+ * @param getId the text to save for a value
+ */
+fun <T> ListPreference.setOptions(options: Map<T, String>, getId: (T) -> String = { it.toString() }) {
+    entries = options.values.toTypedArray()
+    entryValues = options.keys.map(getId).toTypedArray()
+}
 
 fun AndromedaPreferenceFragment.setupNotificationSetting(
     key: String,
@@ -132,8 +164,7 @@ fun AndromedaPreferenceFragment.setupAlertModeSetting(
         AlertMode.Notification to getString(R.string.alert_mode_notification),
         AlertMode.Alarm to getString(R.string.alert_mode_alarm)
     ).filterKeys { canTurnOff || it != AlertMode.Off }
-    preference?.entries = names.values.toTypedArray()
-    preference?.entryValues = names.keys.map { it.name }.toTypedArray()
+    preference?.setOptions(names) { it.name }
     preference?.summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
     preference?.value = mode.get().name
     preference?.setOnPreferenceChangeListener { _, newValue ->

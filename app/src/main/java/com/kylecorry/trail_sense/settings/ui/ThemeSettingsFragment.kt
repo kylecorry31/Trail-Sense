@@ -7,6 +7,7 @@ import com.kylecorry.andromeda.fragments.AndromedaPreferenceFragment
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
+import com.kylecorry.trail_sense.shared.preferences.setOptions
 import com.kylecorry.trail_sense.shared.requireMainActivity
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import com.kylecorry.trail_sense.tools.tools.widgets.WidgetTheme
@@ -51,7 +52,7 @@ class ThemeSettingsFragment : AndromedaPreferenceFragment() {
         }
 
         val widgetTheme = list(R.string.pref_default_widget_theme)!!
-        val items = listOf(
+        val widgetThemes = mapOf(
             WidgetTheme.System to getString(R.string.theme_system),
             WidgetTheme.TransparentBlack to getString(
                 R.string.theme_transparent_type,
@@ -62,8 +63,7 @@ class ThemeSettingsFragment : AndromedaPreferenceFragment() {
                 getString(R.string.widget_theme_white_text)
             )
         )
-        widgetTheme.entries = items.map { it.second }.toTypedArray()
-        widgetTheme.entryValues = items.map { it.first.id.toString() }.toTypedArray()
+        widgetTheme.setOptions(widgetThemes) { it.id.toString() }
         if (DependencyRegistry.get<PreferencesSubsystem>().preferences.getString(widgetTheme.key) == null) {
             widgetTheme.value = WidgetTheme.System.id.toString()
         }

@@ -9,7 +9,7 @@ Migrate an existing fragment to `TrailSenseReactiveFragment` without combining t
 
 ## Review-first workflow
 
-1. Inspect the target fragment, its layout and directly called helpers, plus nearby reactive fragments and hooks in `shared/extensions/Hooks.kt`. Identify current lifecycle overrides, binding access, listeners/subscriptions, member state and lazy properties, asynchronous work, and independently updated UI sections.
+1. Inspect the target fragment, its layout and directly called helpers, plus nearby reactive fragments and the hooks in `shared/extensions/` (`ScreenHooks.kt`, `Loaded.kt`, `FragmentActions.kt`, `Hooks.kt`). See the UI section of `AGENTS.md` for the target pattern and example screens. Identify current lifecycle overrides, binding access, listeners/subscriptions, member state and lazy properties, asynchronous work, and independently updated UI sections.
 2. Briefly propose an ordered sequence of small steps. Start only the first requested step; do not silently perform the whole migration.
 3. After each step, summarize the exact change and stop for user review. Continue only after the user approves or requests the next step. If they request a correction, keep that turn limited to the current step.
 4. Do not run lint, tests, builds, or emulator checks after every incremental step unless requested. Save the cleanup and complete validation pass for the user's final-validation request or the explicitly agreed final step.
@@ -36,12 +36,14 @@ Use only the steps relevant to the target fragment, and adapt their order when d
 
 ### 2. Replace view binding access
 
-- Retrieve views inside `update()` with `useView<T>(id)`.
-- Update directly dependent helpers or binders to accept the narrow view types they need instead of an activity binding.
+- Get the generated binding inside `update()` with `useBinding(XBinding::bind)`. It keeps the real view types and nullability. Use `useView<T>(id)` only for a view that isn't in the fragment's binding.
+- Private sections of the fragment can take the binding. Helpers outside the fragment should accept the narrow view types they need.
 - Keep view-dependent effects keyed to the view instances and other values they actually use.
 
 ### 3. Migrate event listeners and subscriptions
 
+- Set clicks with `useClick(view) { ... }`, or `useClick(view, value) { ... }` to ignore clicks while a value is still loading. Neither needs a list of the values the callback reads.
+- Set other listeners once in `useEffect`, and read changing values through `useLatest`.
 - Search existing hooks before adding listener logic. Prefer `useToolEventListener` for tool broadcasts and the existing topic/subscription hooks when their types match.
 - Use `useTrigger` when an event needs to invalidate or refresh reactive work.
 - For an `ISubscription` or other flowable source not accepted by `useTopic`, inspect the local library API and use the existing `useSubscription` adapter when suitable. Add a reusable shared hook only when the abstraction has broader use.
@@ -49,20 +51,25 @@ Use only the steps relevant to the target fragment, and adapt their order when d
 
 ### 4. Move fragment fields into `update()`
 
-- Replace fragment-level `lazy` values with `useMemo`, service lookups with `useService` or `useMemo` as appropriate, and mutable UI state with `useState`.
+- Replace fragment-level `lazy` values with `useMemo`, service lookups with `useService` or `useMemo` as appropriate, and mutable UI state with `useState`. A repo or service that the fragment's action functions use can stay a `lazy` field.
+- Read preferences with `useSettings { ... }`, so the screen updates when a setting changes.
 - Preserve initialization behavior and keep setters out of effect dependencies when the hook guarantees they are stable.
 - Derive dependency values from existing lifecycle state when needed. For example, `lifecycleHookTrigger.onResume()` provides the current resume count; a local value may be reused across effects and background memos without adding duplicate state.
 
 ### 5. Separate asynchronous data and UI effects
 
 - Use `useBackgroundMemo` for expensive or blocking data work instead of doing it in lifecycle callbacks or storing derived results as unrelated state.
+- Use `useLoaded` when the screen must tell loading from a finished result, including a `null` one.
+- Derive one immutable screen state from the data in a plain function (`XScreen.from(...)`) and unit test it. Use a sealed type when the screen has distinct modes such as loading and ready.
+- Change views in `useRender(state) { ... }`. Use `useRenderTopic` for a fast sensor, so each reading doesn't run all of `update()`.
+- When `update()` gets long, split it into private hooks, one per section of the screen, each with its own clicks and rendering.
 - Give independent data loads independent memos and explicit refresh/lifecycle dependencies. Use cancellation when reruns should supersede ongoing work.
 - Split a broad card or view updater into one effect/helper per independently rendered section when that reduces unnecessary work. Give each effect only the dependencies its helper reads.
 - Keep shared derived values (for example charts or formatters) memoized only when their inputs and lifetime make that useful.
 - Do not carry forward a legacy loading state machine, request IDs, or stale-view guards by default. First identify the distinct user-visible states and whether overlapping requests or stale results are actually possible; add only the state and guards needed to preserve that behavior.
-- For a one-shot action initiated by a user callback (especially after consent), prefer `useBackgroundCallback`. Use `useBackgroundMemo` for derived data, not as a substitute for an explicit side-effect callback. Keep loading/result state only where the UI needs to distinguish those states (for example, when `null` is a valid completed result).
+- For a one-shot action initiated by a user callback (especially after consent), use `launchAction` in a fragment function. It keeps going if the user leaves the app, so wrap navigation in `withResumed`. Use `useBackgroundCallback` when the action should follow the hook's lifecycle instead. Use `useBackgroundMemo` for derived data, not as a substitute for an explicit side-effect callback. Keep loading/result state only where the UI needs to distinguish those states (for example, when `null` is a valid completed result).
 - Move view mutations into effects keyed to the current view and relevant state where practical, rather than capturing a root view in an async callback and comparing it later. Retain an identity guard only when the callback can outlive its view and that guard cannot be replaced safely; explain the lifecycle constraint.
-- Check whether a dialog API is synchronous or suspending before calling it from an effect. Prefer the callback-based `Alerts.dialog` from a synchronous reactive effect when it meets the behavior; use `CoroutineAlerts.dialog` only from a coroutine that genuinely needs its result, with a lifecycle scope appropriate to the UI lifetime.
+- Check whether a dialog API is synchronous or suspending before calling it from an effect. In a `launchAction`, use the suspending `confirm` and `askForText`. From a synchronous reactive effect, prefer the callback-based `Alerts.dialog`.
 
 ### 6. Cleanup and final validation
 

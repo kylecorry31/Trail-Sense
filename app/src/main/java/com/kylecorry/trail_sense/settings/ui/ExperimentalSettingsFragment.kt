@@ -6,6 +6,7 @@ import com.kylecorry.andromeda.fragments.AndromedaPreferenceFragment
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.alerts.NotificationSubsystem.GroupBehavior
 import com.kylecorry.trail_sense.shared.debugging.isPlayStoreBuild
+import com.kylecorry.trail_sense.shared.preferences.setOptions
 import com.kylecorry.trail_sense.shared.requireMainActivity
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 
@@ -27,8 +28,6 @@ class ExperimentalSettingsFragment : AndromedaPreferenceFragment() {
 
         val notificationGrouping = list(R.string.pref_notification_group_behavior)
 
-        val groupBehaviors = GroupBehavior.entries
-
         val groupBehaviorNames = mapOf(
             GroupBehavior.System to getString(R.string.theme_system),
             GroupBehavior.UngroupAll to getString(R.string.ungroup_all),
@@ -43,11 +42,6 @@ class ExperimentalSettingsFragment : AndromedaPreferenceFragment() {
 
         notificationGrouping?.isVisible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA
 
-        notificationGrouping?.entries = groupBehaviors
-            .map { groupBehaviorNames[it] ?: it.name }
-            .toTypedArray()
-        notificationGrouping?.entryValues = groupBehaviors
-            .map { (groupBehaviorIds[it] ?: 0).toString() }
-            .toTypedArray()
+        notificationGrouping?.setOptions(groupBehaviorNames) { groupBehaviorIds.getValue(it).toString() }
     }
 }

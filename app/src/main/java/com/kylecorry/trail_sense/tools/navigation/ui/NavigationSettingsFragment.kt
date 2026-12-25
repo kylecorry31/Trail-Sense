@@ -13,6 +13,7 @@ import com.kylecorry.trail_sense.shared.CustomUiUtils
 import com.kylecorry.trail_sense.shared.DistanceUtils
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.alerts.AlertMode
+import com.kylecorry.trail_sense.shared.preferences.setOptions
 import com.kylecorry.trail_sense.shared.preferences.setupAlertModeSetting
 import com.kylecorry.trail_sense.tools.navigation.domain.Destination
 import com.kylecorry.trail_sense.shared.DistanceUtils.toRelativeDistance
@@ -48,15 +49,9 @@ class NavigationSettingsFragment : AndromedaPreferenceFragment() {
         prefs = userPrefs
         bindPreferences()
 
-        val actions = Tools.getQuickActions(requireContext())
-        val actionNames = actions.map { it.name }
-        val actionValues = actions.map { it.id.toString() }
-
-        prefLeftButton?.entries = actionNames.toTypedArray()
-        prefRightButton?.entries = actionNames.toTypedArray()
-
-        prefLeftButton?.entryValues = actionValues.toTypedArray()
-        prefRightButton?.entryValues = actionValues.toTypedArray()
+        val quickActions = Tools.getQuickActions(requireContext()).associate { it.id to it.name }
+        prefLeftButton?.setOptions(quickActions)
+        prefRightButton?.setOptions(quickActions)
 
         setupDistanceSetting(
             getString(R.string.pref_nearby_radius_holder),

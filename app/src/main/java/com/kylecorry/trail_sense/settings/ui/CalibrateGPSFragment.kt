@@ -18,6 +18,7 @@ import com.kylecorry.sol.units.Distance
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.UserPreferences
+import com.kylecorry.trail_sense.shared.preferences.setOptions
 import com.kylecorry.trail_sense.shared.sensors.CustomGPS
 import com.kylecorry.trail_sense.shared.sensors.SensorService
 import com.kylecorry.trail_sense.shared.sensors.gps.GPSAccuracyFilter
@@ -74,17 +75,13 @@ class CalibrateGPSFragment : AndromedaPreferenceFragment() {
             GPSLocationSource.GPS to getString(R.string.gps),
             GPSLocationSource.Manual to getString(R.string.manual)
         )
-        locationSourceList.entries = locationSources.values.toTypedArray()
-        locationSourceList.entryValues = locationSources.keys.map { it.id }.toTypedArray()
-        list(R.string.pref_gps_power_usage)?.apply {
-            val names = mapOf(
-                GPSPowerMode.Low to getString(R.string.gps_power_usage_low),
-                GPSPowerMode.Balanced to getString(R.string.gps_power_usage_balanced),
-                GPSPowerMode.High to getString(R.string.gps_power_usage_high)
-            )
-            entries = names.values.toTypedArray()
-            entryValues = names.keys.map { it.id.toString() }.toTypedArray()
-        }
+        locationSourceList.setOptions(locationSources) { it.id }
+        val powerModes = mapOf(
+            GPSPowerMode.Low to getString(R.string.gps_power_usage_low),
+            GPSPowerMode.Balanced to getString(R.string.gps_power_usage_balanced),
+            GPSPowerMode.High to getString(R.string.gps_power_usage_high)
+        )
+        list(R.string.pref_gps_power_usage)?.setOptions(powerModes) { it.id.toString() }
         updateAccuracyFilterSummary()
         accuracyFilterPreference.setOnPreferenceClickListener {
             showAccuracyFilterDialog()
