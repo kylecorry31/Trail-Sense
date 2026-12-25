@@ -6,7 +6,6 @@ import com.kylecorry.andromeda.core.cache.DependencyRegistry
 import com.kylecorry.andromeda.notify.Notify
 import com.kylecorry.andromeda.permissions.Permissions
 import com.kylecorry.luna.concurrency.onDefault
-import com.kylecorry.sol.math.Range
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.main.getAppService
@@ -20,9 +19,9 @@ import com.kylecorry.trail_sense.shared.navigation.NavigationUtils
 import com.kylecorry.trail_sense.shared.sensors.LocationSubsystem
 import com.kylecorry.trail_sense.tools.astronomy.AstronomyToolRegistration
 import com.kylecorry.trail_sense.tools.astronomy.domain.AstronomyService
+import com.kylecorry.trail_sense.tools.astronomy.domain.SunAlertPlanner
 import com.kylecorry.trail_sense.tools.astronomy.infrastructure.receivers.SunriseAlarmReceiver
 import java.time.Duration
-import java.time.LocalDate
 import java.time.ZonedDateTime
 
 class SunriseAlarmCommand(private val context: Context) : CoroutineCommand {
@@ -30,8 +29,6 @@ class SunriseAlarmCommand(private val context: Context) : CoroutineCommand {
     private val location by lazy { LocationSubsystem.getInstance(context) }
     private val userPrefs by lazy { UserPreferences(context) }
     private val astronomyService = AstronomyService()
-
-    private val alertWindow = Duration.ofMinutes(20)
 
     private val alertWindowAfter = Duration.ofMinutes(5)
 
@@ -45,63 +42,20 @@ class SunriseAlarmCommand(private val context: Context) : CoroutineCommand {
 
         val alertDuration = Duration.ofMinutes(userPrefs.astronomy.sunriseAlertMinutesBefore)
         val suntimesMode = userPrefs.astronomy.sunTimesMode
+        val coordinate = location.location
 
-        val todaySunrise = astronomyService.getTodaySunTimes(location.location, suntimesMode).rise
+        val plan = SunAlertPlanner(alertDuration, alertWindowAfter).plan(
+            now,
+            userPrefs.astronomy.sunriseAlertLastSent
+        ) { astronomyService.getSunTimes(coordinate, suntimesMode, it).rise }
 
-        val tomorrowSunrise =
-            astronomyService.getTomorrowSunTimes(location.location, suntimesMode).rise
-
-        if (todaySunrise != null) {
-            when {
-                isPastSunrise(todaySunrise) -> {
-                    setAlarm(
-                        tomorrowSunrise?.minus(alertDuration)
-                            ?: todaySunrise.plusDays(1),
-                        "past today's sunrise at ${todaySunrise.toInstant()}"
-                    )
-                }
-
-                withinAlertWindow(todaySunrise, alertDuration) -> {
-                    sendNotification(todaySunrise)
-                    setAlarm(
-                        tomorrowSunrise?.minus(alertDuration)
-                            ?: todaySunrise.plusDays(1),
-                        "within alert window for today's sunrise at ${todaySunrise.toInstant()}"
-                    )
-                }
-
-                else -> {
-                    setAlarm(
-                        todaySunrise.minus(alertDuration),
-                        "before alert window for today's sunrise at ${todaySunrise.toInstant()}"
-                    )
-                }
-            }
-        } else {
-            setAlarm(tomorrowSunrise?.minus(alertDuration) ?: now.plusDays(1), "no sunrise today")
-        }
-    }
-
-    private fun isPastSunrise(sunrise: ZonedDateTime): Boolean {
-        return ZonedDateTime.now().isAfter(sunrise.plus(alertWindowAfter))
-    }
-
-    private fun withinAlertWindow(sunrise: ZonedDateTime, alertDuration: Duration): Boolean {
-        val alertTime = sunrise.minus(alertDuration)
-        val minAlertTime = alertTime.minus(alertWindow)
-        val alertRange = Range(minAlertTime, sunrise.plus(alertWindowAfter))
-        return alertRange.contains(ZonedDateTime.now())
+        plan.eventToAlert?.let { sendNotification(it) }
+        setAlarm(plan.nextRun, plan.reason)
     }
 
     private fun sendNotification(sunrise: ZonedDateTime) {
 
-        val lastSentDate = userPrefs.astronomy.sunriseAlertLastSent
-        if (LocalDate.now() == lastSentDate) {
-            getAppService<Logger>().info(TAG, "Sunrise alert already sent today")
-            return
-        }
-
-        userPrefs.astronomy.setSunriseAlertLastSentDate(LocalDate.now())
+        userPrefs.astronomy.setSunriseAlertLastSentDate(sunrise.toLocalDate())
 
         val formatService = FormatService.getInstance(context)
         val formattedTime = formatService.formatTime(sunrise.toLocalTime(), false)
