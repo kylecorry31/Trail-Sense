@@ -45,8 +45,10 @@ import com.kylecorry.sol.units.Speed
 import com.kylecorry.sol.units.TimeUnits
 import com.kylecorry.sol.units.Weight
 import com.kylecorry.sol.units.WeightUnits
+import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.main.MainActivity
 import com.kylecorry.trail_sense.shared.CustomUiUtils
+import com.kylecorry.trail_sense.shared.ErrorBannerReason
 import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.alerts.ILoadingIndicator
 import com.kylecorry.trail_sense.shared.declination.DeclinationFactory
@@ -61,7 +63,9 @@ import com.kylecorry.trail_sense.shared.sensors.gps.ISatelliteGPS
 import com.kylecorry.trail_sense.shared.views.CoordinateInputView
 import com.kylecorry.trail_sense.shared.views.ElevationInputView
 import com.kylecorry.trail_sense.shared.views.SearchView
+import com.kylecorry.trail_sense.shared.views.UserError
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
+import com.kylecorry.trail_sense.tools.tools.infrastructure.diagnostics.GPSDiagnosticScanner
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -255,7 +259,14 @@ fun ReactiveAndromedaFragment.useNavigationSensors(
     }
 }
 
-fun ReactiveAndromedaFragment.useLocation(refreshPolicy: SensorSubsystem.SensorRefreshPolicy = SensorSubsystem.SensorRefreshPolicy.RefreshIfInvalid): Pair<Coordinate, Boolean> {
+/**
+ * @param values gets the location again when these change, such as when the screen resumes
+ * @return the location, which is Coordinate.zero if it is unknown, and whether it is up to date
+ */
+fun ReactiveAndromedaFragment.useLocation(
+    vararg values: Any?,
+    refreshPolicy: SensorSubsystem.SensorRefreshPolicy = SensorSubsystem.SensorRefreshPolicy.RefreshIfInvalid
+): Pair<Coordinate, Boolean> {
     val sensors = useService<SensorSubsystem>()
     val lastLocation = useMemo(sensors) {
         sensors.lastKnownLocation
@@ -263,12 +274,43 @@ fun ReactiveAndromedaFragment.useLocation(refreshPolicy: SensorSubsystem.SensorR
     val (location, setLocation) = useState(lastLocation)
     val (isUpToDate, setIsUpToDate) = useState(refreshPolicy == SensorSubsystem.SensorRefreshPolicy.Cache)
 
-    useBackgroundEffect(refreshPolicy, cancelWhenRerun = true) {
+    useBackgroundEffect(refreshPolicy, *values, cancelWhenRerun = true) {
+        setLocation(sensors.lastKnownLocation)
         setLocation(sensors.getLocation(refreshPolicy))
         setIsUpToDate(true)
     }
 
     return location to isUpToDate
+}
+
+/**
+ * Tells the user when there isn't a location because the GPS is off or their manual location isn't set
+ * @param values checks again when these change, such as when the screen resumes
+ */
+fun <T> T.useLocationErrorBanner(location: Coordinate, vararg values: Any?) where T : ReactiveComponent, T : Fragment {
+    val activity = useMainActivity()
+    val navController = useNavController()
+
+    useEffect(activity, location, *values) {
+        val issues = GPSDiagnosticScanner().quickScan(activity).map { it.id }
+        if (GPSDiagnosticScanner.LOCATION_UNSET in issues) {
+            activity.errorBanner.report(
+                UserError(
+                    ErrorBannerReason.LocationNotSet,
+                    getString(R.string.location_not_set),
+                    R.drawable.satellite,
+                    getString(R.string.set)
+                ) {
+                    activity.errorBanner.dismiss(ErrorBannerReason.LocationNotSet)
+                    navController.navigate(R.id.calibrateGPSFragment)
+                }
+            )
+        } else if (GPSDiagnosticScanner.GPS_UNAVAILABLE in issues && location == Coordinate.zero) {
+            activity.errorBanner.report(
+                UserError(ErrorBannerReason.NoGPS, getString(R.string.location_disabled), R.drawable.satellite)
+            )
+        }
+    }
 }
 
 fun ReactiveComponent.useMainActivity(): MainActivity {
@@ -279,8 +321,12 @@ fun <T> T.useNavController(): NavController where T : ReactiveComponent, T : Fra
     return useMemo(useRootView()) { findNavController() }
 }
 
+/**
+ * @param isEnabled false to let Android handle the back button instead of [callback]
+ */
 fun <T> T.useBackPressedCallback(
     vararg values: Any?,
+    isEnabled: Boolean = true,
     callback: OnBackPressedCallback.() -> Boolean
 ) where T : Fragment, T : ReactiveComponent {
     val navController = useNavController()
@@ -295,6 +341,7 @@ fun <T> T.useBackPressedCallback(
             }
         }
     }
+    useEffect(*values, isEnabled) { listenerRef.current?.isEnabled = isEnabled }
     useDestroyEffect {
         listenerRef.current?.remove()
     }

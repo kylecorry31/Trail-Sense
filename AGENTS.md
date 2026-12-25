@@ -21,6 +21,7 @@ Always use the android CLI and associated skills when applicable.
 
 New and migrated screens extend `TrailSenseReactiveFragment`. In `update()`, read the data, turn it into one screen state, then draw it:
 - `useBinding`, `useSettings`, `useLoaded`: get the views, settings, and data that takes time to load
+- `useConflatedLoaded`: data that takes time to load and must keep updating while its inputs change quickly, such as while dragging
 - `XScreen.from(...)`: a plain function that builds the screen state, with unit tests
 - `useRender(state)`: the only place that changes views, apart from `useRenderTopic` for a fast sensor
 - `useClick`: button clicks. For other listeners, use `useEffect` with `useLatest`.
