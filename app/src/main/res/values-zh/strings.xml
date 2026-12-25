@@ -1746,4 +1746,6 @@
     <string name="next_day">后一天</string>
     <string name="back_to_now">回到现在</string>
     <string name="close">关闭</string>
+    <string name="retry">重试</string>
+    <string name="no_gps_signal_using_last_location">无 GPS 信号，正使用最后已知位置</string>
 </resources>
