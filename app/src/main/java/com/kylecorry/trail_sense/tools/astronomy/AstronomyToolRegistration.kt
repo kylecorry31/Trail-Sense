@@ -52,6 +52,7 @@ object AstronomyToolRegistration : ToolRegistration {
             ToolCategory.Time,
             guideId = R.raw.guide_tool_astronomy,
             settingsNavAction = R.id.astronomySettingsFragment,
+            statusBarExtendedNavigationIds = listOf(R.id.action_astronomy),
             quickActions = listOf(
                 ToolQuickAction(
                     Tools.QUICK_ACTION_SUNSET_ALERT,

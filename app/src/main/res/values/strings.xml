@@ -2204,9 +2204,34 @@
     <string name="close">Close</string>
     <string name="retry">Retry</string>
     <string name="no_gps_signal_using_last_location">No GPS signal, using your last known location</string>
+    <!-- Shown under how long it is until sunset. %s is a time (ex. 4:28 PM) -->
+    <string name="until_sunset_at">Until sunset at %s</string>
+    <!-- Shown under how long it is until sunrise. %s is a time (ex. 7:15 AM) -->
+    <string name="until_sunrise_at">Until sunrise at %s</string>
+    <!-- %s is a time (ex. 4:28 PM) -->
+    <string name="next_sunset_at">Next sunset at %s</string>
+    <!-- %s is a time (ex. 7:15 AM) -->
+    <string name="next_sunrise_at">Next sunrise at %s</string>
+    <!-- %1$s is a date (ex. Today) and %2$s is a time (ex. 4:58 PM) -->
+    <string name="date_at_time">%1$s at %2$s</string>
+    <string name="pref_astronomy_view_mode" translatable="false">pref_astronomy_view_mode</string>
     <!-- Setting for whether the astronomy tool shows the sun and moon by direction or by time -->
     <string name="pref_astronomy_view_mode_title">Show sun/moon by</string>
     <string name="pref_astronomy_show_atmosphere" translatable="false">pref_astronomy_show_atmosphere</string>
+    <!-- Setting for whether the astronomy tool shows the color of the sky and the glare of the sun. When off, the sky is always the same blue. -->
+    <string name="pref_astronomy_show_atmosphere_title">Show atmosphere</string>
+    <string name="pref_astronomy_show_atmosphere_summary">Shows daylight, twilight colors, and sun glare. When off, the sky stays blue.</string>
+    <string name="civil_twilight">Civil twilight</string>
+    <string name="nautical_twilight">Nautical twilight</string>
+    <string name="astronomical_twilight">Astronomical twilight</string>
+    <!-- The time when the sun is up, as opposed to twilight or night -->
+    <string name="day">Day</string>
+    <!-- Turns the view of the sky back toward the direction it started at -->
+    <string name="face_default_direction">Face the default direction</string>
+    <!-- Where the sun or moon is. %1$s is an angle (ex. 46°) and %2$s is a direction (ex. 45° NE) -->
+    <string name="sky_position_up">%1$s up, %2$s</string>
+    <!-- Where the sun or moon is. %1$s is an angle (ex. 46°) and %2$s is a direction (ex. 45° NE) -->
+    <string name="sky_position_below_horizon">%1$s below the horizon, %2$s</string>
     <!-- How far the sun is below the horizon. %s is an angle (ex. 6°) -->
     <string name="degrees_below_horizon">%s below</string>
 </resources>

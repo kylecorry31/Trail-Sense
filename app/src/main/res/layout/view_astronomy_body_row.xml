@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="52dp"
+    android:orientation="horizontal"
+    android:paddingHorizontal="16dp">
+
+    <ImageView
+        android:id="@+id/row_icon"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginEnd="16dp"
+        android:importantForAccessibility="no"
+        tools:src="@drawable/ic_sun" />
+
+    <TextView
+        android:id="@+id/row_title"
+        style="@style/Widget.App.RowTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        tools:text="Sun" />
+
+    <ImageView
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:layout_marginEnd="4dp"
+        android:importantForAccessibility="no"
+        app:srcCompat="@drawable/ic_arrow_up"
+        app:tint="?android:textColorSecondary" />
+
+    <TextView
+        android:id="@+id/row_rise"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1.2"
+        android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
+        tools:text="7:15 AM" />
+
+    <ImageView
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:layout_marginEnd="4dp"
+        android:importantForAccessibility="no"
+        app:srcCompat="@drawable/ic_arrow_down"
+        app:tint="?android:textColorSecondary" />
+
+    <TextView
+        android:id="@+id/row_set"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1.2"
+        android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
+        tools:text="7:15 AM" />
+
+    <ImageView
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:importantForAccessibility="no"
+        app:srcCompat="@drawable/ic_keyboard_arrow_right"
+        app:tint="?android:textColorSecondary" />
+</LinearLayout>

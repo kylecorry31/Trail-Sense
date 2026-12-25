@@ -249,8 +249,6 @@ class PreferenceMigrator private constructor() {
                 val individualQuickActionPrefs = listOf(
                     context.getString(R.string.pref_navigation_quick_action_left),
                     context.getString(R.string.pref_navigation_quick_action_right),
-                    context.getString(R.string.pref_astronomy_quick_action_left),
-                    context.getString(R.string.pref_astronomy_quick_action_right),
                     context.getString(R.string.pref_weather_quick_action_left),
                     context.getString(R.string.pref_weather_quick_action_right),
                 )

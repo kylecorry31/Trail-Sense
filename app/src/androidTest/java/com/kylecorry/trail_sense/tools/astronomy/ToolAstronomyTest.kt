@@ -1,9 +1,11 @@
 package com.kylecorry.trail_sense.tools.astronomy
 
+import androidx.test.uiautomator.Direction
 import com.kylecorry.andromeda.sense.Sensors
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.CustomUiUtils.isDarkThemeOn
+import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.click
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.clickOk
@@ -32,25 +34,14 @@ class ToolAstronomyTest : ToolTestBase(Tools.ASTRONOMY, location) {
 
     @Test
     fun showsTheSunAndMoonForToday() {
-        hasText(R.id.astronomy_title) {
-            val valid = listOf(
-                string(R.string.until_sunset),
-                string(R.string.until_sunrise)
-            )
-            valid.contains(it)
-        }
-
-        hasText(R.id.astronomy_title, Regex("([0-9]+h)? ?([0-9]+m)?"))
-
-        hasText(R.id.display_date, string(R.string.today))
-
-        hasText(R.id.astronomy_detail_list) {
-            it.startsWith(string(R.string.sun))
-        }
-
-        hasText(R.id.astronomy_detail_list) {
-            it.startsWith(string(R.string.moon))
-        }
+        hasText(R.id.tool_header_value, Regex("([0-9]+h)? ?([0-9]+m)?"))
+        hasText(R.id.tool_header_status, Regex("Until (sunset|sunrise) at .*"))
+        hasText(R.id.date_btn, string(R.string.today))
+        isVisible(R.id.astronomy_sky)
+        isVisible(R.id.astronomy_timeline)
+        isNotVisible(R.id.astronomy_now_btn)
+        isVisible(R.id.sun_row)
+        isVisible(R.id.moon_row)
     }
 
     @Test
@@ -58,17 +49,20 @@ class ToolAstronomyTest : ToolTestBase(Tools.ASTRONOMY, location) {
         goToDate(2024, 6, 21)
         hasText(R.id.date_btn, "Fri, Jun 21, 2024")
 
-        // USNO Astronomical Applications API, 42.03 N 71.97 W, 2024-06-21 (EDT):
-        // sunrise 5:12 AM, solar noon 12:50 PM, sunset 8:27 PM, moonset 4:15 AM, moonrise 8:47 PM
-        hasEvent("2024-06-21T09:12:00Z", string(R.string.astronomy_rise))
-        hasEvent("2024-06-21T16:50:00Z", string(R.string.noon))
-        hasEvent("2024-06-22T00:27:00Z", string(R.string.astronomy_set))
+        click(R.id.sun_row)
+        hasText(R.id.astronomy_sheet_title, string(R.string.sun))
+        hasTime("2024-06-21T09:12:00Z")
+        hasTime("2024-06-22T00:27:00Z")
+        scrollUntil { hasTime("2024-06-21T16:50:00Z") }
+        click(R.id.astronomy_sheet_close)
 
-        // USNO: Full Moon on 2024-06-21 with 100% of the moon illuminated
+        click(R.id.moon_row)
+        hasText(R.id.astronomy_sheet_title, string(R.string.moon))
+        hasTime("2024-06-21T08:15:00Z", toleranceMinutes = 3)
+        hasTime("2024-06-22T00:47:00Z", toleranceMinutes = 3)
         scrollUntil {
-            hasText(Regex("Full moon \\((99|100)%\\)"))
-            hasEvent("2024-06-21T08:15:00Z", string(R.string.astronomy_set), toleranceMinutes = 3)
-            hasEvent("2024-06-22T00:47:00Z", string(R.string.astronomy_rise), toleranceMinutes = 3)
+            hasText(Regex(Regex.escape(string(R.string.full_moon)), RegexOption.IGNORE_CASE))
+            hasText(Regex("(99|100)%"))
         }
     }
 
@@ -98,15 +92,19 @@ class ToolAstronomyTest : ToolTestBase(Tools.ASTRONOMY, location) {
                     string(R.string.sunset_alerts_background_location_disclaimer)
                 )
             }
-            click(R.id.button_3d)
+            isNotVisible(R.id.button_3d)
+            click(R.id.sun_row)
+            scrollUntil { click(R.id.button_3d) }
 
-            click("Cancel")
             clickOk()
             if (!Sensors.hasGyroscope(TestUtils.context)) {
                 clickOk()
             }
             isVisible(R.id.ar_view)
+            hasText(R.id.ar_guide_name, string(R.string.sun))
         } else {
+            click(R.id.sun_row)
+            isVisible(R.id.astronomy_details)
             isNotVisible(R.id.button_3d)
         }
     }
@@ -148,25 +146,56 @@ class ToolAstronomyTest : ToolTestBase(Tools.ASTRONOMY, location) {
         goToDate(2025, 3, 1)
 
         findNext("Full Moon")
-        // Full moon: March 14, 2025 06:55 UTC
         hasText(R.id.date_btn, Regex("\\w{3}, Mar 1[345], 2025"), waitForTime = SEARCH_TIMEOUT)
 
         findNext("New Moon")
-        // New moon: March 29, 2025 10:58 UTC
         hasText(R.id.date_btn, Regex("\\w{3}, Mar (28|29|30), 2025"), waitForTime = SEARCH_TIMEOUT)
     }
 
     @Test
-    fun timeSeekerFollowsTapsOnTheChart() {
-        goToDate(2025, 6, 21)
+    fun canViewAMeteorShower() {
+        goToDate(2025, 8, 1)
 
-        click(R.id.sunMoonChart, xPercent = 0.5f, yPercent = 0.5f)
-        val middle = waitFor { view(R.id.seek_time).uiObject.text }
+        findNext("Meteor Shower")
+        hasText(R.id.date_btn, Regex("August 1[123], 2025"), waitForTime = SEARCH_TIMEOUT)
+        scrollUntil { click(string(R.string.meteor_shower)) }
 
-        click(R.id.sunMoonChart, xPercent = 0.9f, yPercent = 0.5f)
-        waitFor {
-            assertTrue(view(R.id.seek_time).uiObject.text != middle)
+        hasText(R.id.astronomy_sheet_title, string(R.string.meteor_shower))
+        scrollUntil { hasText("Perseids") }
+
+        click(R.id.astronomy_sheet_close)
+        isVisible(R.id.sun_row)
+    }
+
+    @Test
+    fun canChangeTheTimeAndGoBackToNow() {
+        dragToAnotherTime(R.id.astronomy_timeline)
+    }
+
+    @Test
+    fun canChangeTheTimeInTheTimeView() {
+        relaunchTool {
+            PreferencesSubsystem.getInstance(TestUtils.context).preferences
+                .putString(string(R.string.pref_astronomy_view_mode), "time")
         }
+
+        isVisible(R.id.astronomy_chart)
+        isNotVisible(R.id.astronomy_sky)
+        isVisible(R.id.astronomy_timeline)
+        dragToAnotherTime(R.id.astronomy_chart)
+    }
+
+    private fun dragToAnotherTime(id: Int) {
+        isNotVisible(R.id.astronomy_now_btn)
+        waitFor {
+            view(id).uiObject.swipe(Direction.LEFT, 0.5f)
+        }
+        hasText(R.id.tool_header_status, Regex("(Today|Tomorrow|Yesterday) at .*"))
+        isVisible(R.id.tool_header_phrase)
+
+        click(R.id.astronomy_now_btn)
+        hasText(R.id.tool_header_status, Regex("Until (sunset|sunrise) at .*"))
+        isNotVisible(R.id.astronomy_now_btn)
     }
 
     private fun goToDate(year: Int, month: Int, day: Int) {
@@ -180,14 +209,14 @@ class ToolAstronomyTest : ToolTestBase(Tools.ASTRONOMY, location) {
         clickOk()
     }
 
-    private fun hasEvent(utc: String, label: String, toleranceMinutes: Long = 2) {
-        // The app's sun and moon models can differ from the published times by a few minutes
+    private fun hasTime(utc: String, toleranceMinutes: Long = 2) {
+        // WHY: The app's sun and moon models can differ from the published times by a few minutes
         val formatter = DateTimeFormatter.ofPattern("h:mm a", Locale.US)
         val time = Instant.parse(utc)
         val allowed = (-toleranceMinutes..toleranceMinutes).joinToString("|") {
             Regex.escape(formatter.format(time.plusSeconds(it * 60).atZone(ZoneId.systemDefault())))
         }
-        hasText(Regex("($allowed)\\s+${Regex.escape(label)}"))
+        hasText(Regex(allowed))
     }
 
     companion object {

@@ -5,142 +5,198 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <com.kylecorry.trail_sense.shared.views.Toolbar
-        android:id="@+id/astronomy_title"
+    <com.kylecorry.trail_sense.tools.astronomy.ui.sky.SkyView
+        android:id="@+id/astronomy_sky"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toTopOf="@id/astronomy_panel"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <com.kylecorry.trail_sense.shared.views.DatePickerView
-        android:id="@+id/display_date"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="16dp"
-        android:layout_marginEnd="16dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/astronomy_title" />
-
-    <com.kylecorry.andromeda.views.chart.Chart
-        android:id="@+id/sunMoonChart"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/chart_height"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/display_date" />
-
-    <ScrollView
-        android:id="@+id/time_seeker_panel"
-        android:layout_width="0dp"
+    <com.kylecorry.trail_sense.tools.astronomy.ui.sky.SkyChartView
+        android:id="@+id/astronomy_chart"
+        android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
         android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/astronomy_panel"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <com.kylecorry.trail_sense.shared.views.ToolHeaderView
+        android:id="@+id/astronomy_header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:textColor="@color/white"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/astronomy_now_btn"
+            style="?attr/materialIconButtonFilledTonalStyle"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="12dp"
+            android:contentDescription="@string/back_to_now"
+            android:visibility="invisible"
+            app:icon="@drawable/ic_history"
+            tools:visibility="visible" />
+    </com.kylecorry.trail_sense.shared.views.ToolHeaderView>
+
+    <com.google.android.material.loadingindicator.LoadingIndicator
+        android:id="@+id/astronomy_loading"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toTopOf="@id/astronomy_panel"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/sunMoonChart">
+        app:layout_constraintTop_toBottomOf="@id/astronomy_header" />
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/astronomy_panel"
+        style="@style/Widget.App.Card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="8dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="8dp"
+        app:contentPadding="0dp"
+        app:layout_constraintVertical_bias="1"
+        app:layout_constrainedHeight="true"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toTopOf="@id/astronomy_panel_top">
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:orientation="vertical">
 
-            <androidx.constraintlayout.widget.ConstraintLayout
+            <com.kylecorry.trail_sense.shared.views.TimelineView
+                android:id="@+id/astronomy_timeline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
-                <TextView
-                    android:id="@+id/seek_time"
-                    android:layout_width="0dp"
+                <com.kylecorry.trail_sense.shared.views.DatePickerView
+                    android:id="@+id/display_date"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginEnd="16dp"
-                    android:textAlignment="center"
-                    android:textAppearance="@style/TextAppearance.Material3.DisplayLarge"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    tools:text="12:00" />
+                    android:layout_marginHorizontal="8dp"
+                    android:layout_marginTop="8dp" />
 
-                <ImageButton
-                    android:id="@+id/close_seek"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:layout_marginEnd="16dp"
-                    android:background="@android:color/transparent"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:srcCompat="@drawable/ic_cancel"
-                    app:tint="?android:textColorSecondary" />
+                <LinearLayout
+                    android:id="@+id/astronomy_sheet_header"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="4dp"
+                    android:visibility="invisible">
 
-            </androidx.constraintlayout.widget.ConstraintLayout>
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:screenReaderFocusable="true"
+                        tools:targetApi="28">
 
+                        <TextView
+                            android:id="@+id/astronomy_sheet_title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:accessibilityHeading="true"
+                            android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                            tools:targetApi="28"
+                            tools:text="Sun" />
 
-            <com.kylecorry.trail_sense.shared.views.Slider
-                android:id="@+id/time_seeker"
+                        <TextView
+                            android:id="@+id/astronomy_sheet_subtitle"
+                            style="@style/Widget.App.SupportingText"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            tools:text="16° up, 223° SW" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/astronomy_sheet_close"
+                        style="?attr/materialIconButtonFilledTonalStyle"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="8dp"
+                        android:contentDescription="@string/close"
+                        app:icon="@drawable/ic_cancel" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <androidx.core.widget.NestedScrollView
+                android:id="@+id/astronomy_scroll"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp" />
+                android:layout_height="232dp"
+                android:layout_weight="1">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginEnd="16dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/sun_position_text"
-                    android:layout_width="0dp"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:lineSpacingExtra="0dp"
-                    android:lineSpacingMultiplier="0.8" />
+                    android:orientation="vertical"
+                    android:paddingBottom="8dp">
 
-                <TextView
-                    android:id="@+id/moon_position_text"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:lineSpacingExtra="0dp"
-                    android:lineSpacingMultiplier="0.8" />
-            </LinearLayout>
+                    <LinearLayout
+                        android:id="@+id/astronomy_overview"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
 
+                        <include
+                            android:id="@+id/sun_row"
+                            layout="@layout/view_astronomy_body_row" />
+
+                        <com.google.android.material.divider.MaterialDivider
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="16dp" />
+
+                        <include
+                            android:id="@+id/moon_row"
+                            layout="@layout/view_astronomy_body_row" />
+
+                        <LinearLayout
+                            android:id="@+id/astronomy_events"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical" />
+                    </LinearLayout>
+
+                    <com.kylecorry.trail_sense.shared.views.DetailsView
+                        android:id="@+id/astronomy_details"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="16dp"
+                        android:visibility="gone" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/button_3d"
+                        style="@style/Widget.App.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="12dp"
+                        android:text="@string/view_in_3d"
+                        android:visibility="gone"
+                        app:icon="@drawable/ic_cube_outline" />
+                </LinearLayout>
+            </androidx.core.widget.NestedScrollView>
         </LinearLayout>
-    </ScrollView>
+    </com.google.android.material.card.MaterialCardView>
 
-
-    <com.kylecorry.andromeda.views.list.AndromedaListView
-        android:id="@+id/astronomy_detail_list"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginTop="16dp"
-        android:clipToPadding="false"
-        android:paddingBottom="16dp"
-        app:layout_constraintBottom_toTopOf="@id/button_3d"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/sunMoonChart" />
-
-    <Button
-        android:id="@+id/button_3d"
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/astronomy_panel_top"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/default_bottom_margin"
-        android:text="@string/view_in_3d"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
-
-
+        android:orientation="horizontal"
+        app:layout_constraintGuide_percent="0.5" />
 </androidx.constraintlayout.widget.ConstraintLayout>

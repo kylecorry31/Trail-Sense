@@ -14,6 +14,7 @@ import com.kylecorry.trail_sense.shared.alerts.AlertMode
 import com.kylecorry.trail_sense.shared.permissions.requestNotifications
 import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
 import com.kylecorry.trail_sense.shared.preferences.setOptions
+import com.kylecorry.trail_sense.tools.astronomy.infrastructure.AstronomyViewMode
 import com.kylecorry.trail_sense.shared.preferences.setupAlertModeSetting
 import com.kylecorry.trail_sense.tools.astronomy.AstronomyToolRegistration
 import com.kylecorry.trail_sense.tools.astronomy.infrastructure.receivers.SunriseAlarmReceiver
@@ -24,8 +25,6 @@ import java.time.Duration
 class AstronomySettingsFragment : AndromedaPreferenceFragment() {
 
     private lateinit var prefs: UserPreferences
-    private var prefleftButton: ListPreference? = null
-    private var prefrightButton: ListPreference? = null
     private var prefSunsetAlerts: ListPreference? = null
     private var prefSunriseAlerts: ListPreference? = null
     private val sunsetService by lazy {
@@ -84,18 +83,18 @@ class AstronomySettingsFragment : AndromedaPreferenceFragment() {
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.astronomy_preferences, rootKey)
-        val userPrefs = UserPreferences(requireContext())
-        prefs = userPrefs
+        prefs = UserPreferences(requireContext())
 
-        prefleftButton = list(R.string.pref_astronomy_quick_action_left)
-        prefrightButton = list(R.string.pref_astronomy_quick_action_right)
+        val viewMode = list(R.string.pref_astronomy_view_mode)
+        val center = switch(R.string.pref_center_sun_and_moon)
+        center?.isEnabled = viewMode?.value == AstronomyViewMode.Time.value
+        viewMode?.setOnPreferenceChangeListener { _, value ->
+            center?.isEnabled = value == AstronomyViewMode.Time.value
+            true
+        }
 
         prefSunsetAlerts = list(R.string.pref_sunset_alert_mode_holder)
         prefSunriseAlerts = list(R.string.pref_sunrise_alert_mode_holder)
-
-        val quickActions = Tools.getQuickActions(requireContext()).associate { it.id to it.name }
-        prefleftButton?.setOptions(quickActions)
-        prefrightButton?.setOptions(quickActions)
 
         switch(R.string.pref_start_camera_in_3d_view)?.isVisible =
             Tools.isToolAvailable(requireContext(), Tools.AUGMENTED_REALITY)

@@ -81,6 +81,16 @@
         <item>astronomical</item>
     </string-array>
 
+    <string-array name="astronomy_view_mode_entries">
+        <item>@string/direction</item>
+        <item>@string/time</item>
+    </string-array>
+
+    <string-array name="astronomy_view_mode_values">
+        <item>direction</item>
+        <item>time</item>
+    </string-array>
+
     <string-array name="sun_moon_compass_entries">
         <item>@string/always</item>
         <item>@string/sun_moon_compass_when_up</item>

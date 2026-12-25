@@ -1,13 +1,11 @@
 package com.kylecorry.trail_sense.tools.astronomy.infrastructure
 
 import android.content.Context
-import com.kylecorry.luna.text.toIntCompat
 import com.kylecorry.andromeda.preferences.BooleanPreference
 import com.kylecorry.sol.science.astronomy.SunTimesMode
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.preferences.AlertModePreference
 import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
-import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -23,6 +21,12 @@ class AstronomyPreferences(private val context: Context) {
                 "astronomical" -> SunTimesMode.Astronomical
                 else -> SunTimesMode.Actual
             }
+        }
+
+    val viewMode: AstronomyViewMode
+        get() {
+            val value = cache.getString(context.getString(R.string.pref_astronomy_view_mode))
+            return AstronomyViewMode.entries.firstOrNull { it.value == value } ?: AstronomyViewMode.Direction
         }
 
     val showAtmosphere by BooleanPreference(
@@ -44,12 +48,6 @@ class AstronomyPreferences(private val context: Context) {
 
     val showOnCompassWhenDown: Boolean
         get() = sunMoonCompassMode == "always"
-
-    var showAstronomyBands by BooleanPreference(
-        cache,
-        context.getString(R.string.pref_show_astronomy_bands),
-        false
-    )
 
     var sendSunsetAlerts by BooleanPreference(
         cache,
@@ -126,20 +124,6 @@ class AstronomyPreferences(private val context: Context) {
             date.toString()
         )
     }
-
-    val leftButton: Int
-        get() {
-            val id = cache.getString(context.getString(R.string.pref_astronomy_quick_action_left))
-                ?.toIntCompat()
-            return id ?: Tools.QUICK_ACTION_FLASHLIGHT
-        }
-
-    val rightButton: Int
-        get() {
-            val id = cache.getString(context.getString(R.string.pref_astronomy_quick_action_right))
-                ?.toIntCompat()
-            return id ?: Tools.QUICK_ACTION_SUNSET_ALERT
-        }
 
     val startCameraIn3DView by BooleanPreference(
         cache,
