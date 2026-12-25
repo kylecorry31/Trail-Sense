@@ -260,38 +260,55 @@ fun ReactiveAndromedaFragment.useNavigationSensors(
 }
 
 /**
+ * @param location the last known location until the current one is found, or Coordinate.zero if it is unknown
+ * @param isUpToDate true once it is done looking for the current location, even if it timed out
+ * @param isTimedOut true if the GPS didn't find the current location in time
+ */
+data class CurrentLocation(
+    val location: Coordinate,
+    val isUpToDate: Boolean,
+    val isTimedOut: Boolean,
+    val retry: () -> Unit
+)
+
+/**
  * @param values gets the location again when these change, such as when the screen resumes
- * @return the location, which is Coordinate.zero if it is unknown, and whether it is up to date
  */
 fun ReactiveAndromedaFragment.useLocation(
     vararg values: Any?,
     refreshPolicy: SensorSubsystem.SensorRefreshPolicy = SensorSubsystem.SensorRefreshPolicy.RefreshIfInvalid
-): Pair<Coordinate, Boolean> {
+): CurrentLocation {
     val sensors = useService<SensorSubsystem>()
     val lastLocation = useMemo(sensors) {
         sensors.lastKnownLocation
     }
     val (location, setLocation) = useState(lastLocation)
     val (isUpToDate, setIsUpToDate) = useState(refreshPolicy == SensorSubsystem.SensorRefreshPolicy.Cache)
+    val (isTimedOut, setIsTimedOut) = useState(false)
+    val (retryKey, setRetryKey) = useState(0)
 
-    useBackgroundEffect(refreshPolicy, *values, cancelWhenRerun = true) {
+    useBackgroundEffect(refreshPolicy, retryKey, *values, cancelWhenRerun = true) {
+        setIsTimedOut(false)
         setLocation(sensors.lastKnownLocation)
-        setLocation(sensors.getLocation(refreshPolicy))
+        val currentLocation = sensors.getLocationOrNull(refreshPolicy)
+        currentLocation?.let(setLocation)
+        setIsTimedOut(currentLocation == null)
         setIsUpToDate(true)
     }
 
-    return location to isUpToDate
+    return CurrentLocation(location, isUpToDate, isTimedOut) { setRetryKey(retryKey + 1) }
 }
 
 /**
- * Tells the user when there isn't a location because the GPS is off or their manual location isn't set
+ * Tells the user when the GPS is off or doesn't have a signal, or their manual location isn't set
  * @param values checks again when these change, such as when the screen resumes
  */
-fun <T> T.useLocationErrorBanner(location: Coordinate, vararg values: Any?) where T : ReactiveComponent, T : Fragment {
+fun <T> T.useLocationErrorBanner(current: CurrentLocation, vararg values: Any?) where T : ReactiveComponent, T : Fragment {
     val activity = useMainActivity()
     val navController = useNavController()
 
-    useEffect(activity, location, *values) {
+    useEffect(activity, current.location, current.isTimedOut, *values) {
+        activity.errorBanner.dismiss(ErrorBannerReason.GPSTimeout)
         val issues = GPSDiagnosticScanner().quickScan(activity).map { it.id }
         if (GPSDiagnosticScanner.LOCATION_UNSET in issues) {
             activity.errorBanner.report(
@@ -305,9 +322,22 @@ fun <T> T.useLocationErrorBanner(location: Coordinate, vararg values: Any?) wher
                     navController.navigate(R.id.calibrateGPSFragment)
                 }
             )
-        } else if (GPSDiagnosticScanner.GPS_UNAVAILABLE in issues && location == Coordinate.zero) {
+        } else if (GPSDiagnosticScanner.GPS_UNAVAILABLE in issues && current.location == Coordinate.zero) {
             activity.errorBanner.report(
                 UserError(ErrorBannerReason.NoGPS, getString(R.string.location_disabled), R.drawable.satellite)
+            )
+        } else if (current.isTimedOut) {
+            val hasOlderLocation = current.location != Coordinate.zero
+            activity.errorBanner.report(
+                UserError(
+                    ErrorBannerReason.GPSTimeout,
+                    getString(
+                        if (hasOlderLocation) R.string.no_gps_signal_using_last_location else R.string.no_gps_signal
+                    ),
+                    R.drawable.satellite,
+                    getString(R.string.retry),
+                    current.retry
+                )
             )
         }
     }

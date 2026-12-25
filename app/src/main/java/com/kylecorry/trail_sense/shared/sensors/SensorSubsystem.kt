@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import com.kylecorry.andromeda.core.time.SystemZonedDateTimeProvider
 import com.kylecorry.andromeda.permissions.Permissions
+import com.kylecorry.andromeda.sense.location.IGPS
 import com.kylecorry.andromeda.sense.readAll
 import com.kylecorry.luna.cache.MemoryCachedValue
 import com.kylecorry.sol.math.MathExtensions.real
@@ -103,6 +104,29 @@ class SensorSubsystem private constructor(private val context: Context) {
             return lastKnownLocation
         }
 
+        return readGPS(preferredPolicy, timeout).location
+    }
+
+    /**
+     * Get the current location, without falling back to an older one when the GPS doesn't get a signal
+     * @param preferredPolicy the preferred policy for getting the location
+     * @param timeout the maximum time to wait for the location
+     * @return the location, or null if the GPS didn't find it in time
+     */
+    suspend fun getLocationOrNull(
+        preferredPolicy: SensorRefreshPolicy = SensorRefreshPolicy.RefreshIfInvalid,
+        timeout: Duration = SensorService.GPS_READ_TIMEOUT
+    ): Coordinate? {
+        if (preferredPolicy == SensorRefreshPolicy.Cache) {
+            return lastKnownLocation
+        }
+
+        val gps = readGPS(preferredPolicy, timeout)
+        val isTimedOut = gps is CustomGPS && !gps.hasValidReading
+        return gps.location.takeUnless { isTimedOut }
+    }
+
+    private suspend fun readGPS(preferredPolicy: SensorRefreshPolicy, timeout: Duration): IGPS {
         val gps = sensorService.getGPS(SensorService.SINGLE_FIX_GPS_FREQUENCY, tag = "SensorSubsystem.getLocation")
 
         readAll(
@@ -111,7 +135,7 @@ class SensorSubsystem private constructor(private val context: Context) {
             onlyIfInvalid = preferredPolicy == SensorRefreshPolicy.RefreshIfInvalid
         )
 
-        return gps.location
+        return gps
     }
 
     /**

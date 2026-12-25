@@ -2202,4 +2202,6 @@
     <string name="navigation_arrive_format">Arrive %s</string>
     <string name="back_to_now">Back to now</string>
     <string name="close">Close</string>
+    <string name="retry">Retry</string>
+    <string name="no_gps_signal_using_last_location">No GPS signal, using your last known location</string>
 </resources>
