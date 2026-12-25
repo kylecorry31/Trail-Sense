@@ -8,7 +8,7 @@ import com.kylecorry.sol.time.Time.toZonedDateTime
 import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.declination.DeclinationFactory
 import com.kylecorry.trail_sense.shared.navigation.NavigationUtils
-import com.kylecorry.trail_sense.shared.sensors.overrides.CachedGPS
+import com.kylecorry.trail_sense.shared.sensors.SensorService
 import com.kylecorry.trail_sense.tools.astronomy.domain.sky.ChartPeriod
 import com.kylecorry.trail_sense.tools.astronomy.domain.sky.SkyCalculator
 import com.kylecorry.trail_sense.tools.astronomy.infrastructure.AstronomyViewMode
@@ -28,7 +28,7 @@ class SunAndMoonChartToolWidgetView : ChartToolWidgetViewBase() {
         prefs: WidgetPreferences?
     ): RemoteViews {
         val userPrefs = UserPreferences(context)
-        val gps = CachedGPS(context)
+        val gps = SensorService(context).getGPS(useCache = true)
         val now = Instant.now()
         val showsDirection = prefs?.getSetting(SETTING_VIEW_MODE) == AstronomyViewMode.Direction.value
         val showAtmosphere = userPrefs.astronomy.showAtmosphere
