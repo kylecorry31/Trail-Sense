@@ -1761,4 +1761,12 @@
     <string name="sleep_sounds_playing">Aan het afspelen</string>
     <string name="sleep_sounds_playing_until">Aan het afspelen, stopt om %s</string>
     <string name="sleep_timer_change">Slaapwekker aanpassen</string>
+    <string name="previous_day">Vorige dag</string>
+    <string name="next_day">Volgende dag</string>
+    <string name="below_freezing">Onder het vriespunt</string>
+    <string name="match_background_to_line_style">Achtergrond overeenstemmen met lijnstijl</string>
+    <string name="back_to_now">Terug naar nu</string>
+    <string name="close">Sluiten</string>
+    <string name="retry">Opnieuw proberen</string>
+    <string name="no_gps_signal_using_last_location">Geen GPS-signaal, laatst bekende locatie gebruiken</string>
 </resources>
