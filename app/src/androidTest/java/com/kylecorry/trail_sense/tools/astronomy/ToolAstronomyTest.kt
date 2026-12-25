@@ -159,7 +159,7 @@ class ToolAstronomyTest : ToolTestBase(Tools.ASTRONOMY, location) {
         goToDate(2025, 8, 1)
 
         findNext("Meteor Shower")
-        hasText(R.id.date_btn, Regex("August 1[123], 2025"), waitForTime = SEARCH_TIMEOUT)
+        hasText(R.id.date_btn, Regex("\\w{3}, Aug 1[123], 2025"), waitForTime = SEARCH_TIMEOUT)
         scrollUntil { click(string(R.string.meteor_shower)) }
 
         hasText(R.id.astronomy_sheet_title, string(R.string.meteor_shower))
