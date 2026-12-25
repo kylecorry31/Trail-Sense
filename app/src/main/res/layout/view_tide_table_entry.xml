@@ -14,7 +14,6 @@
         android:id="@+id/tide_table_time"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:maxLines="1"
         android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
         tools:text="8:37 AM" />
 

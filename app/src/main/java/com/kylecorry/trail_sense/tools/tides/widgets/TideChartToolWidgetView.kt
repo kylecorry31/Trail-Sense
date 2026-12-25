@@ -37,7 +37,7 @@ class TideChartToolWidgetView : ChartToolWidgetViewBase() {
         val views = getView(context, prefs)
         onMain {
             renderChart(context, prefs, views) { themedContext ->
-                val chart = TideCurveView(themedContext, null)
+                val chart = TideCurveView(themedContext, null, MAX_TEXT_SCALE)
                 chart.showDaylight = false
                 chart.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f).apply {
                     topMargin = Resources.dp(themedContext, 8f).toInt()
@@ -82,5 +82,10 @@ class TideChartToolWidgetView : ChartToolWidgetViewBase() {
             setTextColor(Resources.androidTextColorSecondary(context))
         }
         return Views.linear(listOf(headline, name), orientation = LinearLayout.HORIZONTAL)
+    }
+
+    private companion object {
+        // WHY: The widget has a fixed height, so larger labels leave no room for the curve
+        const val MAX_TEXT_SCALE = 1.3f
     }
 }

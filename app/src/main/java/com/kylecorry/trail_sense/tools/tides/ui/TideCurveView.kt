@@ -22,12 +22,19 @@ import com.kylecorry.trail_sense.tools.tides.domain.TideTimeline
 import java.time.Duration
 import java.time.Instant
 import kotlin.math.ceil
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
  * Shows a day of tides with the selected time fixed at the center, above a line of the days and nights
+ *
+ * @param maxTextScale the most that the font scale can enlarge the labels
  */
-class TideCurveView(context: Context, attrs: AttributeSet?) : AdjustableView(context, attrs) {
+class TideCurveView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet?,
+    private val maxTextScale: Float = Float.MAX_VALUE
+) : AdjustableView(context, attrs) {
 
     /**
      * Called when an accessibility service moves the time
@@ -62,13 +69,13 @@ class TideCurveView(context: Context, attrs: AttributeSet?) : AdjustableView(con
     private val pointPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = textColor }
     private val timePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
-        textSize = Resources.sp(context, 15f)
+        textSize = getTextSize(15f)
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         color = textColor
     }
     private val heightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
-        textSize = Resources.sp(context, 13f)
+        textSize = getTextSize(13f)
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         color = textColor.withAlpha(191)
     }
@@ -226,6 +233,10 @@ class TideCurveView(context: Context, attrs: AttributeSet?) : AdjustableView(con
 
     override fun adjust(isForward: Boolean) {
         onTimeStep(if (isForward) ACCESSIBILITY_STEP else ACCESSIBILITY_STEP.negated())
+    }
+
+    private fun getTextSize(size: Float): Float {
+        return min(Resources.sp(context, size), dp(size) * maxTextScale)
     }
 
     private fun getIcon(id: Int, color: Int): Drawable {
