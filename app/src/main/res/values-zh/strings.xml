@@ -1740,4 +1740,6 @@
     <string name="weather_alert_chance">%1$s, %2$s 概率</string>
     <string name="weather_rain_chance">下雨概率 %s</string>
     <string name="weather_snow_chance">降雪概率 %s</string>
+    <string name="below_freezing">冰点以下</string>
+    <string name="match_background_to_line_style">背景色匹配线条式样</string>
 </resources>
