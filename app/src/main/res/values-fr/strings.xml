@@ -1775,4 +1775,10 @@
     <string name="sleep_timer_change">Modifier la minuterie de mise en veille</string>
     <string name="below_freezing">En dessous de zéro</string>
     <string name="match_background_to_line_style">Adapter l\'arrière-plan au style de la ligne</string>
+    <string name="previous_day">La veille</string>
+    <string name="next_day">Le lendemain</string>
+    <string name="back_to_now">Retour au présent</string>
+    <string name="close">Fermer</string>
+    <string name="retry">Réessayer</string>
+    <string name="no_gps_signal_using_last_location">Aucun signal GPS, utilisation de votre dernière position connue</string>
 </resources>
