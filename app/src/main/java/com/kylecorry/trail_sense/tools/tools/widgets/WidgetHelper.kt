@@ -1,6 +1,7 @@
 package com.kylecorry.trail_sense.tools.tools.widgets
 
 import android.content.Context
+import android.content.res.Configuration
 import android.widget.RemoteViews
 import androidx.annotation.DrawableRes
 import androidx.annotation.LayoutRes
@@ -18,14 +19,8 @@ object WidgetHelper {
         theme: WidgetTheme?,
         @LayoutRes layoutId: Int
     ): RemoteViews {
-        val prefs = getAppService<UserPreferences>()
-        val useDynamicColors = !prefs.useAppThemeForWidgets || prefs.useDynamicColors
-        val themeId = if (useDynamicColors) theme?.themeId else theme?.staticThemeId
-        val frameLayoutId = if (useDynamicColors) theme?.layoutId else theme?.staticLayoutId
-
-        if (themeId != null) {
-            Resources.reloadTheme(context, themeId)
-        }
+        val frameLayoutId = if (useDynamicColors()) theme?.layoutId else theme?.staticLayoutId
+        applyTheme(context, theme)
 
         val frame =
             RemoteViews(context.packageName, frameLayoutId ?: R.layout.widget_theme_in_app)
@@ -33,6 +28,26 @@ object WidgetHelper {
         frame.removeAllViews(R.id.widget_frame)
         frame.addView(R.id.widget_frame, child)
         return frame
+    }
+
+    fun createThemedContext(context: Context, theme: WidgetTheme, isNight: Boolean): Context {
+        val nightMode = if (isNight) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+        val configuration = Configuration(context.resources.configuration).apply {
+            uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or nightMode
+        }
+        return context.createConfigurationContext(configuration).also { applyTheme(it, theme) }
+    }
+
+    private fun applyTheme(context: Context, theme: WidgetTheme?) {
+        val themeId = if (useDynamicColors()) theme?.themeId else theme?.staticThemeId
+        if (themeId != null) {
+            Resources.reloadTheme(context, themeId)
+        }
+    }
+
+    private fun useDynamicColors(): Boolean {
+        val prefs = getAppService<UserPreferences>()
+        return !prefs.useAppThemeForWidgets || prefs.useDynamicColors
     }
 
     // WHY: On some devices Icon.createWithResource doesn't render vector drawables in RemoteViews, so the compatibility setting rasterizes them
