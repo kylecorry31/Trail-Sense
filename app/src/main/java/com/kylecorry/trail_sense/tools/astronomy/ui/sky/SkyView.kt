@@ -396,19 +396,19 @@ class SkyView(context: Context, attrs: AttributeSet?) : AdjustableView(context, 
 
         val sunX = projection.getX(sun)
         val sunY = projection.getY(sun)
-        val lowSunOpacity = ((groundBottom - sunY) / bodyRadius).coerceIn(0f, 1f)
+        val isSunCutOff = sunY + bodyRadius > groundBottom
 
         canvas.withClip(0f, horizon, width.toFloat(), groundBottom) {
             painter.drawPaths(canvas, sunPath, moonPath, isBelowHorizon = true)
             drawMoon(canvas, moon, moonImage, isBelowHorizon = true)
             if (projection.isInFront(sun)) {
-                painter.drawLowSun(canvas, sunX, sunY, bodyRadius, lowSunOpacity)
+                painter.drawLowSun(canvas, sunX, sunY, bodyRadius)
             }
         }
 
         painter.drawTwilightNames(canvas, sun.altitude, sunX, horizon, pixelsPerDegree)
-        if (!painter.isSunUp(sun.altitude) && lowSunOpacity > 0 && projection.isInFront(sun)) {
-            labelPaint.color = Color.WHITE.withAlpha((255 * lowSunOpacity).roundToInt())
+        if (!painter.isSunUp(sun.altitude) && !isSunCutOff && projection.isInFront(sun)) {
+            labelPaint.color = Color.WHITE
             val text = formatter.formatBelowHorizon(sun)
             painter.drawLabelBeside(canvas, text, sunX, sunY, bodyRadius, SkyColors.NIGHT)
         }

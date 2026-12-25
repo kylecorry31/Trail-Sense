@@ -199,8 +199,8 @@ class SkyPainter(private val context: Context) {
         }
     }
 
-    fun drawLowSun(canvas: Canvas, x: Float, y: Float, radius: Float, opacity: Float = 1f) {
-        sunPaint.color = LOW_SUN_COLOR.withAlpha(getAlpha(opacity))
+    fun drawLowSun(canvas: Canvas, x: Float, y: Float, radius: Float) {
+        sunPaint.color = LOW_SUN_COLOR
         canvas.drawCircle(x, y, radius, sunPaint)
     }
 

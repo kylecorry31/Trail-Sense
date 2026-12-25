@@ -44,6 +44,22 @@ class SkyViewTest {
         }
     }
 
+    @Test
+    fun hidesTheSunLabelBeforeItIsCutOff() {
+        val sunset = Instant.parse("2026-12-24T21:20:00Z")
+        val below = context.getString(R.string.degrees_below_horizon, "")
+        val groundBottom = Resources.dp(context, 275f) - SkyPainter(context).labelHeight - Resources.dp(context, 10f)
+
+        val labels = (0L..180L step 5).map { minutes ->
+            draw(sunset.plusSeconds(minutes * 60), widthDp = 360f, heightDp = 275f, headerBottomDp = 120f)
+                .filter { it.text.endsWith(below) }
+        }
+
+        assertTrue(labels.first().isNotEmpty())
+        assertTrue(labels.last().isEmpty())
+        assertTrue(labels.flatten().all { it.isOpaque && it.area.bottom <= groundBottom })
+    }
+
     private fun draw(time: Instant, widthDp: Float, heightDp: Float, headerBottomDp: Float = 0f): List<Label> {
         val sky = runBlocking { SkyCalculator().getSky(location, time.atZone(ZoneId.systemDefault()).toLocalDate()) }
         val width = Resources.dp(context, widthDp).toInt()
@@ -67,7 +83,7 @@ class SkyViewTest {
         return canvas.labels
     }
 
-    private class Label(val text: String, val area: RectF)
+    private class Label(val text: String, val area: RectF, val isOpaque: Boolean)
 
     private class LabelCanvas(bitmap: Bitmap) : Canvas(bitmap) {
         val labels = mutableListOf<Label>()
@@ -84,7 +100,7 @@ class SkyViewTest {
                 else -> x - width
             }
             val area = RectF(left, y + paint.fontMetrics.ascent, left + width, y + paint.fontMetrics.descent)
-            labels.add(Label(text, area))
+            labels.add(Label(text, area, paint.alpha == 255))
         }
     }
 }
