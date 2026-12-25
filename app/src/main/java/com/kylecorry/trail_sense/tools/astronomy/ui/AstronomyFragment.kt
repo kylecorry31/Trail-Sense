@@ -89,6 +89,7 @@ class AstronomyFragment : TrailSenseReactiveFragment(R.layout.activity_astronomy
         }
         val currentLocation = useLocation(resetOnResume)
         val location = useAstronomyLocation(currentLocation)
+        val hasNoLocation = location == null && currentLocation.isTimedOut
         val declination = useDeclination(location)
         val selected = useSelectedTime()
         val selector = selected.selector
@@ -128,7 +129,9 @@ class AstronomyFragment : TrailSenseReactiveFragment(R.layout.activity_astronomy
         val imageFactory = useMemo(context) { SkyImageFactory(context) }
         val images = useSkyImages(screen, imageFactory)
 
-        useHeader(binding, screen, isLoading = screen == null && (location != null || !currentLocation.isTimedOut))
+        useHeader(binding, screen, isLoading = screen == null && !hasNoLocation)
+        useRender(hasNoLocation) { binding.astronomyNoLocation.isVisible = it }
+        useClick(binding.astronomyRetry, currentLocation.retry)
         useSky(binding, screen, images, selected, settings)
         useDate(binding, location, selected) {
             if (sheet is AstronomySheet.Event) {
@@ -149,8 +152,9 @@ class AstronomyFragment : TrailSenseReactiveFragment(R.layout.activity_astronomy
         val usesGPS = useMemo(context, resetOnResume) {
             GPSSourceSelector(context).getSource(useCache = false) == GPSSource.Device
         }
-        useLocationErrorBanner(current, resetOnResume)
-        return current.location.takeIf { it != Coordinate.zero || !usesGPS }
+        val location = current.location.takeIf { it != Coordinate.zero || !usesGPS }
+        useLocationErrorBanner(current.copy(isTimedOut = current.isTimedOut && location != null), resetOnResume)
+        return location
     }
 
     /**
