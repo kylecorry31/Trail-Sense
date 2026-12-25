@@ -4,7 +4,9 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.view.View
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import com.kylecorry.andromeda.core.ui.ReactiveComponent
 import com.kylecorry.trail_sense.main.MainActivity
 
 /**
@@ -21,6 +23,22 @@ fun View.onTopInset(onInset: (top: Int) -> Unit) {
         windowInsets
     }
     ViewCompat.requestApplyInsets(this)
+}
+
+/**
+ * Sets the color of the status bar icons until the screen is paused
+ * @param areWhite true for white icons, or false for the default color of the theme
+ */
+fun ReactiveComponent.useStatusBarIcons(areWhite: Boolean) {
+    val activity = useMainActivity()
+    val statusBar = useMemo(activity) {
+        WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+    }
+    val areDarkByDefault = useMemo(statusBar) { statusBar.isAppearanceLightStatusBars }
+    useResumeEffect(statusBar, areWhite) {
+        statusBar.isAppearanceLightStatusBars = areDarkByDefault && !areWhite
+    }
+    usePauseEffect(statusBar) { statusBar.isAppearanceLightStatusBars = areDarkByDefault }
 }
 
 private fun Context.findMainActivity(): MainActivity? {
