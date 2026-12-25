@@ -7,6 +7,7 @@ import com.kylecorry.trail_sense.shared.extensions.TrailSenseReactiveFragment
 import com.kylecorry.trail_sense.shared.views.SearchView
 import com.kylecorry.trail_sense.tools.guide.domain.UserGuideCategory
 import com.kylecorry.trail_sense.tools.guide.infrastructure.Guides
+import com.kylecorry.trail_sense.tools.guide.infrastructure.UserGuideSearch
 
 class GuideListFragment : TrailSenseReactiveFragment(R.layout.fragment_guide_list) {
 
@@ -19,16 +20,20 @@ class GuideListFragment : TrailSenseReactiveFragment(R.layout.fragment_guide_lis
         val (query, setQuery) = useState("")
         val (listFragment, setListFragment) = useState<GuideListPreferenceFragment?>(null)
 
-        val filteredGuides = useMemo(guides, query) {
-            guides.mapNotNull { category ->
-                if (category.name.contains(query, true)) {
-                    category
-                } else {
+        val guideSearch = useMemo(context, guides) {
+            UserGuideSearch(context, guides.flatMap { it.guides })
+        }
+
+        val filteredGuides = useMemo(context, guides, guideSearch, query) {
+            if (query.isBlank()) {
+                guides
+            } else {
+                listOf(
                     UserGuideCategory(
-                        category.name,
-                        category.guides.filter { it.name.contains(query, true) }
-                    ).takeIf { it.guides.isNotEmpty() }
-                }
+                        context.getString(R.string.tool_user_guide_title),
+                        guideSearch.search(query)
+                    )
+                )
             }
         }
 

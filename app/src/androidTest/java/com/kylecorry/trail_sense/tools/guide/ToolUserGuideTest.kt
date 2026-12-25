@@ -47,6 +47,14 @@ class ToolUserGuideTest : ToolTestBase(Tools.USER_GUIDE) {
     }
 
     @Test
+    fun canSearchTheGuidesByToolKeyword() {
+        input(R.id.search_view_edit_text, "torch")
+
+        click(string(R.string.flashlight_title), exact = true)
+        hasGuide(string(R.string.flashlight_title), R.raw.guide_tool_flashlight)
+    }
+
+    @Test
     fun canOpenTheUserGuideFromTheQuickAction() {
         openQuickActions()
 
