@@ -2204,4 +2204,6 @@
     <string name="close">Close</string>
     <string name="retry">Retry</string>
     <string name="no_gps_signal_using_last_location">No GPS signal, using your last known location</string>
+    <!-- How far the sun is below the horizon. %s is an angle (ex. 6°) -->
+    <string name="degrees_below_horizon">%s below</string>
 </resources>

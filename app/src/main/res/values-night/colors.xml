@@ -56,4 +56,7 @@
     <color name="md_theme_surfaceContainer">#22201f</color>
     <color name="md_theme_surfaceContainerHigh">#2D2A29</color>
     <color name="md_theme_surfaceContainerHighest">#383533</color>
+    <!--Astronomy sky-->
+    <color name="sky_timeline_sun">#FFDD55</color>
+    <color name="sky_timeline_moon">#DFE3E8</color>
 </resources>
