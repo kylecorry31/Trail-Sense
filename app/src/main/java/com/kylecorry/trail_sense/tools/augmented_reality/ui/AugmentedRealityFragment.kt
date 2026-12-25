@@ -50,6 +50,8 @@ import com.kylecorry.trail_sense.tools.astronomy.domain.AstronomyService
 import com.kylecorry.trail_sense.tools.astronomy.domain.AstronomySubsystem
 import com.kylecorry.trail_sense.tools.astronomy.ui.format.PlanetMapper
 import com.kylecorry.trail_sense.tools.augmented_reality.domain.calibration.ARCalibratorFactory
+import com.kylecorry.trail_sense.tools.augmented_reality.ui.guidance.AstronomyGuidanceTarget
+import com.kylecorry.trail_sense.tools.augmented_reality.ui.guidance.AstronomySelection
 import com.kylecorry.trail_sense.tools.augmented_reality.ui.guidance.ARGuidanceLayer
 import com.kylecorry.trail_sense.tools.augmented_reality.ui.guidance.ARGuidanceManager
 import com.kylecorry.trail_sense.tools.augmented_reality.ui.guidance.ARGuidanceRefreshRequest
@@ -517,7 +519,17 @@ class AugmentedRealityFragment : BoundFragment<FragmentToolAugmentedRealityBindi
                     binding.timeSheet.show()
                     updateTimeButtonState()
                 }
-                showAstronomyTargetPicker()
+                val selection = when (val target = extras?.getString("target")) {
+                    "sun" -> AstronomySelection.Sun
+                    "moon" -> AstronomySelection.Moon
+                    else -> MeteorShower.entries.firstOrNull { it.name == target }
+                        ?.let { AstronomySelection.MeteorShowerTarget(it) }
+                }
+                if (selection != null) {
+                    guidance.setTarget(AstronomyGuidanceTarget(astronomyService, selection))
+                } else {
+                    showAstronomyTargetPicker()
+                }
             }
         }
 
