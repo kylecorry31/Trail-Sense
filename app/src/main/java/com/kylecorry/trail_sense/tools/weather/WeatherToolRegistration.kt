@@ -12,6 +12,7 @@ import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolCategory
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolNotificationChannel
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolNotificationChannelGroup
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolQuickAction
+import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolQuickActionType
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolRegistration
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolSummarySize
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolWidget
@@ -53,7 +54,8 @@ object WeatherToolRegistration : ToolRegistration {
                 ToolQuickAction(
                     Tools.QUICK_ACTION_WEATHER_MONITOR,
                     context.getString(R.string.weather_monitor),
-                    ::QuickActionWeatherMonitor
+                    ::QuickActionWeatherMonitor,
+                    ToolQuickActionType.Toggle
                 )
             ),
             widgets = listOf(

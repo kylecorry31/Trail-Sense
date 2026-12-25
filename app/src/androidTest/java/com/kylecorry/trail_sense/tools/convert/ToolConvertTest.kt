@@ -9,7 +9,6 @@ import com.kylecorry.trail_sense.test_utils.AutomationLibrary.input
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollUntil
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.string
 import com.kylecorry.trail_sense.test_utils.TestUtils
-import com.kylecorry.trail_sense.test_utils.TestUtils.back
 import com.kylecorry.trail_sense.test_utils.ToolTestBase
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import org.junit.Test
@@ -40,10 +39,6 @@ class ToolConvertTest : ToolTestBase(Tools.CONVERT) {
         clickQuickAction(Tools.QUICK_ACTION_CONVERT)
 
         canConvertCoordinates()
-
-        back()
-
-        TestUtils.closeQuickActions()
     }
 
     private fun canConvertCoordinates() {

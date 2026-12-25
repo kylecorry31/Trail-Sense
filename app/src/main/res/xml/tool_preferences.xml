@@ -15,6 +15,12 @@
 
         <Preference
             app:iconSpaceReserved="false"
+            app:key="@string/pref_hold_quick_actions_header_key"
+            app:singleLineTitle="false"
+            app:title="@string/hold_bottom_bar_and_slide" />
+
+        <Preference
+            app:iconSpaceReserved="false"
             app:key="@string/pref_tool_widgets_header_key"
             app:singleLineTitle="false"
             app:summary="@string/widget_bottom_sheet_instructions"

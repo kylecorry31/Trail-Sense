@@ -1167,6 +1167,31 @@ def cmd_ui_dragxy(ctx):
                f"ok drag [{a.x1},{a.y1}] -> [{a.x2},{a.y2}] over {a.ms} ms")
 
 
+def hold_and_slide_script(x1, y1, x2, y2, ms, keep_down, steps=8):
+    """Presses and holds at the first point, then slides to the second in small moves."""
+    def event(action, x, y):
+        return f"input motionevent {action} {x} {y}"
+    points = [(x1 + (x2 - x1) * i // steps, y1 + (y2 - y1) * i // steps) for i in range(1, steps + 1)]
+    return "; ".join([
+        event("DOWN", x1, y1), f"sleep {ms / 1000}",
+        *(event("MOVE", x, y) for x, y in points),
+        *([] if keep_down else [event("UP", x2, y2)]),
+    ])
+
+
+def cmd_ui_holdslide(ctx):
+    a = ctx.args
+    run(ctx.target.adb("shell", hold_and_slide_script(a.x1, a.y1, a.x2, a.y2, a.ms, a.keep_down)))
+    end = "still down" if a.keep_down else "released"
+    return Out({"from": [a.x1, a.y1], "to": [a.x2, a.y2], "ms": a.ms, "down": a.keep_down},
+               f"ok hold [{a.x1},{a.y1}] for {a.ms} ms, slide to [{a.x2},{a.y2}], {end}")
+
+
+def cmd_ui_release(ctx):
+    run(ctx.target.adb("shell", "input", "motionevent", "UP", str(ctx.args.x), str(ctx.args.y)))
+    return Out({"x": ctx.args.x, "y": ctx.args.y}, f"ok release at [{ctx.args.x},{ctx.args.y}]")
+
+
 def cmd_ui_type(ctx):
     a = ctx.args
     return android_input(ctx, "input text", *input_flags(a), *(["--submit"] if a.submit else []), a.text, a.selector)
@@ -1678,6 +1703,15 @@ def build_parser():
     for name in ("x1", "y1", "x2", "y2"):
         ud.add_argument(name, type=int)
     ud.add_argument("--ms", type=positive_int, default=600)
+    uhs = leaf(ui, "holdslide", cmd_ui_holdslide, UI, "press, hold, slide and release in one gesture",
+               "example: tsctl ui holdslide 540 2250 540 2000 --keep-down ; tsctl ui snap slide ; tsctl ui release 540 2000")
+    for name in ("x1", "y1", "x2", "y2"):
+        uhs.add_argument(name, type=int)
+    uhs.add_argument("--ms", type=positive_int, default=800, help="how long to hold before sliding")
+    uhs.add_argument("--keep-down", action="store_true", help="don't release, so the screen can be captured mid-gesture")
+    url = leaf(ui, "release", cmd_ui_release, UI, "release a gesture left down by holdslide --keep-down")
+    url.add_argument("x", type=int)
+    url.add_argument("y", type=int)
     uk = leaf(ui, "key", cmd_ui_key, UI, "press back, home, enter, volume-up, ... or a keycode")
     uk.add_argument("key")
     ush = leaf(ui, "shot", cmd_ui_shot, UI, "screenshot to PATH")

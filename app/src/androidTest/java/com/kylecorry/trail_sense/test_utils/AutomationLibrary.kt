@@ -275,7 +275,12 @@ object AutomationLibrary {
     }
 
     fun clickQuickAction(quickActionId: Int, holdDuration: Long? = null) {
-        click({ quickAction(quickActionId) }, holdDuration = holdDuration)
+        // The screen behind the sheet can show the same quick action
+        val lookup = {
+            runCatching { quickAction(quickActionId, R.id.quick_actions_sheet) }
+                .getOrElse { quickAction(quickActionId) }
+        }
+        click(lookup, holdDuration = holdDuration)
     }
 
     fun not(waitForTime: Long? = null, block: () -> Unit) {

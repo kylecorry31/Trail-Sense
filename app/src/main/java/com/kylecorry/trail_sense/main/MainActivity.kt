@@ -4,9 +4,8 @@ import android.Manifest
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Color
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffColorFilter
 import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
@@ -43,6 +42,7 @@ import com.kylecorry.trail_sense.main.errors.ExceptionHandler
 import com.kylecorry.trail_sense.main.errors.SafeMode
 import com.kylecorry.trail_sense.main.errors.TrailSenseExceptionHandler
 import com.kylecorry.trail_sense.main.theme.ThemeProvider
+import com.kylecorry.trail_sense.main.theme.applyNightModeFilter
 import com.kylecorry.trail_sense.onboarding.OnboardingActivity
 import com.kylecorry.trail_sense.receivers.RestartServicesCommand
 import com.kylecorry.trail_sense.shared.CustomUiUtils.isDarkThemeOn
@@ -60,6 +60,8 @@ import com.kylecorry.trail_sense.tools.flashlight.infrastructure.FlashlightSubsy
 import com.kylecorry.trail_sense.tools.pedometer.infrastructure.subsystem.PedometerSubsystem
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolVolumeActionPriority
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
+import com.kylecorry.trail_sense.tools.tools.quickactions.QuickActionBottomSheet
+import com.kylecorry.trail_sense.tools.tools.quickactions.QuickActionHoldMenu
 
 class MainActivity : AndromedaActivity() {
 
@@ -88,6 +90,11 @@ class MainActivity : AndromedaActivity() {
 
     private var appInitialized = false
     private var isOnboarding = false
+
+    private var isKeyboardVisible = false
+    private var quickActionHoldMenu: QuickActionHoldMenu? = null
+    private val quickActionSheet: QuickActionBottomSheet?
+        get() = supportFragmentManager.findFragmentByTag(QUICK_ACTION_SHEET_TAG) as? QuickActionBottomSheet
 
 
     override fun attachBaseContext(newBase: Context) {
@@ -124,28 +131,30 @@ class MainActivity : AndromedaActivity() {
         if (isBlackTheme) {
             window.decorView.rootView.setBackgroundColor(Color.BLACK)
             binding.bottomNavigation.setBackgroundColor(Color.BLACK)
+            binding.quickActionsHandle.backgroundTintList = ColorStateList.valueOf(Color.BLACK)
         }
 
-        if (userPrefs.theme == UserPreferences.Theme.Night) {
-            binding.colorFilter.setColorFilter(
-                PorterDuffColorFilter(
-                    Color.RED,
-                    PorterDuff.Mode.MULTIPLY
-                )
-            )
-        }
+        binding.colorFilter.applyNightModeFilter()
 
         updateFullscreenMode()
         bindLayoutInsets()
 
-        binding.bottomNavigation.itemLongClickListener = View.OnLongClickListener {
-            binding.quickActionsSheet.show(this)
+        val holdMenu = QuickActionHoldMenu(this, binding.bottomNavigation)
+        quickActionHoldMenu = holdMenu
+        binding.bottomNavigation.touchListener = holdMenu::onBottomNavigationTouch
+        binding.bottomNavigation.itemLongClickListener = View.OnLongClickListener { tab ->
+            holdMenu.show(tab)
             true
         }
+        binding.bottomNavigation.swipeUpListener = { openQuickActions() }
+        binding.quickActionsHandle.viewBelow = binding.bottomNavigation
+        binding.quickActionsHandle.setOnClickListener { openQuickActions() }
     }
 
     override fun onDestroy() {
         super.onDestroy()
+        quickActionHoldMenu?.close()
+        quickActionHoldMenu = null
         _binding = null
     }
 
@@ -212,10 +221,16 @@ class MainActivity : AndromedaActivity() {
                 rightMargin = insets.right
                 bottomMargin = (ime.bottom - binding.bottomNavigation.height).coerceAtLeast(0)
             }
+            isKeyboardVisible = windowInsets.isVisible(WindowInsetsCompat.Type.ime())
+            updateQuickActionsHandle()
             applyStatusBarInset()
             windowInsets
         }
         binding.errorBanner.onVisibilityChange = ::updateStatusBarInset
+    }
+
+    private fun updateQuickActionsHandle() {
+        binding.quickActionsHandle.isVisible = binding.bottomNavigation.isMenuEnabled && !isKeyboardVisible
     }
 
     private fun updateStatusBarInset() {
@@ -256,7 +271,7 @@ class MainActivity : AndromedaActivity() {
             updateBottomNavigation()
 
             navController?.addOnDestinationChangedListener { _, _, _ ->
-                binding.quickActionsSheet.close()
+                closeQuickActions()
                 updateBottomNavSelection()
             }
 
@@ -404,11 +419,18 @@ class MainActivity : AndromedaActivity() {
                 navController?.navigate(savedInstanceState.getInt("navigation"), bundle)
             }
         }
+        if (savedInstanceState.containsKey(QUICK_ACTION_SHEET_TAB)) {
+            // WHY: The navigation above is asynchronous, and the sheet needs the screen it opens
+            binding.root.post {
+                openQuickActions(savedInstanceState.getInt(QUICK_ACTION_SHEET_TAB))
+            }
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         val binding = _binding ?: return
+        quickActionSheet?.let { outState.putInt(QUICK_ACTION_SHEET_TAB, it.selectedTab) }
         tryOrLog {
             outState.putInt("page", binding.bottomNavigation.selectedItemId)
             navController?.currentBackStackEntry?.arguments?.let {
@@ -518,7 +540,7 @@ class MainActivity : AndromedaActivity() {
             getString(R.string.tools)
         ).setIcon(R.drawable.apps)
             .setOnMenuItemClickListener {
-                if (navController?.currentDestination?.id == R.id.action_experimental_tools && !binding.quickActionsSheet.isOpen()) {
+                if (navController?.currentDestination?.id == R.id.action_experimental_tools) {
                     val searchinput = findViewById<TextInputEditText>(R.id.search_view_edit_text)
                     if (searchinput?.requestFocus() == true) {
                         WindowCompat.getInsetsController(window, searchinput)
@@ -569,8 +591,30 @@ class MainActivity : AndromedaActivity() {
         }
     }
 
+    fun openQuickActions(tab: Int = QuickActionBottomSheet.TAB_QUICK_ACTIONS) {
+        val openSheet = quickActionSheet
+        if (openSheet != null) {
+            openSheet.selectTab(tab)
+            return
+        }
+
+        if (getFragment() == null) {
+            Alerts.toast(this, getString(R.string.quick_actions_are_unavailable))
+            return
+        }
+
+        if (!supportFragmentManager.isStateSaved) {
+            QuickActionBottomSheet.create(tab).showNow(supportFragmentManager, QUICK_ACTION_SHEET_TAG)
+        }
+    }
+
     fun openWidgets() {
-        binding.quickActionsSheet.show(this, 1)
+        openQuickActions(QuickActionBottomSheet.TAB_WIDGETS)
+    }
+
+    private fun closeQuickActions() {
+        quickActionHoldMenu?.close()
+        quickActionSheet?.dismissAllowingStateLoss()
     }
 
     fun setBottomNavigationEnabled(isEnabled: Boolean) {
@@ -579,6 +623,7 @@ class MainActivity : AndromedaActivity() {
         } else {
             binding.bottomNavigation.disable()
         }
+        updateQuickActionsHandle()
     }
 
     private fun updateFullscreenMode() {
@@ -597,6 +642,9 @@ class MainActivity : AndromedaActivity() {
     }
 
     companion object {
+
+        private const val QUICK_ACTION_SHEET_TAG = "quick_action_sheet"
+        private const val QUICK_ACTION_SHEET_TAB = "quick_action_sheet_tab"
 
         var deviceSurfaceRotation: Int = Surface.ROTATION_90
             private set

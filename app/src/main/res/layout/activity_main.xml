@@ -7,7 +7,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <com.kylecorry.trail_sense.main.ColorFilterConstraintLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/color_filter"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
@@ -35,12 +35,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/error_banner" />
 
-        <com.kylecorry.trail_sense.tools.tools.quickactions.QuickActionSheet
-            android:id="@+id/quick_actions_sheet"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:layout_constraintBottom_toTopOf="@id/bottom_navigation" />
-
         <com.kylecorry.trail_sense.main.CustomBottomNavigationView
             android:id="@+id/bottom_navigation"
             android:layout_width="match_parent"
@@ -52,5 +46,21 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
 
-    </com.kylecorry.trail_sense.main.ColorFilterConstraintLayout>
+        <com.kylecorry.trail_sense.tools.tools.quickactions.QuickActionHandleView
+            android:id="@+id/quick_actions_handle"
+            android:layout_width="96dp"
+            android:layout_height="20dp"
+            android:background="@drawable/quick_action_handle"
+            android:backgroundTint="?attr/colorSurfaceContainer"
+            android:contentDescription="@string/quick_actions"
+            android:elevation="8dp"
+            android:outlineProvider="none"
+            android:scaleType="center"
+            android:src="@drawable/quick_action_handle_pill"
+            android:translationY="12dp"
+            app:layout_constraintBottom_toTopOf="@id/bottom_navigation"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

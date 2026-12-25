@@ -7,5 +7,7 @@ import com.kylecorry.trail_sense.shared.QuickActionButton
 data class ToolQuickAction(
     val id: Int,
     val name: String,
-    val create: (button: QuickActionButtonView, fragment: Fragment) -> QuickActionButton
+    val create: (button: QuickActionButtonView, fragment: Fragment) -> QuickActionButton,
+    val type: ToolQuickActionType = ToolQuickActionType.Button,
+    val showsMessageWhenTurnedOn: Boolean = false
 )

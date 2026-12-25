@@ -8,6 +8,7 @@ import com.kylecorry.trail_sense.tools.tools.infrastructure.Tool
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolBroadcast
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolCategory
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolQuickAction
+import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolQuickActionType
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolRegistration
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import com.kylecorry.trail_sense.tools.tools.infrastructure.diagnostics.ToolDiagnosticFactory
@@ -26,7 +27,8 @@ object BatteryToolRegistration : ToolRegistration {
                 ToolQuickAction(
                     Tools.QUICK_ACTION_LOW_POWER_MODE,
                     context.getString(R.string.pref_low_power_mode_title),
-                    ::QuickActionLowPowerMode
+                    ::QuickActionLowPowerMode,
+                    ToolQuickActionType.Toggle
                 )
             ),
             services = listOf(BatteryLogToolService(context)),

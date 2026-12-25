@@ -1665,8 +1665,25 @@
     <string name="move_quick_action_up">Move %s up</string>
     <string name="move_quick_action_down">Move %s down</string>
     <string name="pref_bottom_navigation_tools" translatable="false">pref_bottom_navigation_tools</string>
-    <string name="tool_quick_action_summary">Long press bottom navigation or view on tools tab.</string>
-    <string name="widget_bottom_sheet_instructions">Long press bottom navigation or use the Widgets quick action.</string>
+    <string name="pref_hold_quick_actions" translatable="false">pref_hold_quick_actions</string>
+    <string name="pref_hold_quick_actions_header_key" translatable="false">pref_hold_quick_actions_header_key</string>
+    <string name="close_quick_actions">Close quick actions</string>
+    <string name="all_quick_actions">All quick actions</string>
+    <string name="your_quick_actions">Your actions</string>
+    <string name="choose_quick_actions">Choose quick actions</string>
+    <string name="hold_bottom_bar">Hold the bottom bar</string>
+    <string name="hold_bottom_bar_and_slide">Hold the bottom bar and slide</string>
+    <string name="choose_hold_quick_actions">Choose actions for holding the bottom bar</string>
+    <string name="hold_quick_actions_instructions">Choose up to 3. The first is closest to your thumb. The third is replaced by the open tool\'s own action when it has one.</string>
+    <string name="hold_quick_action_first">First</string>
+    <string name="hold_quick_action_second">Second</string>
+    <string name="hold_quick_action_third">Third</string>
+    <string name="no_quick_actions_selected">No actions chosen</string>
+    <!-- %s is the name of a quick action, such as Flashlight -->
+    <string name="quick_action_turned_on">%s on</string>
+    <string name="quick_action_turned_off">%s off</string>
+    <string name="tool_quick_action_summary">Swipe up on the bottom navigation or view on tools tab.</string>
+    <string name="widget_bottom_sheet_instructions">Swipe up on the bottom navigation or use the Widgets quick action.</string>
     <string name="widget_pref_title">In-app widgets</string>
     <string name="pref_tool_settings_header_key" translatable="false">pref_tool_settings_header_key</string>
     <string name="quick_actions_are_unavailable">Quick actions are unavailable</string>

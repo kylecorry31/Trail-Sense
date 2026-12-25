@@ -14,6 +14,16 @@
         android:background="?attr/colorOutlineVariant" />
 
     <TextView
+        android:id="@+id/instructions"
+        style="@style/Widget.App.SupportingText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="16dp"
+        android:text="@string/hold_quick_actions_instructions"
+        android:visibility="gone" />
+
+    <TextView
         android:id="@+id/section"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -61,7 +71,7 @@
         <CheckedTextView
             android:id="@+id/action"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:background="?attr/selectableItemBackground"
             android:checkMark="?android:attr/listChoiceIndicatorMultiple"
             android:gravity="center_vertical"

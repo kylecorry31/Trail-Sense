@@ -40,7 +40,7 @@ class QuickActionWhistle(btn: QuickActionButtonView, fragment: Fragment) :
                 whistle?.on()
                 isRunning = true
                 setState(true)
-            } else if (event.action == MotionEvent.ACTION_UP) {
+            } else if (event.action == MotionEvent.ACTION_UP || event.action == MotionEvent.ACTION_CANCEL) {
                 whistle?.off()
                 isRunning = false
                 setState(false)

@@ -12,9 +12,9 @@ class QuickActionFactory {
         button: QuickActionButtonView,
         fragment: Fragment
     ): QuickActionButton {
-        val quickActions = Tools.getQuickActions(fragment.requireContext())
-        button.contentDescription = "quick_action_$id"
-        return quickActions.firstOrNull { it.id == id }?.create?.invoke(button, fragment)
+        val quickAction = Tools.getQuickActions(fragment.requireContext()).firstOrNull { it.id == id }
+        button.contentDescription = quickAction?.name
+        return quickAction?.create?.invoke(button, fragment)
             ?: QuickActionNone(button, fragment)
     }
 

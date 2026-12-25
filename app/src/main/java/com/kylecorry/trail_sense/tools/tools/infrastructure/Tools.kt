@@ -133,6 +133,12 @@ object Tools {
         return tools.filter { !availableOnly || it.isAvailable(context) }
     }
 
+    fun getOpenTools(context: Context, currentNavId: Int): List<Tool> {
+        return getTools(context).filter {
+            it.isOpen(currentNavId) || it.settingsNavAction == currentNavId
+        }
+    }
+
     fun getMapLayerDefinition(context: Context, sourceId: String): MapLayerDefinition? {
         return getTools(context).flatMap { it.mapLayers }.firstOrNull { it.id == sourceId }
     }
@@ -140,10 +146,9 @@ object Tools {
     fun getQuickActions(context: Context): List<ToolQuickAction> {
         val none = ToolQuickAction(
             QUICK_ACTION_NONE,
-            context.getString(R.string.none).capitalizeWords()
-        ) { button, fragment ->
-            QuickActionNone(button, fragment)
-        }
+            context.getString(R.string.none).capitalizeWords(),
+            ::QuickActionNone
+        )
 
         val tools = getTools(context)
 
@@ -158,8 +163,9 @@ object Tools {
         val toolActions = sortedTools.map {
             ToolQuickAction(
                 it.id.toInt() + TOOL_QUICK_ACTION_OFFSET,
-                context.getString(R.string.tool_quick_action_name, it.name)
-            ) { button, fragment -> QuickActionOpenTool(button, fragment, it.navAction, it.icon) }
+                context.getString(R.string.tool_quick_action_name, it.name),
+                { button, fragment -> QuickActionOpenTool(button, fragment, it.navAction, it.icon) }
+            )
         }
 
         return listOf(none) + quickActions + toolActions

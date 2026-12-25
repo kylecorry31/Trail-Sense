@@ -415,6 +415,19 @@ class UserPreferences(ctx: Context) : IDeclinationPreferences {
             )
         }
 
+    var holdQuickActions: List<Int>
+        get() {
+            return cache.getIntArray(context.getString(R.string.pref_hold_quick_actions))
+                ?: listOf(
+                    Tools.QUICK_ACTION_FLASHLIGHT,
+                    Tools.QUICK_ACTION_BACKTRACK,
+                    Tools.QUICK_ACTION_CREATE_BEACON,
+                )
+        }
+        set(value) {
+            cache.putIntArray(context.getString(R.string.pref_hold_quick_actions), value)
+        }
+
     var bottomNavigationTools: List<Long>
         get() {
             val maxLength = CustomBottomNavigationView.MAX_ITEM_COUNT - 1

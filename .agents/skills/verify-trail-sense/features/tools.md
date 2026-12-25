@@ -21,6 +21,8 @@ Preconditions:
 - **Open a tool.** Tap Tools, search, tap the tile. Run `$T ui tap id=action_experimental_tools`, `$T ui type Beacons id=search_view_edit_text`, `$T ui tap 'text=/^Beacons$/,id=title'`. The Beacons tool opens (proven).
 - **Pin.** Long-press a tool and pin it per Pin tools. Run `$T ui find Beacons` for the tile center, then `$T ui hold <x> <y>` with its center. It shows under Pinned.
 - **Bottom navigation.** Customize the bottom navigation per the guide. Tap `id=settings_btn`, then Tools → Bottom navigation slots (not driven). Tabs change; `$T pref list bottom` shows the stored list.
+- **Quick actions sheet.** Swipe up anywhere on the bottom bar with `$T ui dragxy`, except the system gesture strip at its bottom edge. The handle `id=quick_actions_handle` passes touches to the tab below. The sheet is `id=quick_actions_sheet`, and `id=close_button` closes it. Quick action buttons have their name as the description.
+- **Hold and slide.** `$T ui hold X Y` on a tab opens `id=quick_action_hold_menu` and leaves it open. `$T ui holdslide X1 Y1 X2 Y2` slides to an action and runs it. Releasing above the list opens the sheet, and releasing beside it cancels. Take the action's position from `$T ui find` while the list is open.
 - **User guide.** Open a tool's user guide from the tool options. Run long-press the tile. The guide text opens (User Guide tool, id 35).
 - **Proof.** Snap the Tools screen with the search applied and the opened tool.
 

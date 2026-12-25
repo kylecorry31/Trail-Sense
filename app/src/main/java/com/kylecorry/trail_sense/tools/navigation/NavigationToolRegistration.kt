@@ -35,6 +35,9 @@ object NavigationToolRegistration : ToolRegistration {
             ToolCategory.Location,
             guideId = R.raw.guide_tool_navigation,
             settingsNavAction = R.id.navigationSettingsFragment,
+            quickActions = listOf(
+                SensorsToolRegistration.getRecalibrateAltimeterQuickAction(context)
+            ),
             diagnostics = listOf(
                 *ToolDiagnosticFactory.sightingCompass(context),
                 ToolDiagnosticFactory.gps(context),

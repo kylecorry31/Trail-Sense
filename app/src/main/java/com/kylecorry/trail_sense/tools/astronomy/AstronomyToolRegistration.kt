@@ -33,6 +33,7 @@ import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolCategory
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolNotificationChannel
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolNotificationChannelGroup
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolQuickAction
+import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolQuickActionType
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolRegistration
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolSummarySize
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolWidget
@@ -54,17 +55,22 @@ object AstronomyToolRegistration : ToolRegistration {
                 ToolQuickAction(
                     Tools.QUICK_ACTION_SUNSET_ALERT,
                     context.getString(R.string.sunset_alerts),
-                    ::QuickActionSunsetAlert
+                    ::QuickActionSunsetAlert,
+                    ToolQuickActionType.Toggle,
+                    showsMessageWhenTurnedOn = true
                 ),
                 ToolQuickAction(
                     Tools.QUICK_ACTION_SUNRISE_ALERT,
                     context.getString(R.string.sunrise_alerts),
-                    ::QuickActionSunriseAlert
+                    ::QuickActionSunriseAlert,
+                    ToolQuickActionType.Toggle,
+                    showsMessageWhenTurnedOn = true
                 ),
                 ToolQuickAction(
                     Tools.QUICK_ACTION_NIGHT_MODE,
                     context.getString(R.string.night),
-                    ::QuickActionNightMode
+                    ::QuickActionNightMode,
+                    ToolQuickActionType.Toggle
                 )
             ),
             widgets = listOf(

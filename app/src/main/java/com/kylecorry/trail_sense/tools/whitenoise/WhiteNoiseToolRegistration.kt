@@ -11,6 +11,7 @@ import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolCategory
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolNotificationChannel
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolNotificationChannelGroup
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolQuickAction
+import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolQuickActionType
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolRegistration
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolVolumeAction
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolVolumeActionPriority
@@ -35,7 +36,8 @@ object WhiteNoiseToolRegistration : ToolRegistration {
                 ToolQuickAction(
                     Tools.QUICK_ACTION_WHITE_NOISE,
                     context.getString(R.string.tool_white_noise_title),
-                    ::QuickActionWhiteNoise
+                    ::QuickActionWhiteNoise,
+                    ToolQuickActionType.Toggle
                 )
             ),
             volumeActions = listOf(

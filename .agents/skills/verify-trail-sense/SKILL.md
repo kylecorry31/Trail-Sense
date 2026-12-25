@@ -132,6 +132,7 @@ $T ui scroll scrollable=true --until 'text=Icon'
 $T ui key back
 $T ui hold 360 600                  # long press; coordinates from `ui find`
 $T ui dragxy 291 687 291 450     # drag, e.g. a widget's resize handle after a long press
+$T ui holdslide 540 2250 540 2000   # hold, slide and release in one gesture; --keep-down stops before the release, then `ui release X Y`
 $T ui tapxy 540 900                 # last resort; prefer selectors
 $T ui layout [--full] [--out f.json]
 ```

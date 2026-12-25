@@ -9,6 +9,7 @@ import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.requireMainActivity
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
+import com.kylecorry.trail_sense.tools.tools.quickactions.HoldQuickActions
 import com.kylecorry.trail_sense.tools.tools.ui.sort.AlphabeticalToolSort
 
 class ToolsSettingsFragment : AndromedaPreferenceFragment() {
@@ -79,6 +80,24 @@ class ToolsSettingsFragment : AndromedaPreferenceFragment() {
         onClick(findPreference(getString(R.string.pref_tool_quick_action_header_key))) {
             QuickActionPickerDialog().show(childFragmentManager, "quick-actions")
         }
+
+        val holdPreference = findPreference<Preference>(getString(R.string.pref_hold_quick_actions_header_key))
+        onClick(holdPreference) {
+            QuickActionPickerDialog.forHold().show(childFragmentManager, "hold-quick-actions")
+        }
+        updateHoldQuickActionSummary(holdPreference)
+        childFragmentManager.setFragmentResultListener(
+            QuickActionPickerDialog.RESULT_KEY,
+            this
+        ) { _, _ -> updateHoldQuickActionSummary(holdPreference) }
+    }
+
+    private fun updateHoldQuickActionSummary(preference: Preference?) {
+        val available = HoldQuickActions.getAvailable(requireContext()).associateBy { it.id }
+        preference?.summary = prefs.holdQuickActions
+            .mapNotNull { available[it]?.name }
+            .joinToString()
+            .ifEmpty { getString(R.string.no_quick_actions_selected) }
     }
 
     private fun bindWidgetPreference() {

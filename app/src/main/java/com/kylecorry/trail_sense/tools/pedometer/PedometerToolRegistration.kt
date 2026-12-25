@@ -26,6 +26,7 @@ import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolEventEmitter
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolNotificationChannel
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolNotificationChannelGroup
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolQuickAction
+import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolQuickActionType
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolRegistration
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolSummarySize
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolWidget
@@ -60,7 +61,8 @@ object PedometerToolRegistration : ToolRegistration {
                 ToolQuickAction(
                     Tools.QUICK_ACTION_PEDOMETER,
                     context.getString(R.string.pedometer),
-                    ::QuickActionPedometer
+                    ::QuickActionPedometer,
+                    ToolQuickActionType.Toggle
                 )
             ),
             isAvailable = { Sensors.hasSensor(it, Sensor.TYPE_STEP_COUNTER) },

@@ -52,21 +52,30 @@ To customize the quick actions at the top of the Tools tab, do the following:
 3. Under **Selected**, tap the up or down arrow on the left side of a quick action to move it.
 4. Tap **OK**.
 
-The quick actions appear in the same order when you long-press the bottom navigation.
+The quick actions appear in the same order in the quick actions sheet.
+
+To choose the quick actions that appear when you hold the bottom navigation, open **Settings > Tools > Hold the bottom bar and slide**, and check up to three. The first is closest to your thumb. The third is replaced by the open tool's own quick action when it has one.
 
 ## Use quick actions
 The Navigation, Weather, and Astronomy tabs each have a left and right quick action button at the top of the screen. To change them, open **Settings > Navigation**, **Settings > Weather**, or **Settings > Astronomy**, and set **Left quick action** and **Right quick action**.
 
-To use quick actions, long-press the bottom navigation. In addition to the quick actions you selected, you see contextual quick actions for the active tool, such as the user guide or settings.
+To use quick actions, swipe up on the bottom navigation. In addition to the quick actions you selected, you see contextual quick actions for the active tool, such as the user guide or settings.
 
-For most quick actions, long-press the quick action button to open the tool it belongs to.
+To use a quick action without opening the sheet, do the following:
+
+1. Hold any tab in the bottom navigation until a list of quick actions appears.
+2. Slide to a quick action, and let go to use it. To open the quick actions sheet instead, slide up past the list. To cancel, slide off the side of the list, and let go.
+
+If you let go without sliding, the list stays open so you can tap a quick action.
+
+For most quick actions in the sheet, long-press the quick action button to open the tool it belongs to.
 
 All quick actions that begin with **Tool:** open the tool when you tap them. For more information about a quick action, see the user guide for its tool.
 
 ## Use in-app widgets
 To open the in-app widgets, do one of the following:
 
-- Long-press the bottom navigation, and switch to the **Widgets** tab.
+- Swipe up on the bottom navigation, and switch to the **Widgets** tab.
 - Use the Widgets quick action.
 
 For the most part, in-app widgets are the same as the widgets you can place on your device's home screen.

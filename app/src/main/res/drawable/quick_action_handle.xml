@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="14dp"
+    android:insetTop="2dp"
+    android:insetRight="14dp"
+    android:insetBottom="6dp">
+    <shape android:shape="rectangle">
+        <corners
+            android:topLeftRadius="12dp"
+            android:topRightRadius="12dp" />
+        <solid android:color="@android:color/white" />
+    </shape>
+</inset>

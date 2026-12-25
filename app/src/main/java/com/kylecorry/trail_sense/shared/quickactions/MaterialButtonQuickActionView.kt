@@ -43,6 +43,13 @@ class MaterialButtonQuickActionView(val button: MaterialButton) : QuickActionBut
 
     @SuppressLint("ClickableViewAccessibility")
     override fun setOnTouchListener(listener: ((event: MotionEvent) -> Boolean)?) {
-        button.setOnTouchListener { _, event -> listener?.invoke(event) ?: false }
+        button.setOnTouchListener { view, event ->
+            val isHandled = listener?.invoke(event) ?: false
+            if (isHandled && event.actionMasked == MotionEvent.ACTION_DOWN) {
+                // WHY: Android cancels a press when a parent starts to scroll or drag, such as a bottom sheet
+                view.parent?.requestDisallowInterceptTouchEvent(true)
+            }
+            isHandled
+        }
     }
 }

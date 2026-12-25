@@ -1,7 +1,5 @@
 package com.kylecorry.trail_sense.tools
 
-import android.view.ViewGroup
-import androidx.core.view.children
 import androidx.test.uiautomator.By
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.UserPreferences
@@ -23,6 +21,8 @@ import com.kylecorry.trail_sense.test_utils.TestUtils.closeQuickActions
 import com.kylecorry.trail_sense.test_utils.TestUtils.context
 import com.kylecorry.trail_sense.test_utils.TestUtils.openQuickActions
 import com.kylecorry.trail_sense.test_utils.ToolTestBase
+import com.kylecorry.trail_sense.test_utils.byResId
+import com.kylecorry.trail_sense.test_utils.views.quickActionName
 import com.kylecorry.trail_sense.test_utils.views.view
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import org.junit.Assert.assertEquals
@@ -125,14 +125,11 @@ class ToolsTabTest : ToolTestBase(0L) {
     }
 
     private fun assertQuickActionOrder(containerId: Int, expected: List<Int>) {
-        scenario.onActivity { activity ->
-            val container = activity.findViewById<ViewGroup>(containerId)
-            val actions = container.findViewById<ViewGroup>(R.id.quick_actions)
-            assertEquals(
-                expected.map { "quick_action_$it" },
-                actions.children.map { it.contentDescription.toString() }.toList()
-            )
-        }
+        val actions = view(byResId(R.id.quick_actions).hasAncestor(byResId(containerId))).uiObject
+        assertEquals(
+            expected.map { quickActionName(it) },
+            actions.findObjects(By.clickable(true)).map { it.contentDescription }
+        )
     }
 
     @Test

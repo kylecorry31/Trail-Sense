@@ -208,8 +208,8 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
             doesNotHaveText(string(R.string.battery_settings_limit_accuracy))
         }
 
-        hasText(string(R.string.temporary), waitForTime = GPS_WAIT_FOR_TIMEOUT)
         TestUtils.closeQuickActions()
+        hasText(string(R.string.temporary), waitForTime = GPS_WAIT_FOR_TIMEOUT)
         hasText(R.id.play_bar_title, "On - 1m")
 
         TestUtils.openQuickActions()

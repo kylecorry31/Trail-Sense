@@ -29,11 +29,7 @@ object SensorsToolRegistration : ToolRegistration {
             ToolCategory.Other,
             guideId = R.raw.guide_tool_sensors,
             quickActions = listOf(
-                ToolQuickAction(
-                    Tools.QUICK_ACTION_RECALIBRATE_ALTIMETER,
-                    context.getString(R.string.quick_action_recalibrate_altimeter),
-                    ::QuickActionRecalibrateAltimeter
-                )
+                getRecalibrateAltimeterQuickAction(context)
             ),
             initialize = {
                 LocationSubsystem.getInstance(it)
@@ -78,6 +74,14 @@ object SensorsToolRegistration : ToolRegistration {
                     "Elevation changed"
                 )
             )
+        )
+    }
+
+    fun getRecalibrateAltimeterQuickAction(context: Context): ToolQuickAction {
+        return ToolQuickAction(
+            Tools.QUICK_ACTION_RECALIBRATE_ALTIMETER,
+            context.getString(R.string.quick_action_recalibrate_altimeter),
+            ::QuickActionRecalibrateAltimeter
         )
     }
 

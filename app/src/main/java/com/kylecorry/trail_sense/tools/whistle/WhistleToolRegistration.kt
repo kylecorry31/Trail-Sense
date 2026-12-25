@@ -6,6 +6,7 @@ import com.kylecorry.trail_sense.shared.volume.SystemVolumeAction
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tool
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolCategory
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolQuickAction
+import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolQuickActionType
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolRegistration
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolVolumeAction
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolVolumeActionPriority
@@ -25,7 +26,8 @@ object WhistleToolRegistration : ToolRegistration {
                 ToolQuickAction(
                     Tools.QUICK_ACTION_WHISTLE,
                     context.getString(R.string.tool_whistle_title),
-                    ::QuickActionWhistle
+                    ::QuickActionWhistle,
+                    ToolQuickActionType.Hold
                 )
             ),
             volumeActions = listOf(
