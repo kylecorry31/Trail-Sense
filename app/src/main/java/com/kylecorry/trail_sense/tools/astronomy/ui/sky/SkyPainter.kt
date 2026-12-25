@@ -26,9 +26,6 @@ class SkyPainter(private val context: Context) {
 
     private val skyPaint = Paint()
     private val groundPaint = Paint().apply { color = SkyColors.NIGHT }
-    private val scalePaint = Paint().apply {
-        color = Resources.getAndroidColorAttr(context, android.R.attr.colorBackground)
-    }
     private val horizonPaint = Paint().apply {
         strokeWidth = dp(1f)
         color = Color.WHITE.withAlpha(150)
@@ -90,13 +87,8 @@ class SkyPainter(private val context: Context) {
         return maxOf(horizon * 0.42f, headerBottom).coerceAtMost(horizon - 1)
     }
 
-    /**
-     * @param bottom where the scale below the ground starts
-     */
     fun drawGround(canvas: Canvas, horizon: Float, bottom: Float) {
-        val width = canvas.width.toFloat()
-        canvas.drawRect(0f, horizon, width, bottom, groundPaint)
-        canvas.drawRect(0f, bottom, width, canvas.height.toFloat(), scalePaint)
+        canvas.drawRect(0f, horizon, canvas.width.toFloat(), bottom, groundPaint)
     }
 
     fun drawHorizon(canvas: Canvas, horizon: Float) {

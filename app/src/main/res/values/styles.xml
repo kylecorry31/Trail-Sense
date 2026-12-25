@@ -60,8 +60,6 @@
 
     <style name="WidgetTheme.TransparentBase" parent="Theme.Material3Expressive.DynamicColors.DayNight">
         <item name="colorSurfaceContainer">@android:color/transparent</item>
-        <!--This is the color used for the sun/moon chart-->
-        <item name="android:colorBackground">@color/colorSecondary</item>
     </style>
 
     <!--Used for widgets when dynamic colors are disabled-->
@@ -69,7 +67,6 @@
 
     <style name="WidgetThemeStatic.TransparentBase" parent="BaseAppTheme">
         <item name="colorSurfaceContainer">@android:color/transparent</item>
-        <item name="android:colorBackground">@color/colorSecondary</item>
     </style>
 
     <style name="WidgetThemeStatic.TransparentBlack" parent="WidgetThemeStatic.TransparentBase">

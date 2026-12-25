@@ -13,9 +13,6 @@ import com.kylecorry.sol.math.trigonometry.Trigonometry.sinDegrees
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
-/**
- * Draws meteors coming out of the radiant of a meteor shower
- */
 class MeteorPainter(private val context: Context) {
 
     private class Meteor(
