@@ -71,6 +71,7 @@ import com.kylecorry.trail_sense.tools.augmented_reality.ui.AugmentedRealityFrag
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZonedDateTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.BufferOverflow
@@ -430,7 +431,7 @@ class AstronomyFragment : TrailSenseReactiveFragment(R.layout.activity_astronomy
                     setDividerInsetEndResource(R.dimen.list_divider_inset)
                 })
                 val row = layoutInflater.inflate(R.layout.view_astronomy_event_row, eventsView, false)
-                showEvent(row, event, imageFactory.getEvent(sky.location, event))
+                showEvent(row, event, sky.date, imageFactory.getEvent(sky.location, event))
                 row.setOnClickListener { openEventRef.current(event) }
                 eventsView.addView(row)
             }
@@ -558,7 +559,7 @@ class AstronomyFragment : TrailSenseReactiveFragment(R.layout.activity_astronomy
         }
     }
 
-    private fun showEvent(row: View, event: SkyEvent, image: Bitmap?) {
+    private fun showEvent(row: View, event: SkyEvent, date: LocalDate, image: Bitmap?) {
         val formatter = SkyFormatter(requireContext())
         val icon = row.findViewById<ImageView>(R.id.row_icon)
         if (image != null) {
@@ -570,8 +571,10 @@ class AstronomyFragment : TrailSenseReactiveFragment(R.layout.activity_astronomy
         row.findViewById<TextView>(R.id.row_title).text = formatter.formatType(event.type)
         val format = FormatService.getInstance(requireContext())
         val peak = format.formatTime(event.peak, includeSeconds = false)
+        val peakDate = event.peak.toLocalDate()
         row.findViewById<TextView>(R.id.row_summary).text = format.join(
             getString(R.string.date_at_time, getString(R.string.peak_time), peak),
+            if (peakDate != date) format.formatRelativeDate(peakDate, abbreviateMonth = true) else null,
             event.shower?.let { formatter.formatViewing(event) }
         )
     }

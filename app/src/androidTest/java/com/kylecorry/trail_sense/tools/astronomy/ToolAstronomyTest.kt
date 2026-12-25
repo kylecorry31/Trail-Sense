@@ -170,6 +170,19 @@ class ToolAstronomyTest : ToolTestBase(Tools.ASTRONOMY, location) {
     }
 
     @Test
+    fun showsTheDateOfAMeteorShowerThatPeaksTheNextDay() {
+        goToDate(2025, 8, 1)
+        findNext("Meteor Shower")
+        hasText(R.id.date_btn, Regex("August 1[123], 2025"), waitForTime = SEARCH_TIMEOUT)
+        scrollUntil { hasText(Regex("Peak at .*")) }
+        not { hasText(Regex("Peak at .* Aug .*")) }
+
+        click(R.id.prev_date)
+
+        scrollUntil { hasText(Regex("Peak at .* Aug 1[123], 2025.*")) }
+    }
+
+    @Test
     fun showsTheSkyWhenTheManualLocationIsNotSet() {
         relaunchTool { TestUtils.setLocationOverride(Coordinate.zero) }
 
