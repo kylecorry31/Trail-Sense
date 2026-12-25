@@ -305,6 +305,8 @@ class AstronomyFragment : TrailSenseReactiveFragment(R.layout.activity_astronomy
             }
         }
 
+        useEffect(skyView, resumed) { skyView.animateMeteors = !prefs.isLowPowerModeOn }
+
         useEffect(skyView, chartView, timeline, displayed, images, selected.now, sheet, declination, showsDirection, resumed) {
             if (displayed == null || images == null) {
                 return@useEffect

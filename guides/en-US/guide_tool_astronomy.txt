@@ -61,7 +61,7 @@ To see more details about the moon for the selected date, tap **Moon**:
 The altitude and direction of the moon at the selected time are shown at the top of the details.
 
 ## Meteor showers
-If a meteor shower peaks on the selected date at your location, it appears below the moon with its peak time and maximum number of meteors per hour. At night, the Direction view shows meteors coming from the radiant, which is the area where they appear to come from, while it is above the horizon.
+If a meteor shower peaks on the selected date at your location, it appears below the moon with its peak time and maximum number of meteors per hour. At night, the Direction view shows meteors coming from the radiant, which is the area where they appear to come from, while it is above the horizon. The meteors don't move while power saving mode is on.
 
 To see more details and where it will be in the sky, tap the shower:
 

@@ -45,6 +45,12 @@ class SkyView(context: Context, attrs: AttributeSet?) : AdjustableView(context, 
             invalidate()
         }
 
+    var animateMeteors = true
+        set(value) {
+            field = value
+            invalidate()
+        }
+
     private lateinit var frame: DirectionFrame
     private var images: SkyImages? = null
     private var event: SkyEvent? = null
@@ -324,7 +330,7 @@ class SkyView(context: Context, attrs: AttributeSet?) : AdjustableView(context, 
     private fun drawShower(canvas: Canvas, radiant: CelestialObservation) {
         val x = projection.getX(radiant)
         val y = projection.getY(radiant)
-        if (ValueAnimator.areAnimatorsEnabled()) {
+        if (animateMeteors && ValueAnimator.areAnimatorsEnabled()) {
             meteorPainter.draw(canvas, x, y, headerBottom, drawingTime % METEOR_LOOP_MILLIS / 1000f)
             postInvalidateDelayed(METEOR_FRAME_MILLIS)
         } else {
