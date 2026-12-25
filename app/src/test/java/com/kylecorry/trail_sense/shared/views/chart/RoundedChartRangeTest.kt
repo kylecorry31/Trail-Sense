@@ -74,4 +74,10 @@ class RoundedChartRangeTest {
         assertEquals(0f, range.start)
         assertEquals(expectedEnd, range.end, 0.001f)
     }
+
+    @ParameterizedTest
+    @CsvSource("0.3, 0.5", "1, 1", "1.2, 2", "4, 5", "7, 10", "30, 50")
+    fun theLabelSpacingIsRoundedUp(minimum: Float, expected: Float) {
+        assertEquals(expected, RoundedChartRange.getLabelSpacing(minimum), 0.001f)
+    }
 }
