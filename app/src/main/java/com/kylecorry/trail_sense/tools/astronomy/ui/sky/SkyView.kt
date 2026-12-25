@@ -325,7 +325,7 @@ class SkyView(context: Context, attrs: AttributeSet?) : AdjustableView(context, 
         val x = projection.getX(radiant)
         val y = projection.getY(radiant)
         if (ValueAnimator.areAnimatorsEnabled()) {
-            meteorPainter.draw(canvas, x, y, headerBottom, drawingTime / 1000f)
+            meteorPainter.draw(canvas, x, y, headerBottom, drawingTime % METEOR_LOOP_MILLIS / 1000f)
             postInvalidateDelayed(METEOR_FRAME_MILLIS)
         } else {
             meteorPainter.draw(canvas, x, y, headerBottom, null)
@@ -455,6 +455,9 @@ class SkyView(context: Context, attrs: AttributeSet?) : AdjustableView(context, 
         private const val HEADER_FADE_DP = 32f
         private const val HEADER_STAR_OPACITY = 0.35f
         private const val METEOR_FRAME_MILLIS = 33L
+
+        // WHY: A float of the full uptime is too imprecise for smooth motion
+        private const val METEOR_LOOP_MILLIS = 3_600_000L
         private const val PLANET_RADIUS_DP = 3f
         private const val PLANET_NAME_OPACITY = 0.85f
         private val PLANET_COLORS = mapOf(
