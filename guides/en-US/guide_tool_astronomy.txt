@@ -54,7 +54,7 @@ To see more details about the moon for the selected date, tap **Moon**:
 - **Direction**: The direction of the moon at moonrise and moonset, in degrees and as a compass direction.
 - **Moon phase**: The current phase of the moon as it appears in the sky.
 - **Illumination**: The percentage of the moon that is illuminated. A full moon is 100% illuminated, and a new moon is 0% illuminated.
-- **Peak**: The time when the moon is highest in the sky.
+- **Peak**: The time when the moon is highest in the sky. It is not shown if this doesn't happen on the selected date.
 - **Peak altitude**: The highest point the moon reaches in the sky, in degrees above the horizon.
 - **Supermoon**: Indicates that the moon is closer to the Earth than normal, which makes it appear larger and brighter.
 

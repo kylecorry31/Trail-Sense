@@ -58,7 +58,7 @@ class AstronomyDetailsFactory(private val context: Context, private val declinat
     }
 
     fun getMoon(moon: MoonDay, phase: MoonPhase): List<DetailsSection> {
-        return listOf(
+        return listOfNotNull(
             DetailsSection.Table(
                 getRiseSetColumns(),
                 listOf(
@@ -71,10 +71,12 @@ class AstronomyDetailsFactory(private val context: Context, private val declinat
                 R.string.illumination to formatter.formatPercentage(phase.illumination),
                 R.string.supermoon to formatter.formatBooleanYesNo(moon.isSupermoon)
             ),
-            getValues(
-                R.string.peak_time to formatTime(moon.times.transit),
-                R.string.astronomy_altitude_peak to formatAltitude(moon.highestPosition)
-            )
+            moon.times.transit?.let {
+                getValues(
+                    R.string.peak_time to formatTime(it),
+                    R.string.astronomy_altitude_peak to formatAltitude(moon.highestPosition)
+                )
+            }
         )
     }
 

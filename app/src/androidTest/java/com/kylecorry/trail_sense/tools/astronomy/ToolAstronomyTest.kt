@@ -196,6 +196,20 @@ class ToolAstronomyTest : ToolTestBase(Tools.ASTRONOMY, location) {
     }
 
     @Test
+    fun hidesTheMoonPeakWhenThereIsNotOne() {
+        goToDate(2027, 1, 23)
+        click(R.id.moon_row)
+        scrollUntil { hasText(string(R.string.peak_time)) }
+        click(R.id.astronomy_sheet_close)
+
+        click(R.id.prev_date)
+        click(R.id.moon_row)
+        hasText(R.id.astronomy_sheet_title, string(R.string.moon))
+        scrollUntil { hasText(string(R.string.supermoon)) }
+        not { hasText(string(R.string.peak_time)) }
+    }
+
+    @Test
     fun hidesTheNowButtonWhenReturningToTheSky() {
         if (!Tools.isToolAvailable(TestUtils.context, Tools.AUGMENTED_REALITY)) {
             return
