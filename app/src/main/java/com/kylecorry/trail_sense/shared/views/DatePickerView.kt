@@ -17,8 +17,8 @@ class DatePickerView(context: Context, attrs: AttributeSet?) : FrameLayout(conte
         set(value) {
             val changed = field != value
             field = value
+            calendar.text = formatter.formatRelativeDate(value)
             if (changed) {
-                calendar.text = formatter.formatRelativeDate(value)
                 onDateChange(value)
             }
         }
