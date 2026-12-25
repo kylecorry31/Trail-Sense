@@ -77,4 +77,8 @@
 
     <!--Tides-->
     <color name="tide_daylight">#8A5A00</color>
+    <color name="tide_water_surface">#1F78B4</color>
+    <color name="tide_water_top">#8FCBEC</color>
+    <color name="tide_water_middle">#BFE1F3</color>
+    <color name="tide_water_bottom">#CFE8F5</color>
 </resources>

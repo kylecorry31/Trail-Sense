@@ -2216,4 +2216,24 @@
     <string name="next_tide_high">High tide</string>
     <!-- Shown above the time of the next low tide -->
     <string name="next_tide_low">Low tide</string>
+    <!-- The water level is rising toward high tide -->
+    <string name="tide_rising">Rising</string>
+    <!-- The water level is falling toward low tide -->
+    <string name="tide_falling">Falling</string>
+    <!-- When the next high tide is, shown after "Rising". %1$s is a time (ex. high 8:11 PM) -->
+    <string name="next_high_tide">high %1$s</string>
+    <!-- When the next low tide is, shown after "Falling". %1$s is a time (ex. low 8:11 PM) -->
+    <string name="next_low_tide">low %1$s</string>
+    <!-- How long until the next high tide. %1$s is a duration (ex. 5h 43m) and %2$s is a time (ex. 8:11 PM) -->
+    <string name="next_high_tide_in">High in %1$s, at %2$s</string>
+    <!-- How long until the next low tide. %1$s is a duration (ex. 5h 43m) and %2$s is a time (ex. 8:11 PM) -->
+    <string name="next_low_tide_in">Low in %1$s, at %2$s</string>
+    <!-- The water level is rising and the height shown is an estimate for the current time -->
+    <string name="tide_rising_estimated_now">Rising, estimated now</string>
+    <!-- The water level is falling and the height shown is an estimate for the current time -->
+    <string name="tide_falling_estimated_now">Falling, estimated now</string>
+    <!-- The tide shown is an estimate for the current time -->
+    <string name="tide_estimated_now">Estimated now</string>
+    <string name="no_tide_data">No tide data for this location</string>
+    <string name="choose_a_tide">Choose a tide</string>
 </resources>

@@ -239,9 +239,14 @@ object TestData {
         CloudRepo.getInstance(context).add(Reading(CloudObservation(0, genus), time))
     }
 
-    fun addTideSource(name: String, location: Coordinate, tides: List<Tide>): Long = runBlocking {
+    fun addTideSource(
+        name: String,
+        location: Coordinate,
+        tides: List<Tide>,
+        estimator: TideEstimator = TideEstimator.Clock(location)
+    ): Long = runBlocking {
         TideSourceRepo.getInstance(context).addTideSource(
-            TideSource(0, tides, name, estimator = TideEstimator.Clock(location))
+            TideSource(0, tides, name, estimator = estimator)
         )
     }
 

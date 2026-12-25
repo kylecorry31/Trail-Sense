@@ -1,126 +1,116 @@
 package com.kylecorry.trail_sense.tools.tides.ui
 
-import android.annotation.SuppressLint
-import android.view.View
-import android.widget.TextView
+import androidx.appcompat.widget.TooltipCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.navigation.fragment.findNavController
-import com.kylecorry.andromeda.core.system.Resources
-import com.kylecorry.andromeda.core.ui.setCompoundDrawables
 import com.kylecorry.andromeda.core.ui.useService
-import com.kylecorry.andromeda.fragments.useBackgroundCallback
+import com.kylecorry.andromeda.fragments.show
 import com.kylecorry.andromeda.fragments.useBackgroundEffect
-import com.kylecorry.andromeda.fragments.useBackgroundMemo
-import com.kylecorry.andromeda.views.chart.Chart
-import com.kylecorry.andromeda.views.list.AndromedaListView
+import com.kylecorry.sol.time.Time.toZonedDateTime
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.R
-import com.kylecorry.trail_sense.shared.CustomUiUtils
+import com.kylecorry.trail_sense.databinding.FragmentToolTideBinding
 import com.kylecorry.trail_sense.shared.FormatService
+import com.kylecorry.trail_sense.shared.extensions.Loaded
+import com.kylecorry.trail_sense.shared.extensions.SelectedTime
+import com.kylecorry.trail_sense.shared.extensions.TimeSelector
 import com.kylecorry.trail_sense.shared.extensions.TrailSenseReactiveFragment
-import com.kylecorry.trail_sense.shared.extensions.useResumeEffect
+import com.kylecorry.trail_sense.shared.extensions.useBindDatePicker
+import com.kylecorry.trail_sense.shared.extensions.useBinding
+import com.kylecorry.trail_sense.shared.extensions.useClick
+import com.kylecorry.trail_sense.shared.extensions.useConflatedLoaded
+import com.kylecorry.trail_sense.shared.extensions.useLoaded
+import com.kylecorry.trail_sense.shared.extensions.useRender
+import com.kylecorry.trail_sense.shared.extensions.useSelectedTime
 import com.kylecorry.trail_sense.shared.sensors.LocationSubsystem
-import com.kylecorry.trail_sense.shared.views.DatePickerView
-import com.kylecorry.trail_sense.shared.views.Toolbar
-import com.kylecorry.trail_sense.tools.tides.infrastructure.TideService
-import com.kylecorry.trail_sense.tools.tides.domain.CurrentTideData
-import com.kylecorry.trail_sense.tools.tides.domain.TideListEntry
+import com.kylecorry.trail_sense.shared.views.HorizontalDragListener
+import com.kylecorry.trail_sense.shared.views.ToolHeaderView
 import com.kylecorry.trail_sense.tools.tides.domain.TideLocationKey
 import com.kylecorry.trail_sense.tools.tides.domain.TideSource
 import com.kylecorry.trail_sense.tools.tides.infrastructure.TidePreferences
-import com.kylecorry.trail_sense.tools.tides.infrastructure.commands.CurrentTideCommand
-import com.kylecorry.trail_sense.tools.tides.infrastructure.commands.DailyTideCommand
+import com.kylecorry.trail_sense.tools.tides.infrastructure.TideService
 import com.kylecorry.trail_sense.tools.tides.infrastructure.commands.LoadTideSourceCommand
-import com.kylecorry.trail_sense.tools.tides.ui.mappers.TideListItemMapper
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
-import java.time.Duration
+import com.kylecorry.trail_sense.tools.tides.infrastructure.commands.LoadTideTimelineCommand
 import java.time.Instant
-import java.time.LocalDate
+import java.time.ZoneId
+import java.util.Locale
 
 class TidesFragment : TrailSenseReactiveFragment(R.layout.fragment_tool_tide, INTERVAL_1_FPS) {
 
     override fun update() {
+        val binding = useBinding(FragmentToolTideBinding::bind)
         val context = useAndroidContext()
-        val tideTitle = useView<Toolbar>(R.id.tide_title)
-        val loading = useView<View>(R.id.loading)
-        val tideListDate = useView<DatePickerView>(R.id.tide_list_date)
-        val chartView = useView<Chart>(R.id.chart)
-        val disclaimer = useView<TextView>(R.id.tide_disclaimer)
-        val tideList = useView<AndromedaListView>(R.id.tide_list)
-        val rightButton = tideTitle.rightButton
         val locationSubsystem = useMemo(context) { LocationSubsystem.getInstance(context) }
         val (location, setLocation) = useState(TideLocationKey.of(locationSubsystem.location))
+        val (source, isUpdatingLocation) = useTideSource(binding, locationSubsystem, setLocation)
+
+        // WHY: Cached predictions depend on the nearby location and local day boundaries
+        val loadTimelineCommand = useMemo(context, location, ZoneId.systemDefault()) {
+            LoadTideTimelineCommand(TideService(context))
+        }
+
+        val selected = useSelectedTime()
+        val loadedTimeline = useConflatedLoaded(source, selected.date, location, loadTimelineCommand, resetOnResume) {
+            source?.let { loadTimelineCommand.execute(it, selected.date, getDaylightLocation(it, location)) }
+        }
+        val timeline = (loadedTimeline as? Loaded.Ready)?.value
+
+        val previousScreen = useRef<TidesScreen>(TidesScreen.Loading)
+        val screen = useMemo(source, timeline, selected.time, selected.isNow) {
+            TidesScreen.from(source, timeline, selected.time, selected.isNow, previousScreen.current)
+        }
+        previousScreen.current = screen
+
+        useHeader(binding, source, screen, isUpdatingLocation)
+        useChart(binding, screen, selected.selector)
+        useControls(binding, source, screen, selected, loadTimelineCommand)
+    }
+
+    private fun useTideSource(
+        binding: FragmentToolTideBinding,
+        locationSubsystem: LocationSubsystem,
+        setLocation: (Coordinate) -> Unit
+    ): Pair<TideSource?, Boolean> {
+        val context = useAndroidContext()
         val (isUpdatingLocation, setUpdatingLocation) = useState(false)
-        // WHY: The tide service briefly caches the current location, so it is replaced once the location moves
-        val tideService = useMemo(context, location) { TideService(context) }
-        val currentTideCommand = useMemo(tideService) { CurrentTideCommand(tideService) }
-        val dailyTideCommand = useMemo(tideService) { DailyTideCommand(tideService) }
         val loadTideCommand = useMemo(context) { LoadTideSourceCommand(context) }
-        val chart = useMemo(chartView) { TideChart(chartView) }
-        val (displayDate, setDisplayDate) = useState(LocalDate.now())
-        val (source, setSource) = useState<TideSource?>(null)
         val isTideListOpened = useRef(false)
-        val isShowingClosest = useRef(false)
-        val isLoading = source == null
-        val loadTideSource = useBackgroundCallback(
-            context,
-            loadTideCommand,
-            locationSubsystem,
-            setLocation,
-            setSource
-        ) {
+        val (tideListVisits, setTideListVisits) = useState(0)
+        val loadedSource = useLoaded(context, loadTideCommand, locationSubsystem, setLocation, tideListVisits) {
             val tidePrefs = TidePreferences(context)
             // WHY: Loading clears a picked tide, so this has to be read first
-            isShowingClosest.current = tidePrefs.showNearestTide && tidePrefs.lastTide == null
+            val isClosest = tidePrefs.showNearestTide && tidePrefs.lastTide == null
             var loaded = loadTideCommand.execute()
             // WHY: Without a previous location there is nothing to show until the GPS responds
             if (loaded.isAutomaticNearbyTide && locationSubsystem.location == Coordinate.zero) {
                 locationSubsystem.updateLocation()
                 setLocation(TideLocationKey.of(locationSubsystem.location))
-                if (isShowingClosest.current) {
+                if (isClosest) {
                     loaded = loadTideCommand.execute(useLast = false)
                 }
             }
-            currentCoroutineContext().ensureActive()
-            setSource(loaded)
+            loaded to isClosest
         }
-        val daily = useBackgroundMemo(
-            source,
-            displayDate,
-            dailyTideCommand,
-            lifecycleHookTrigger.onResume(),
-            cancelWhenRerun = true
-        ) {
-            source?.let { dailyTideCommand.execute(it, displayDate) }
-        }
-        val current = useBackgroundMemo(
-            source,
-            displayDate,
-            currentTideCommand,
-            lifecycleHookTrigger.onResume(),
-            frequency(Duration.ofMinutes(1)),
-            cancelWhenRerun = true
-        ) {
-            source?.let { currentTideCommand.execute(it) }
-        }
-        val hasPredictions = daily?.hasPredictions != false
-        val mapper = useMemo(context, source) {
-            TideListItemMapper(context)
-        }
+        val (initialSource, isClosest) =
+            (loadedSource as? Loaded.Ready)?.takeUnless { it.isOutdated }?.value ?: (null to false)
+        val (updatedSource, setUpdatedSource) = useState<TideSource?>(null)
+        val source = updatedSource ?: initialSource
 
         useBackgroundEffect(
             context,
             source,
+            isClosest,
             loadTideCommand,
             locationSubsystem,
-            setSource,
+            setUpdatedSource,
             setLocation,
             setUpdatingLocation,
-            lifecycleHookTrigger.onResume(),
+            resetOnResume,
             cancelWhenRerun = true
         ) {
-            val followsClosest = isShowingClosest.current && TidePreferences(context).showNearestTide
+            val followsClosest = isClosest && TidePreferences(context).showNearestTide
             val usesLocation = followsClosest || source?.isAutomaticNearbyTide == true
             if (source != null && usesLocation && locationSubsystem.isLocationStale) {
                 setUpdatingLocation(true)
@@ -128,7 +118,7 @@ class TidesFragment : TrailSenseReactiveFragment(R.layout.fragment_tool_tide, IN
                     locationSubsystem.updateLocation()
                     setLocation(TideLocationKey.of(locationSubsystem.location))
                     if (followsClosest) {
-                        setSource(loadTideCommand.execute(useLast = false))
+                        setUpdatedSource(loadTideCommand.execute(useLast = false))
                     }
                 } finally {
                     setUpdatingLocation(false)
@@ -137,136 +127,216 @@ class TidesFragment : TrailSenseReactiveFragment(R.layout.fragment_tool_tide, IN
         }
 
         // WHY: The state is kept while on the back stack, so a tide picked or saved in the list has to be loaded
-        useEffect(tideTitle, setSource) {
+        useEffect(binding) {
             if (isTideListOpened.current) {
                 isTideListOpened.current = false
-                setSource(null)
+                setUpdatedSource(null)
+                setTideListVisits(tideListVisits + 1)
             }
         }
 
-        useEffect(rightButton) {
-            rightButton.setOnClickListener {
-                isTideListOpened.current = true
-                findNavController().navigate(R.id.action_tides_to_tideList)
-            }
+        val openTideList = {
+            isTideListOpened.current = true
+            findNavController().navigate(R.id.action_tides_to_tideList)
         }
+        useClick(binding.tideSource) { openTideList() }
+        useClick(binding.chooseTideBtn) { openTideList() }
 
-        useEffect(loading, tideList, isLoading) {
-            loading.isVisible = isLoading
-            if (isLoading) {
-                tideList.setItems(emptyList())
-            }
-        }
-
-        useEffect(tideListDate, chartView, disclaimer, hasPredictions) {
-            tideListDate.isVisible = hasPredictions
-            chartView.isVisible = hasPredictions
-            disclaimer.isVisible = hasPredictions
-        }
-
-        useEffect(tideListDate, setDisplayDate) {
-            tideListDate.setOnDateChangeListener {
-                setDisplayDate(it)
-            }
-        }
-
-        useResumeEffect(
-            setDisplayDate,
-            source,
-            loadTideSource
-        ) {
-            if (source == null) {
-                setDisplayDate(LocalDate.now())
-                loadTideSource()
-            }
-        }
-
-        useEffect(tideListDate, displayDate, lifecycleHookTrigger.onResume()) {
-            // WHY: Setting the date only triggers a change event if it actually changes
-            tideListDate.date = displayDate
-        }
-
-        useEffect(
-            tideList,
-            daily,
-            displayDate,
-            chart,
-            source,
-            mapper,
-            lifecycleHookTrigger.onResume()
-        ) {
-            val daily = daily ?: return@useEffect
-            val entries = TideListEntry.from(daily.tides, source)
-            chart.plot(daily.waterLevels, daily.waterLevelRange, entries.map { it.tide })
-            tideList.setItems(entries, mapper)
-        }
-
-        useEffect(chart, daily, displayDate, lifecycleHookTrigger.onResume()) {
-            val daily = daily ?: return@useEffect
-            val currentLevel = daily.waterLevels.minByOrNull {
-                Duration.between(Instant.now(), it.time).abs()
-            }
-            if (currentLevel != null && displayDate == LocalDate.now()) {
-                chart.highlight(currentLevel, daily.waterLevelRange)
-            } else {
-                chart.removeHighlight()
-            }
-        }
-
-        useTitle(source, current, hasPredictions, isUpdatingLocation)
+        return source to isUpdatingLocation
     }
 
-    private fun useTitle(
+    private fun useHeader(
+        binding: FragmentToolTideBinding,
         source: TideSource?,
-        current: CurrentTideData?,
-        hasPredictions: Boolean,
+        screen: TidesScreen,
         isUpdatingLocation: Boolean
     ) {
-        val tideTitle = useView<Toolbar>(R.id.tide_title)
         val context = useAndroidContext()
-        val formatter = useMemo(context) { TideFormatService(context) }
-        val formatService = useService<FormatService>()
+        val formatter = useService<FormatService>()
+        val tideFormatter = useMemo(context) { TideFormatService(context) }
+        val header = binding.tideHeader
 
-        useEffect(tideTitle, current, hasPredictions, formatter, lifecycleHookTrigger.onResume()) {
-            if (!hasPredictions) {
-                tideTitle.title.text = getString(R.string.no_tides)
-                tideTitle.title.setCompoundDrawables(null, null, null, null)
-                return@useEffect
-            }
-            val current = current ?: return@useEffect
-            val name = formatter.formatTideType(current.type)
-            val waterLevel = if (current.waterLevel != null) {
-                " (${formatter.formatHeight(current.waterLevel)})"
-            } else {
-                ""
-            }
-            @SuppressLint("SetTextI18n")
-            tideTitle.title.text = name + waterLevel
-            tideTitle.title.setCompoundDrawables(
-                Resources.dp(requireContext(), 24f).toInt(),
-                left = if (current.rising) R.drawable.ic_arrow_up else R.drawable.ic_arrow_down
-            )
-            CustomUiUtils.setImageColor(
-                tideTitle.title,
-                Resources.androidTextColorSecondary(requireContext())
-            )
+        useRender(source) {
+            binding.tideSource.text = it?.let(tideFormatter::formatSourceName) ?: getString(R.string.tides)
         }
 
-        useEffect(
-            tideTitle,
-            source,
-            formatter,
-            formatService,
-            isUpdatingLocation,
-            lifecycleHookTrigger.onResume()
-        ) {
-            val source = source ?: return@useEffect
-            tideTitle.subtitle.text = formatService.join(
-                formatter.formatSourceName(source),
+        useRender(screen) {
+            header.isInvisible = it is TidesScreen.Loading
+            binding.tideLoading.isVisible = it is TidesScreen.Loading
+            binding.chooseTideBtn.isVisible = it is TidesScreen.NoTides
+
+            when (it) {
+                TidesScreen.Loading -> Unit
+
+                is TidesScreen.NoTides -> {
+                    header.showPhrase(getString(R.string.no_tides))
+                    header.status = getString(R.string.no_tide_data)
+                }
+
+                is TidesScreen.Ready -> renderTide(header, it, formatter, tideFormatter)
+            }
+        }
+
+        useRender(screen to isUpdatingLocation) {
+            header.note = formatter.join(
+                (screen as? TidesScreen.Ready)?.let { formatNote(formatter, it) },
                 getString(R.string.updating_location).takeIf { isUpdatingLocation },
                 separator = FormatService.Separator.Dot
             )
         }
     }
 
+    private fun useChart(binding: FragmentToolTideBinding, screen: TidesScreen, selector: TimeSelector) {
+        val formatter = useService<FormatService>()
+        val water = binding.tideWater
+        val curve = binding.tideCurve
+
+        useEffect(binding) {
+            val scaleArea = binding.tideScaleArea
+            scaleArea.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ ->
+                water.setScaleBounds(top.toFloat(), bottom.toFloat())
+            }
+            water.setScaleBounds(scaleArea.top.toFloat(), scaleArea.bottom.toFloat())
+        }
+
+        useEffect(binding, selector) {
+            var isDragging = false
+            water.setOnTouchListener(
+                HorizontalDragListener(
+                    water,
+                    onDragEnd = {
+                        if (isDragging) {
+                            isDragging = false
+                            selector.snapToNow()
+                        }
+                    },
+                    onDrag = { _, distance ->
+                        isDragging = true
+                        val hours = -distance / water.width * TideCurveView.VISIBLE_HOURS
+                        selector.select(selector.latest.plusMillis((hours * MILLIS_PER_HOUR).toLong()))
+                    }
+                )
+            )
+            curve.onTimeStep = { selector.select(selector.latest.plus(it)) }
+        }
+
+        useRender(screen) {
+            curve.isInvisible = it !is TidesScreen.Ready
+            if (it !is TidesScreen.Ready) {
+                water.clear()
+                return@useRender
+            }
+            water.showWater(it.level, it.timeline.waterLevelRange, it.hasHeight)
+            curve.showTides(it.timeline, it.time)
+            ViewCompat.setStateDescription(curve, formatTime(formatter, it.time))
+        }
+
+        val lastTide = useRef<TidesScreen.Ready?>(null)
+        useEffect(screen) {
+            val tide = screen as? TidesScreen.Ready ?: return@useEffect
+            if (lastTide.current?.let(tide::isMovedByUser) == true) {
+                water.makeWaves()
+            }
+            lastTide.current = tide
+        }
+    }
+
+    private fun useControls(
+        binding: FragmentToolTideBinding,
+        source: TideSource?,
+        screen: TidesScreen,
+        selected: SelectedTime,
+        loadTimelineCommand: LoadTideTimelineCommand
+    ) {
+        val hasTides = screen is TidesScreen.Ready
+
+        useBindDatePicker(binding.tideListDate, selected, resetOnResume)
+
+        useEffect(binding) {
+            listOf(binding.toolHeaderAction, binding.tideTableBtn).forEach {
+                TooltipCompat.setTooltipText(it, it.contentDescription)
+            }
+        }
+
+        useClick(binding.toolHeaderAction) { selected.selector.select(null) }
+        useClick(binding.tideTableBtn, source) {
+            TideTableBottomSheet().apply {
+                loadTides = { loadTimelineCommand.getTides(it, selected.date, DAYS_IN_TABLE) }
+                hasOfficialTides = it.tides.isNotEmpty()
+                onTideSelected = { time -> selected.selector.select(time) }
+            }.show(this)
+        }
+
+        useRender(hasTides) {
+            binding.tideListDate.isInvisible = !it
+            binding.tideTableBtn.isInvisible = !it
+        }
+        useRender(hasTides && !selected.isNow) { binding.toolHeaderAction.isInvisible = !it }
+    }
+
+    private fun renderTide(
+        header: ToolHeaderView,
+        screen: TidesScreen.Ready,
+        formatter: FormatService,
+        tideFormatter: TideFormatService
+    ) {
+        val direction = screen.nextTide?.let {
+            getString(if (it.isHigh) R.string.tide_rising else R.string.tide_falling)
+        }
+        val nextTide = formatNextTide(formatter, screen)
+        if (screen.hasHeight) {
+            header.showValue(tideFormatter.formatShortHeight(screen.level))
+            header.status = if (screen.isNow) nextTide else formatter.join(direction, nextTide)
+        } else {
+            header.showPhrase(direction ?: getString(R.string.tide))
+            header.status = nextTide?.replaceFirstChar { it.titlecase(Locale.getDefault()) }
+        }
+    }
+
+    private fun formatNextTide(formatter: FormatService, screen: TidesScreen.Ready): String? {
+        val nextTide = screen.nextTide ?: return null
+        val timeUntil = screen.timeUntilNextTide ?: return null
+        val time = formatter.formatTime(nextTide.time.toInstant(), includeSeconds = false)
+        return if (screen.isNow) {
+            getString(
+                if (nextTide.isHigh) R.string.next_high_tide_in else R.string.next_low_tide_in,
+                formatter.formatDuration(timeUntil),
+                time
+            )
+        } else {
+            getString(if (nextTide.isHigh) R.string.next_high_tide else R.string.next_low_tide, time)
+        }
+    }
+
+    private fun formatNote(formatter: FormatService, screen: TidesScreen.Ready): String {
+        if (!screen.isNow) {
+            return formatTime(formatter, screen.time)
+        }
+        // WHY: Without a height, the header already shows whether the tide is rising
+        val nextTide = screen.nextTide.takeIf { screen.hasHeight }
+        return getString(
+            when (nextTide?.isHigh) {
+                true -> R.string.tide_rising_estimated_now
+                false -> R.string.tide_falling_estimated_now
+                null -> R.string.tide_estimated_now
+            }
+        )
+    }
+
+    private fun getDaylightLocation(source: TideSource, currentLocation: Coordinate): Coordinate? {
+        return (source.location ?: currentLocation).takeIf { it != Coordinate.zero }
+    }
+
+    private fun formatTime(formatter: FormatService, time: Instant): String {
+        return formatter.formatRelativeDateTime(
+            time.toZonedDateTime(),
+            abbreviateMonth = true,
+            includeSeconds = false
+        )
+    }
+
+    private companion object {
+        const val MILLIS_PER_HOUR = 3600000
+        const val DAYS_IN_TABLE = 14L
+    }
 }

@@ -1,80 +1,102 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:fillViewport="true">
 
-    <com.kylecorry.trail_sense.shared.views.Toolbar
-        android:id="@+id/tide_title"
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:rightButtonIcon="@drawable/ic_tide_table"
-        tools:subtitle="Test location"
-        tools:title="@string/high_tide" />
+        android:layout_height="wrap_content">
 
-    <com.google.android.material.loadingindicator.LoadingIndicator
-        android:id="@+id/loading"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:layout_constraintBottom_toBottomOf="@id/tide_title"
-        app:layout_constraintEnd_toEndOf="@id/tide_title"
-        app:layout_constraintStart_toStartOf="@id/tide_title"
-        app:layout_constraintTop_toTopOf="@id/tide_title" />
+        <com.kylecorry.trail_sense.tools.tides.ui.TideWaterView
+            android:id="@+id/tide_water"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no" />
 
-    <com.kylecorry.trail_sense.shared.views.DatePickerView
-        android:id="@+id/tide_list_date"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="16dp"
-        android:layout_marginEnd="16dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tide_title" />
-
-    <androidx.core.widget.NestedScrollView
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tide_list_date">
+        <com.google.android.material.loadingindicator.LoadingIndicator
+            android:id="@+id/tide_loading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="16dp"
+            android:visibility="gone" />
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:orientation="vertical">
 
-            <com.kylecorry.andromeda.views.chart.Chart
-                android:id="@+id/chart"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/chart_height"
-                android:layout_marginStart="16dp"
-                android:layout_marginEnd="16dp" />
-
-            <com.kylecorry.andromeda.views.list.AndromedaListView
-                android:id="@+id/tide_list"
+            <com.kylecorry.trail_sense.shared.views.ToolHeaderView
+                android:id="@+id/tide_header"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:nestedScrollingEnabled="false" />
+                android:paddingHorizontal="16dp"
+                android:paddingTop="8dp"
+                android:textColor="?android:textColorPrimary">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/tool_header_action"
+                    style="?attr/materialIconButtonFilledTonalStyle"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginTop="8dp"
+                    android:contentDescription="@string/back_to_now"
+                    android:visibility="invisible"
+                    app:icon="@drawable/ic_history" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/tide_table_btn"
+                    style="?attr/materialIconButtonFilledTonalStyle"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginTop="8dp"
+                    android:contentDescription="@string/tide_table"
+                    app:icon="@drawable/ic_table_grid" />
+            </com.kylecorry.trail_sense.shared.views.ToolHeaderView>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/choose_tide_btn"
+                style="?attr/materialButtonTonalStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:text="@string/choose_a_tide"
+                android:visibility="gone" />
 
             <TextView
-                android:id="@+id/tide_disclaimer"
+                android:id="@+id/tide_source"
+                style="@style/Widget.App.DropdownLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                tools:text="Nearby" />
+
+            <Space
+                android:id="@+id/tide_scale_area"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="8dp"
+                android:layout_weight="1"
+                android:minHeight="96dp" />
+
+            <com.kylecorry.trail_sense.tools.tides.ui.TideCurveView
+                android:id="@+id/tide_curve"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <com.kylecorry.trail_sense.shared.views.DatePickerView
+                android:id="@+id/tide_list_date"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="16dp"
-                android:layout_marginEnd="16dp"
-                android:layout_marginBottom="@dimen/default_bottom_margin"
-                android:text="@string/disclaimer_estimated_tide"
-                android:textAlignment="center"
-                android:textSize="10sp" />
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginBottom="4dp" />
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+    </FrameLayout>
+</androidx.core.widget.NestedScrollView>

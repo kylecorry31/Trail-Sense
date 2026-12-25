@@ -11,15 +11,15 @@ import com.kylecorry.trail_sense.test_utils.AutomationLibrary.hasText
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.input
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isChecked
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isNotVisible
+import com.kylecorry.trail_sense.test_utils.AutomationLibrary.not
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollToEnd
-import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollUntil
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.string
 import com.kylecorry.trail_sense.test_utils.ManualLaunch
 import com.kylecorry.trail_sense.test_utils.TestData
 import com.kylecorry.trail_sense.test_utils.TestUtils
 import com.kylecorry.trail_sense.test_utils.TestUtils.clickListItemMenu
 import com.kylecorry.trail_sense.test_utils.ToolTestBase
-import com.kylecorry.trail_sense.test_utils.views.ListItem
+import com.kylecorry.trail_sense.tools.tides.domain.TideEstimator
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import java.time.Instant
 import java.time.LocalDate
@@ -36,9 +36,13 @@ class ToolTidesTest : ToolTestBase(Tools.TIDES, boston) {
     @Test
     fun canCreateAndViewATideTable() {
         hasText(string(R.string.navigation_nearby_category), waitForTime = GPS_WAIT_FOR_TIMEOUT)
-        hasText(R.id.tide_title, Regex(".* \\(-?\\d+\\.\\d{2} ft\\)"))
-        hasText(ListItem.description, Regex("-?\\d+\\.\\d{2} ft • ${string(R.string.estimated)}"))
-        clickRightToolbarButton(R.id.tide_title)
+        hasText(R.id.tool_header_value, Regex("-?\\d+\\.\\d ft"))
+        hasText(R.id.tool_header_status, NEXT_TIDE_FROM_NOW)
+        hasText(R.id.tool_header_note, ESTIMATED_NOW)
+        isNotVisible(R.id.choose_tide_btn)
+        canChangeTheTime()
+        canUseTheTideTable()
+        click(R.id.tide_source)
 
         hasText(R.id.tide_list_title, string(R.string.tides))
         hasText(string(R.string.navigation_nearby_category))
@@ -47,6 +51,27 @@ class ToolTidesTest : ToolTestBase(Tools.TIDES, boston) {
         canCreateTide()
         canViewTide()
         canOpenTideList()
+    }
+
+    @Test
+    @ManualLaunch
+    fun selectingATideNearNowKeepsItsTime() {
+        assumeFalse(isStagingBuild)
+        val now = ZonedDateTime.now().withSecond(0).withNano(0)
+        val time = if (now.hour == 23) now.minusMinutes(2) else now.plusMinutes(2)
+        relaunchTool {
+            TestData.addTideSource("Boston", boston, listOf(Tide.high(time, 0.3048f)))
+        }
+        hasText(R.id.tide_source, "Boston")
+        click(R.id.tide_table_btn)
+        val label = time.format(DateTimeFormatter.ofPattern("h:mm a", Locale.US))
+        click(label, exact = true)
+        hasText(R.id.tool_header_value, "1.0 ft")
+        // WHY: The header doesn't handle taps, so this taps the water behind it
+        click(R.id.tool_header_value)
+        hasText(R.id.tool_header_note) { it.endsWith(label) }
+        click(R.id.tool_header_action)
+        hasText(R.id.tool_header_note, string(R.string.tide_estimated_now))
     }
 
     @Test
@@ -60,7 +85,7 @@ class ToolTidesTest : ToolTestBase(Tools.TIDES, boston) {
                 listOf(Tide(ZonedDateTime.now(), true, 0.3048f))
             )
         }
-        clickRightToolbarButton(R.id.tide_title)
+        click(R.id.tide_source)
 
         clickListItemMenu(string(R.string.edit))
 
@@ -78,7 +103,7 @@ class ToolTidesTest : ToolTestBase(Tools.TIDES, boston) {
 
         click("Tide 1")
 
-        hasText(R.id.tide_title, string(R.string.high_tide))
+        hasText(R.id.tide_source, "Tide 1")
     }
 
     @Test
@@ -108,7 +133,7 @@ class ToolTidesTest : ToolTestBase(Tools.TIDES, boston) {
             )
         }
         // The closest tide is shown by default
-        hasText(R.id.tide_title, "Boston")
+        hasText(R.id.tide_source, "Boston")
         click(R.id.date_btn)
         TestUtils.pickDate(2024, 6, 21)
 
@@ -116,16 +141,33 @@ class ToolTidesTest : ToolTestBase(Tools.TIDES, boston) {
         val day = LocalDate.of(2024, 6, 21)
         val zone = ZoneId.systemDefault()
         val expected = published.filter { Instant.parse(it.first).atZone(zone).toLocalDate() == day }
-        // The list is taller than the screen, so scroll through it in order
+        click(R.id.tide_table_btn)
+        // WHY: Only the first day is on screen, and it is the selected day
         expected.forEach { (time, _, heightMeters) ->
-            scrollUntil {
-                hasText(withinTwoMinutes(Instant.parse(time), zone), exact = true)
-                hasText(
-                    String.format(Locale.US, "%.2f ft", heightMeters * METERS_TO_FEET),
-                    exact = true
-                )
-            }
+            hasText(withinTwoMinutes(Instant.parse(time), zone), exact = true)
+            val height = String.format(Locale.US, "%.1f", heightMeters * METERS_TO_FEET)
+            hasText("$height • ${string(R.string.official_tide)}", exact = true)
         }
+
+        val (time, _, heightMeters) = expected.first { (_, isHigh) -> isHigh }
+        click(R.id.tide_table_time)
+        hasText(R.id.tool_header_value, String.format(Locale.US, "%.1f ft", heightMeters * METERS_TO_FEET))
+        hasText(R.id.tool_header_note, Regex(".* (${withinTwoMinutes(Instant.parse(time), zone).pattern})"))
+    }
+
+    @Test
+    @ManualLaunch
+    fun canChooseATideWhenThereAreNoTides() {
+        assumeFalse(isStagingBuild)
+        relaunchTool {
+            TestData.addTideSource("Denver", denver, emptyList(), TideEstimator.Model(denver))
+        }
+        click(R.id.tide_source)
+        click("Denver")
+
+        hasText(R.id.tool_header_phrase, string(R.string.no_tides))
+        click(R.id.choose_tide_btn)
+        hasText(R.id.tide_list_title, string(R.string.tides))
     }
 
     private fun withinTwoMinutes(time: Instant, zone: ZoneId): Regex {
@@ -180,7 +222,7 @@ class ToolTidesTest : ToolTestBase(Tools.TIDES, boston) {
 
         click(R.id.toolbar_action_button)
 
-        hasText(R.id.tide_title, "Tide 1")
+        hasText(R.id.tide_source, "Tide 1")
     }
 
     private fun selectMethod(method: Int) {
@@ -190,32 +232,52 @@ class ToolTidesTest : ToolTestBase(Tools.TIDES, boston) {
         hasText(R.id.estimate_algorithm_spinner, string(method))
     }
 
-    private fun canViewTide() {
-        hasText(R.id.tide_title, string(R.string.high_tide))
-        hasText(R.id.tide_title, "Tide 1")
+    private fun canChangeTheTime() {
+        isNotVisible(R.id.tool_header_action)
+        click(R.id.next_date)
+        hasText(R.id.tide_list_date, string(R.string.tomorrow))
+        hasText(R.id.tool_header_status, NEXT_TIDE)
+        hasText(R.id.tool_header_note, Regex("${string(R.string.tomorrow)} .*"))
 
+        click(R.id.tool_header_action)
         hasText(R.id.tide_list_date, string(R.string.today))
+        hasText(R.id.tool_header_note, ESTIMATED_NOW)
+        isNotVisible(R.id.tool_header_action)
+    }
 
-        var isHighFirst = false
-        hasText(ListItem.title) {
-            isHighFirst = it == string(R.string.high_tide)
-            it == string(R.string.high_tide) || it == string(R.string.low_tide)
-        }
+    private fun canUseTheTideTable() {
+        click(R.id.tide_table_btn)
+        hasText(R.id.tide_table_high, "${string(R.string.high_tide)}, ft")
+        hasText(R.id.tide_table_low, "${string(R.string.low_tide)}, ft")
+        hasText(R.id.tide_table_height, Regex("-?\\d+\\.\\d"))
+        isNotVisible(R.id.tide_table_official_note)
+        clickRightToolbarButton(R.id.tide_table_title)
+        isNotVisible(R.id.tide_table_title)
+    }
 
-        hasText(
-            ListItem.title, string(
-                if (isHighFirst) {
-                    R.string.low_tide
-                } else {
-                    R.string.high_tide
-                }
-            ), index = 1
-        )
+    private fun canViewTide() {
+        // WHY: The height is only known at the time that was entered
+        hasText(R.id.tool_header_phrase, Regex("${string(R.string.tide_rising)}|${string(R.string.tide_falling)}"))
+        hasText(R.id.tool_header_status, NEXT_TIDE_FROM_NOW)
+        hasText(R.id.tool_header_note, string(R.string.tide_estimated_now))
+        hasText(R.id.tide_list_date, string(R.string.today))
+        waitForUndoToClose()
 
+        click(R.id.tide_table_btn)
+        hasText(R.id.tide_table_high, string(R.string.high_tide))
+        hasText(R.id.tide_table_official_note, string(R.string.tide_table_official_note))
+        hasText(R.id.tide_table_height, "1.0 • ${string(R.string.official_tide)}")
+        clickRightToolbarButton(R.id.tide_table_title)
+        isNotVisible(R.id.tide_table_title)
+    }
+
+    // WHY: The undo message for the deleted tide covers the tide table button until it times out
+    private fun waitForUndoToClose() {
+        not(waitForTime = 15000) { hasText(string(R.string.tide_deleted)) }
     }
 
     private fun canOpenTideList() {
-        clickRightToolbarButton(R.id.tide_title)
+        click(R.id.tide_source)
 
         hasText(R.id.tide_list_title, string(R.string.tides))
         hasText("Tide 1")
@@ -224,6 +286,10 @@ class ToolTidesTest : ToolTestBase(Tools.TIDES, boston) {
 
     companion object {
         private val boston = Coordinate(42.3539, -71.0503)
+        private val denver = Coordinate(39.7392, -104.9903)
+        private val NEXT_TIDE = Regex("(Rising, high|Falling, low) \\d+:\\d{2} [AP]M")
+        private val NEXT_TIDE_FROM_NOW = Regex("(High|Low) in (\\d+h|\\d+m|\\d+h \\d+m), at \\d+:\\d{2} [AP]M")
+        private val ESTIMATED_NOW = Regex("(Rising|Falling), estimated now")
         private const val METERS_TO_FEET = 3.28084f
     }
 }

@@ -10,34 +10,46 @@ What the Tides tool shows when you open it depends on **Settings > Tides > Show 
 
 To view a different tide, do the following:
 
-1. Tap the tides button in the top-right corner of the screen. A list of your tides opens.
+1. Tap the name of the tide near the top of the screen. A list of your tides opens.
 2. Tap the tide.
 
 ### View the nearby tide
 The **Nearby** tide estimates the tide at your location from the tide model built into the app, so it works offline and needs no setup. You can't edit, hide, or delete it.
 
-If your location is out of date, **Updating location** appears at the top of the screen while Trail Sense gets a new one. If there is no tide data near you, such as far inland, Trail Sense shows **No tides**.
+If your location is out of date, **Updating location** appears at the top of the screen while Trail Sense gets a new one. If there is no tide data near you, such as far inland, Trail Sense shows **No tides**. To view a different tide, tap **Choose a tide**.
 
 For most locations, the tides are accurate to within an hour and the heights to within 1 foot (30 cm). The model might be inaccurate in some areas, especially areas with complicated geography. Heights are above mean lower low water, the same reference level that NOAA tide tables use.
 
 ## Read the tide chart
-The tide chart shows the tides for the selected day. The X-axis is time, and the Y-axis is tide height. A dot marks the current time. The time of each high tide is above the curve, and the time of each low tide is below it, along with the height if available. The screen has the following parts:
+The water on the screen rises and falls with the tide. The screen has the following parts:
 
-- **Top of the screen**: The current tide level and, if available, the tide height. A down arrow means the tide is falling, and an up arrow means the tide is rising.
-- **Bottom of the screen**: The high and low tides for the selected day. A tide that uses only the tide model shows an estimated height for each one. Other tides show a height only for the times you entered with a height, and mark tides you didn't enter as **Estimated**.
+- **Top of the screen**: The tide height if available, whether the tide is rising or falling, and the time of the next high or low tide. For the current time, it also shows how long until the next tide.
+- **Right side of the screen**: The scale for the water's height. It only appears when the height is available.
+- **Tide chart**: The tides for the 12 hours before and after the selected time. The X-axis is time, and the Y-axis is tide height. A dot marks the selected time. The time of each high tide is above the curve, and the time of each low tide is below it, along with the height if available.
+- **Line below the tide chart**: Daytime, marked with a sun, and nighttime, marked with a moon.
 
-Today is selected by default. To select another day, do one of the following:
+A tide that uses only the tide model shows an estimated height for each time. Other tides show a height only for the times you entered with a height and the times between them.
 
-- Tap the calendar icon at the top of the screen.
-- Tap the arrows to move to the next or previous date.
-- Long-press the calendar icon to jump back to today.
+The current time is selected by default. To select another time, do one of the following:
+
+- Drag left or right.
+- Tap the arrows at the bottom of the screen to move to the next or previous date. Hold an arrow to keep moving.
+- Tap the date to select it from a calendar. Long-press the date to jump back to today.
+- Tap a tide in the tide table. See the View the tide table section.
+
+To return to the current time, tap the **Back to now** button next to the tide table icon.
+
+### View the tide table
+To see the high and low tides for the next 14 days, starting with the selected day, tap the **Tide table** grid icon in the top-right corner of the screen. If you entered tide times, they are marked as **Official**, and the other times are estimated.
+
+The next tide is highlighted, and past tides are faded. To view a tide on the chart, tap it.
 
 ## Create a tide
 Create a tide to save the predictions for a place. With the tide model, you only need a location. To use the other estimation methods, or to improve accuracy, enter times from an official tide table.
 
 To create a tide, do the following:
 
-1. Tap the tides button in the top-right corner of the screen.
+1. Tap the name of the tide near the top of the screen.
 2. Tap the **+** button in the bottom-right corner.
 3. Optional: Tap **Estimate method**, select a method, and tap **OK**. The default is **Tide model**.
 4. Optional: Enter a name for the tide.
@@ -86,7 +98,7 @@ For the best accuracy, enter all the tides for each day that you need. Trail Sen
 ## Edit a tide
 To edit a tide, do the following:
 
-1. Tap the tides button in the top-right corner of the screen.
+1. Tap the name of the tide near the top of the screen.
 2. Tap the menu button on the tide's row, and select **Edit**.
 3. Make your changes.
 4. Tap **Save** in the top-right corner.
@@ -94,14 +106,14 @@ To edit a tide, do the following:
 ## Delete a tide
 To delete a tide, do the following:
 
-1. Tap the tides button in the top-right corner of the screen.
+1. Tap the name of the tide near the top of the screen.
 2. Tap the menu button on the tide's row, and select **Delete**.
 3. Tap **OK**.
 
 ## Show or hide a tide on the map
 By default, tides that have a location appear on the Tides map layer. To show or hide a tide, do the following:
 
-1. Tap the tides button in the top-right corner of the screen.
+1. Tap the name of the tide near the top of the screen.
 2. Tap the menu button on the tide's row, and select **Show** or **Hide**.
 
 For the layer's options, such as showing modeled tides on the coastline, see the Tides section of the Map Layers guide.
