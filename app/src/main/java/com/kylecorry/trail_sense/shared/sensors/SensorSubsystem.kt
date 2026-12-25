@@ -6,6 +6,7 @@ import com.kylecorry.andromeda.core.time.SystemZonedDateTimeProvider
 import com.kylecorry.andromeda.permissions.Permissions
 import com.kylecorry.andromeda.sense.readAll
 import com.kylecorry.luna.cache.MemoryCachedValue
+import com.kylecorry.luna.result.Result
 import com.kylecorry.sol.math.MathExtensions.real
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.Distance
@@ -170,6 +171,44 @@ class SensorSubsystem private constructor(private val context: Context) {
         )
 
         return gps.location to Distance.meters(altimeter.altitude)
+    }
+
+    /**
+     * Get the current location and elevation. Only a manual location or a current device fix is
+     * returned, never a time zone estimate or a stale device reading.
+     * @param timeout the maximum time to wait for the readings
+     * @return the location and elevation, or the reason a current location is not available
+     */
+    suspend fun getCurrentLocationAndElevation(
+        timeout: Duration = SensorService.GPS_READ_TIMEOUT
+    ): Result<Pair<Coordinate, Distance>, CurrentLocationError> {
+        val source = gpsSourceSelector.getSource(useCache = false)
+        when (source) {
+            GPSSource.Timezone -> return Result.Err(CurrentLocationError.LocationNotSet)
+            GPSSource.Cache -> return Result.Err(CurrentLocationError.LocationDisabled)
+            GPSSource.Override, GPSSource.Device -> Unit
+        }
+
+        val gps = sensorService.getGPS(
+            SensorService.SINGLE_FIX_GPS_FREQUENCY,
+            tag = "SensorSubsystem.getCurrentLocationAndElevation"
+        )
+        val altimeter = sensorService.getAltimeter(gps = gps)
+
+        readAll(listOf(gps, altimeter), timeout)
+
+        // WHY: Only the GPS reading is checked, so an elevation timeout does not reject a fresh fix
+        if (source == GPSSource.Device &&
+            (!gps.hasValidReading || (gps as? CustomGPS)?.isTimedOut == true)
+        ) {
+            return Result.Err(CurrentLocationError.NoGPSSignal)
+        }
+
+        if (gps.location == Coordinate.zero) {
+            return Result.Err(CurrentLocationError.LocationNotSet)
+        }
+
+        return Result.Ok(gps.location to Distance.meters(altimeter.altitude))
     }
 
     suspend fun getAverageWalkingSpeed(): Speed? {
