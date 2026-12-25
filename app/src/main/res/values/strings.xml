@@ -2208,4 +2208,12 @@
     <string name="official_tide">Official</string>
     <!-- "Official" must match the official_tide string -->
     <string name="tide_table_official_note">Times are estimated unless marked Official.</string>
+    <!-- The time of the next high tide. %1$s is a time (ex. 8:11 PM) -->
+    <string name="high_tide_at">High %1$s</string>
+    <!-- The time of the next low tide. %1$s is a time (ex. 8:11 PM) -->
+    <string name="low_tide_at">Low %1$s</string>
+    <!-- Shown above the time of the next high tide -->
+    <string name="next_tide_high">High tide</string>
+    <!-- Shown above the time of the next low tide -->
+    <string name="next_tide_low">Low tide</string>
 </resources>

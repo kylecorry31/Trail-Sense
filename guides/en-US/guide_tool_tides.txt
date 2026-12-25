@@ -134,5 +134,5 @@ To find an official tide table, search the Internet for tides at your location. 
 ## Widgets
 You can place the following widgets on your device's home screen or view them in the app:
 
-- **Tides**: Shows the status of the nearest tide.
-- **Tide chart**: Shows the chart of the water level of the nearest tide, with the times of the high and low tides and their heights if available.
+- **Tides**: Shows the time of the next high or low tide for the nearest tide source.
+- **Tide chart**: Shows the time of the next high or low tide and 24 hours of tides centered on the current time for the nearest tide source. High and low tides show their times and heights when available.
