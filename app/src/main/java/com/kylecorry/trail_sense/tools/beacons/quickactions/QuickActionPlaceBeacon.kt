@@ -7,6 +7,8 @@ import androidx.navigation.fragment.findNavController
 import com.google.android.material.snackbar.Snackbar
 import com.kylecorry.andromeda.alerts.Alerts
 import com.kylecorry.andromeda.fragments.inBackground
+import com.kylecorry.luna.result.unwrap
+import com.kylecorry.luna.result.unwrapError
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.CustomUiUtils
 import com.kylecorry.trail_sense.shared.FormatService
@@ -14,6 +16,7 @@ import com.kylecorry.trail_sense.shared.QuickActionButton
 import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.extensions.withCancelableLoading
 import com.kylecorry.trail_sense.shared.navigateWithAnimation
+import com.kylecorry.trail_sense.shared.sensors.CurrentLocationError
 import com.kylecorry.trail_sense.shared.sensors.SensorService
 import com.kylecorry.trail_sense.shared.sensors.SensorSubsystem
 import com.kylecorry.trail_sense.tools.beacons.domain.Beacon
@@ -35,13 +38,16 @@ class QuickActionPlaceBeacon(btn: QuickActionButtonView, fragment: Fragment) :
         fragment.inBackground {
 
             var wasSuccessful = false
+            var error: CurrentLocationError? = null
             var id = 0L
             val job = launch {
-                val (location, elevation) = SensorSubsystem.getInstance(fragment.requireContext())
-                    .getLocationAndElevation(
-                        SensorSubsystem.SensorRefreshPolicy.Refresh,
-                        timeout = SensorService.EXTENDED_GPS_READ_TIMEOUT
-                    )
+                val result = SensorSubsystem.getInstance(fragment.requireContext())
+                    .getCurrentLocationAndElevation(SensorService.EXTENDED_GPS_READ_TIMEOUT)
+                if (result.isErr) {
+                    error = result.unwrapError()
+                    return@launch
+                }
+                val (location, elevation) = result.unwrap()
 
                 val formatter = FormatService.getInstance(fragment.requireContext())
                 val time = formatter.formatDateTime(ZonedDateTime.now())
@@ -67,6 +73,9 @@ class QuickActionPlaceBeacon(btn: QuickActionButtonView, fragment: Fragment) :
                 context.getString(R.string.creating_beacon),
                 onCancel = { job.cancel() }) {
                 job.join()
+                error?.let {
+                    CustomUiUtils.snackbar(fragment, getErrorMessage(it), Snackbar.LENGTH_LONG)
+                }
                 if (wasSuccessful) {
                     CustomUiUtils.snackbar(
                         fragment,
@@ -88,6 +97,14 @@ class QuickActionPlaceBeacon(btn: QuickActionButtonView, fragment: Fragment) :
                 }
             }
 
+        }
+    }
+
+    private fun getErrorMessage(error: CurrentLocationError): String {
+        return when (error) {
+            CurrentLocationError.LocationNotSet -> fragment.getString(R.string.location_not_set)
+            CurrentLocationError.LocationDisabled -> fragment.getString(R.string.location_disabled)
+            CurrentLocationError.NoGPSSignal -> fragment.getString(R.string.no_gps_signal)
         }
     }
 
