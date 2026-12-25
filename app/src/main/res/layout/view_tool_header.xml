@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:parentTag="android.widget.LinearLayout">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:screenReaderFocusable="true"
+        tools:targetApi="28">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/tool_header_title_height">
+
+            <TextView
+                android:id="@+id/tool_header_value"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical|start"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.Material3.DisplayLarge"
+                app:autoSizeMaxTextSize="57sp"
+                app:autoSizeMinTextSize="20sp"
+                app:autoSizeTextType="uniform"
+                tools:text="2h 0m" />
+
+            <TextView
+                android:id="@+id/tool_header_phrase"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="bottom|start"
+                android:maxLines="1"
+                android:paddingBottom="4dp"
+                android:textAppearance="@style/TextAppearance.Material3.HeadlineLarge"
+                android:visibility="gone"
+                app:autoSizeMaxTextSize="32sp"
+                app:autoSizeMinTextSize="12dp"
+                app:autoSizeTextType="uniform"
+                tools:text="Civil twilight" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tool_header_status"
+            style="@style/Widget.App.RowTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            tools:text="Until sunset at 4:28 PM" />
+
+        <TextView
+            android:id="@+id/tool_header_note"
+            style="@style/Widget.App.SupportingText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:alpha="0.85"
+            android:textColor="?android:textColorPrimary"
+            tools:text="Next sunrise at 7:15 AM" />
+    </LinearLayout>
+</merge>

@@ -8,4 +8,5 @@
     <dimen name="list_divider_inset">16dp</dimen>
     <dimen name="chart_height">150dp</dimen>
     <dimen name="gesture_zone">32dp</dimen>
+    <dimen name="tool_header_title_height">40dp</dimen>
 </resources>

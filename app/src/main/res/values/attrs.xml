@@ -46,6 +46,10 @@
         <attr name="android:gravity" />
     </declare-styleable>
 
+    <declare-styleable name="ToolHeaderView">
+        <attr name="android:textColor" />
+    </declare-styleable>
+
     <declare-styleable name="PlayBarView">
         <attr name="playBarIcon" format="reference" />
         <attr name="playBarTitle" format="string" />
