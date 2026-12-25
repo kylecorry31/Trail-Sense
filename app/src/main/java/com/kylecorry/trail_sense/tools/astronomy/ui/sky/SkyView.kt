@@ -233,9 +233,10 @@ class SkyView(context: Context, attrs: AttributeSet?) : AdjustableView(context, 
     private fun drawPlanets(canvas: Canvas, sunAltitude: Float, moon: CelestialObservation) {
         val moonX = projection.getX(moon)
         val moonY = projection.getY(moon)
-        val usedAreas = mutableListOf(
-            RectF(moonX - dp(36f), moonY - bodyRadius - dp(8f) - labelHeight, moonX + dp(36f), moonY + bodyRadius)
-        )
+        val usedAreas = listOfNotNull(
+            RectF(moonX - bodyRadius, moonY - bodyRadius, moonX + bodyRadius, moonY + bodyRadius),
+            getLabelPosition(moon)?.let { getLabelArea(formatter.formatPosition(moon), it.x, it.y) }
+        ).toMutableList()
         for (planet in frame.sky.planets) {
             val position = frame.toDisplayed(planet.track.getPosition(frame.time))
             val opacity = getVisibility(planet.magnitude, sunAltitude)
@@ -372,9 +373,14 @@ class SkyView(context: Context, attrs: AttributeSet?) : AdjustableView(context, 
 
     private fun drawLabel(canvas: Canvas, text: String, x: Float, y: Float) {
         labelPaint.color = Color.WHITE
-        val halfWidth = labelPaint.measureText(text) / 2 + dp(8f)
-        val center = x.coerceIn(halfWidth, width - halfWidth)
+        val center = getLabelArea(text, x, y).centerX()
         painter.drawTextWithHalo(canvas, text, center, y, labelPaint, SkyPainter.DARK_LABEL_COLOR)
+    }
+
+    private fun getLabelArea(text: String, x: Float, y: Float): RectF {
+        val halfWidth = labelPaint.measureText(text) / 2 + dp(8f)
+        val center = x.coerceIn(halfWidth, maxOf(halfWidth, width - halfWidth))
+        return RectF(center - halfWidth, y - labelHeight / 2, center + halfWidth, y + labelHeight / 2)
     }
 
     private fun drawTwilight(
