@@ -760,7 +760,6 @@
         <item quantity="other">%d marés</item>
     </plurals>
     <string name="tide_deleted">A maré foi eliminada</string>
-    <string name="estimated">Estimado</string>
     <string name="tide_table">Tabela de marés</string>
     <string name="beacons">Alfinetes</string>
     <string name="instructions">Instruções</string>

@@ -636,7 +636,6 @@
     <string name="note">Aantekening</string>
     <string name="qr_text_too_long">Tekst is te lang, QR-code is afgekort</string>
     <string name="view">Bekijken</string>
-    <string name="estimated">Geschat</string>
     <string name="tide_table">Getijdetabel</string>
     <string name="low_tide_letter">L</string>
     <string name="tide_deleted">Getijde verwijderd</string>

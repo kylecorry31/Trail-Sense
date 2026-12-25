@@ -665,7 +665,6 @@
     <string name="result_deleted">結果已刪除</string>
     <string name="pref_flashlight_timeout_title">之後關閉</string>
     <string name="pref_flashlight_should_timeout_title">自動關閉</string>
-    <string name="estimated">預計</string>
     <string name="distance_alert_distance_reached">你已達到 %s</string>
     <string name="current_speed_gps">目前速度（GPS）</string>
     <string name="map_file">檔案（JPG、PNG、PDF、Mapsforge）</string>

@@ -776,7 +776,6 @@
     <string name="pref_flashlight_should_timeout_title">Apagar automaticamente</string>
     <string name="pref_flashlight_timeout_title">Apagar despois de</string>
     <string name="view">Vista</string>
-    <string name="estimated">Estimado</string>
     <string name="tide_table">Táboa de mareas</string>
     <string name="high_tide_letter">A</string>
     <string name="low_tide_letter">B</string>

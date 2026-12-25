@@ -793,7 +793,6 @@
     </plurals>
     <string name="view">Просмотр</string>
     <string name="tide_deleted">Прилив удален</string>
-    <string name="estimated">Приблизительно</string>
     <string name="disclaimer_estimated_tide">Приблизительное время приливов может быть неточным. Используйте официальную таблицу приливов для точного времени.</string>
     <string name="pressure_tendency">Тенденция</string>
     <string name="weather_no_change">Без изменений</string>

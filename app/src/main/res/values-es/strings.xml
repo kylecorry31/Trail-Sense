@@ -760,7 +760,6 @@
     <string name="compass_unavailable">Brújula no disponible</string>
     <string name="gps_unavailable">GPS no disponible</string>
     <string name="weather_monitor_disabled_resolution">Habilita el seguimiento meteorológico en ajustes</string>
-    <string name="estimated">Estimado</string>
     <string name="disclaimer_estimated_tide">Las mareas estimadas podrían no ser precisas. Use una tabla de mareas oficial para saber los tiempos exactos.</string>
     <string name="explore">Explorar</string>
     <string name="file">Archivo</string>

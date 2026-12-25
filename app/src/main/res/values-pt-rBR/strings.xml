@@ -795,7 +795,6 @@
     <string name="estimate_step_length">Estimar distância do passo</string>
     <string name="step_length_stand_still">Fique parado</string>
     <string name="disclaimer_estimated_tide">As marés previstas podem ser imprecisas. Por favor, use uma tabela oficial de marés para os horários exatos.</string>
-    <string name="estimated">Previsto</string>
     <string name="allow_ignore_battery_restrictions_instructions">A remoção das restrições de bateria do Trail Sense pode melhorar a precisão.\n\nNa maioria dos dispositivos, toque em \"%s\", depois mude para todos os aplicativos e desative a otimização da bateria para o Trail Sense.\n\nVisite [Don\'t kill my app] (https://dontkillmyapp.com/) para obter instruções específicas do dispositivo.</string>
     <string name="error">Erro</string>
     <string name="warning">Atenção</string>

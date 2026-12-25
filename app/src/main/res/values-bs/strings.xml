@@ -718,7 +718,6 @@
     <string name="undo">Poništi</string>
     <string name="beacons">Svjetionici</string>
     <string name="exporting_map">Izvozi se karta</string>
-    <string name="estimated">Procijenjeno</string>
     <string name="distance_alert">Upozorenje na daljinu</string>
     <string name="pref_start_on_boot_title">Počnite pri pokretanju</string>
     <string name="warning">Upozorenje</string>

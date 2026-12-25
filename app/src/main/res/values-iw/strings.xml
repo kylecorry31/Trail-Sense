@@ -188,7 +188,6 @@
     <string name="night">לילה</string>
     <string name="pressure_tendency">נטייה</string>
     <string name="average_speed">מהירות ממוצעת</string>
-    <string name="estimated">משוער</string>
     <string name="tide_table">טבלת גאות ושפל</string>
     <string name="average_speed_backtrack">מהירות ממוצעת (מסלול חזרה)</string>
     <string name="tool_temperature_estimation_title">הערכת טמפרטורה</string>

@@ -196,7 +196,6 @@
     <string name="thunder">Ukkonen</string>
     <string name="hours">Tuntia</string>
     <string name="pref_barometer_info_summary">Mitattu Ilmanpaine saattaa poiketa lähellä olevien sääasemien paineista</string>
-    <string name="estimated">Arvioitu</string>
     <string name="actual_frequency_disclaimer">Todellinen taajuus saattaa vaihdella, koska joillakin laitteilla on taustarajoituksia.</string>
     <string name="save">Tallenna</string>
     <string name="low_pressure_system_description">Liitetään huonoon säähän, pilvisiin taivaisiin ja lämpimämpiin lämpötiloihin.</string>

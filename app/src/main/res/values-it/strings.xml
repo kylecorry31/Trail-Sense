@@ -606,7 +606,6 @@
     <string name="difficulty">Difficoltà</string>
     <string name="merge">Unire</string>
     <string name="view">Visualizza</string>
-    <string name="estimated">Stimato</string>
     <string name="hours_format">%s h</string>
     <string name="no_paths">Nessun percorso</string>
     <string name="disclaimer_estimated_tide">Le maree stimate potrebbero risultare inaccurate. Si prega di utilizzare una tavola delle maree ufficiale per avere tempistiche esatte.</string>

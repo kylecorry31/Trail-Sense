@@ -185,7 +185,6 @@
     <string name="pref_category_about">Σχετικά</string>
     <string name="hours">Ώρες</string>
     <string name="pref_barometer_info_summary">Η βαρομετρική πίεση ίσως διαφέρει από αυτή των κοντινών σταθμών</string>
-    <string name="estimated">Εκτιμώμενη</string>
     <string name="tide_table">Παλιρροϊκοί πίνακες</string>
     <string name="actual_frequency_disclaimer">Η πραγματική συχνότητα μπορεί να διαφέρει, καθώς ορισμένες συσκευές θέτουν όρια στις υπηρεσίες παρασκηνίου.</string>
     <string name="battery_power_ac">AC</string>

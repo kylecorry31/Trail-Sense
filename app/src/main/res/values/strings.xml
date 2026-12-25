@@ -1179,7 +1179,6 @@
     <string name="pref_flashlight_should_timeout_title">Automatically turn off</string>
     <string name="pref_flashlight_timeout_title">Turn off after</string>
     <string name="view">View</string>
-    <string name="estimated">Estimated</string>
     <string name="tide_table">Tide table</string>
     <string name="high_tide_letter">H</string>
     <string name="low_tide_letter">L</string>

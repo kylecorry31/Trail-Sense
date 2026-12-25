@@ -91,7 +91,6 @@
     <string name="hard">Nehéz</string>
     <string name="night">Éjszaka</string>
     <string name="qr_text_too_long">A szöveg túl hosszú, a QR kód csonkítva lett</string>
-    <string name="estimated">Becsült</string>
     <string name="map_export_error">Nem lehet a térképet exportálni a kiválasztott fájlba</string>
     <string name="pref_start_on_boot_title">Indítás az eszköz bekapcsolásakor</string>
     <plurals name="paths_imported">

@@ -758,7 +758,6 @@
     <string name="step_length_stand_still">Stå stille</string>
     <string name="no_qr_code_found">Ingen QR-kode fundet</string>
     <string name="undo">Fortryd</string>
-    <string name="estimated">Anslået</string>
     <string name="current_speed_gps">Aktuel hastighed (GPS)</string>
     <string name="error">Fejl</string>
     <string name="allow_ignore_battery_restrictions_instructions">Fjernelse af batterirestriktioner for Trail Sense kan forbedre nøjagtigheden.

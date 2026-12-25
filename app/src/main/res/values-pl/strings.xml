@@ -724,7 +724,6 @@
     <string name="pressure_tendency">Tendencja</string>
     <string name="distance_alert">Alert odległości</string>
     <string name="distance_alert_distance_reached">Osiągnięto %s</string>
-    <string name="estimated">Szacowany</string>
     <string name="reset_distance_title">Zresetować odległość\?</string>
     <string name="save">Zapisz</string>
     <string name="saved">Zapisano</string>

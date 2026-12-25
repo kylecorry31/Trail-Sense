@@ -106,7 +106,6 @@
     <string name="pref_flashlight_should_timeout_title">自動熄燈</string>
     <string name="pref_flashlight_timeout_title">過幾耐就熄燈</string>
     <string name="view">睇下</string>
-    <string name="estimated">斷估</string>
     <string name="high_tide_letter">漲潮</string>
     <string name="low_tide_letter">退潮</string>
     <string name="tide_deleted">剷走咗個潮汐</string>

@@ -739,7 +739,6 @@
     <string name="low_tide_letter">D</string>
     <string name="remove_distance_alert">Mesafe uyarısı kaldırılsın mı (%s)\?</string>
     <string name="distance_alert_distance_reached">%s\'e ulaştınız</string>
-    <string name="estimated">Tahmini</string>
     <string name="disclaimer_estimated_tide">Tahmini gelgitler yanlış olabilir. Lütfen kesin zamanlar için resmi bir gelgit tablosu kullanın.</string>
     <plurals name="tides_entered_count">
         <item quantity="one">%d gelgit</item>

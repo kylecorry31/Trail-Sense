@@ -840,7 +840,6 @@
     <string name="qr_text_too_long">Texten är för lång. QR-koden har kortats av</string>
     <string name="pref_flashlight_should_timeout_title">Stäng av automatiskt</string>
     <string name="pref_flashlight_timeout_title">Stäng av efter</string>
-    <string name="estimated">Uppskattat</string>
     <string name="tide_table">Tidvattentabell</string>
     <string name="high_tide_letter">H</string>
     <string name="low_tide_letter">L</string>

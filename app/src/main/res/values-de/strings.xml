@@ -774,7 +774,6 @@
     <string name="tide_deleted">Gezeit gelöscht</string>
     <string name="weather_storm">Sturm</string>
     <string name="activity_recognition_permission_denied">Körperliche-Aktivität-Berechtigung verweigert, kann Schrittzähler-Features nicht aktivieren. Du kannst sie in den Einstellungen erteilen.</string>
-    <string name="estimated">Geschätzt</string>
     <string name="disclaimer_estimated_tide">Geschätzte Gezeiten können ungenau sein. Bitte verwende eine offizielle Gezeitentabelle für die genauen Zeiten.</string>
     <string name="onboarding_explore">- Entwickelt fürs Wandern, Backpacking, Camping und Geocaching
 \n
