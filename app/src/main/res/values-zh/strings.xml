@@ -1744,4 +1744,6 @@
     <string name="match_background_to_line_style">背景色匹配线条式样</string>
     <string name="previous_day">前一天</string>
     <string name="next_day">后一天</string>
+    <string name="back_to_now">回到现在</string>
+    <string name="close">关闭</string>
 </resources>
