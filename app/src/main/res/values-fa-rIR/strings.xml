@@ -689,8 +689,6 @@
     <string name="export_path_error">مسیر خارج نشد</string>
     <string name="total">جمع</string>
     <string name="partial">جزئی (%s)</string>
-    <string name="magnitude">اندازه</string>
-    <string name="obscuration">تیرگی</string>
     <string name="astronomy_altitude_peak">ارتفاع قله</string>
     <string name="compass_auto_declination">تنظیم خودکار شیب</string>
     <string name="elevation_override_updated_toast">لغو ارتفاع به‌روزرسانی شد</string>

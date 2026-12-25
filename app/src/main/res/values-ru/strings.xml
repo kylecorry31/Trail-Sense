@@ -944,10 +944,8 @@
     <string name="end_time">Конец</string>
     <string name="peak_time">Пик</string>
     <string name="astronomy_set">Закат</string>
-    <string name="magnitude">Величина</string>
     <string name="unable_to_find_next_astronomy">Не удается найти следующий %s</string>
     <string name="compass_source_legacy_ts">Старый (Trail Sense)</string>
-    <string name="rate">Скорость</string>
     <string name="notifications_channel">Оповещения (%s)</string>
     <string name="allow_schedule_exact_alarms">Разрешить %s устанавливать будильники и напоминания</string>
     <string name="sunset_alert_scheduled">Оповещение запланировано на %s перед закатом</string>
@@ -966,7 +964,6 @@
     <string name="no">Нет</string>
     <string name="locate">Определить местоположение</string>
     <string name="battery_usage_allowed">Допустимое использование батареи</string>
-    <string name="obscuration">Затемнение</string>
     <string name="battery_settings_limit_accuracy">Ограничения по заряду батареи могут снизить точность</string>
     <string name="offline_maps_summary">Использование фотографии в качестве карты</string>
     <string name="solar_eclipse">Солнечное затмение</string>

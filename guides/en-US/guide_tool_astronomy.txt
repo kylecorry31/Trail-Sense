@@ -67,31 +67,26 @@ To see more details and where it will be in the sky, tap the shower:
 
 - **Start**, **Peak**, and **End**: The start, peak, and end times of the shower.
 - **Name**: The name of the shower.
-- **Rate**: The maximum number of meteors per hour.
 - **Peak altitude**: The highest point the radiant reaches in the sky, in degrees above the horizon.
 - **Peak direction**: The direction of the radiant.
 
 ## Lunar eclipses
 If a lunar eclipse happens on the selected date at your location, it appears below the moon with its peak time.
 
-To see more details and where it will be in the sky, tap the eclipse:
+To see more details and where it will be in the sky, tap the eclipse. The percentage of the moon that is eclipsed is shown at the top of the details:
 
 - **Start**, **Peak**, and **End**: The start, peak, and end times of the eclipse.
 - **Duration**: How long the eclipse lasts.
-- **Obscuration**: The percentage of the moon that is eclipsed.
-- **Magnitude**: The fraction of the moon's diameter that is eclipsed.
 - **Peak altitude**: The altitude of the moon at the peak of the eclipse, in degrees above the horizon.
 - **Peak direction**: The direction of the moon at the peak of the eclipse.
 
 ## Solar eclipses
 If a solar eclipse happens on the selected date at your location, it appears below the moon with its peak time.
 
-To see more details and where it will be in the sky, tap the eclipse:
+To see more details and where it will be in the sky, tap the eclipse. The percentage of the sun that is eclipsed is shown at the top of the details:
 
 - **Start**, **Peak**, and **End**: The start, peak, and end times of the eclipse.
 - **Duration**: How long the eclipse lasts.
-- **Obscuration**: The percentage of the sun that is eclipsed.
-- **Magnitude**: The fraction of the sun's diameter that is eclipsed.
 - **Peak altitude**: The altitude of the sun at the peak of the eclipse, in degrees above the horizon.
 - **Peak direction**: The direction of the sun at the peak of the eclipse.
 

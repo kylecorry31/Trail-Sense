@@ -672,7 +672,6 @@
     <string name="humidity">Kosteus</string>
     <string name="weather_no_change">Ei muutosta</string>
     <string name="sensor_summary">Kompassi, GPS, korkeusmittari, barometri jne.</string>
-    <string name="obscuration">Hämärtyminen</string>
     <string name="note_title_hint">Otsikko</string>
     <string name="cumulonimbus_desc">Kuuropilvet (Cumulonimbus), jotka tunnetaan myös nimellä ukkospilvet, ovat matalalla olevia pöyheitä pilviä, jotka ovat erittäin korkeita. Ne ovat tyypillisesti tummia ja alasimen muotoisia.</string>
     <string name="category_safety">Turvallisuus</string>
@@ -831,7 +830,6 @@
     <string name="days_format">%s p</string>
     <string name="wgs84">WGS 84</string>
     <string name="location_override_not_set_resolution">Aseta sijainnin ohitus asetuksista</string>
-    <string name="magnitude">Magnitudi</string>
     <string name="precipitation_snow_grains">Lumijyviä</string>
     <string name="nimbostratus">Laaja sadepilvi</string>
     <string name="export">Vie</string>
@@ -920,7 +918,6 @@
     <string name="us_quarts">Yhdysvaltain neljännesgallonaa</string>
     <string name="pint_format">%s tuoppia</string>
     <string name="note">Muistiinpano</string>
-    <string name="rate">Tahti</string>
     <string name="theme_system_black">Järjestelmä (musta)</string>
     <string name="pref_sunrise_alert_time_title">Auringonnousun ilmoitusaika</string>
     <string name="category_fire">Tuli</string>

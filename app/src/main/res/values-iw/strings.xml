@@ -796,7 +796,6 @@
     <string name="pref_show_temperature_in_notification_title">הצגת טמפרטורה בהודעה</string>
     <string name="illumination">תאורה</string>
     <string name="photo_maps">תמונות מפה</string>
-    <string name="obscuration">התקדרות</string>
     <string name="astronomy_altitude_peak">שיא הגובה</string>
     <string name="altostratus_forecast" tools:ignore="PluralsCandidate">עשוי להצביע על משקעים ב-%d שעות הבאות.</string>
     <string name="nimbostratus_forecast" tools:ignore="PluralsCandidate">ייתכן שיהיו משקעים ב-%d שעות הבאות.</string>
@@ -804,7 +803,6 @@
     <string name="start_time">התחלה</string>
     <string name="end_time">סיום</string>
     <string name="peak_time">שיא</string>
-    <string name="magnitude">עוצמה</string>
     <string name="astronomy_direction_peak">שיא הכיוון</string>
     <string name="path">נתיב</string>
     <string name="create_path">יצירת נתיב</string>
@@ -903,7 +901,6 @@
     <string name="accelerometer">מד תאוצה</string>
     <string name="yes">כן</string>
     <string name="no">לא</string>
-    <string name="rate">ציון</string>
     <string name="season">עונה</string>
     <string name="astronomy_set">שוקע</string>
     <string name="astronomy_rise">זורח</string>

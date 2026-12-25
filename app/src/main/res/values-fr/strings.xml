@@ -920,11 +920,9 @@
     <string name="notifications_channel">Notifications (%s)</string>
     <string name="at_time">à %s</string>
     <string name="yes">Oui</string>
-    <string name="rate">Taux</string>
     <string name="season">Saison</string>
     <string name="astronomy_set">Coucher</string>
     <string name="gps_accuracy_tip">Assurez-vous d\'avoir une vue dégagée sur le ciel et éloignez-vous des grands bâtiments et des arbres.</string>
-    <string name="magnitude">Magnitude</string>
     <string name="astronomy_altitude_peak">Altitude maximale</string>
     <string name="no">Non</string>
     <string name="astronomy_rise">Lever</string>
@@ -984,7 +982,6 @@
     <string name="gps_location_accuracy">Précision de la localisation GPS</string>
     <string name="gps_elevation_accuracy">Précision de l\'altitude GPS</string>
     <string name="gps_satellites">Satellites GPS</string>
-    <string name="obscuration">Obscurcissement</string>
     <string name="backtrack_no_permission">Historique de l\'itinéraire nécessite une autorisation d\'emplacement pour fonctionner</string>
     <string name="reset_calibration">Réinitialiser la calibration</string>
     <string name="i_agree">J\'accepte</string>

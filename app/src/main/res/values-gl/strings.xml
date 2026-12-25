@@ -674,8 +674,6 @@
     <string name="start_time">Comezar</string>
     <string name="end_time">Fin</string>
     <string name="peak_time">Pico</string>
-    <string name="magnitude">Magnitude</string>
-    <string name="obscuration">Escurecemento</string>
     <string name="astronomy_altitude_peak">Altitude máxima</string>
     <string name="astronomy_direction_peak">Dirección do pico</string>
     <string name="supermoon">Superlúa</string>
@@ -892,7 +890,6 @@
     <string name="pref_keep_map_facing_up_summary">O mapa aliñarase coa parte superior da pantalla en lugar do norte verdadeiro.</string>
     <string name="yes">Sí</string>
     <string name="no">Non</string>
-    <string name="rate">Taxa</string>
     <string name="season">Estación</string>
     <string name="astronomy_set">Posta</string>
     <string name="astronomy_rise">Saída</string>

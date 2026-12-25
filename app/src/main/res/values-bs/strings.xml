@@ -905,8 +905,6 @@
     <string name="pref_backfill_temperatures_title">Ažurirajte zabilježene temperature</string>
     <string name="start_time">Počni</string>
     <string name="end_time">Završi</string>
-    <string name="magnitude">Veličina</string>
-    <string name="obscuration">Zamračenje</string>
     <string name="astronomy_altitude_peak">Vrhunska nadmorska visina</string>
     <string name="tool_climate">Klima</string>
     <string name="tool_climate_summary">Prikažite historijske temperature</string>

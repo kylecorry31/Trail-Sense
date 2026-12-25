@@ -751,8 +751,6 @@
     <string name="start_time">Start</string>
     <string name="end_time">Slut</string>
     <string name="peak_time">Maximum</string>
-    <string name="magnitude">Magnitud</string>
-    <string name="obscuration">Täckningsgrad</string>
     <string name="astronomy_altitude_peak">Högsta höjdvinkel</string>
     <string name="astronomy_direction_peak">Riktning vid maximum</string>
     <string name="up_to_amount">Upp till %s</string>
@@ -972,7 +970,6 @@
     <string name="pref_keep_map_facing_up_summary">Kartan riktas efter skärmens överkant i stället för geografisk nord.</string>
     <string name="yes">Ja</string>
     <string name="no">Nej</string>
-    <string name="rate">Frekvens</string>
     <string name="season">Årstid</string>
     <string name="astronomy_set">Nedgång</string>
     <string name="astronomy_rise">Uppgång</string>

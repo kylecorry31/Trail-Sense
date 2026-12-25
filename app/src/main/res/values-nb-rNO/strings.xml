@@ -872,8 +872,6 @@
     <string name="start_time">Start</string>
     <string name="end_time">Slutt</string>
     <string name="peak_time">Maksimum</string>
-    <string name="magnitude">Magnitude</string>
-    <string name="obscuration">Formørkelse</string>
     <string name="astronomy_altitude_peak">Maksimum høyde</string>
     <string name="astronomy_direction_peak">Retning maksimum</string>
     <string name="map_is_not_calibrated">Kart er ikke kalibrert</string>
@@ -893,7 +891,6 @@
     <string name="illumination">Opplyst</string>
     <string name="map_auto_rotated">Kartrotasjon justert med kalibrering</string>
     <string name="season">Årstid</string>
-    <string name="rate">Rate</string>
     <string name="pref_keep_map_facing_up_title">Hold kartet vendt opp</string>
     <string name="pref_keep_map_facing_up_summary">Kartet vil justeres med toppen av skjermen i stedet for sann nord.</string>
     <string name="reduce_map_resolution_crop_disclaimer">Beskjæring av kartet vil stadig redusere oppløsningen. Hvis du trenger å beskjære kartet i høy oppløsning, bruk en fotoredigeringsapp. Det er planer om å fikse dette i fremtiden.</string>

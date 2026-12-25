@@ -780,7 +780,6 @@
     <string name="compass_source_legacy_android">Dati precedenti (Android)</string>
     <string name="no">No</string>
     <string name="yes">Si</string>
-    <string name="rate">Frequenza</string>
     <string name="season">Stagione</string>
     <string name="astronomy_rise">Alba</string>
     <string name="astronomy_set">Tramonto</string>
@@ -838,8 +837,6 @@
     <string name="weather_precipitation">Precipitazione</string>
     <string name="weather_wind">Vento</string>
     <string name="later">Più tardi</string>
-    <string name="magnitude">Magnitudo</string>
-    <string name="obscuration">Oscuramento</string>
     <string name="astronomy_altitude_peak">Altitudine di picco</string>
     <string name="astronomy_direction_peak">Direzione picco</string>
     <string name="crop_map_instructions_long">Trascina i bordi del riquadro fino ai bordi della mappa per delinearne i bordi. Il ritaglio riduce la risoluzione della mappa.</string>

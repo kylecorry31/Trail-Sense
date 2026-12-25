@@ -891,7 +891,6 @@
     <string name="pref_keep_map_facing_up_summary">De kaart zal uitlijnen met de bovenkant van het scherm, in plaats van het ware noorden.</string>
     <string name="last_lightning_strike_at">Laatste blikseminslag om %s</string>
     <string name="now_value">Nu: %s</string>
-    <string name="rate">Frequentie</string>
     <string name="enter_manually">Voer handmatig in</string>
     <string name="end_time">Eind</string>
     <string name="tool_climate_summary">Bekijk historische temperaturen</string>
@@ -975,9 +974,7 @@
     <string name="pref_show_temperature_in_notification_title">Temperatuur in melding weergeven</string>
     <string name="exact_alarm_permission_denied">Wekkers en meldingen geweigerd, waarschuwingen zijn misschien niet accuraat.</string>
     <string name="map_calibration">Kaartkalibratie</string>
-    <string name="obscuration">Verduistering</string>
     <string name="loading">Laden</string>
-    <string name="magnitude">Omvang</string>
     <string name="weather_alert_storm_description">Bereid je voor op hevige wind en zware regenval.</string>
     <string name="source">Bron</string>
     <string name="backup_disclaimer">Er zal een herstelbestand gemaakt worden met alle huidige gegevens. Inclusief instellingen, paden, bakens, kaarten, etc.

@@ -897,15 +897,12 @@
     <string name="start_time">Başlangıç</string>
     <string name="end_time">Bitiş</string>
     <string name="peak_time">Zirve</string>
-    <string name="obscuration">Karartma</string>
     <string name="astronomy_altitude_peak">Tepe yüksekliği</string>
-    <string name="magnitude">Büyüklük</string>
     <string name="unable_to_find_next_astronomy">Sonraki %s bulunamadı</string>
     <string name="astronomy_direction_peak">Tepe yönü</string>
     <string name="print">Yazdır</string>
     <string name="autofill_source">Otomatik doldurma kaynağı</string>
     <string name="pref_keep_map_facing_up_summary">Harita, gerçek kuzey yerine ekranın üst kısmı ile hizalanacaktır.</string>
-    <string name="rate">Oran</string>
     <string name="enter_manually">Elle gir</string>
     <string name="rotation_amount">Dönüş: %s</string>
     <string name="augmented_reality">Artırılmış Gerçeklik</string>

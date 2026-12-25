@@ -907,9 +907,7 @@
     <string name="start_time">开始</string>
     <string name="end_time">结束</string>
     <string name="peak_time">高峰期</string>
-    <string name="obscuration">遮蔽率</string>
     <string name="astronomy_altitude_peak">最大仰角</string>
-    <string name="magnitude">食分</string>
     <string name="unable_to_find_next_astronomy">无法找到下一个 %s</string>
     <string name="print">打印</string>
     <string name="astronomy_direction_peak">仰角方向</string>
@@ -925,7 +923,6 @@
     <string name="map_auto_rotated">已通过校准调整了地图旋转</string>
     <string name="pref_keep_map_facing_up_title">保持地图正面朝上</string>
     <string name="yes">是</string>
-    <string name="rate">频率</string>
     <string name="season">季节</string>
     <string name="astronomy_set">落下</string>
     <string name="astronomy_rise">升起</string>

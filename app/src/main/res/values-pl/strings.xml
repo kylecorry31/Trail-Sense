@@ -797,7 +797,6 @@
     <string name="weather_thunderstorm">Burza z piorunami</string>
     <string name="sensor">Czujnik</string>
     <string name="yes">Tak</string>
-    <string name="rate">Częstość</string>
     <string name="season">Sezon</string>
     <string name="no">Nie</string>
     <string name="historic_temperatures_full_disclaimer" tools:ignore="PluralsCandidate">Temperatury są oparte na %d letniej średniej danych historycznych oraz mogą nie odzwierciedlać aktualnych warunków pogodowych.</string>
@@ -879,7 +878,6 @@
     <string name="sunrise_alerts">Alerty wschodu słońca</string>
     <string name="sunrise_alert_notification_title">Słońce niedługo wzejdzie</string>
     <string name="pref_sunrise_alert_time_title">Czas alertu wschodu słońca</string>
-    <string name="magnitude">Wielkość</string>
     <string name="bearing">Namiar</string>
     <string name="sunrise_alert_channel_title">Alert wschodu słońca</string>
     <string name="square">Kwadrat</string>
@@ -914,7 +912,6 @@
     <string name="grains_format">%s gr</string>
     <string name="no_sensor_message">Urządzenie nie posiada wbudowanego czujnika: %s</string>
     <string name="no_qr_code_detected">Nie wykryto kodu QR</string>
-    <string name="obscuration">Zaćmienie</string>
     <string name="clinometer_measure_height_instructions">Aby wykonać pomiar wysokości obiektu oddalonego o %s:\n\n1. Wyrównaj Klinometr z podstawą obiektu\n2. Naciśnij i przytrzymaj ekran\n3. Wyrównaj Klinometr ze szczytem obiektu\n4. Puść ekran, aby zablokować i zakończyć pomiar</string>
     <string name="clinometer_measure_distance_instructions">Aby wykonać pomiar odległości od obiektu o wysokości %s:\n\n1. Wyrównaj Klinometr z podstawą obiektu\n2. Naciśnij oraz przytrzymaj ekran\n3. Wyrównaj Klinometr ze szczytem obiektu\n4. Puść ekran, aby zablokować oraz zakończyć pomiar</string>
     <string name="disclaimer_estimated_tide">Szacowane pływy mogą być niedokładne. Proszę, użyj oficjalnej tabeli pływów dla dokładnych czasów.</string>

@@ -898,8 +898,6 @@
     <string name="start_time">Mulai</string>
     <string name="end_time">Selesai</string>
     <string name="peak_time">Puncak</string>
-    <string name="magnitude">Magnitudo</string>
-    <string name="obscuration">Obscurasi</string>
     <string name="astronomy_altitude_peak">Ketinggian puncak</string>
     <string name="astronomy_direction_peak">Arah puncak</string>
     <string name="pref_enable_analog_title">Jam analog</string>
@@ -965,7 +963,6 @@
     <string name="pref_keep_map_facing_up_summary">Peta akan sejajar dengan bagian atas layar, bukan Utara Sejati.</string>
     <string name="yes">Ya</string>
     <string name="no">Tidak</string>
-    <string name="rate">Nilai</string>
     <string name="season">Musim</string>
     <string name="astronomy_set">Terbenam</string>
     <string name="astronomy_rise">Terbit</string>

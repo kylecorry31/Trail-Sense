@@ -794,7 +794,6 @@
     <string name="error">Σφάλμα</string>
     <string name="map_exported">Ο χάρτης εξήχθη</string>
     <string name="average_speed">Μέση ταχύτητα</string>
-    <string name="obscuration">Επισκότιση</string>
     <string name="average_speed_backtrack">Μέση ταχύτητα (Ιχνηθέτης)</string>
     <string name="bearing">Προσανατολισμός</string>
     <string name="hard">Δύσκολο</string>
@@ -906,7 +905,6 @@
     <string name="on">Ενεργό</string>
     <string name="no">Όχι</string>
     <string name="yes">Ναι</string>
-    <string name="magnitude">Κλίμακα</string>
     <string name="base_elevation">Υψομετρική βάση</string>
     <string name="error_banners">Μηνύματα σφάλματος</string>
     <string name="gps_timeouts">Λήξη χρόνου GPS</string>
@@ -953,7 +951,6 @@
     <string name="pref_show_map_previews_title">Εμφάνιση προεπισκόπησης χάρτη</string>
     <string name="smoothing">Ομαλοποίηση</string>
     <string name="pref_backfill_temperatures_title">Ανανέωση καταγεγραμμένων θερμοκρασιών</string>
-    <string name="rate">Ρυθμός</string>
     <string name="reset_calibration">Επαναφορά βαθμονόμησης</string>
     <string name="magnetometer_gyro_custom">Μαγνετόμετρο + Γυροσκόπιο (προσαρμοσμένο)</string>
     <string name="tool_temperature_estimation_title">Εκτίμηση Θερμοκρασίας</string>

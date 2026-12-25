@@ -918,14 +918,12 @@
     <string name="solar_eclipses">Zatmění Slunce</string>
     <string name="solar_eclipse">Zatmění Slunce</string>
     <string name="hot">Horko</string>
-    <string name="obscuration">Zastínění</string>
     <string name="astronomy_altitude_peak">Špičková výška</string>
     <string name="weather_alert_storm_description">Připravte se na prudký vítr a silné srážky.</string>
     <string name="tool_climate_summary">Zobrazit historické teploty</string>
     <string name="start_time">Start</string>
     <string name="end_time">Konec</string>
     <string name="peak_time">Špička</string>
-    <string name="magnitude">Rozsah</string>
     <string name="weather_alert_hot_description">Připravte se na vysoké teploty. Dodržujte zvláštní opatření proti vyčerpání z horka a úpalu.</string>
     <string name="source">Zdroj</string>
     <string name="now_value">Aktuálně: %s</string>
@@ -967,7 +965,6 @@
     <string name="reduce_map_resolution_crop_disclaimer">Oříznutí mapy sníží rozlišení. Pokud potřebujete oříznout mapu ve vysokém rozlišení, použijte program na úpravu obrázků. Tuto chybu plánujeme v budoucnu vyřešit.</string>
     <string name="crop_map_instructions_long">Přesuňte rohy výběru na rohy obrysu mapy. Oříznutím snížíte rozlišení mapy.</string>
     <string name="map_auto_rotated">Otáčení mapy upraveno kalibrací</string>
-    <string name="rate">Četnost</string>
     <string name="weather_thunderstorm">Bouřka</string>
     <string name="astronomy_direction_peak">Špičkový směr</string>
     <string name="map_calibration_instructions">Klepněte na známou pozici na mapě a poté zadejte její skutečné souřadnice. Kalibraci můžete uložit klepnutím na tlačítko „Hotovo“. \n \nPříklady dobrých bodů kalibrace: parkoviště, bod značení, orientační bod nebo křižovatka podél stezky.</string>

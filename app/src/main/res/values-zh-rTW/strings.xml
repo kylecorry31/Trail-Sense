@@ -985,7 +985,6 @@
     <string name="triangulate_self_location_2_instructions">選擇另一個你可以看到的已知位置並記錄從你所在位置到該位置的方向。</string>
     <string name="direction_not_set">方位未設定</string>
     <string name="pref_keep_map_facing_up_summary">地圖將與螢幕頂部對齊，而不是與實際北方對齊。</string>
-    <string name="rate">發生頻率</string>
     <string name="tool_long_press_hint_toast">長按工具以查看更多選項</string>
     <string name="true_north_description">使用你所在位置的赤緯指向地理北極。這將與大多數地圖保持一致。</string>
     <string name="ar_calibration_disclaimer">每次使用「擴增實境」工具之前，請先驗證太陽或月亮圖示是否與現實世界正確對齊。如果沒有，請按一下螢幕左上角的指南針圖示，然後按照說明進行校正。</string>
@@ -1032,7 +1031,6 @@
     <string name="pack_sort_percent_low_to_high">已打包百分比（從低至高）</string>
     <string name="for_historic_temperatures">用於歷史溫度</string>
     <string name="delete_pack">刪除打包？</string>
-    <string name="magnitude">規模</string>
     <string name="magnetic_north_description">指向地磁北極。這將與大多數指南針對齊。</string>
     <string name="quick_actions">快捷動作</string>
     <string name="pref_backfill_temperatures_description">所有已記錄的溫度將會替換為已校正的歷史溫度。</string>
@@ -1044,7 +1042,6 @@
     <string name="tool_temperature_estimation_description">預測於不同的海拔、風速和濕度下的溫度</string>
     <string name="find_next_occurrence">尋找下一次發生</string>
     <string name="astronomy_altitude_peak">峰值仰角</string>
-    <string name="obscuration">遮蔽</string>
     <string name="tide_frequency_description">每天潮漲的次數。大多數潮汐是半日潮。</string>
     <string name="high_pressure_system_description">與晴朗的天氣、晴朗的天空和較低溫度有關。</string>
     <string name="low_pressure_system_description">與惡劣天氣、陰天和較高溫度有關。</string>

@@ -865,8 +865,6 @@
     <string name="end_time">முடிவு</string>
     <string name="astronomy_alerts">வானியல் எச்சரிக்கைகள்</string>
     <string name="peak_time">உச்ச</string>
-    <string name="magnitude">வீச்சளவு</string>
-    <string name="obscuration">தெளிவின்மை</string>
     <string name="astronomy_altitude_peak">உச்ச உயரம்</string>
     <string name="astronomy_direction_peak">உச்ச திசை</string>
     <string name="supermoon">சூப்பர்மூன்</string>
@@ -1018,7 +1016,6 @@
     <string name="accelerometer">முடுக்கமானி</string>
     <string name="pref_keep_map_facing_up_summary">உண்மையான வடக்கே பதிலாக திரையின் மேற்புறத்துடன் வரைபடம் சீரமைக்கப்படும்.</string>
     <string name="no">இல்லை</string>
-    <string name="rate">விகிதம்</string>
     <string name="season">சீசன்</string>
     <string name="astronomy_set">கணம்</string>
     <string name="astronomy_rise">எழுச்சி</string>

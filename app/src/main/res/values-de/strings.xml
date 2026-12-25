@@ -921,7 +921,6 @@
     <string name="start_time">Beginn</string>
     <string name="end_time">Ende</string>
     <string name="peak_time">Spitze</string>
-    <string name="obscuration">Verdunkelung</string>
     <string name="map_is_not_calibrated">Karte ist nicht kalibriert</string>
     <string name="loading">Wird geladen</string>
     <string name="unable_to_find_next_astronomy">Nächste %s kann nicht gefunden werden</string>
@@ -929,7 +928,6 @@
     <string name="autofill_source">Daten automatisch ausfüllen</string>
     <string name="illumination">Beleuchtung</string>
     <string name="pref_keep_map_facing_up_title">Karte zeigt nach oben</string>
-    <string name="rate">Rate</string>
     <string name="season">Jahreszeit</string>
     <string name="astronomy_altitude_peak">Höchster Punkt</string>
     <string name="yes">Ja</string>
@@ -948,7 +946,6 @@
     <string name="reduce_map_resolution_crop_disclaimer">Die Karte zuzuschneiden reduziert die Auflösung. Wenn Sie die Karte bearbeiten müssen, und sie eine hohe Auflösung haben muss, benutzen Sie einen Fotoeditor. Dies wird in naher Zukunft behoben.</string>
     <string name="reset_calibration">Lösche Kalibrierung</string>
     <string name="learn_more">Lerne mehr</string>
-    <string name="magnitude">Größe</string>
     <string name="backtrack_no_permission">Die Rückweg-Funktion benötigt Standort-Zugriff</string>
     <string name="notifications_channel">Benachrichtigung (%s)</string>
     <string name="sunset_alert_scheduled">Alarm gesetzt für %s vor Sonnenuntergang</string>

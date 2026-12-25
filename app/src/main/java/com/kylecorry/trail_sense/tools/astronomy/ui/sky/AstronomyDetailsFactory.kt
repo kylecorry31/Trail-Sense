@@ -1,7 +1,6 @@
 package com.kylecorry.trail_sense.tools.astronomy.ui.sky
 
 import android.content.Context
-import com.kylecorry.andromeda.core.math.DecimalFormatter
 import com.kylecorry.sol.science.astronomy.SunTimesMode
 import com.kylecorry.sol.science.astronomy.moon.MoonPhase
 import com.kylecorry.sol.science.astronomy.units.CelestialObservation
@@ -24,7 +23,6 @@ import kotlin.math.abs
 class AstronomyDetailsFactory(private val context: Context, private val declination: Float) {
 
     private val formatter = FormatService.getInstance(context)
-    private val eventFormatter = SkyFormatter(context)
 
     /**
      * @param sunTimesMode the mode which daylight is measured with
@@ -83,29 +81,20 @@ class AstronomyDetailsFactory(private val context: Context, private val declinat
     fun getEvent(event: SkyEvent): List<DetailsSection> {
         val direction = R.string.astronomy_direction_peak to formatDirection(event.position)
         val altitude = R.string.astronomy_altitude_peak to formatAltitude(event.position)
-        val viewing = eventFormatter.formatViewing(event).orEmpty()
         val peakDate = event.peak.toLocalDate()
         val times = getValues(
             R.string.start_time to formatTime(event.start, peakDate),
             R.string.peak_time to formatTime(event.peak, peakDate),
             R.string.end_time to formatTime(event.end, peakDate)
         )
-        return listOf(times) + when {
-            event.shower != null -> listOf(
-                getValues(R.string.name to event.shower.readableName(), direction, altitude),
-                getValues(R.string.rate to viewing)
-            )
+        val viewing = when {
+            event.shower != null -> getValues(R.string.name to event.shower.readableName(), direction, altitude)
+            event.eclipse != null ->
+                getValues(direction, altitude, R.string.duration to formatter.formatDuration(event.eclipse.duration))
 
-            event.eclipse != null -> listOf(
-                getValues(direction, altitude, R.string.duration to formatter.formatDuration(event.eclipse.duration)),
-                getValues(
-                    R.string.obscuration to viewing,
-                    R.string.magnitude to DecimalFormatter.format(event.eclipse.magnitude, 2)
-                )
-            )
-
-            else -> emptyList()
+            else -> null
         }
+        return listOfNotNull(times, viewing)
     }
 
     fun formatPosition(position: CelestialObservation): String {

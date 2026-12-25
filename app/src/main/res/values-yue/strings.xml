@@ -495,7 +495,6 @@
     <string name="power_saving_mode_resolution">撤銷維護電池安全</string>
     <string name="photo_maps">相片地圖</string>
     <string name="end_time">完結</string>
-    <string name="magnitude">食分</string>
     <string name="season_fall">秋天</string>
     <string name="sun">太陽</string>
     <string name="precipitation_rain">雨</string>
@@ -851,7 +850,6 @@
     <string name="up_to_amount">高達 %s</string>
     <string name="paths">路徑</string>
     <string name="path">路徑</string>
-    <string name="rate">出現率</string>
     <string name="create_beacon">整返個地標</string>
     <string name="slope_amount">%s 坡度</string>
     <string name="steps">步數</string>
@@ -927,7 +925,6 @@
     <string name="magnetometer_gyro_custom">磁強計 + 陀螺儀 (合二為一)</string>
     <string name="kwh_per_meter_squared_format">每平方米 %s 千瓦時</string>
     <string name="feature_unavailable">%s欠奉</string>
-    <string name="obscuration">掩蓋面積比</string>
     <string name="sighting_compass">觀摩羅經</string>
     <string name="precipitation_snow_grains">毛毛雪</string>
     <string name="temporary">臨時</string>

@@ -1049,8 +1049,6 @@
     <string name="start_time">Start</string>
     <string name="end_time">End</string>
     <string name="peak_time">Peak</string>
-    <string name="magnitude">Magnitude</string>
-    <string name="obscuration">Obscuration</string>
     <!--  The astronomical altitude of the sun / moon in the sky  -->
     <string name="astronomy_altitude_peak">Peak altitude</string>
     <string name="astronomy_direction_peak">Peak direction</string>
@@ -1402,8 +1400,6 @@
     <string name="pref_keep_map_facing_up_summary">The map will align with the top of the screen instead of True North.</string>
     <string name="yes">Yes</string>
     <string name="no">No</string>
-    <!--    Rate of occurrence / frequency-->
-    <string name="rate">Rate</string>
     <string name="season">Season</string>
     <!--    as in sun / moon set-->
     <string name="astronomy_set">Set</string>

@@ -834,7 +834,6 @@
     <string name="camera_unavailable">Câmara indisponível</string>
     <string name="photo_maps">Mapas fotográficos</string>
     <string name="start_time">Início</string>
-    <string name="magnitude">Magnitude</string>
     <string name="peak_time">Pico</string>
     <string name="end_time">Fim</string>
     <string name="highest_point_elevation">Ponto mais alto</string>
@@ -896,7 +895,6 @@
     <string name="historic_temperature_years" tools:ignore="PluralsCandidate">Histórico (%d anos)</string>
     <string name="tool_climate">Clima</string>
     <string name="map_file">Arquivo (JPG, PNG, PDF)</string>
-    <string name="obscuration">Obscuração</string>
     <string name="weather_alert_storm_description">Prepare-se para ventos fortes e precipitação pesada.</string>
     <string name="loading">Carregando</string>
     <string name="compass_source_mag_gyro">Magnetômetro + Giroscópio</string>
@@ -944,7 +942,6 @@
     <string name="restore_disclaimer">Essa ação substituirá todos os seus dados atuais. Certifique-se de que você tenha um backup antes de continuar.\n\nSelecione apenas um arquivo de backup que você tenha feito com %s e confie nele.</string>
     <string name="pref_keep_map_facing_up_title">Manter o mapa voltado para cima</string>
     <string name="restore_failure_newer_version">Esse backup foi feito com uma versão do %s mais recente. Atualize o aplicativo e tente novamente.</string>
-    <string name="rate">Frequência</string>
     <string name="reduce_map_resolution_crop_disclaimer">O corte do mapa ainda reduzirá a resolução. Se precisar cortar o mapa em alta resolução, use um aplicativo de edição de fotos. Há planos para corrigir isso no futuro.</string>
     <string name="zero_shutter_lag">Sem atraso no obturador</string>
     <string name="triangulate_destination_location_2_instructions">Mova-se pelo menos %s da primeira localização e coloque a nova localização e a direção do destino novamente.</string>

@@ -870,7 +870,6 @@
     <string name="pref_include_leading_zero_title">Vezető nulla hozzáadása az időhöz</string>
     <string name="pref_keep_map_facing_up_summary">A térkép a képernyő tetejéhez igazodik a Valós Észak helyett.</string>
     <string name="last_lightning_strike_at">Utolsó villámcsapás %s-kor</string>
-    <string name="rate">Gyakoriság</string>
     <string name="end_time">Vég</string>
     <string name="rotation_amount">Elfordulás: %s</string>
     <string name="gps_satellites">GPS műholdak</string>
@@ -931,9 +930,7 @@
     <string name="pref_show_temperature_in_notification_title">Hőmérséklet megjelenítése az értesítésben</string>
     <string name="exact_alarm_permission_denied">A riasztások és emlékeztetők engedélye megtagadva, a riasztások pontatlanok lehetnek.</string>
     <string name="map_calibration">Térképkalibrálás</string>
-    <string name="obscuration">Takarás</string>
     <string name="loading">Betöltés</string>
-    <string name="magnitude">Mértéke</string>
     <string name="weather_alert_storm_description">Készülj fel erős szélre és heves csapadékra.</string>
     <string name="reset_calibration">Kalibráció visszaállítása</string>
     <string name="restore_disclaimer">Ez a művelet minden jelenlegi adatod felülírja. Ellenőrizd, hogy van-e biztonsági mentésed, mielőtt továbblépsz.
