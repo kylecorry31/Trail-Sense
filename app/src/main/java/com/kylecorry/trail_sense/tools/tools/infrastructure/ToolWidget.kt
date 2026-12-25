@@ -14,7 +14,8 @@ data class ToolWidget(
     val isEnabled: (context: Context) -> Boolean = { true },
     val usesLocation: Boolean = false,
     val canPlaceOnHomeScreen: Boolean = true,
-    val canPlaceInApp: Boolean = true
+    val canPlaceInApp: Boolean = true,
+    val settings: List<ToolWidgetSetting> = emptyList()
 )
 
 enum class ToolSummarySize {

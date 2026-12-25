@@ -3,12 +3,15 @@ package com.kylecorry.trail_sense.tools.tools.widgets
 import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.LinearLayout
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
+import com.kylecorry.andromeda.core.system.Resources
 import com.kylecorry.andromeda.fragments.AndromedaActivity
 import com.kylecorry.andromeda.fragments.ColorTheme
 import com.kylecorry.andromeda.fragments.inBackground
@@ -82,9 +85,34 @@ class ToolWidgetConfigureActivity : AndromedaActivity() {
         spinner.setItems(items.map { it.second })
         spinner.setSelection(items.indexOfFirst { it.first == prefs.getTheme() })
 
+        // WHY: Android restores text by view ID, and every spinner contains the same IDs
+        findViewById<View>(R.id.root).isSaveFromParentEnabled = false
+
+        val settingsView = findViewById<LinearLayout>(R.id.settings)
+        val settingSpinners = widget.settings.map { setting ->
+            val settingSpinner = MaterialSpinnerView(this, null)
+            settingSpinner.setHint(setting.name)
+            settingSpinner.setItems(setting.options.map { it.second })
+            settingSpinner.setSelection(
+                setting.options.indexOfFirst { it.first == prefs.getSetting(setting.id) }
+            )
+            settingsView.addView(
+                settingSpinner,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = Resources.dp(this@ToolWidgetConfigureActivity, 16f).toInt() }
+            )
+            setting to settingSpinner
+        }
+
         save.setOnClickListener {
             val theme = items.getOrElse(spinner.selectedItemPosition) { items[0] }.first
             prefs.setTheme(theme)
+            settingSpinners.forEach { (setting, settingSpinner) ->
+                val option = setting.options.getOrElse(settingSpinner.selectedItemPosition) { setting.options[0] }
+                prefs.setSetting(setting.id, option.first)
+            }
             inBackground {
                 val widgetProvider =
                     widget.widgetClass.getConstructor().newInstance() as? AppWidgetBase

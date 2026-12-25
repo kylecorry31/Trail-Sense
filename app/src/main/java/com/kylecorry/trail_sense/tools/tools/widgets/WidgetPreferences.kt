@@ -67,9 +67,21 @@ class WidgetPreferences(
         return WidgetTheme.entries.withId(colorId) ?: WidgetTheme.System
     }
 
+    fun setSetting(id: String, value: String) {
+        prefs.putString(getSettingKey(appWidgetId, id), value)
+    }
+
+    fun getSetting(id: String): String {
+        return prefs.getString(getSettingKey(appWidgetId, id))
+            ?: widget.settings.first { it.id == id }.options.first().first
+    }
+
     fun clear() {
         prefs.remove(getThemeKey(appWidgetId))
+        widget.settings.forEach { prefs.remove(getSettingKey(appWidgetId, it.id)) }
     }
 
     private fun getThemeKey(appWidgetId: Int) = "pref_background_color_$appWidgetId"
+
+    private fun getSettingKey(appWidgetId: Int, id: String) = "pref_setting_${appWidgetId}_$id"
 }
