@@ -1,0 +1,21 @@
+**Rutas**
+- Navegar por rutas
+- Dibujar y editar rutas en el mapa
+- Mejorar consumo al Retroceder (1 min por defecto)
+- Previsualizar simplificación de rutas
+- Completar elevaciones de rutas con datos DEM
+- Mejorar suavizado de elevaciones
+
+**Navegación**
+- Rediseño del panel de navegación
+- Mejorar la capa de navegación
+
+**Realidad aumentada**
+- Mostrar rutas como bandas
+
+**GPS**
+- Ajustes de filtrado y suavizado
+
+**Varios**
+- Mejorar precisión DEM, mareas y clima
+- Corrección de errores
