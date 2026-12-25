@@ -25,6 +25,7 @@ import com.kylecorry.luna.concurrency.CoroutineQueueRunner
 import com.kylecorry.luna.concurrency.onDefault
 import com.kylecorry.luna.concurrency.onMain
 import com.kylecorry.luna.text.capitalizeWords
+import com.kylecorry.sol.science.astronomy.SunTimesMode
 import com.kylecorry.sol.time.Time.toZonedDateTime
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.R
@@ -262,7 +263,8 @@ class AstronomyFragment : TrailSenseReactiveFragment(R.layout.activity_astronomy
             }
 
             header.note = when {
-                sheet != null || isNow -> null
+                sheet != null -> null
+                isNow -> getTwilightNote(sky, time)
                 nextTime == null -> formatter.join(noEventTitle, noEventReason)
                 else -> getString(if (isSunrise) R.string.next_sunrise_at else R.string.next_sunset_at, nextTime)
             }
@@ -615,6 +617,20 @@ class AstronomyFragment : TrailSenseReactiveFragment(R.layout.activity_astronomy
                 putString("time", time.toZonedDateTime().toString())
                 putString("target", target)
             }
+        )
+    }
+
+    /**
+     * @return when it gets dark or light, or null if the countdown is already to a twilight
+     */
+    private fun getTwilightNote(sky: Sky, time: Instant): String? {
+        if (UserPreferences(requireContext()).astronomy.sunTimesMode != SunTimesMode.Actual) {
+            return null
+        }
+        val twilight = sky.getNextCivilTwilight(time) ?: return null
+        return getString(
+            if (twilight.transition == AstronomyTransition.Rise) R.string.light_by else R.string.dark_by,
+            FormatService.getInstance(requireContext()).formatTime(twilight.time, includeSeconds = false)
         )
     }
 

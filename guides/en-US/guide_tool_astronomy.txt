@@ -1,6 +1,6 @@
 Use the Astronomy tool to see when the sun and moon are up and when astronomical events, such as meteor showers and eclipses, happen at your location.
 
-The top of the screen shows the time until sunrise or sunset. When you select another time, it shows how light it is outside at that time instead. All other information on the screen is for the selected date and time.
+The top of the screen shows the time until sunrise or sunset, and when it gets dark or light (the end or start of civil twilight). When you select another time, it shows how light it is outside at that time instead. All other information on the screen is for the selected date and time.
 
 ## Choose a date
 Today is selected by default. To view another date, do one of the following:

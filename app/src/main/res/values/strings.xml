@@ -2196,6 +2196,10 @@
     <string name="next_sunset_at">Next sunset at %s</string>
     <!-- %s is a time (ex. 7:15 AM) -->
     <string name="next_sunrise_at">Next sunrise at %s</string>
+    <!-- When it gets too dark to see clearly after sunset. %s is a time (ex. 4:59 PM) -->
+    <string name="dark_by">Dark by %s</string>
+    <!-- When it gets light enough to see clearly before sunrise. %s is a time (ex. 6:44 AM) -->
+    <string name="light_by">Light by %s</string>
     <!-- %1$s is a date (ex. Today) and %2$s is a time (ex. 4:58 PM) -->
     <string name="date_at_time">%1$s at %2$s</string>
     <string name="pref_astronomy_view_mode" translatable="false">pref_astronomy_view_mode</string>

@@ -7,6 +7,7 @@ import com.kylecorry.sol.science.astronomy.stars.STAR_CATALOG
 import com.kylecorry.sol.science.astronomy.units.CelestialObservation
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.tools.astronomy.domain.AstronomyService
+import com.kylecorry.trail_sense.tools.astronomy.domain.AstronomyTransition
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -98,6 +99,37 @@ internal class SkyCalculatorTest {
         assertStage(LightStage.NauticalTwilight, sky, sunsets.getValue(SunTimesMode.Civil))
         assertStage(LightStage.AstronomicalTwilight, sky, sunsets.getValue(SunTimesMode.Nautical))
         assertStage(LightStage.Darkness, sky, sunsets.getValue(SunTimesMode.Astronomical))
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "42.36, -71.06, 2025-12-26T03:00, Rise, 2025-12-26T06:40",
+        "42.36, -71.06, 2025-12-26T06:55, , ",
+        "42.36, -71.06, 2025-12-26T12:00, Set, 2025-12-26T16:50",
+        "42.36, -71.06, 2025-12-26T16:35, Set, 2025-12-26T16:50",
+        "42.36, -71.06, 2025-12-26T21:00, Rise, 2025-12-27T06:41",
+        "63.0, 24.94, 2025-06-21T12:00, , ",
+        "63.0, 24.94, 2025-06-21T18:00, , ",
+        "78.2, 15.6, 2025-06-21T12:00, , ",
+        "78.2, 15.6, 2025-12-21T12:00, , ",
+        "69.65, 18.96, 2025-12-21T00:00, Rise, 2025-12-21T03:31"
+    )
+    fun getsWhenCivilTwilightNextStartsOrEnds(
+        latitude: Double,
+        longitude: Double,
+        time: LocalDateTime,
+        transition: AstronomyTransition?,
+        expected: LocalDateTime?
+    ) = runBlocking {
+        val sky = calculator.getSky(Coordinate(latitude, longitude), time.toLocalDate())
+
+        val actual = sky.getNextCivilTwilight(time.atZone(zone).toInstant())
+
+        assertEquals(transition, actual?.transition)
+        if (expected != null) {
+            val difference = Duration.between(expected.atZone(zone).toInstant(), actual?.time).abs()
+            assertTrue(difference <= Duration.ofMinutes(3), "$expected ${actual?.time}")
+        }
     }
 
     @Test

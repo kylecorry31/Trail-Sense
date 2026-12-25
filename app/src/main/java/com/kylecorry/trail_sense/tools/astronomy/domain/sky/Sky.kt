@@ -9,6 +9,7 @@ import com.kylecorry.sol.time.Time.middle
 import com.kylecorry.sol.time.Time.rangeAround
 import com.kylecorry.sol.time.Time.toInstantRange
 import com.kylecorry.sol.units.Coordinate
+import com.kylecorry.trail_sense.tools.astronomy.domain.AstronomyTransition
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -59,6 +60,16 @@ class Sky(
             getSunCrossings(SunTimesMode.Astronomical).isUp(time) -> LightStage.AstronomicalTwilight
             else -> LightStage.Darkness
         }
+    }
+
+    /**
+     * @return the next start or end of civil twilight, or null if there isn't one before the next sunrise
+     */
+    fun getNextCivilTwilight(time: Instant): HorizonCrossing? {
+        val sunrise = getSunCrossings(SunTimesMode.Actual).crossings
+            .firstOrNull { it.time > time && it.transition == AstronomyTransition.Rise }
+        return getSunCrossings(SunTimesMode.Civil).getNext(time)
+            ?.takeIf { sunrise == null || it.time < sunrise.time }
     }
 
     /**
