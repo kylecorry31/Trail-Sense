@@ -154,13 +154,7 @@
     <string name="tool_cliff_height_title">Висота скелі</string>
     <string name="calibrate_compass_dialog_title">Калібрувати компас</string>
     <string name="calibrate">Калібрувати</string>
-    <string name="pref_ruler_calibration_summary">Порядок калібрування:
-\n
-\n- Встановіть це значення на 1.
-\n
-\n- Виміряйте значення лінійки Trail Sense, що відповідає одній одиниці фізичної лінійки.
-\n
-\n- Повідомте виміряне значення тут.</string>
+    <string name="pref_ruler_calibration_summary">Порядок калібрування: \n \n- Встановіть це значення на 1. \n \n- Виміряйте значення лінійки Trail Sense, що відповідає одній одиниці фізичної лінійки. \n \n- Повідомте виміряне значення тут.</string>
     <string name="access_background_location_rationale">Trail Sense використовує дані про місцезнаходження у фоновому режимі для калібрування тиску на рівні моря під час моніторингу погоди та для більш точних сповіщень про захід сонця. [Переглянути політику приватності] (https://kylecorry.com/Trail-Sense/privacy_policy.html)</string>
     <string name="altimeter_mode_gps_barometer">GPS + Барометр</string>
     <string name="elevation_from_pressure">Задати зсув за допомогою барометра на пристрої</string>
