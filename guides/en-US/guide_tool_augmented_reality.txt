@@ -50,6 +50,7 @@ Nearby paths are displayed below your feet. Because of GPS inaccuracy, paths mig
 Path settings:
 
 - **Settings > Augmented Reality > Paths > View distance**: Changes the distance at which paths are shown.
+- **Settings > Augmented Reality > Paths > Snap to path**: Moves nearby paths so the closest one is below your feet, which hides GPS inaccuracy (the default). If your GPS is accurate, disable this to show paths at their recorded location.
 - **Settings > Augmented Reality > Use path elevation**: Adjusts paths using their recorded elevation, which can make them line up better with hills and valleys. The result depends on the accuracy of the elevation data.
 - **Settings > Augmented Reality > Paths > Appearance**: Switches between semi-transparent ribbons on the ground (the default) and lines with markers. You can also change this from the layers panel.
 

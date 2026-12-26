@@ -30,11 +30,13 @@ import com.kylecorry.trail_sense.shared.map_layers.IMappablePath
  * An augmented reality layer that displays paths
  * @param viewDistanceMeters the maximum distance to display paths
  * @param adjustForPathElevation true if the layer should adjust for path elevation, otherwise paths will be 2 meters below the camera
+ * @param snapToPath true if the paths should be shifted so the nearest one is at the user's location, otherwise paths will be at their recorded location
  * @param onFocus the callback to call when a path is focused, return true if focus is claimed
  */
 class ARPathLayer(
     viewDistanceMeters: Float,
     private val adjustForPathElevation: Boolean,
+    private val snapToPath: Boolean = true,
     private val onFocus: (path: IMappablePath) -> Boolean = { false },
 ) : ARLayer {
 
@@ -167,7 +169,7 @@ class ARPathLayer(
             it to getNearbyARPoints(it, elevation)
         }
 
-        val nearestPoints = points.mapNotNull { getNearestPoint(it.second) }
+        val nearestPoints = if (snapToPath) points.mapNotNull { getNearestPoint(it.second) } else emptyList()
         val nearest = nearestPoints.minByOrNull { it.point.squaredDistanceTo(center) }
         if (nearest != null) {
             if (nearest.previousIndex != null && nearest.nextIndex != null) {

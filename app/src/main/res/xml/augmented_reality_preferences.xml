@@ -50,6 +50,13 @@
             app:title="@string/view_distance" />
 
         <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="@string/pref_ar_snap_to_path"
+            app:singleLineTitle="false"
+            app:title="@string/snap_to_path" />
+
+        <SwitchPreferenceCompat
             app:defaultValue="false"
             app:iconSpaceReserved="false"
             app:key="@string/pref_ar_adjust_for_path_elevation"

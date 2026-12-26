@@ -142,6 +142,7 @@ class AugmentedRealityFragment : BoundFragment<FragmentToolAugmentedRealityBindi
         ARPathLayer(
             userPrefs.augmentedReality.pathViewDistance,
             adjustForPathElevation = userPrefs.augmentedReality.adjustForPathElevation,
+            snapToPath = userPrefs.augmentedReality.snapToPath,
             this::onPathFocused
         )
     }
