@@ -17,6 +17,7 @@ import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 class FieldGuidePageListBottomSheetFragment :
     TrailSenseReactiveBottomSheetFragment(R.layout.fragment_field_guide_page_list_bottom_sheet) {
 
+    var titleText: String? = null
     var onPageSelected: ((FieldGuidePage) -> Unit)? = null
 
     override fun update() {
@@ -27,6 +28,10 @@ class FieldGuidePageListBottomSheetFragment :
         val navController = useNavController()
         useEffect(listView, emptyView) {
             listView.emptyView = emptyView
+        }
+
+        useEffect(title, titleText) {
+            titleText?.let { title.title.text = it }
         }
 
         useClickCallback(title.rightButton) {
