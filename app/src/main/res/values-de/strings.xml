@@ -42,13 +42,7 @@
     <string name="tomorrow">Morgen</string>
     <string name="yesterday">Gestern</string>
     <string name="pressure_4_hours">4 Stunden</string>
-    <string name="pref_ruler_calibration_summary">Kalibrierungsprotokoll:
-\n
-\nDiesen Wert auf 1 setzen.
-\n
-\nDann die Trail-Sense-Wasserwage gegen eine reale Wasserwage halten.
-\n
-\nKorrekturfaktor hier eingeben.</string>
+    <string name="pref_ruler_calibration_summary">Kalibrierungsprotokoll: \n \nDiesen Wert auf 1 setzen. \n \nDann die Trail-Sense-Wasserwage gegen eine reale Wasserwage halten. \n \nKorrekturfaktor hier eingeben.</string>
     <string name="pref_ruler_calibration_title">Linealskala</string>
     <string name="pref_num_visible_beacons_title">Nahegelegene Wegpunkte</string>
     <string name="new_moon">Neumond</string>
