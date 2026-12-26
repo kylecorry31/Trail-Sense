@@ -730,13 +730,7 @@
     <string name="wgs84">WGS 84</string>
     <string name="elevation_history_length">海拔歷史記錄長度</string>
     <string name="no_permission">未授予權限</string>
-    <string name="pref_ruler_calibration_summary">校正流程：
-\n
-\n- 將此值設為 1。
-\n
-\n- 測量 1 單位的物理尺子值對應的 Trail Sense 尺子值。
-\n
-\n- 在此報告測量值。</string>
+    <string name="pref_ruler_calibration_summary">校正流程： \n \n- 將此值設為 1。 \n \n- 測量 1 單位的物理尺子值對應的 Trail Sense 尺子值。 \n \n- 在此報告測量值。</string>
     <string name="pref_adjust_for_temperature_title">納入溫度作計算</string>
     <string name="compass_declination_override">赤緯覆寫</string>
     <string name="declination_override_updated_toast">赤緯覆寫已更新</string>
