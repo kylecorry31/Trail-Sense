@@ -58,10 +58,7 @@
     <string name="compass_azimuth">方位角</string>
     <string name="compass_auto_declination">自动调整磁偏角</string>
     <string name="pref_ruler_calibration_title">刻度尺比例</string>
-    <string name="pref_ruler_calibration_summary">"校准方式：
-\n-  设置该值为1
-\n-  用标准刻度尺测量，观察在标准刻度尺上的一个单位相当于 Trail Sense 刻度尺上的多少个单位
-\n-  在此处填写测量的值。"</string>
+    <string name="pref_ruler_calibration_summary">"校准方式：\n\n-  设置该值为1\n\n-  用标准刻度尺测量，观察在标准刻度尺上的一个单位相当于 Trail Sense 刻度尺上的多少个单位\n\n-  在此处填写测量的值。"</string>
     <string name="pref_compass_sensor_title">指南针</string>
     <string name="sensors">传感器</string>
     <string name="temperature">温度</string>
