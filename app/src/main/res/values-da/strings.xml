@@ -132,10 +132,7 @@
     <string name="pref_ruler_calibration_title">Skala på lineal</string>
     <string name="temperature">Temperatur</string>
     <string name="sensors">Sensorer</string>
-    <string name="pref_ruler_calibration_summary">Kalibreringsprotokol:
-\n- Indstil denne værdi til 1.
-\n- Mål værdien af Trail Sense-linealen, der svarer til én enhed af en fysisk lineal.
-\n- Rapporter den målte værdi her.</string>
+    <string name="pref_ruler_calibration_summary">Kalibreringsprotokol: \n- Indstil denne værdi til 1. \n- Mål værdien af Trail Sense-linealen, der svarer til én enhed af en fysisk lineal. \n- Rapporter den målte værdi her.</string>
     <string name="pref_compass_sensor_title">Kompas</string>
     <string name="true_north">Det sande nord</string>
     <string name="smoothing_summary">Høje værdier kan reducere støj</string>
