@@ -215,10 +215,7 @@
     <string name="altimeter_mode_gps_barometer">GPS + Barometer</string>
     <string name="gps">GPS</string>
     <string name="waning_gibbous">Cembung tua</string>
-    <string name="pref_ruler_calibration_summary">Protokol kalibrasi:
-\n- Tetapkan nilai ini ke 1.
-\n- Ukur nilai penggaris Trail Sense yang sesuai dengan satu unit penggaris fisik.
-\n- Laporkan nilai terukur di sini.</string>
+    <string name="pref_ruler_calibration_summary">Protokol kalibrasi: \n- Tetapkan nilai ini ke 1. \n- Ukur nilai penggaris Trail Sense yang sesuai dengan satu unit penggaris fisik. \n- Laporkan nilai terukur di sini.</string>
     <string name="true_north">Utara sejati</string>
     <string name="location">Lokasi</string>
     <string name="override_from_gps">Mengatur pengalihan dari GPS</string>
