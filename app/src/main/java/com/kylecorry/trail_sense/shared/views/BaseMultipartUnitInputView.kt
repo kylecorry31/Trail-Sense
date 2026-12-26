@@ -71,12 +71,12 @@ abstract class BaseMultipartUnitInputView<T, Units : Enum<*>>(
     var value: T?
         get() {
             val amount = unitInput.amount
-            val secondaryAmount = unitInput.secondaryAmount
-            val unit = unitInput.unit
-            if (amount == null || unit == null) {
+            val secondaryAmount = unitInput.secondaryAmount.takeIf { showSecondaryAmount }
+            val unit = unitInput.unit ?: return null
+            if (amount == null && secondaryAmount == null) {
                 return null
             }
-            return map(amount, secondaryAmount, unit)
+            return map(amount ?: 0, secondaryAmount, unit)
         }
         set(value) {
             if (value != null) {

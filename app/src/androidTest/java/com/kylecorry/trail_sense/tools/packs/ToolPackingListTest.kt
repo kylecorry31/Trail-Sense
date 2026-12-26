@@ -92,6 +92,22 @@ class ToolPackingListTest : ToolTestBase(Tools.PACKING_LISTS) {
 
     @Test
     @ManualLaunch
+    fun canSaveOuncesWithoutPounds() {
+        openPack("Test Pack")
+        click(R.id.add_btn)
+        input(R.id.name_edit, "Lamp")
+        input(R.id.count_edit, "2")
+        input(R.id.desired_amount_edit, "2")
+        input(R.id.secondary_amount, "0.75")
+        click(R.id.create_btn)
+
+        hasText(R.id.total_packed_weight, "0.09 lb")
+        click(ListItem.title)
+        hasText(R.id.secondary_amount, "0.75")
+    }
+
+    @Test
+    @ManualLaunch
     fun canEditAnItem() {
         openPack("Test Pack 1", foodItem(2))
 
