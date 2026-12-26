@@ -107,13 +107,7 @@
     <string name="settings">Nastavení</string>
     <string name="weather">Počasí</string>
     <string name="pref_altimeter_calibration_title">Výškoměr</string>
-    <string name="pref_ruler_calibration_summary">"Postup kalibrace:
-\n
-\n-  Nastavte tuto hodnotu na 1.
-\n
-\n- Změřte, jaká hodnota pravítka aplikace Trail Sense odpovídá jedné jednotce fyzického pravítka.
-\n
-\n- Zadejte sem naměřenou hodnotu."</string>
+    <string name="pref_ruler_calibration_summary">"Postup kalibrace:\n\n\n\n-  Nastavte tuto hodnotu na 1.\n\n\n\n- Změřte, jaká hodnota pravítka aplikace Trail Sense odpovídá jedné jednotce fyzického pravítka.\n\n\n\n- Zadejte sem naměřenou hodnotu."</string>
     <string name="sunset_alert_channel_title">Upozornění na západ slunce</string>
     <string name="sunset_alerts">Upozornění na západ slunce</string>
     <string name="waxing_crescent">Dorůstající srpek</string>
