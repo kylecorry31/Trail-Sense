@@ -34,7 +34,7 @@ import com.kylecorry.trail_sense.tools.paths.infrastructure.PathElevationPrefetc
 class PhotoMapToolLayerManager {
 
     private val selectedPointLayer = ConfigurableGeoJsonLayer()
-    private val distanceLayer = MapDistanceLayer()
+    private val distanceLayer = MapDistanceLayer().apply { isEnabled = false }
     private var onDistanceChangedCallback: ((Distance) -> Unit)? = null
     private var onDistanceEditStateChanged: ((PathEditState) -> Unit)? = null
     private val elevationPrefetcher = PathElevationPrefetcher()
@@ -74,7 +74,6 @@ class PhotoMapToolLayerManager {
 
             key++
 
-            distanceLayer.isEnabled = false
             distanceLayer.onPathChanged = { onDistancePathChange(it) }
             distanceLayer.onPathDragged = { updateDistance(it) }
             distanceLayer.onEditStateChanged = { onDistanceEditStateChanged?.invoke(it) }
