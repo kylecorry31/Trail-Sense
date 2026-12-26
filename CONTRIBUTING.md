@@ -55,6 +55,7 @@ See the [Architectural Decision Record](docs/adr) for key decisions I've made fo
 - Don't include in code comments that describe what you changed. You can mention things via comments in the GitHub pull request interface or in the PR description.
 - You must attempt to follow the coding style of this project.
 - If your feature involves a change to how the app is used, document it in the user guide. If you are unsure, comment on the issue. If you would like a maintainer to write this, please note that in your PR description.
+- Whenever possible, test your changes on a physical device in a real-world scenario. For example, if you're changing how Trail Sense records paths, try recording a path on a hike or walk. This can reveal issues that are difficult to reproduce in an emulator, such as poor GPS reception, sensor inaccuracies, or background processing restrictions.
 - Most features that have a user guide change will also need an automated test change. See `.agents/skills/trail-sense-android-tests` for more info. If you are unsure, comment on the issue.
 - Unit tests are not required for UI or infrastructure changes, but should be added if you are writing domain logic. If you are unsure, comment on the issue.
 - I don't care about commit messages, I squash merge with my own message when I complete your PR.
