@@ -60,13 +60,7 @@
     <string name="compass_declination_override">Geef de afwijking handmatig op</string>
     <string name="override_from_gps">Waarde van GPS gebruiken</string>
     <string name="pref_compass_sensor_title">Kompas</string>
-    <string name="pref_ruler_calibration_summary">Kalibratieprotocol:
-\n
-\n- Zet deze waarde op 1.
-\n
-\n- Meet de Trail Sense-meetlatwaarde die overeenkomt met één eenheid van een echte meetlat.
-\n
-\n- Geef de gemeten waarde hier op.</string>
+    <string name="pref_ruler_calibration_summary">Kalibratieprotocol: \n \n- Zet deze waarde op 1. \n \n- Meet de Trail Sense-meetlatwaarde die overeenkomt met één eenheid van een echte meetlat. \n \n- Geef de gemeten waarde hier op.</string>
     <string name="pref_ruler_calibration_title">Schaal meetlat</string>
     <string name="sensors">Sensoren</string>
     <string name="temperature">Temperatuur</string>
