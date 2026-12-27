@@ -20,7 +20,7 @@ When the detector finds metal, the phone vibrates and shows a detection indicato
 ## Read the screen
 The screen shows the following:
 
-- **Graph**: Shows the magnetic field strength over time. Metal causes spikes up or down. If spikes occur that don't trigger the detector, lower the threshold to increase sensitivity.
+- **Graph**: Shows the magnetic field strength over time. Metal causes spikes up or down. The shaded area between the dashed lines is the normal range, and the line turns orange when it leaves that area. If spikes occur that don't trigger the detector, lower the threshold to increase sensitivity.
 - **Readings**: The field strength in microteslas (µT), shown at the top of the screen.
 - **Badge**: Shows the compass (magnetometer) accuracy. Tap it to see calibration and accuracy tips.
 
@@ -34,15 +34,3 @@ To use it, turn on the **High sensitivity** switch.
 
 ## Turn on audio feedback
 To play a tone when metal is detected, tap the speaker icon in the top-right corner. The volume increases with the field strength.
-
-## Find the direction of metal (experimental)
-This experimental feature tries to show the direction of the metal with two dots on the screen. One dot points toward the metal, and the other points away from it. It isn't possible to tell which is which. This feature requires a gyroscope sensor.
-
-To turn it on, enable **Settings > Experimental > Show metal direction**.
-
-To find the metal, do the following:
-
-1. Move your phone toward one of the dots.
-2. Check the number in the center of the screen. If the number increases, you are getting closer to the metal.
-
-If the dots swap, you have likely just passed over the metal.

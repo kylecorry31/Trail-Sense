@@ -32,12 +32,13 @@ To see more details about the sun for the selected date, tap the sun section bel
 - **Civil**: The time of sunrise, sunset, and noon when the sun is between 0 and 6 degrees below the horizon. There is enough light to see objects clearly.
 - **Nautical**: The time of sunrise, sunset, and noon when the sun is between 6 and 12 degrees below the horizon. The horizon is still visible, but it is too dark to see objects clearly.
 - **Astronomical**: The time of sunrise, sunset, and noon when the sun is between 12 and 18 degrees below the horizon. It is completely dark, which is ideal for stargazing.
+- **Rise / set direction**: The direction of the sun at actual sunrise and sunset, in degrees and as a compass direction. This is where it appears and disappears on a flat horizon.
 - **Peak altitude**: The highest point the sun reaches in the sky, in degrees above the horizon.
 - **Daylight**: The amount of time the sun is up.
 - **Night**: The amount of time the sun is down.
 - **Season**: The astronomical season, based on the Earth's position around the sun (spring, summer, fall, or winter).
 - **Altitude**: The current angle of the sun above the horizon, in degrees.
-- **Direction**: The current direction of the sun, in degrees.
+- **Direction**: The current direction of the sun, in degrees and as a compass direction.
 
 ## Moon
 The time of moonrise, moonset, and lunar noon, the current moon phase, and the illumination percentage are shown below the chart.
@@ -45,19 +46,22 @@ The time of moonrise, moonset, and lunar noon, the current moon phase, and the i
 To see more details about the moon for the selected date, tap the moon section below the chart:
 
 - **Times**: The time of moonrise, moonset, and lunar noon.
+- **Rise / set direction**: The direction of the moon at moonrise and moonset, in degrees and as a compass direction.
 - **Moon phase**: The current phase of the moon as it appears in the sky.
 - **Illumination**: The percentage of the moon that is illuminated. A full moon is 100% illuminated, and a new moon is 0% illuminated.
 - **Peak altitude**: The highest point the moon reaches in the sky, in degrees above the horizon.
 - **Supermoon**: Indicates that the moon is closer to the Earth than normal, which makes it appear larger and brighter.
+- **Altitude**: The current angle of the moon above the horizon, in degrees.
+- **Direction**: The current direction of the moon, in degrees and as a compass direction.
 
 ## Meteor showers
-If a meteor shower peaks on the selected date at your location, it appears in the list with its start, peak, and end times and the average number of meteors per hour.
+If a meteor shower peaks on the selected date at your location, it appears in the list with its start, peak, and end times and the estimated number of meteors per hour at the peak.
 
 To see more details, tap the shower:
 
 - **Times**: The start, peak, and end times of the shower.
 - **Name**: The name of the shower.
-- **Rate**: The average number of meteors per hour.
+- **Rate**: The estimated number of meteors you can see per hour at the peak under clear skies. The estimate accounts for the radiant’s altitude, twilight, and moonlight. Local light pollution can reduce the number you see.
 - **Peak altitude**: The highest point the radiant reaches in the sky, in degrees above the horizon. The radiant is the area where the meteors appear to come from.
 - **Peak direction**: The direction of the radiant.
 
@@ -89,9 +93,8 @@ To see more details, tap the eclipse:
 Use a sunset alert to avoid being caught outside in the dark. To set a sunset alert, do the following:
 
 1. Open **Settings > Astronomy**.
-2. Under **Alerts**, enable **Sunset**.
+2. Under **Alerts**, set **Sunset** to **Send notification** or **Sound alarm**. **Sound alarm** plays the alert on the alarm audio channel, which sounds even if media and notifications are muted.
 3. Optional: Set **Sunset alert time** to choose how far in advance you are notified.
-4. Optional: Enable **Use alarm for sunset alert** to play the alert on the alarm audio channel, which sounds even if media and notifications are muted.
 
 You can also toggle the alert with the Sunset alerts quick action. See the Quick action section.
 
@@ -99,9 +102,8 @@ You can also toggle the alert with the Sunset alerts quick action. See the Quick
 Use a sunrise alert to make sure you don't miss the start of the day. To set a sunrise alert, do the following:
 
 1. Open **Settings > Astronomy**.
-2. Under **Alerts**, enable **Sunrise**.
+2. Under **Alerts**, set **Sunrise** to **Send notification** or **Sound alarm**. **Sound alarm** plays the alert on the alarm audio channel, which sounds even if media and notifications are muted.
 3. Optional: Set **Sunrise alert time** to choose how far in advance you are notified.
-4. Optional: Enable **Use alarm for sunrise alert** to play the alert on the alarm audio channel, which sounds even if media and notifications are muted.
 
 You can also toggle the alert with the Sunrise alerts quick action. See the Quick action section.
 

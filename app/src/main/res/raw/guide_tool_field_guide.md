@@ -46,7 +46,7 @@ To delete a page, do the following:
 3. Confirm the deletion.
 
 ## Record a sighting
-To view and record the sightings of a page, tap the **Sightings** link under the image on the page. The sightings list shows the time and notes of each sighting. The total number of sightings is shown next to the link.
+To view and record the sightings of a page, tap the **Sightings** link under the image on the page. The sightings list shows the time and notes of each sighting. The total number of sightings is shown next to the link. The chart below the link shows the total number of sightings in each month, across all years. Sightings without a time aren't included in the chart.
 
 To record a sighting, do the following:
 
@@ -66,4 +66,4 @@ To work with a sighting, open the sightings list, and then do one of the followi
 By default, sightings are shown on the Sightings map layer. To hide a sighting, turn off the **Show on map** switch when you create or edit the sighting.
 
 ## Quick action
-To use the Record Sighting quick action, add it to a tab, as described in the Tools guide. Tap the quick action button, and select a page. Trail Sense creates a sighting at your current location. A notification at the bottom of the screen has a button to view the sighting.
+To use the Record Sighting quick action, add it to a tab, as described in the Tools guide. Tap the quick action button, and select a page. The pages with the most recently added or edited sightings are listed under **Recent sightings**. Trail Sense creates a sighting at your current location. A notification at the bottom of the screen has a button to view the sighting.
