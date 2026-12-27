@@ -79,7 +79,7 @@ To convert the points you placed into a saved path, tap **Create path** at the b
 To see the elevation of a location from the DEM, long-press the location on the map.
 
 ## Use layers
-Layers display information on the map. For more information, see the Map Layers guide.
+To open the layer settings panel, tap the menu button in the top-right corner, and select **Layers**. For more information, see the Map Layers guide.
 
 ## Trace a map
 To trace a map onto paper, do the following:
