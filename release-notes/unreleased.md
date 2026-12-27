@@ -11,6 +11,7 @@
 - Barometer: automatic smoothing of pressure readings (new recommended smoothing value)
 - Clouds: improved the cloud classification model
 - Astronomy: see the direction of sunrise, sunset, moonrise, and moonset in the sun and moon details, and compass directions next to the current sun and moon bearing
+- Astronomy: meteor shower rates are estimated for your location, twilight, and moonlight, and augmented reality hides stars and planets that are too dim to see
 - Climate: redesigned to show one chart at a time for temperature, precipitation, and the new wind and cloud cover data, with the selected date's values below it
 - Tides: new tide model (TICON) with river gauges
 - Tides: heights are now shown above mean lower low water (MLLW), matching NOAA tide tables
@@ -22,7 +23,7 @@
 - Navigation: performance improvements
 - Navigation: redesigned layout, with elevation and speed in a top bar and more degree marks on the compass
 - Navigation: new Navigate menu to choose beacons, paths, or a bearing, start or stop Backtrack, retrace your steps, and pick from nearby beacons and paths (the menu can be turned off in Settings > Navigation)
-- Navigation: background navigation shows directions in a notification while you navigate, and the first navigation asks if you want to turn on background navigation and automatic Backtrack
+- Navigation: background navigation shows directions in a notification (a Live Update on supported devices) while you navigate, and the first navigation asks if you want to turn on background navigation and automatic Backtrack
 - Navigation: alerts when you arrive (on by default) or go off track (off by default), with a check mark on arrival and your distance from the path in the navigation panel
 - Navigation: removed the reminder to calibrate the compass when you start navigating
 - Paths: new map layer setting to match the path background to the line style
@@ -47,6 +48,8 @@
 - Offline maps: faster trail map drawing and tile loading
 - Offline maps: the photo map you are calibrating is hidden when picking a location from the map
 - Offline maps: removed creating blank maps
+- Offline maps: imported geospatial PDF maps are rotated automatically
+- Offline maps: fixed photo maps that cross the prime meridian
 - Packing lists: clear packed amounts from a list's menu on the Packing Lists screen (thanks to @Aerososec for the contribution)
 - Quick actions: reorder your selected quick actions in Settings > Tools > Quick actions (thanks to @Aerososec for the contribution)
 - White noise: new sleep sounds (katydids, low insects, high insects, rain, thunder, wind, campfire, stream), more natural crickets and ocean waves, improved pink noise, and balanced volumes ("Crickets (no chirping)" is now low and high insects)
@@ -58,14 +61,24 @@
 - Field guide: the Record Sighting quick action lists the pages with the most recent sightings
 - Field guide: removed the built-in pages (pages with sightings are copied to your own pages)
 - Alerts: choose Off, Send notification, or Sound alarm in one setting for storm, sunset, and sunrise alerts, and Send notification or Sound alarm for distance alerts, turn back alerts, and the water boil timer
+- Water boil timer: the countdown shows as a Live Update on supported devices
+- User guide: search by tool keywords, with the best matches first (thanks to @MrHakan for the contribution)
+- Widgets: chart widgets follow the system theme
+- Date picker: shows the day of the week, and the pedometer history no longer lets you pick future days
 - Charts: improved styling, and slide along a chart to read its values
 - Solar panel aligner: shows the compass quality (thanks to @islam-engineer for the contribution)
 - Metal detector: removed the experimental "Show metal direction" setting
 - Declination: fixed the location not updating after a GPS fix (thanks to @Soham-Rao for the contribution)
+- Declination: shows when the GPS is off or has no signal, with an option to retry
 - Flashlight: fixed the notification staying up after Android closed the app
+- Flashlight: SOS and strobe keep the device awake while they run
 - Backup: a failed backup now shows an error instead of reporting success, and incomplete backup files are deleted
+- Backup: fixed restoring large backups
 - Altitude: calibrating from the GPS shows a message instead of using a wrong elevation when the GPS has no elevation
 - Packing lists: LighterPack imports skip blank rows
+- Packing lists: fixed fractional weights being lost when editing items
+- Triangulate: fixed triangulating locations that are close together
+- Ruler: corrected the calibration instructions
 - QR code scanner and magnifier: fixed the camera permission prompt repeating
 - Theme: updated dialogs to Material 3
 - Memory: caches are cleared when Android requests memory to be freed
