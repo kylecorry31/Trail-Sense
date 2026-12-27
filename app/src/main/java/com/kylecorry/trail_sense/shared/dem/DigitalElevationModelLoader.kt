@@ -1,5 +1,6 @@
 package com.kylecorry.trail_sense.shared.dem
 
+import android.content.Context
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.room.withTransaction
@@ -87,7 +88,7 @@ class DigitalElevationModelLoader {
         } ?: throw IOException("Could not open elevation model")
 
         val installed = files.getDirectory("dem")
-        val workspace = File(installed.parentFile, "dem-import-${java.util.UUID.randomUUID()}")
+        val workspace = getImportWorkspace().apply { deleteRecursively() }
         val staged = File(workspace, "staged")
         if (!staged.mkdirs()) throw IOException("Cannot stage elevation model")
         val previous = File(workspace, "previous")
@@ -131,6 +132,10 @@ class DigitalElevationModelLoader {
         emit(1f)
     }.flowOn(Dispatchers.IO)
 
+    private fun getImportWorkspace(): File {
+        return File(DependencyRegistry.get<Context>().cacheDir, "dem-import")
+    }
+
     private fun validateTile(staged: File, tile: DigitalElevationModelEntity) {
         val file = File(staged, tile.filename.removePrefix("dem/")).canonicalFile
         require(file.path.startsWith(staged.canonicalPath + File.separator) && file.isFile) {
@@ -155,6 +160,7 @@ class DigitalElevationModelLoader {
 
         DEMRepo.lock.withLock {
             files.getDirectory("dem", create = true).deleteRecursively()
+            getImportWorkspace().deleteRecursively()
             database.deleteAll()
             prefs.altimeter.isDigitalElevationModelLoaded = false
             DEM.invalidateCache()
