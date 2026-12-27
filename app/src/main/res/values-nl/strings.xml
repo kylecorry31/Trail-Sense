@@ -1730,11 +1730,9 @@
     <string name="pref_low_power_mode_background_navigation_title">Pauzeren in batterijbesparingsmodus</string>
     <string name="navigation_alerts_background_description">Schakel achtergrondnavigatie in om meldingen te krijgen als Trail Sense niet open is</string>
     <string name="alert_mode_notification">Melding sturen</string>
-    <string name="alert_mode_alarm">Wekker instellen</string>
     <string name="waiting_for_location">Wachten op locatie</string>
     <string name="manual_location">Handmatige locatie</string>
     <string name="updated_time_format">Bijgewerkt %s</string>
-    <string name="astronomy_rise_set_direction">Opkomst/richting instellen</string>
     <string name="map_snap_to_trail_map">Vastklikken op wandelkaart</string>
     <string name="retrace_your_steps">Loop je stappen na</string>
     <string name="follow_backtrack_path">Terugwegpad volgen</string>

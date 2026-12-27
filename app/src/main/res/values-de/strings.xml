@@ -1231,7 +1231,6 @@
     <string name="loaded">Geladen</string>
     <string name="climate_ice_cap_description">Das Eis schmilzt während des Jahres nicht und Vegetation fehlt.</string>
     <string name="ar_calibration_disclaimer">Vor jeder Verwendung des Augmented Reality-Tools überprüfen Sie, ob die Ausrichtung der Sonnen- oder Mondsymbole der realen Welt entspricht. Wenn nicht, klicken Sie auf das Kompass-Symbol in der oberen linken Seite des Bildschirms und folgen Sie den Anweisungen zum Kalibrieren.</string>
-    <string name="survival_guide_disclaimer">Dieser Leitfaden ist nur für Informationszwecke vorgesehen. Es ist kein professionelles Training, medizinische Beratung, Diagnose oder Behandlung, und es ersetzt keine Notfalldienste, qualifizierte Gesundheitsdienstleister, lokale Beratung oder Produkt/Hersteller Anweisungen. In einem Notfall, kontaktieren Sie Notfalldienste so schnell wie möglich, folgen Sie ihren Anweisungen, und zögern Sie nicht Hilfe zu suchen, um diesen Leitfaden zu konsultieren. Beschränken Sie sich nicht auf diesen Leitfaden, Trail Sense oder Ihr Telefon als Ihren einzigen Sicherheitsplan oder Kommunikationsmittel. Bedingungen, Risiken, Gesetze und empfohlene Praktiken variieren je nach Standort und Situation; überprüfen Sie Informationen, bevor Sie handeln und nutzen Sie Ihr Urteililsvermögen.</string>
     <string name="safe_mode_toast">Abstürze erkannt, einige Funktionen werden für einige Sekunden deaktiviert.</string>
     <string name="opacity">Deckkraft</string>
     <string name="delete_all_beacons">Alle Wegpunkte werden gelöscht.</string>
@@ -1479,5 +1478,4 @@
     <string name="map_layer_tides_description">Deine gespeicherten Gezeitentabellen und modellierte Küstengezeiten</string>
     <string name="bubble_level_angles">X: %1$s\nY: %2$s\nWinkel: %3$s</string>
     <string name="stone">Stein</string>
-    <string name="map_calibration_instructions">Wähle einen bekannten Punkt aus, und gebe seine echten Koordinaten ein. Sie können mit einem Klick auf \"Fertig\" speichern.\n \nGute Punkte sind weit auseinander und einfach zu erkennen, wie der Wanderwegstartpunkt, ein Parkplatz, Landmarke, Kartengitterkreuzung oder Wegkreuzung Kartengitterkreuzung oder Wegkreuzung.\n\nWenn beide Punkte gültig sind, tippe auf Kalibrierung abschließen. Wenn du nur ein Punkt hast oder später beenden möchtest, tippe auf Entwurf speichern.</string>
 </resources>
