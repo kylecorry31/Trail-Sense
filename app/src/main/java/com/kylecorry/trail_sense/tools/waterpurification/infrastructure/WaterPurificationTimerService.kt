@@ -4,6 +4,7 @@ import android.app.Notification
 import android.content.Context
 import android.content.Intent
 import android.os.CountDownTimer
+import java.time.Instant
 import androidx.core.app.NotificationCompat
 import com.kylecorry.andromeda.background.services.AndromedaService
 import com.kylecorry.andromeda.background.services.ForegroundInfo
@@ -26,7 +27,7 @@ class WaterPurificationTimerService : AndromedaService() {
     private var timer: CountDownTimer? = null
     private var done = false
 
-    private var seconds = DEFAULT_SECONDS
+    private var seconds = 0L
 
     private val cancelAction by lazy {
         Notify.action(
@@ -44,11 +45,19 @@ class WaterPurificationTimerService : AndromedaService() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        seconds = intent?.extras?.getLong(KEY_SECONDS, DEFAULT_SECONDS) ?: DEFAULT_SECONDS
+        timer?.cancel()
+        done = false
+        val end = getAppService<UserPreferences>().waterBoilTimer.timerEnd
+        if (end == null) {
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
+        val remaining = (end.toEpochMilli() - Instant.now().toEpochMilli()).coerceAtLeast(0)
+        seconds = (remaining + ONE_SECOND - 1) / ONE_SECOND
         getAppService<Logger>().info(TAG, "Started (duration: ${seconds}s, restarted by system: ${intent == null})")
         return tryStartForegroundOrNotify {
             super.onStartCommand(intent, flags, startId)
-            startTimer(seconds)
+            startTimer(remaining)
             START_STICKY
         }
     }
@@ -68,8 +77,8 @@ class WaterPurificationTimerService : AndromedaService() {
         return ForegroundInfo(NOTIFICATION_ID, getNotification(seconds.toInt()))
     }
 
-    private fun startTimer(seconds: Long) {
-        timer = object : CountDownTimer(seconds * ONE_SECOND, ONE_SECOND) {
+    private fun startTimer(remainingMillis: Long) {
+        timer = object : CountDownTimer(remainingMillis, ONE_SECOND) {
             override fun onTick(millisUntilFinished: Long) {
                 val secondsLeft = (millisUntilFinished / ONE_SECOND.toFloat()).safeRoundToInt()
                 Notify.update(
@@ -89,6 +98,7 @@ class WaterPurificationTimerService : AndromedaService() {
 
     private fun alertTimerComplete() {
         val prefs = DependencyRegistry.get<UserPreferences>()
+        prefs.waterBoilTimer.timerEnd = null
         val useAlarm = prefs.waterBoilTimer.alertMode == AlertMode.Alarm
         val notificationChannel = if (useAlarm) {
             WaterBoilTimerToolRegistration.NOTIFICATION_CHANNEL_WATER_BOIL_TIMER_ALARM
@@ -138,18 +148,12 @@ class WaterPurificationTimerService : AndromedaService() {
         const val NOTIFICATION_ID = 57293759
         private const val TAG = "WaterPurificationTimerService"
         private const val ONE_SECOND = 1000L
-        private const val KEY_SECONDS = "seconds"
-        private const val DEFAULT_SECONDS = 60L
         private const val NOTIFICATION_GROUP_WATER = "trail_sense_water"
 
-        fun intent(context: Context, seconds: Long = DEFAULT_SECONDS): Intent {
-            val i = Intent(context.applicationContext, WaterPurificationTimerService::class.java)
-            i.putExtra(KEY_SECONDS, seconds)
-            return i
-        }
+        private fun intent(context: Context) = Intent(context.applicationContext, WaterPurificationTimerService::class.java)
 
-        fun start(context: Context, seconds: Long) {
-            Intents.startService(context.applicationContext, intent(context, seconds), true)
+        fun start(context: Context) {
+            Intents.startService(context.applicationContext, intent(context), true)
         }
 
         fun stop(context: Context) {
