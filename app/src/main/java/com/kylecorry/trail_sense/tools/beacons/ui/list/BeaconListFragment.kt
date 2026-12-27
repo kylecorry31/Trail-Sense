@@ -50,9 +50,6 @@ import com.kylecorry.trail_sense.tools.beacons.infrastructure.loading.BeaconLoad
 import com.kylecorry.trail_sense.tools.beacons.infrastructure.persistence.BeaconService
 import com.kylecorry.trail_sense.tools.beacons.infrastructure.share.BeaconSender
 import com.kylecorry.trail_sense.tools.beacons.infrastructure.sort.BeaconSortMethod
-import com.kylecorry.trail_sense.tools.beacons.infrastructure.sort.ClosestBeaconSort
-import com.kylecorry.trail_sense.tools.beacons.infrastructure.sort.MostRecentBeaconSort
-import com.kylecorry.trail_sense.tools.beacons.infrastructure.sort.NameBeaconSort
 import com.kylecorry.trail_sense.tools.navigation.infrastructure.Navigator
 import com.kylecorry.trail_sense.tools.qr.infrastructure.BeaconQREncoder
 import java.time.Instant
@@ -66,7 +63,9 @@ class BeaconListFragment : BoundFragment<FragmentBeaconListBinding>() {
     private val sensorService by lazy { SensorService(requireContext()) }
     private val formatService by lazy { FormatService.getInstance(requireContext()) }
     private val beaconService by lazy { BeaconService(requireContext()) }
-    private val beaconLoader by lazy { BeaconLoader(beaconService, prefs.beacons) }
+    private val beaconLoader by lazy {
+        BeaconLoader(beaconService, prefs.beacons, { sort }, gps::location)
+    }
     private var sort = BeaconSortMethod.Closest
 
     private val listMapper by lazy {
@@ -110,8 +109,7 @@ class BeaconListFragment : BoundFragment<FragmentBeaconListBinding>() {
         manager = GroupListManager(
             lifecycleScope,
             beaconLoader,
-            lastRoot,
-            this::sortBeacons
+            lastRoot
         )
 
         manager.bind(binding.searchbox)
@@ -192,15 +190,6 @@ class BeaconListFragment : BoundFragment<FragmentBeaconListBinding>() {
                 navController.navigateUp()
             }
         }
-    }
-
-    private suspend fun sortBeacons(beacons: List<IBeacon>): List<IBeacon> {
-        val method = when (sort) {
-            BeaconSortMethod.MostRecent -> MostRecentBeaconSort(beaconService)
-            BeaconSortMethod.Closest -> ClosestBeaconSort(beaconService, gps::location)
-            BeaconSortMethod.Name -> NameBeaconSort()
-        }
-        return method.sort(beacons)
     }
 
     private fun setCreateMenuVisibility(isShowing: Boolean) {

@@ -9,6 +9,7 @@ import com.kylecorry.trail_sense.shared.io.FileSubsystem
 import com.kylecorry.trail_sense.tools.beacons.BeaconsToolRegistration
 import com.kylecorry.trail_sense.tools.beacons.domain.Beacon
 import com.kylecorry.trail_sense.tools.beacons.domain.BeaconOwner
+import com.kylecorry.trail_sense.tools.beacons.domain.BeaconSummary
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -27,6 +28,12 @@ class BeaconRepo private constructor(context: Context) {
 
     suspend fun getBeaconsInGroup(groupId: Long?): List<BeaconEntity> =
         beaconDao.getAllInGroup(groupId)
+
+    suspend fun getNestedBeacons(groupId: Long?): List<BeaconEntity> =
+        beaconDao.getAllNested(groupId)
+
+    suspend fun getChildGroupSummaries(groupId: Long?): Map<Long, List<BeaconSummary>> =
+        beaconGroupDao.getAllContents(groupId).groupBy({ it.groupId }, { it.toSummary() })
 
     suspend fun getBeacon(id: Long): BeaconEntity? = beaconDao.get(id)
 

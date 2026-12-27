@@ -7,11 +7,12 @@ import com.kylecorry.sol.science.geology.CoordinateBounds
 import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.grouping.count.GroupCounter
-import com.kylecorry.trail_sense.shared.grouping.filter.GroupFilter
+import com.kylecorry.trail_sense.shared.grouping.lists.GroupedList
 import com.kylecorry.trail_sense.shared.grouping.persistence.GroupLoader
 import com.kylecorry.trail_sense.tools.beacons.domain.Beacon
 import com.kylecorry.trail_sense.tools.beacons.domain.BeaconGroup
 import com.kylecorry.trail_sense.tools.beacons.domain.BeaconOwner
+import com.kylecorry.trail_sense.tools.beacons.domain.BeaconSummary
 import com.kylecorry.trail_sense.tools.beacons.domain.IBeacon
 import com.kylecorry.trail_sense.tools.navigation.infrastructure.Navigator
 
@@ -24,8 +25,15 @@ class BeaconService(context: Context) : IBeaconService {
         GroupLoader(this::getGroupWithoutCount, this::getChildrenWithoutCounts)
     private val counter = GroupCounter(loaderWithoutCounts)
     override val loader = GroupLoader(this::getGroup, this::getChildren)
-    private val filter = GroupFilter(loader)
 
+    override suspend fun getBeaconList(groupId: Long?): GroupedList<IBeacon, BeaconSummary> {
+        val children = getChildrenWithoutCounts(groupId)
+        val summaries = if (children.any { it.isGroup }) repo.getChildGroupSummaries(groupId) else emptyMap()
+        val items = children.map {
+            if (it is BeaconGroup) it.copy(count = summaries[it.id].orEmpty().size) else it
+        }
+        return GroupedList(items, summaries) { BeaconSummary.from(it as Beacon) }
+    }
 
     override suspend fun add(beacon: Beacon): Long {
         if (beacon.id == 0L && beacon.temporary) {
@@ -93,10 +101,9 @@ class BeaconService(context: Context) : IBeaconService {
     }
 
     override suspend fun search(nameFilter: String, groupFilter: Long?): List<IBeacon> {
-        return filter.filter(groupFilter) {
-            val name = if (it is Beacon) formatter.formatBeaconName(it) else it.name
-            name.contains(nameFilter, ignoreCase = true)
-        }
+        return repo.getNestedBeacons(groupFilter)
+            .map { it.toBeacon() }
+            .filter { formatter.formatBeaconName(it).contains(nameFilter, ignoreCase = true) }
     }
 
     override suspend fun getBeaconsInRegion(region: CoordinateBounds): List<Beacon> {

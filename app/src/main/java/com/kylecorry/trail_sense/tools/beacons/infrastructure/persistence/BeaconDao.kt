@@ -22,6 +22,20 @@ interface BeaconDao {
     @Query("SELECT * FROM beacons WHERE _id = :id LIMIT 1")
     suspend fun get(id: Long): BeaconEntity?
 
+    @Query(
+        """
+        WITH RECURSIVE descendants(id) AS (
+            SELECT _id FROM beacon_groups WHERE parent IS :parent
+            UNION
+            SELECT g._id FROM beacon_groups g JOIN descendants d ON g.parent = d.id
+        )
+        SELECT * FROM beacons
+        WHERE (beacon_group_id IS :parent OR beacon_group_id IN (SELECT id FROM descendants))
+        AND `temporary` = 0
+        """
+    )
+    suspend fun getAllNested(parent: Long?): List<BeaconEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(beacon: BeaconEntity): Long
 
