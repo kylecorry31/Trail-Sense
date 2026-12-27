@@ -2,7 +2,7 @@ package com.kylecorry.trail_sense.shared.views.chart
 
 import android.view.View
 import com.kylecorry.andromeda.views.chart.Chart
-import com.kylecorry.trail_sense.shared.views.HorizontalDragListener
+import com.kylecorry.trail_sense.shared.andromeda_temp.HorizontalDragListener
 
 /**
  * Selects an x value when the user taps the chart or slides horizontally along it. Vertical swipes are left for the

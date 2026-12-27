@@ -16,6 +16,7 @@ import com.kylecorry.sol.time.Time.toInstantRange
 import com.kylecorry.sol.time.Time.toZonedDateTime
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.FormatService
+import com.kylecorry.trail_sense.shared.andromeda_temp.HorizontalDragListener
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate

@@ -1,4 +1,4 @@
-package com.kylecorry.trail_sense.shared.views
+package com.kylecorry.trail_sense.shared.andromeda_temp
 
 import android.annotation.SuppressLint
 import android.view.GestureDetector
