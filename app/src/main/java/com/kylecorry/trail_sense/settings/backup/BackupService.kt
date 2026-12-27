@@ -129,7 +129,9 @@ class BackupService(
     }
 
     private fun validatedEntries(staged: File, backup: BackupMetadata): Array<File> {
-        val entries = staged.listFiles() ?: emptyArray()
+        val entries = staged.listFiles().orEmpty()
+            .filterNot { it.isFile && it.name.startsWith("app-version-") }
+            .toTypedArray()
         val allowed = setOf("files", "databases", "shared_prefs")
         if (entries.any { !it.isDirectory || it.name !in allowed }) throw InvalidBackupException()
         val hasDatabase = File(staged, "databases").listFiles().orEmpty().any {

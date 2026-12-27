@@ -126,6 +126,21 @@ class BackupServiceTest {
     }
 
     @Test
+    fun restoresBackupCreatedByTheApp() = runBlocking {
+        val service = BackupService(context)
+        largeFile.writeText("backed up")
+        assertTrue(service.backup(Uri.fromFile(file)))
+        largeFile.writeText("changed")
+
+        service.restore(Uri.fromFile(file))
+
+        assertTrue(largeFile.readText() == "backed up")
+        assertFalse(context.filesDir.parentFile!!.listFiles().orEmpty().any {
+            it.name.startsWith("app-version-")
+        })
+    }
+
+    @Test
     fun overlappingBackupsBothSucceed() = runBlocking {
         val block = Random(0).nextBytes(1_000_000)
         largeFile.outputStream().use { stream -> repeat(50) { stream.write(block) } }
