@@ -102,7 +102,7 @@ import com.kylecorry.trail_sense.tools.whitenoise.infrastructure.persistence.Sle
         SleepSoundMixSoundEntity::class,
         AutomationEntity::class
     ],
-    version = 66,
+    version = 67,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -671,6 +671,13 @@ abstract class AppDatabase : RoomDatabase() {
                 }
             }
 
+            val MIGRATION_66_67 = object : Migration(66, 67) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE `maps` ADD COLUMN `image_width` INTEGER DEFAULT NULL")
+                    db.execSQL("ALTER TABLE `maps` ADD COLUMN `image_height` INTEGER DEFAULT NULL")
+                }
+            }
+
             return Room.databaseBuilder(context, AppDatabase::class.java, "trail_sense")
                 .addMigrations(*withLogging(
                     MIGRATION_1_2,
@@ -737,7 +744,8 @@ abstract class AppDatabase : RoomDatabase() {
                     MIGRATION_62_63,
                     MIGRATION_63_64,
                     MIGRATION_64_65,
-                    MIGRATION_65_66
+                    MIGRATION_65_66,
+                    MIGRATION_66_67
                 ))
                 .build()
         }

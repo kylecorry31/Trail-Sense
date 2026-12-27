@@ -188,9 +188,21 @@ class MapRepo private constructor(context: Context) {
         }
     }
 
-    private fun convertToMap(map: PhotoMapEntity): PhotoMap {
+    private suspend fun getImageSize(map: PhotoMapEntity): Size {
+        if (map.imageWidth != null && map.imageHeight != null) {
+            return Size(map.imageWidth, map.imageHeight)
+        }
+
+        val size = files.imageSize(map.filename)
+        if (size.width > 0 && size.height > 0) {
+            photoMapDao.updateImageSize(map.id, size.width, size.height)
+        }
+        return size
+    }
+
+    private suspend fun convertToMap(map: PhotoMapEntity): PhotoMap {
         val newMap = map.toMap()
-        val size = files.imageSize(newMap.imageFile.path)
+        val size = getImageSize(map)
         val pdfFilename = map.filename.replace(".webp", "") + ".pdf"
         val hasPdf = map.pdfHeight != null && map.pdfWidth != null && files.get(pdfFilename).exists()
 

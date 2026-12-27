@@ -48,6 +48,9 @@ interface PhotoMapDao {
     @Upsert
     suspend fun upsert(map: PhotoMapEntity): Long
 
+    @Query("UPDATE maps SET image_width = :width, image_height = :height WHERE _id = :id")
+    suspend fun updateImageSize(id: Long, width: Int, height: Int)
+
     @Delete
     suspend fun delete(map: PhotoMapEntity)
 }
