@@ -24,7 +24,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 BASE_PACKAGE = "com.kylecorry.trail_sense"
 BASE_PATH = Path("com/kylecorry/trail_sense")
 ANDROID_TEST_ROOT = REPO_ROOT / "app/src/androidTest/java" / BASE_PATH
-FULL_SUITE_SHARDS = 4
+FULL_SUITE_SHARDS = 8
 
 NON_TEST_SOURCE_SETS = {"test"}
 IGNORED_TEST_DIRS = {"screenshots", "scratch"}

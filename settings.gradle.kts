@@ -23,8 +23,16 @@ dependencyResolutionManagement {
                 includeGroupByRegex("androidx.*")
             }
         }
-        mavenCentral()
-        maven("https://jitpack.io")
+        mavenCentral {
+            content {
+                excludeGroupByRegex("com\\.github\\.kylecorry31.*")
+            }
+        }
+        maven("https://jitpack.io") {
+            content {
+                includeGroupByRegex("com\\.github\\.kylecorry31.*")
+            }
+        }
     }
 }
 
