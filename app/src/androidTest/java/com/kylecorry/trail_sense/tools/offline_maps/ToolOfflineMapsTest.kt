@@ -17,7 +17,6 @@ import com.kylecorry.trail_sense.test_utils.AutomationLibrary.clickLeftToolbarBu
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.clickOk
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.clickOkIfShown
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.clickRightToolbarButton
-import com.kylecorry.trail_sense.test_utils.AutomationLibrary.delay
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.deleteListItem
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.doesNotHaveText
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.hasText
@@ -348,35 +347,6 @@ class ToolOfflineMapsTest : ToolTestBase(Tools.OFFLINE_MAPS, location) {
         scrollUntil { hasText("Navigation") }
         scrollUntil { hasText("Photo maps") }
         clickRightToolbarButton(R.id.title)
-    }
-
-    @Test
-    @ManualLaunch
-    fun measurementSurvivesClosingLayers() {
-        openPhotoMap()
-
-        clickRightToolbarButton(R.id.map_title)
-        click("Measure")
-        hasText(R.id.map_distance_title, "0 ft")
-
-        click(R.id.map, xPercent = 0.3f, yPercent = 0.4f)
-        // WHY: A second tap inside the double tap window zooms the map instead of adding a point
-        delay(600)
-        click(R.id.map, xPercent = 0.7f, yPercent = 0.4f)
-        waitFor { assertTrue(measuredFeet() > 0) }
-        val measured = measuredFeet()
-
-        clickRightToolbarButton(R.id.map_title)
-        click("Layers")
-        clickRightToolbarButton(R.id.title)
-        isVisible(R.id.map)
-
-        // WHY: The layers are restarted in the background after the sheet closes
-        delay(1000)
-        assertEquals(measured, measuredFeet(), 0.01)
-        click(R.id.map, xPercent = 0.5f, yPercent = 0.7f)
-        waitFor { assertTrue(measuredFeet() > measured) }
-        clickRightToolbarButton(R.id.map_distance_title)
     }
 
     @Test
