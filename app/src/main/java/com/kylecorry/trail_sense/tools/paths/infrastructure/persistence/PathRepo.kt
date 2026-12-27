@@ -7,6 +7,7 @@ import com.kylecorry.trail_sense.main.persistence.AppDatabase
 import com.kylecorry.trail_sense.tools.paths.PathsToolRegistration
 import com.kylecorry.trail_sense.tools.paths.domain.Path
 import com.kylecorry.trail_sense.tools.paths.domain.PathGroup
+import com.kylecorry.trail_sense.tools.paths.domain.PathSummary
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -61,6 +62,14 @@ class PathRepo private constructor(context: Context) {
 
     suspend fun getPathsWithParent(parent: Long?): List<Path> {
         return pathDao.getAllInGroup(parent).map { it.toPath() }
+    }
+
+    suspend fun getNestedPaths(parent: Long?): List<Path> {
+        return pathDao.getAllNested(parent).map { it.toPath() }
+    }
+
+    suspend fun getChildGroupSummaries(parent: Long?): Map<Long, List<PathSummary>> {
+        return groupDao.getAllContents(parent).groupBy({ it.groupId }, { it.toSummary() })
     }
 
     suspend fun addGroup(group: PathGroup): Long {

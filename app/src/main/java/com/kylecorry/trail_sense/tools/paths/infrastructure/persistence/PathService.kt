@@ -13,11 +13,13 @@ import com.kylecorry.sol.science.geography.Geography
 import com.kylecorry.sol.units.Distance
 import com.kylecorry.sol.units.Reading
 import com.kylecorry.trail_sense.shared.grouping.count.GroupCounter
+import com.kylecorry.trail_sense.shared.grouping.lists.GroupedList
 import com.kylecorry.trail_sense.shared.grouping.persistence.GroupDeleter
 import com.kylecorry.trail_sense.shared.grouping.persistence.GroupLoader
 import com.kylecorry.trail_sense.shared.grouping.persistence.IGroupLoader
 import com.kylecorry.trail_sense.shared.preferences.SessionStateSubsystem
 import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
+import com.kylecorry.trail_sense.tools.paths.domain.PathSummary
 import com.kylecorry.trail_sense.tools.paths.infrastructure.PathsPreferences
 import com.kylecorry.trail_sense.tools.paths.domain.IPath
 import com.kylecorry.trail_sense.tools.paths.domain.IPathService
@@ -115,6 +117,20 @@ class PathService(
 
     override fun loader(): IGroupLoader<IPath> {
         return loader
+    }
+
+    override suspend fun getPathList(groupId: Long?): GroupedList<IPath, PathSummary> {
+        val children = getChildrenWithoutCounts(groupId)
+        val summaries = if (children.any { it.isGroup }) pathRepo.getChildGroupSummaries(groupId) else emptyMap()
+        val items = children.map {
+            if (it is PathGroup) it.copy(count = summaries[it.id].orEmpty().size) else it
+        }
+        return GroupedList(items, summaries) { PathSummary.from(it as Path) }
+    }
+
+    override suspend fun search(nameFilter: String, groupFilter: Long?): List<Path> {
+        return pathRepo.getNestedPaths(groupFilter)
+            .filter { it.name?.contains(nameFilter, ignoreCase = true) == true }
     }
 
     override fun getPaths(): Flow<List<Path>> {

@@ -797,6 +797,33 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
         hasText("Sprague")
     }
 
+    @Test
+    @ManualLaunch
+    fun groupsIncludeNestedPathsInCountsAndSortOrder() {
+        assumeFalse(isStagingBuild)
+        relaunchTool {
+            val group = TestData.addPathGroup("Trips")
+            val nested = TestData.addPathGroup("Day Hikes", group)
+            TestData.addPathFromGpx("Durfee Short", "paths/durfee short.gpx", nested)
+            TestData.addPathFromGpx("Sprague", "paths/sprague.gpx")
+            TestData.addPathFromGpx("Mansfield", "paths/mount mansfield.gpx", group)
+            TestData.addPathGroup("Empty")
+        }
+
+        hasTitlesInOrder("Trips", "Sprague", "Empty")
+        hasText("2 paths")
+
+        sortBy(string(R.string.most_recent), string(R.string.longest))
+        hasTitlesInOrder("Trips", "Sprague", "Empty")
+
+        sortBy(string(R.string.longest), string(R.string.shortest))
+        hasTitlesInOrder("Trips", "Sprague", "Empty")
+
+        click("Trips")
+        hasTitlesInOrder("Day Hikes", "Mansfield")
+        hasText("1 path")
+    }
+
     private fun sortBy(current: String, new: String) {
         clickRightToolbarButton(R.id.paths_title)
         click(string(R.string.sort_by, current))

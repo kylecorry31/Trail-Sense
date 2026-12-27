@@ -1,36 +1,55 @@
 package com.kylecorry.trail_sense.tools.paths.infrastructure
 
 import com.kylecorry.luna.concurrency.onIO
-import com.kylecorry.trail_sense.shared.grouping.filter.GroupFilter
+import com.kylecorry.sol.units.Coordinate
+import com.kylecorry.trail_sense.shared.grouping.lists.GroupedList
 import com.kylecorry.trail_sense.shared.grouping.persistence.ISearchableGroupLoader
 import com.kylecorry.trail_sense.tools.paths.domain.IPath
 import com.kylecorry.trail_sense.tools.paths.domain.IPathService
 import com.kylecorry.trail_sense.tools.paths.domain.Path
+import com.kylecorry.trail_sense.tools.paths.domain.PathSummary
+import com.kylecorry.trail_sense.tools.paths.domain.pathsort.NamePathSortStrategy
+import com.kylecorry.trail_sense.tools.paths.ui.PathSortMethod
 
-class PathGroupLoader(pathService: IPathService) : ISearchableGroupLoader<IPath> {
-
-    private val loader = pathService.loader()
-    private val filter = GroupFilter(loader)
+class PathGroupLoader(
+    private val pathService: IPathService,
+    private val sort: () -> PathSortMethod? = { null },
+    private val location: () -> Coordinate = { Coordinate.zero }
+) : ISearchableGroupLoader<IPath> {
 
     override suspend fun load(search: String?, group: Long?): List<IPath> = onIO {
-        if (search.isNullOrBlank()) {
-            getPathsByGroup(group)
+        val paths = if (search.isNullOrBlank()) {
+            pathService.getPathList(group)
         } else {
-            getPathsBySearch(search, group)
+            GroupedList<IPath, PathSummary>(pathService.search(search, group), emptyMap()) { PathSummary.from(it as Path) }
         }
+        sortPaths(paths)
     }
 
-    private suspend fun getPathsBySearch(search: String, groupFilter: Long?): List<IPath> {
-        return filter.filter(groupFilter) {
-            (it as Path).name?.contains(search, ignoreCase = true) == true
-        }
-    }
+    private suspend fun sortPaths(paths: GroupedList<IPath, PathSummary>): List<IPath> {
+        return when (sort()) {
+            PathSortMethod.MostRecent -> paths.sortedByDescending { group -> group.maxOfOrNull { it.id } ?: 0L }
+            PathSortMethod.Longest -> paths.sortedByDescending { group ->
+                group.maxOfOrNull { it.distanceMeters } ?: Float.NEGATIVE_INFINITY
+            }
 
-    private suspend fun getPathsByGroup(group: Long?): List<IPath> {
-        return loader.getChildren(group, 1)
+            PathSortMethod.Shortest -> paths.sortedBy { group ->
+                group.minOfOrNull { it.distanceMeters } ?: Float.POSITIVE_INFINITY
+            }
+
+            PathSortMethod.Closest -> {
+                val origin = location()
+                paths.sortedBy { group ->
+                    group.minOfOrNull { it.center.distanceTo(origin) } ?: Float.POSITIVE_INFINITY
+                }
+            }
+
+            PathSortMethod.Name -> NamePathSortStrategy().sort(paths.items)
+            null -> paths.items
+        }
     }
 
     override suspend fun getGroup(id: Long): IPath? {
-        return loader.getGroup(id)
+        return pathService.getGroup(id)
     }
 }

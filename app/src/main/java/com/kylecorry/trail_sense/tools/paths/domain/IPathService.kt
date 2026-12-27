@@ -3,6 +3,7 @@ package com.kylecorry.trail_sense.tools.paths.domain
 import androidx.lifecycle.LiveData
 import com.kylecorry.sol.units.Reading
 import com.kylecorry.trail_sense.main.persistence.ICleanable
+import com.kylecorry.trail_sense.shared.grouping.lists.GroupedList
 import com.kylecorry.trail_sense.shared.grouping.persistence.IGroupLoader
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
@@ -14,6 +15,8 @@ interface IPathService : ICleanable {
     suspend fun getBacktrackPathId(): Long?
 
     fun loader(): IGroupLoader<IPath>
+    suspend fun getPathList(groupId: Long?): GroupedList<IPath, PathSummary>
+    suspend fun search(nameFilter: String, groupFilter: Long?): List<Path>
     fun getPaths(): Flow<List<Path>>
     suspend fun getPath(id: Long): Path?
     suspend fun getGroup(id: Long?): PathGroup?
