@@ -58,6 +58,7 @@ To record a sighting, do the following:
 To work with a sighting, open the sightings list, and then do one of the following:
 
 - **Edit**: Tap the sighting, or tap the menu button on the right side of the sighting, and select **Edit**.
+- **Move to another page**: Tap the menu button on the right side of the sighting, select **Move to**, and select the page to move the sighting to.
 - **Delete**: Tap the menu button on the right side of the sighting, and select **Delete**. You can also delete a sighting while you edit it by tapping the menu button in the top-left corner and selecting **Delete**.
 - **Navigate**: Tap the menu button on the right side of the sighting, and select **Navigate**. This is available only for sightings that have a location. The Navigation tool opens with the location of the sighting as the destination.
 - **Create a beacon**: Tap the menu button on the right side of the sighting, and select **Create beacon**. This is available only for sightings that have a location. The Beacons tool opens with a new beacon prefilled with the location and name of the sighting.
