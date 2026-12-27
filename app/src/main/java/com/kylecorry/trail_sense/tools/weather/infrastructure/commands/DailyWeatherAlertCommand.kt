@@ -25,16 +25,17 @@ class DailyWeatherAlertCommand(
 
         val time = timeProvider.getTime()
 
-        val lastSentDate = prefs.dailyWeatherLastSent
-        if (time.toLocalDate() == lastSentDate) {
+        val scheduled = prefs.dailyForecastTime
+        if (!CanSendDailyForecast(scheduled).isSatisfiedBy(time.toLocalTime())) {
             return
         }
 
-        if (!CanSendDailyForecast(prefs.dailyForecastTime).isSatisfiedBy(time.toLocalTime())) {
+        val date = if (time.toLocalTime() < scheduled) time.toLocalDate().minusDays(1) else time.toLocalDate()
+        if (date == prefs.dailyWeatherLastSent) {
             return
         }
 
-        prefs.dailyWeatherLastSent = time.toLocalDate()
+        prefs.dailyWeatherLastSent = date
         alerter.alert(value)
     }
 

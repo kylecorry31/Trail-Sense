@@ -66,6 +66,19 @@ internal class DailyWeatherAlertCommandTest {
     }
 
     @Test
+    fun afterMidnightUsesPreviousForecastDate() {
+        whenever(prefs.dailyForecastTime).thenReturn(LocalTime.of(23, 0))
+        whenever(timeProvider.getTime()).thenReturn(ZonedDateTime.parse("2022-01-02T00:10Z"))
+        val previous = LocalDate.of(2022, 1, 1)
+        command.execute(weather)
+        verify(prefs).dailyWeatherLastSent = previous
+
+        whenever(prefs.dailyWeatherLastSent).thenReturn(previous)
+        command.execute(weather)
+        verify(alerter, times(1)).alert(weather)
+    }
+
+    @Test
     fun shouldNotSendIfDisabled() {
         whenever(prefs.shouldShowDailyWeatherNotification).thenReturn(false)
 
