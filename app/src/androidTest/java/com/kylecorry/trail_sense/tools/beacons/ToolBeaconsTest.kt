@@ -230,8 +230,8 @@ class ToolBeaconsTest : ToolTestBase(Tools.BEACONS, Coordinate(42.03, -71.97)) {
         }
 
         click("Test group")
-        click(ListItem.trailingIconButton)
-        click(ListItem.trailingIconButton)
+        clickListItemMenu("Test beacon 2", string(R.string.hide))
+        clickListItemMenu("Test beacon 2", string(R.string.show))
         backIfPossible()
 
         clickListItemMenu("Rename")

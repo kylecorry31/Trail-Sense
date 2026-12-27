@@ -336,9 +336,9 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
         waitFor { assertEquals("Test Path", runBlocking { service.getPath(id) }!!.name) }
         assertFalse(runBlocking { service.getPath(id) }!!.temporary)
 
-        click(ListItem.trailingIconButton)
+        clickListItemMenu("Test Path", string(R.string.hide))
         waitFor { assertFalse(runBlocking { service.getPath(id) }!!.style.visible) }
-        click(ListItem.trailingIconButton)
+        clickListItemMenu("Test Path", string(R.string.show))
         waitFor { assertTrue(runBlocking { service.getPath(id) }!!.style.visible) }
     }
 

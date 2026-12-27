@@ -125,9 +125,9 @@ class ToolOfflineMapsTest : ToolTestBase(Tools.OFFLINE_MAPS, location) {
         }
         val repo = MapRepo.getInstance(TestUtils.context)
 
-        click(ListItem.trailingIconButton)
+        clickListItemMenu("Test Map", string(R.string.hide))
         waitFor { assertFalse(runBlocking { repo.getPhotoMap(ids.first) }!!.visible) }
-        click(ListItem.trailingIconButton)
+        clickListItemMenu("Test Map", string(R.string.show))
         waitFor { assertTrue(runBlocking { repo.getPhotoMap(ids.first) }!!.visible) }
 
         clickListItemMenu("Test Map", string(R.string.rename))
@@ -422,9 +422,9 @@ class ToolOfflineMapsTest : ToolTestBase(Tools.OFFLINE_MAPS, location) {
         val id = openWith { seedOfflineMap("Test Map") }
         val repo = MapRepo.getInstance(TestUtils.context)
 
-        click(ListItem.trailingIconButton)
+        clickListItemMenu("Test Map", string(R.string.hide))
         waitFor { assertFalse(runBlocking { repo.getTrailMap(id) }!!.visible) }
-        click(ListItem.trailingIconButton)
+        clickListItemMenu("Test Map", string(R.string.show))
         waitFor { assertTrue(runBlocking { repo.getTrailMap(id) }!!.visible) }
 
         click("Test Map")
