@@ -64,8 +64,8 @@ data class CreateBeaconData(
         val empty = CreateBeaconData()
 
         fun from(uri: GeoUri): CreateBeaconData {
-            val name = uri.queryParameters.getOrDefault("label", "")
-            val coordinate = uri.coordinate
+            val name = uri.label ?: ""
+            val coordinate = uri.resolvedCoordinate
             val elevation = uri.altitude ?: uri.queryParameters.getOrDefault(
                 "ele",
                 ""
