@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.slider.LabelFormatter
 import com.kylecorry.andromeda.alerts.Alerts
@@ -605,7 +606,9 @@ class AstronomyFragment : BoundFragment<ActivityAstronomyBinding>() {
         }
 
         effect("day_view_decorator", location) {
-            binding.displayDate.setDayViewDecorator(AstronomyDayViewDecorator(location))
+            binding.displayDate.setDayViewDecorator(
+                AstronomyDayViewDecorator(location, viewLifecycleOwner.lifecycleScope)
+            )
         }
     }
 
