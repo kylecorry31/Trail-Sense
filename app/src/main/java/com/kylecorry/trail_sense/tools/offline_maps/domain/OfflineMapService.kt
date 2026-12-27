@@ -4,12 +4,14 @@ import android.content.Context
 import android.graphics.Color
 import com.kylecorry.andromeda.bitmaps.BitmapUtils.fixPerspective
 import com.kylecorry.andromeda.core.units.PercentBounds
+import com.kylecorry.sol.science.geology.CoordinateBounds
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.luna.result.Result
 import com.kylecorry.luna.result.map
 import com.kylecorry.trail_sense.shared.grouping.count.GroupCounter
+import com.kylecorry.trail_sense.shared.grouping.lists.GroupedList
 import com.kylecorry.trail_sense.shared.grouping.persistence.GroupDeleter
 import com.kylecorry.trail_sense.shared.grouping.persistence.GroupLoader
 import com.kylecorry.trail_sense.shared.io.FileSubsystem
@@ -187,6 +189,26 @@ class OfflineMapService internal constructor(
     suspend fun setProjection(map: PhotoMap, projection: MapProjectionType): PhotoMap {
         val newMap = map.copy(georeference = map.georeference.copy(projectionType = projection))
         return add(withAutoRotation(newMap))
+    }
+
+    /**
+     * @return the child maps and groups, summarized by creation time (epoch millis) or ID when unknown
+     */
+    suspend fun getMapList(groupId: Long?): GroupedList<OfflineMapCatalogItem, Long> {
+        val children = getChildrenWithoutCounts(groupId)
+        val times = if (children.any { it.isGroup }) repo.getChildGroupCreationTimes(groupId) else emptyMap()
+        val items = children.map {
+            if (it is MapGroup) it.copy(count = times[it.id].orEmpty().size) else it
+        }
+        return GroupedList(items, times) { (it as OfflineMap).createdOn?.toEpochMilli() ?: it.id }
+    }
+
+    suspend fun getChildGroupBounds(groupId: Long?): Map<Long, List<CoordinateBounds?>> {
+        return repo.getChildGroupBounds(groupId)
+    }
+
+    suspend fun search(nameFilter: String, groupFilter: Long?): List<OfflineMap> {
+        return repo.searchMaps(nameFilter, groupFilter)
     }
 
     suspend fun getGroup(id: Long?): MapGroup? {

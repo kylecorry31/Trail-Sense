@@ -24,7 +24,7 @@ object MapPickers {
         scope: CoroutineScope = CoroutineScope(Dispatchers.Main),
         filter: (List<MapGroup>) -> List<MapGroup> = { it }
     ): Pair<Boolean, MapGroup?> = suspendCoroutine { cont ->
-        val loader = MapGroupLoader(getAppService<OfflineMapService>().loader)
+        val loader = MapGroupLoader(getAppService<OfflineMapService>())
         val manager = GroupListManager(
             scope,
             loader,

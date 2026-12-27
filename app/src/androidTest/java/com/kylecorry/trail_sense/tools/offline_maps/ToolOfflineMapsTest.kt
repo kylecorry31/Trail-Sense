@@ -6,6 +6,7 @@ import com.kylecorry.sol.science.geology.CoordinateBounds
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.main.getAppService
+import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.io.FileSubsystem
 import com.kylecorry.trail_sense.shared.map_layers.tiles.TileMath
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.MapLayerParams
@@ -43,6 +44,7 @@ import com.kylecorry.trail_sense.test_utils.views.view
 import com.kylecorry.trail_sense.tools.map.ui.MapView
 import com.kylecorry.trail_sense.tools.offline_maps.domain.OfflineMapFile
 import com.kylecorry.trail_sense.tools.offline_maps.domain.photo_maps.projections.MapProjectionType
+import com.kylecorry.trail_sense.tools.offline_maps.domain.sort.MapSortMethod
 import com.kylecorry.trail_sense.tools.offline_maps.domain.trail_maps.TrailMap
 import com.kylecorry.trail_sense.tools.offline_maps.infrastructure.persistence.MapRepo
 import com.kylecorry.trail_sense.tools.offline_maps.map_layers.PhotoMapTileSource
@@ -539,6 +541,26 @@ class ToolOfflineMapsTest : ToolTestBase(Tools.OFFLINE_MAPS, location) {
             source.cleanup()
             bitmap != null
         }
+    }
+
+    @Test
+    @ManualLaunch
+    fun groupsIncludeNestedMapsInCountsAndDistanceOrder() {
+        openWith {
+            UserPreferences(TestUtils.context).photoMaps.mapSort = MapSortMethod.Closest
+            val group = TestData.addMapGroup("Trailheads")
+            val nested = TestData.addMapGroup("Parking", group)
+            TestData.addPhotoMap("Near", location, nested)
+            seedOfflineMap("Far", group)
+            TestData.addPhotoMap("Camp", Coordinate(location.latitude + 1, location.longitude))
+            TestData.addMapGroup("Empty")
+        }
+
+        hasTitlesInOrder("Trailheads", "Camp", "Empty")
+        hasText("2 maps")
+        click("Trailheads")
+        hasTitlesInOrder("Parking", "Far")
+        hasText("1 map")
     }
 
     private fun <T> openWith(seed: () -> T): T {
