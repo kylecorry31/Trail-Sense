@@ -4,7 +4,7 @@ Some layers are time dependent, and the sections below mark them. In the Map too
 
 ## Manage layers
 ### Reorder layers
-In the layer settings panel, a layer higher in the list is drawn on top of the layers below it. To change the order, use the arrows on the left side of each layer.
+In the layer settings panel, a layer higher in the list is drawn on top of the layers below it. To change the order, drag the handle on the left side of a layer up or down.
 
 ### Change the settings of a layer
 To expand the settings of a layer, tap its name.

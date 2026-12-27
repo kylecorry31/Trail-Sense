@@ -34,7 +34,7 @@ class MapLayerPreferenceManager(
     private val markdown = DependencyRegistry.get<MarkdownService>()
     private val repo = DependencyRegistry.get<MapLayerPreferenceRepo>()
 
-    private var lastExpanded: String? = null
+    private val expanded = mutableSetOf<String>()
 
     var onScrollToTop: (() -> Unit)? = null
 
@@ -43,61 +43,45 @@ class MapLayerPreferenceManager(
         val factory = MapLayerViewPreferenceConverterFactory()
         screen.removeAll()
         // WHY: Reversed so the highest layer appears at the top of the list like other map apps
-        layers.filter { selectedLayers.contains(it.id) }
+        val displayed = layers.filter { selectedLayers.contains(it.id) }
             .sortedBy { selectedLayers.indexOf(it.id) }
             .reversed()
+        val dividers = mutableListOf<Preference>()
+        val categories = mutableMapOf<String, PreferenceCategory>()
+        val onDragging: (Boolean) -> Unit = { dragging ->
+            dividers.forEach { it.isVisible = !dragging }
+            expanded.forEach { categories[it]?.isVisible = !dragging }
+        }
+        displayed
             .forEachIndexed { index, layer ->
                 if (index > 0) {
                     val divider = Preference(context)
                     divider.layoutResource = R.layout.preference_divider
                     divider.isSelectable = false
+                    dividers.add(divider)
                     screen.addPreference(divider)
                 }
 
-                val header = LayerHeaderPreference(context)
+                val header = LayerHeaderPreference(context, index, displayed.size, onDragging) { destination ->
+                    val target = selectedLayers.indexOf(displayed[destination].id)
+                    selectedLayers.remove(layer.id)
+                    selectedLayers.add(target, layer.id)
+                    repo.setActiveLayerIds(mapId, selectedLayers)
+                    populatePreferences(screen, context)
+                }
                 header.title = layer.name
                 header.summary = layer.description
-                header.isExpanded = lastExpanded == layer.id
-                // WHY: Up and down are reversed from what is displayed to the user
-                val currentIndex = selectedLayers.indexOf(layer.id)
-                header.canMoveUp = currentIndex < selectedLayers.size - 1
-                header.canMoveDown = currentIndex > 0
-
-                header.onMoveUp = {
-                    val index = selectedLayers.indexOf(layer.id)
-                    if (index < selectedLayers.size - 1) {
-                        val temp = selectedLayers[index + 1]
-                        selectedLayers[index + 1] = layer.id
-                        selectedLayers[index] = temp
-                        repo.setActiveLayerIds(mapId, selectedLayers)
-                        if (header.isExpanded) {
-                            lastExpanded = layer.id
-                        }
-                        populatePreferences(screen, context)
-                    }
-                }
-
-                header.onMoveDown = {
-                    val index = selectedLayers.indexOf(layer.id)
-                    if (index > 0) {
-                        val temp = selectedLayers[index - 1]
-                        selectedLayers[index - 1] = layer.id
-                        selectedLayers[index] = temp
-                        repo.setActiveLayerIds(mapId, selectedLayers)
-                        if (header.isExpanded) {
-                            lastExpanded = layer.id
-                        }
-                        populatePreferences(screen, context)
-                    }
-                }
+                header.isExpanded = layer.id in expanded
                 screen.addPreference(header)
 
                 val category = createCategory(context)
+                categories[layer.id] = category
                 category.isVisible = header.isExpanded
                 screen.addPreference(category)
 
                 header.onPreferenceClickListener = Preference.OnPreferenceClickListener {
                     header.isExpanded = !header.isExpanded
+                    if (header.isExpanded) expanded.add(layer.id) else expanded.remove(layer.id)
                     category.isVisible = header.isExpanded
                     true
                 }
@@ -191,6 +175,7 @@ class MapLayerPreferenceManager(
                         layer.name
                     ) { cancelled ->
                         if (!cancelled) {
+                            expanded.remove(layer.id)
                             selectedLayers.remove(layer.id)
                             repo.setActiveLayerIds(mapId, selectedLayers)
                             repo.removeLayerPreferences(mapId, layer.id)
@@ -238,8 +223,6 @@ class MapLayerPreferenceManager(
         additionalLayersPreference.icon = Resources.drawable(context, R.drawable.ic_add)
         additionalLayersPreference.icon?.setTint(Resources.androidTextColorSecondary(context))
         screen.addPreference(additionalLayersPreference)
-
-        lastExpanded = null
     }
 
     private fun getAdditionalLayerPickerLabel(

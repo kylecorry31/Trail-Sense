@@ -31,6 +31,7 @@ import com.kylecorry.trail_sense.test_utils.TestUtils.waitFor
 import com.kylecorry.trail_sense.test_utils.ToolTestBase
 import com.kylecorry.trail_sense.test_utils.byResId
 import com.kylecorry.trail_sense.test_utils.views.TestView
+import com.kylecorry.trail_sense.test_utils.views.dragTo
 import com.kylecorry.trail_sense.test_utils.views.view
 import com.kylecorry.trail_sense.test_utils.views.viewWithText
 import com.kylecorry.trail_sense.tools.astronomy.map_layers.NightTileSource
@@ -178,15 +179,20 @@ class ToolMapTest : ToolTestBase(Tools.MAP, location) {
         openWithSlopeLayer()
         hasText(android.R.id.title, "Slope", exact = true, index = 0)
 
-        // Layers are listed from the top, so moving down lowers it below the layer under it
-        click("Slope")
-        click(R.id.layer_move_down)
+        val originalTitle = viewWithText("Slope").uiObject.visibleBounds
+        view(R.id.drag_handle, index = 0).dragTo(view(R.id.drag_handle, index = 1)) {
+            waitFor {
+                val shiftedTitle = viewWithText("Location").uiObject.visibleBounds
+                assertEquals(originalTitle.top.toDouble(), shiftedTitle.top.toDouble(), originalTitle.height() * 0.1)
+            }
+        }
         hasText(android.R.id.title, "Location", exact = true, index = 0)
         hasText(android.R.id.title, "Slope", exact = true, index = 1)
         val moved = layerIds()
         assertEquals(SlopeMapTileSource.SOURCE_ID, moved[moved.size - 2])
 
-        click(R.id.layer_move_up, index = 1)
+        click("Slope")
+        view(R.id.drag_handle, index = 1).dragTo(view(R.id.drag_handle, index = 0))
         hasText(android.R.id.title, "Slope", exact = true, index = 0)
         assertEquals(SlopeMapTileSource.SOURCE_ID, layerIds().last())
 

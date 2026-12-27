@@ -2,7 +2,6 @@ package com.kylecorry.trail_sense.tools.tools.ui
 
 import android.app.Dialog
 import android.os.Bundle
-import android.widget.ImageButton
 import androidx.core.view.isVisible
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.RecyclerView
@@ -11,8 +10,8 @@ import com.kylecorry.andromeda.list.ListView
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.databinding.ListItemQuickActionBinding
 import com.kylecorry.trail_sense.shared.UserPreferences
+import com.kylecorry.trail_sense.shared.extensions.bindDragHandle
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
-import java.util.Collections
 
 class QuickActionPickerDialog : DialogFragment() {
 
@@ -52,12 +51,17 @@ class QuickActionPickerDialog : DialogFragment() {
         private val actions = Tools.getQuickActions(view.context)
             .filterNot { it.id == Tools.QUICK_ACTION_NONE }
             .associate { it.id to it.name }
-        private val list = ListView<IndexedValue<Int>>(
+        private data class Row(val id: Int?, val position: Int, val selectedCount: Int) {
+            val isSelected = position < selectedCount
+            val key = id?.toLong() ?: if (isSelected) Long.MIN_VALUE else Long.MAX_VALUE
+        }
+
+        private val list = ListView<Row>(
             view,
             R.layout.list_item_quick_action,
-            { it.value.toLong() }
-        ) { row, (position, id) ->
-            bind(ListItemQuickActionBinding.bind(row), position, id)
+            { it.key }
+        ) { view, row ->
+            bind(ListItemQuickActionBinding.bind(view), row)
         }
 
         init {
@@ -66,16 +70,28 @@ class QuickActionPickerDialog : DialogFragment() {
 
         fun refresh() {
             val available = actions.keys - selected.toSet()
-            list.setData((selected + available).withIndex().toList())
+            val rows = buildList {
+                if (selected.isNotEmpty()) add(Row(null, 0, selected.size))
+                selected.forEachIndexed { index, id -> add(Row(id, index, selected.size)) }
+                if (available.isNotEmpty()) add(Row(null, selected.size, selected.size))
+                available.forEachIndexed { index, id -> add(Row(id, selected.size + index, selected.size)) }
+            }
+            list.setData(rows)
         }
 
-        private fun bind(binding: ListItemQuickActionBinding, position: Int, id: Int) {
-            val isSelected = position < selected.size
-            binding.divider.isVisible = isSelected && position > 0
-            binding.section.isVisible = position == 0 || position == selected.size
-            binding.section.setText(
-                if (isSelected) R.string.selected_quick_actions else R.string.available_quick_actions
-            )
+        private fun bind(binding: ListItemQuickActionBinding, row: Row) {
+            val (id, position) = row
+            val isSelected = row.isSelected
+            binding.divider.isVisible = id != null && isSelected && position > 0
+            binding.section.isVisible = id == null
+            binding.actionRow.isVisible = id != null
+            binding.dragHandle.isVisible = id != null && isSelected
+            if (id == null) {
+                binding.section.setText(
+                    if (isSelected) R.string.selected_quick_actions else R.string.available_quick_actions
+                )
+                return
+            }
             binding.action.text = actions.getValue(id)
             binding.action.isChecked = isSelected
             binding.action.setOnClickListener {
@@ -84,24 +100,15 @@ class QuickActionPickerDialog : DialogFragment() {
                 }
                 refresh()
             }
-            binding.arrows.isVisible = isSelected
             if (isSelected) {
-                bindArrow(binding.moveUp, id, -1, R.string.move_quick_action_up)
-                bindArrow(binding.moveDown, id, 1, R.string.move_quick_action_down)
-            }
-        }
-
-        private fun bindArrow(button: ImageButton, id: Int, step: Int, description: Int) {
-            button.contentDescription = view.context.getString(description, actions.getValue(id))
-            button.isEnabled = selected.indexOf(id) + step in selected.indices
-            button.alpha = if (button.isEnabled) 1f else 0.4f
-            button.setOnClickListener {
-                val index = selected.indexOf(id)
-                val destination = index + step
-                if (index >= 0 && destination in selected.indices) {
-                    Collections.swap(selected, index, destination)
+                binding.dragHandle.bindDragHandle(
+                    position,
+                    selected.size,
+                    view.context.getString(R.string.move_quick_action_up, actions.getValue(id)),
+                    view.context.getString(R.string.move_quick_action_down, actions.getValue(id))
+                ) { destination ->
+                    selected.add(destination, selected.removeAt(position))
                     refresh()
-                    view.scrollToPosition(destination)
                 }
             }
         }

@@ -19,7 +19,7 @@ Preconditions:
 - `$T doctor` ends with `doctor: OK` after `$T app seed`.
 - Open a map-capable tool: Map (`$T open map`), Navigation, or Offline Maps.
 
-- **Layers sheet.** Open the layers settings per Manage layers. Dismiss the Map disclaimer first, then `$T ui tap id=menu_btn` and `$T ui tap 'text=/^Layers$/'`. The `Layers` sheet lists Location, Beacons, Navigation, Paths, Tides… each with up/down reorder arrows and an expand arrow (driven on 2026-11-21).
+- **Layers sheet.** Open the layers settings per Manage layers. Dismiss the Map disclaimer first, then `$T ui tap id=menu_btn` and `$T ui tap 'text=/^Layers$/'`. The `Layers` sheet lists Location, Beacons, Navigation, Paths, Tides… each with a reorder drag handle (`id=drag_handle`) and an expand arrow. Reorder with `$T ui dragxy X1 Y1 X2 Y2 --ms 3000`, using the handle centers from `$T ui find drag_handle` (driven on 2026-12-27).
 - **Toggle.** Turn a layer (e.g. Hillshade) on and reorder it. Layer rows have no ids: tap the layer title (`text=/^Hillshade$/`) to expand it, then toggle `Visible`. Scroll the sheet to reach layers further down. Toggling was not driven.
 - **Proof.** Snap the map before and after; `$T pref list layer` shows the stored layer config.
 

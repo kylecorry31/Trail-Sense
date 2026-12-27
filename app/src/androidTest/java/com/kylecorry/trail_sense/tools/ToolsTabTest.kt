@@ -22,8 +22,11 @@ import com.kylecorry.trail_sense.test_utils.TestUtils.backIfPossible
 import com.kylecorry.trail_sense.test_utils.TestUtils.closeQuickActions
 import com.kylecorry.trail_sense.test_utils.TestUtils.context
 import com.kylecorry.trail_sense.test_utils.TestUtils.openQuickActions
+import com.kylecorry.trail_sense.test_utils.TestUtils.waitFor
 import com.kylecorry.trail_sense.test_utils.ToolTestBase
+import com.kylecorry.trail_sense.test_utils.views.dragTo
 import com.kylecorry.trail_sense.test_utils.views.view
+import com.kylecorry.trail_sense.test_utils.views.viewWithText
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import org.junit.Assert.assertEquals
 import org.junit.Assume.assumeFalse
@@ -93,7 +96,24 @@ class ToolsTabTest : ToolTestBase(0L) {
             click({ view(By.text(string(R.string.tools)).hasAncestor(By.clickable(true))) })
         }
         click(string(R.string.quick_actions), exact = true)
-        click(R.id.move_down, index = 1)
+        val first = view(R.id.action).uiObject.visibleBounds
+        val second = view(R.id.action, index = 1).uiObject.visibleBounds
+        fun assertWhistleAt(y: Int) {
+            waitFor {
+                val bounds = viewWithText(string(R.string.tool_whistle_title)).uiObject.visibleBounds
+                assertEquals(y.toDouble(), bounds.centerY().toDouble(), first.height() * 0.1)
+            }
+        }
+        view(R.id.drag_handle, index = 0).dragTo(view(R.id.drag_handle, index = 2)) {
+            assertWhistleAt(first.centerY())
+        }
+        hasText(R.id.action, string(R.string.tool_whistle_title), index = 0)
+        hasText(R.id.action, string(R.string.tool_ruler_title), index = 2)
+        view(R.id.drag_handle, index = 2).dragTo(view(R.id.drag_handle, index = 0)) {
+            assertWhistleAt(second.centerY())
+        }
+        hasText(R.id.action, string(R.string.tool_ruler_title), index = 0)
+        view(R.id.drag_handle, index = 1).dragTo(view(R.id.drag_handle, index = 2))
         hasText(R.id.action, string(R.string.tool_whistle_title), index = 2)
         click(string(R.string.tool_ruler_title), exact = true)
         scrollUntil { click(string(R.string.backtrack), exact = true) }
@@ -109,7 +129,7 @@ class ToolsTabTest : ToolTestBase(0L) {
 
         click(string(R.string.quick_actions), exact = true)
         hasText(R.id.action, string(R.string.tool_whistle_title), index = 1)
-        click(R.id.move_up, index = 1)
+        view(R.id.drag_handle, index = 1).dragTo(view(R.id.drag_handle, index = 0))
         hasText(R.id.action, string(R.string.tool_whistle_title), index = 0)
         click(string(android.R.string.cancel))
         isNotVisible(R.id.quick_action_picker)
