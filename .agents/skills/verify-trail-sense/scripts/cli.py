@@ -151,13 +151,13 @@ def resolve_target(requested):
         if requested not in serials:
             raise Failed(f"Device {requested} is not connected. Connected: {serials or 'none'}. Run `tsctl devices`.")
         return Target(requested)
-    emulators = [s for s in serials if classify_serial(s)[0]]
+    emulators = [target for target in map(Target, serials) if target.emulator]
     if not emulators:
         raise Failed("No emulator running. Start one with `tsctl emu start`. "
                      "Physical devices are only used with an explicit --device.")
     if len(emulators) > 1:
-        raise Failed(f"Several emulators running ({', '.join(emulators)}); pass --device.")
-    return Target(emulators[0])
+        raise Failed(f"Several emulators running ({', '.join(t.serial for t in emulators)}); pass --device.")
+    return emulators[0]
 
 
 # ---------------------------------------------------------------- app helpers
@@ -637,7 +637,13 @@ def cmd_gradle_stop(ctx):
 
 
 def cmd_test_unit(ctx):
-    code = gradle(ctx, ["testDebugUnitTest"] + (["--tests", ctx.args.filter, "-PmanualTests"] if ctx.args.filter else []))
+    tasks = ["testDebugUnitTest"]
+    filters = [pattern for pattern in ctx.args.filters if pattern]
+    for pattern in filters:
+        tasks.extend(["--tests", pattern])
+    if filters:
+        tasks.append("-PmanualTests")
+    code = gradle(ctx, tasks)
     return Out({"exit_code": code, "reports": str(REPO / "app/build/reports/tests/testDebugUnitTest")}, code=code)
 
 
@@ -650,14 +656,13 @@ def cmd_test_android(ctx):
     backup = backup_app_data(ctx, "test-android", package=BASE_PACKAGE)
     if backup:
         log(backup_line(backup))
-    if gradle(ctx, ["assembleDebug", "assembleDebugAndroidTest"], serial=serial) != 0:
-        return Out({"exit_code": 1}, code=1)
     # WHY: The android CLI's UI helper that `tsctl ui` starts keeps the device's UiAutomation connection, so
     # instrumented tests then fail with "UiAutomation not connected" until it is stopped.
     ctx.mutate(ctx.target.adb("shell", "am", "force-stop", ANDROID_CLI_UI_HELPER), check=False)
     tasks = ["connectedDebugAndroidTest"]
-    if ctx.args.filter:
-        tasks += [f"-Pandroid.testInstrumentationRunnerArguments.class={ctx.args.filter}", "-PmanualTests"]
+    classes = ",".join(pattern for pattern in ctx.args.filters if pattern)
+    if classes:
+        tasks += [f"-Pandroid.testInstrumentationRunnerArguments.class={classes}", "-PmanualTests"]
     if ctx.args.shard:
         index, total = ctx.args.shard
         tasks += [f"-Pandroid.testInstrumentationRunnerArguments.numShards={total}",
@@ -1083,8 +1088,8 @@ def android_cmd(ctx, sub, *rest):
     return ["android", *sub.split(), f"--device={ctx.target.serial}", *rest]
 
 
-def android_input(ctx, sub, *rest):
-    result = run(android_cmd(ctx, sub, *rest), check=False)
+def android_input(ctx, sub, *rest, env=None):
+    result = run(android_cmd(ctx, sub, *rest), check=False, env=env)
     results = parse_input_results(text(result))
     if results is None:
         raise Failed((text(result) + result.stderr.decode(errors="replace")).strip() or f"android {sub} failed")
@@ -1095,7 +1100,7 @@ def android_input(ctx, sub, *rest):
         else:
             lines.append(f"FAILED {r.get('action')}: {r.get('status')} {r.get('error', '')}")
             lines += ["  match: " + describe_node(m) for m in r.get("matches", [])]
-    if result.returncode != 0:
+    if result.returncode != 0 and sub != "input actions":
         lines.append("hint: tighten the selector (id=/:id\\/name$/, text=/^Exact$/) or pass --first")
     return Out(results, "\n".join(lines), result.returncode)
 
@@ -1127,22 +1132,44 @@ def cmd_ui_layout(ctx):
 
 
 def cmd_ui_find(ctx):
-    hits = [short_node(n) for n in layout_nodes(ctx) if node_matches(n, ctx.args.text)]
-    return Out(hits, "\n".join(json.dumps(h) for h in hits) or f"nothing contains '{ctx.args.text}'", 0 if hits else 1)
+    hits = [short_node(n) for n in layout_nodes(ctx) if any(node_matches(n, term) for term in ctx.args.text)]
+    return Out(hits, "\n".join(json.dumps(h) for h in hits) or f"nothing contains {', '.join(map(repr, ctx.args.text))}", 0 if hits else 1)
 
 
 def cmd_ui_wait(ctx):
-    deadline = time.time() + ctx.args.timeout
-    while time.time() < deadline:
+    deadline = time.monotonic() + ctx.args.timeout
+    while time.monotonic() < deadline:
         hit = next((n for n in layout_nodes(ctx) if node_matches(n, ctx.args.text)), None)
         if hit:
             return Out(short_node(hit), json.dumps(short_node(hit, ("text", "content-desc", "resource-id", "center"))))
-        time.sleep(1)
+        time.sleep(max(0, min(0.2, deadline - time.monotonic())))
     return Out(None, f"timed out after {ctx.args.timeout}s waiting for '{ctx.args.text}'", 1)
 
 
 def input_flags(a):
     return ([f"--wait={a.wait}"] if getattr(a, "wait", None) else []) + (["--match=first"] if getattr(a, "first", False) else [])
+
+
+def cmd_ui_batch(ctx):
+    actions = []
+    for step in ctx.args.steps:
+        action, _, value = step.partition(" ")
+        if action == "tap":
+            field, _, pattern = value.partition("=")
+            if field not in ("text", "desc", "id", "class") or not pattern.strip():
+                raise UsageError("Batch taps require one text=, desc=, id= or class= selector")
+            actions.append({"action": "tap", "target": {"selector": {field: pattern}, "waitMs": ctx.args.wait}})
+        elif action == "key" and value.strip():
+            actions.append({"action": "key", "key": value})
+        else:
+            raise UsageError(f"Expected 'tap SELECTOR' or 'key KEY', got {step!r}")
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".json") as batch:
+        json.dump({"actions": actions}, batch)
+        batch.flush()
+        out = android_input(ctx, "input actions", batch.name, env=dict(os.environ, ANDROID_CLI_INPUT_ACTIONS="1"))
+    if not out.code and (len(out.data) != len(actions) or any(r.get("status") != "success" for r in out.data)):
+        raise Failed("Incomplete batch. Check the screen before retrying.")
+    return out
 
 
 def cmd_ui_tap(ctx):
@@ -1544,12 +1571,12 @@ def build_parser():
 
     test = group("test", "unit tests on the JVM or instrumented tests on the target")
     tu = leaf(test, "unit", cmd_test_unit, NO_DEVICE_DRY, "JVM unit tests", "example: tsctl test unit '*BeaconNavigatorTest'")
-    tu.add_argument("filter", nargs="?", help="Gradle --tests pattern")
+    tu.add_argument("filters", metavar="filter", nargs="*", help="Gradle --tests pattern")
     ta = leaf(test, "android", cmd_test_android, DESTRUCTIVE,
               "instrumented tests (destructive: clearPackageData wipes the debug app and AGP uninstalls it; its prefs and db are backed up first)",
               "example: tsctl test android com.kylecorry.trail_sense.tools.beacons.ToolBeaconsTest --timeout 600")
-    ta.add_argument("filter", nargs="?", help="class or class#method")
-    ta.add_argument("--timeout", type=positive_int, default=1800, help="seconds")
+    ta.add_argument("filters", metavar="filter", nargs="*", help="class or class#method")
+    ta.add_argument("--timeout", type=positive_int, default=1800, help="seconds including build and test execution")
     ta.add_argument("--shard", type=shard, metavar="INDEX/TOTAL")
 
     app = group("app", "install and manage the app package (--variant picks which)")
@@ -1653,11 +1680,14 @@ def build_parser():
     ul = leaf(ui, "layout", cmd_ui_layout, UI, "full layout JSON")
     ul.add_argument("--full", action="store_true", help="include non-interactive and hidden elements")
     ul.add_argument("--out")
-    uf = leaf(ui, "find", cmd_ui_find, UI, "elements whose text, description, or id contains TEXT (exit 1 if none)")
-    uf.add_argument("text")
+    uf = leaf(ui, "find", cmd_ui_find, UI, "elements whose text, description, or id contains any TEXT (exit 1 if none)")
+    uf.add_argument("text", nargs="+")
     uw = leaf(ui, "wait", cmd_ui_wait, UI, "poll until an element containing TEXT appears (exit 1 on timeout)")
     uw.add_argument("text")
     uw.add_argument("--timeout", type=positive_int, default=15)
+    batch = leaf(ui, "batch", cmd_ui_batch, EMULATOR, "run ordered inputs on the emulator until one fails")
+    batch.add_argument("steps", nargs="+", help="quoted 'tap SELECTOR' or 'key KEY'")
+    batch.add_argument("--wait", type=positive_int, default=5000, help="milliseconds per target (default 5000)")
     ut = leaf(ui, "tap", cmd_ui_tap, UI, "tap the element matching SELECTOR")
     ut.add_argument("selector")
     uty = leaf(ui, "type", cmd_ui_type, UI, "replace the text of the field matching SELECTOR")

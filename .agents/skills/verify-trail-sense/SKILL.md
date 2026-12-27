@@ -123,7 +123,10 @@ $T ui tap 'text=/^Beacons$/,id=title'
 - A comma inside a value breaks the selector (`desc=Widget, 1 wide` fails with "missing '='"). Match a fragment without the comma, or use `id=`.
 
 ```bash
+$T ui batch 'tap desc=Tools' 'tap desc=Navigation'  # emulator only
 $T ui find "Verify"                 # one JSON line per element (text/desc/id contains); exit 1 if none
+$T ui find "Verify" "Cancel"        # one layout, any matching term, each node once
+$T ui tap --wait 5000 "text=Verify" # wait up to 5000 ms and tap in one call
 $T ui wait "Verify Camp" --timeout 10
 $T ui tap id=create_btn
 $T ui tap 'text=/^Beacon$/'         # "Beacon" alone would also match "Beacons"
@@ -135,6 +138,8 @@ $T ui dragxy 291 687 291 450     # drag, e.g. a widget's resize handle after a l
 $T ui tapxy 540 900                 # last resort; prefer selectors
 $T ui layout [--full] [--out f.json]
 ```
+
+Use `ui batch` on the emulator for known sequences that need no intermediate inspection. Quote each step as `'tap text=Verify Camp'`, `'tap desc=Tools'`, `'tap id=action_navigation'`, `'tap class=...'` or `'key back'`. Each tap accepts one selector and waits up to 5000 ms by default (override with `--wait MS`). The native Android CLI actions command stops at the first failure and leaves earlier actions applied. Check the screen before retrying. If the installed CLI lacks input actions, use individual commands. Physical devices require individual commands so each input gets a fresh foreground check.
 
 Screens that refresh continuously (Sensors) never go idle, so `ui layout`, `ui find` and `ui snap` retry with `--no-idle` automatically. Many tools show a first-open dialog (see features/tools.md) that blocks taps until you tap `id=button1` (OK).
 
@@ -217,6 +222,7 @@ $T env display status ; $T env display reset    # always reset when done
 - `$T build [variant...]`
 - `$T lint`: detekt, Android lint with `--android`, or regenerate `app/detekt-baseline.xml` with `--baseline`.
 - `$T gradle-stop`: stop the Gradle daemons (and with them their Kotlin daemons) to free their memory.
+- Batch related filters in one call, for example `$T test unit '*PackItemListScreenTest' '*WaterPurificationScreenTest'`. Android tests also accept multiple space-separated classes or class#method filters. One connected Gradle task builds and runs them, so include build time in `--timeout`. Wait on the running command or use completion notifications instead of sleeping and checking logs.
 - `$T test unit 'com.kylecorry.trail_sense.tools.beacons*'`. Use the package-qualified name or a `*` wildcard: a bare class name like `Flashlight` finds no tests and Gradle fails.
 - `$T test android com.kylecorry.trail_sense.tools.beacons.ToolBeaconsTest [--timeout 600] [--shard 0/4]`. It pins `ANDROID_SERIAL` to the target, and reports go to `app/build/reports/androidTests/connected`. It first stops the android CLI's UI helper (`com.android.cli.interact.instrumentation`), which `ui` commands leave running; while it runs, every test fails with `UiAutomation not connected`.
 

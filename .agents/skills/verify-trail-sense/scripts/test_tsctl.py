@@ -1,6 +1,8 @@
 import argparse
+import json
 import sys
 import unittest
+from unittest.mock import Mock, patch
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -93,6 +95,82 @@ class ClassifyTest(unittest.TestCase):
 
     def test_forced_physical_overrides(self):
         self.assertFalse(classify("emulator-5554", ["1"], True)[0])
+
+
+class BatchTest(unittest.TestCase):
+    def context(self, *args):
+        return Mock(args=cli.build_parser().parse_args(args), dry_run=True)
+
+    @patch.object(cli, "gradle", return_value=0)
+    def test_unit_filters_share_one_gradle_call(self, gradle):
+        ctx = self.context("test", "unit", "*One", "*Two")
+        cli.cmd_test_unit(ctx)
+        gradle.assert_called_once_with(ctx, ["testDebugUnitTest", "--tests", "*One", "--tests", "*Two", "-PmanualTests"])
+
+    @patch.object(cli, "gradle", return_value=0)
+    def test_unfiltered_unit_run_excludes_manual_tests(self, gradle):
+        ctx = self.context("test", "unit")
+        cli.cmd_test_unit(ctx)
+        gradle.assert_called_once_with(ctx, ["testDebugUnitTest"])
+
+    @patch.object(cli, "backup_app_data", return_value=None)
+    @patch.object(cli, "gradle", return_value=124)
+    def test_connected_run_builds_and_tests_once(self, gradle, backup):
+        ctx = self.context("test", "android", "One", "Two#method", "--timeout", "90", "--shard", "1/3")
+        ctx.target.serial = "emulator-5554"
+        self.assertEqual(cli.cmd_test_android(ctx).code, 124)
+        backup.assert_called_once_with(ctx, "test-android", package=BASE_PACKAGE)
+        ctx.mutate.assert_called_once()
+        gradle.assert_called_once_with(ctx, [
+            "connectedDebugAndroidTest", "-Pandroid.testInstrumentationRunnerArguments.class=One,Two#method",
+            "-PmanualTests", "-Pandroid.testInstrumentationRunnerArguments.numShards=3",
+            "-Pandroid.testInstrumentationRunnerArguments.shardIndex=1"
+        ], serial="emulator-5554", timeout=90)
+
+    @patch.object(cli, "adb_serials", return_value=["emulator-5554"])
+    @patch.object(cli, "getprop", return_value="1")
+    def test_default_target_checks_each_property_once(self, prop, serials):
+        self.assertTrue(cli.resolve_target(None).emulator)
+        self.assertEqual(prop.call_count, 2)
+
+    @patch.object(cli, "android_input")
+    def test_native_batch(self, send):
+        ctx = self.context("ui", "batch", "tap text=Camp = 1", "key back", "--wait", "900")
+        with self.assertRaises(Failed):
+            gate(ctx.args.policy, approved=PHONE)
+
+        def execute(context, command, path, env):
+            self.assertEqual(command, "input actions")
+            self.assertEqual(env["ANDROID_CLI_INPUT_ACTIONS"], "1")
+            self.assertEqual(json.loads(Path(path).read_text())["actions"], [
+                {"action": "tap", "target": {"selector": {"text": "Camp = 1"}, "waitMs": 900}},
+                {"action": "key", "key": "back"}
+            ])
+            return cli.Out([{"status": "no_matches"}], code=1)
+
+        send.side_effect = execute
+        self.assertEqual(cli.cmd_ui_batch(ctx).code, 1)
+        send.assert_called_once()
+        self.assertFalse(Path(send.call_args.args[2]).exists())
+
+    @patch.object(cli, "android_input")
+    def test_invalid_step_prevents_all_input(self, send):
+        with self.assertRaises(UsageError):
+            cli.cmd_ui_batch(self.context("ui", "batch", "key back", "tap invalid"))
+        send.assert_not_called()
+
+    @patch.object(cli, "layout_nodes")
+    def test_find_reads_one_layout_and_deduplicates_matches(self, layout):
+        ctx = self.context("ui", "find", "camp", "trail")
+        layout.return_value = [{"text": "Camp Trail"}, {"text": "Lake"}, {"text": "Trail"}]
+        self.assertEqual(cli.cmd_ui_find(ctx).data, [{"text": "Camp Trail"}, {"text": "Trail"}])
+        layout.assert_called_once_with(ctx)
+
+    @patch.object(cli.time, "sleep")
+    @patch.object(cli, "layout_nodes", side_effect=[[], [{"text": "Camp"}]])
+    def test_wait_stops_on_match(self, layout, sleep):
+        self.assertEqual(cli.cmd_ui_wait(self.context("ui", "wait", "Camp")).code, 0)
+        sleep.assert_called_once_with(0.2)
 
 
 class CommandStructureTest(unittest.TestCase):

@@ -2,12 +2,16 @@
 
 Use `.agents/skills/verify-trail-sense/scripts/tsctl` to build, test, lint, and run the app (see the `verify-trail-sense` skill and `tsctl --help`):
 - `tsctl build [variant...]`: build APKs (default `debug`)
-- `tsctl test unit [test-filter]`: run unit tests. The optional filter is forwarded to Gradle with `--tests`.
-- `tsctl test android [test-class-or-method-filter] [--timeout seconds]`: run connected Android tests on the emulator, with a timeout defaulting to 1800 seconds. Most individual integration tests should finish in 60 to 180 seconds; use the timeout for focused runs when practical.
+- `tsctl test unit [test-filter ...]`: run unit tests. Each filter is forwarded to Gradle with `--tests`.
+- `tsctl test android [test-class-or-method-filter ...] [--timeout seconds]`: run connected Android tests on the emulator, with a timeout defaulting to 1800 seconds including compilation. Most individual integration tests should finish in 60 to 180 seconds; use the timeout for focused runs when practical.
 - `tsctl lint`: run Detekt linting
 - `tsctl emu start`, `tsctl app install`, `tsctl app seed`, `tsctl open <tool>`, `tsctl ui ...`: start the emulator and drive the app to verify changes
 
-Use the test filters whenever possible.
+Batch related test filters in one invocation whenever possible. For long commands, use completion notifications or wait on the running process instead of sleeping before checking its output. Do independent work while it runs.
+
+On the emulator, batch known sequences like `tsctl ui batch 'tap desc=Tools' 'tap desc=Navigation'` when no intermediate inspection is needed. Check the screen after a failure because earlier steps remain applied.
+
+For UI verification, use `tsctl ui find "first" "second"` to search one layout for multiple terms. Use `ui tap --wait 5000` or `ui type --wait 5000` for a target that may take time to appear, and `ui wait` for a visible result.
 
 tsctl defaults to the emulator. It needs explicit user approval for any action on a physical device, unless the user gave full control of that package on that device.
 
