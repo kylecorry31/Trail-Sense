@@ -54,6 +54,30 @@ class BackupServiceTest {
     }
 
     @Test
+    fun extractionFailureKeepsPreferencesAndFiles() {
+        val preferences = AppData.getSharedPrefsDirectory(context).apply { mkdirs() }
+        val marker = File.createTempFile("restore", ".xml", preferences)
+        try {
+            ZipOutputStream(file.outputStream()).use { zip ->
+                zip.putNextEntry(ZipEntry("files/app-version-1.txt"))
+                zip.putNextEntry(ZipEntry("shared_prefs/${context.packageName}_preferences.xml"))
+                zip.write("<map />".toByteArray())
+                zip.putNextEntry(ZipEntry("files/${largeFile.name}"))
+                zip.write(1)
+                zip.putNextEntry(ZipEntry("files/${largeFile.name}/child"))
+                zip.write(2)
+            }
+            assertThrows(BackupService.InvalidBackupException::class.java) {
+                runBlocking { BackupService(context).restore(Uri.fromFile(file)) }
+            }
+            assertTrue(marker.exists())
+            assertFalse(largeFile.exists())
+        } finally {
+            marker.delete()
+        }
+    }
+
+    @Test
     fun rejectsOversizedBackupBeforeChangingAppData() {
         val preferences = AppData.getSharedPrefsDirectory(context)
         preferences.mkdirs()
