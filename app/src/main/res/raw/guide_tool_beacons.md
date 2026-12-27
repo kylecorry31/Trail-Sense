@@ -5,10 +5,10 @@ To create a beacon, do the following:
 
 1. Tap the **+** button in the bottom-right corner of the screen.
 2. Tap **Beacon**.
-3. Enter a name for the beacon.
+3. Optional: Enter a name for the beacon. If you don't enter a name, the beacon's location is shown as its name.
 4. Enter a location for the beacon. To use your current location, tap the location icon next to the location field, select **GPS**, and tap **OK**.
 5. Optional: Fill out the fields you want to record. See the Optional fields section.
-6. Tap the checkmark button in the top-right corner of the screen. The checkmark appears after you enter a name and a location.
+6. Tap the checkmark button in the top-right corner of the screen. The checkmark appears after you enter a location.
 
 ### Optional fields
 You can fill out the following optional fields:
@@ -19,6 +19,20 @@ You can fill out the following optional fields:
 - **Color**: The color to use for the beacon.
 - **Icon**: The icon to use for the beacon.
 - **Notes**: Any notes you want to record about the beacon.
+- **Photos**: Photos of the beacon. See the Add photos section.
+
+### Add photos
+To add a photo, do one of the following below the **Notes** field:
+
+- Tap **Take photo**, and take a photo.
+- Tap **Select from gallery**, and choose an image from your device.
+
+To add another photo, tap the right arrow until you reach the empty page. To change a photo, open its menu, and select one of the following:
+
+- **Set as default**: Moves the photo to the front.
+- **Delete**: Removes the photo.
+
+Trail Sense stores a smaller copy of each photo. Photos are not included when you share or export a beacon.
 
 ## Create a beacon from a QR code
 You can share a beacon as a QR code and scan it with Trail Sense to create a copy. To learn how to share a beacon, see the Share a beacon section.
@@ -68,6 +82,7 @@ To see the details of a beacon, tap it in the list. The details page shows the f
 - **Historic high/low temperature**: The historic average high and low temperature for the beacon's location. For more information, see the Climate guide.
 - **Sunrise/sunset**: The sunrise and sunset times for the beacon's location.
 - **Tide**: The estimated tide near the beacon's location.
+- **Photos**: Any photos you added to the beacon.
 - **Notes**: Any notes you recorded about the beacon.
 
 ## Navigate to a beacon

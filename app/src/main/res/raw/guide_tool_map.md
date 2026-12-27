@@ -51,6 +51,17 @@ The total distance is shown at the bottom of the screen. The start of the path i
 
 To measure the distance from your location to a point, long-press the point on the map, and tap **Distance**. The long-press menu also shows the distance, direction, and elevation difference from your location to the point.
 
+## Snap points to a trail map
+**Warning:** Snapped routes depend on the data in your trail map, which may be missing paths or access restrictions.
+
+To make a measurement or path follow the walkable paths and roads on a trail map, do the following:
+
+1. Start a measurement or path. See the Measure a distance section.
+2. Turn on the **Snap to trail map** switch at the bottom of the screen. The switch is only shown when the trail maps layer is visible.
+3. Tap a path or road on the map to place points.
+
+Each new point is connected to the previous point by a route along the trail map's paths and roads, except freeways. Paths are preferred over roads. Paths saved in the Paths tool aren't used. If you tap away from a path, the route follows the paths and then goes straight to the point. If a route can't be found, a straight line is added.
+
 ## Edit the points of a measurement
 After you place points, you can edit them in the following ways:
 

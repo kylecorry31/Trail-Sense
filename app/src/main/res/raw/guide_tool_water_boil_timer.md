@@ -15,4 +15,4 @@ By default, the timer is set to **Auto**, which uses your current elevation to c
 
 To stop the timer before it expires, tap **Cancel**.
 
-To play the timer on the alarm audio channel, which sounds even if media and notifications are muted, enable **Settings > Water Boil Timer > Use alarm for water boil timer**.
+To play the timer on the alarm audio channel, which sounds even if media and notifications are muted, set **Settings > Water Boil Timer > Alerts** to **Sound alarm**.
