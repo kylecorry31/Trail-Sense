@@ -1,6 +1,7 @@
 package com.kylecorry.trail_sense.test_utils
 
 import android.util.Log
+import org.junit.AssumptionViolatedException
 import org.junit.rules.TestRule
 import org.junit.runner.Description
 import org.junit.runners.model.Statement
@@ -23,6 +24,8 @@ class RetryTestRule(private val maxRetryCount: Int = 3) : TestRule {
                     try {
                         base.evaluate()
                         return
+                    } catch (e: AssumptionViolatedException) {
+                        throw e
                     } catch (t: Throwable) {
                         lastThrowable = t
                         currentTry++

@@ -32,11 +32,5 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6.4.1
 
-      - name: Build
-        run: ./gradlew assembleDebug
-
-      - name: Run unit tests
-        run: ./gradlew testDebugUnitTest
-
-      - name: Run lint
-        run: ./gradlew detekt
+      - name: Build, run unit tests and lint
+        run: ./gradlew assembleDebug testDebugUnitTest detekt --continue

@@ -703,6 +703,11 @@ def cmd_lint(ctx):
     return Out({"exit_code": code}, code=code)
 
 
+def cmd_check(ctx):
+    code = gradle(ctx, ["assembleDebug", "testDebugUnitTest", "detekt", "--continue"])
+    return Out({"exit_code": code}, code=code)
+
+
 def cmd_gradle_stop(ctx):
     code = gradle(ctx, ["--stop"])
     return Out({"exit_code": code}, code=code)
@@ -1650,6 +1655,7 @@ def build_parser():
     ln = leaf(top, "lint", cmd_lint, NO_DEVICE_DRY, "detekt, Android lint with --android, or regenerate the detekt baseline with --baseline")
     ln.add_argument("--android", action="store_true")
     ln.add_argument("--baseline", action="store_true", help="regenerate app/detekt-baseline.xml")
+    leaf(top, "check", cmd_check, NO_DEVICE_DRY, "everything the Android CI workflow runs: debug build, unit tests and detekt in one Gradle run")
     leaf(top, "gradle-stop", cmd_gradle_stop, NO_DEVICE_DRY, "stop the Gradle daemons to free their memory (for example before a long training run)")
 
     test = group("test", "unit tests on the JVM or instrumented tests on the target")
@@ -1910,7 +1916,7 @@ def main(argv=None):
             emulator = policy.device and (not ctx.device or ctx.device.startswith("emulator-"))
             if not ctx.dry_run and (emulator or args.fn in (cmd_emu_start, cmd_emu_stop, cmd_resources_acquire)):
                 locks.enter_context(coordinator().hold("emulator", name, timeout))
-            needs_gradle = args.fn in (cmd_build, cmd_lint, cmd_gradle_stop, cmd_test_unit, cmd_test_android)
+            needs_gradle = args.fn in (cmd_build, cmd_lint, cmd_check, cmd_gradle_stop, cmd_test_unit, cmd_test_android)
             if not ctx.dry_run and (needs_gradle or (args.fn is cmd_app_install and not args.no_build)):
                 ctx.gradle_wait, ctx.gradle_fd = locks.enter_context(
                     coordinator().hold("gradle", name, timeout))

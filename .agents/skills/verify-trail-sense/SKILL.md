@@ -22,7 +22,7 @@ $T <group> <cmd> --help   # flags for one command
 | --- | --- |
 | Readiness and targets | `doctor`, `devices`, `grants add\|remove\|list`, `emu start\|stop\|status\|list` |
 | Shared resources | `resources status [--last N]`, `resources acquire emulator [--minutes N]`, `resources release emulator` |
-| Build and test | `build`, `lint`, `test unit\|android`, `gradle-stop` |
+| Build and test | `build`, `lint`, `check`, `test unit\|android`, `gradle-stop` |
 | The app | `app install\|seed\|launch\|kill\|idle\|clear\|restore...`, `open`, `tools`, `perm grant\|revoke\|reset\|list`, `widget` |
 | App state | `pref`, `db` |
 | Fake the world (emulator only) | `env geo`, `env sensor set\|get\|status`, `env display`, `env doze`; `env torch` reads the torch on any device |
@@ -241,6 +241,7 @@ $T env display status ; $T env display reset    # always reset when done
 
 - `$T build [variant...]`
 - `$T lint`: detekt, Android lint with `--android`, or regenerate `app/detekt-baseline.xml` with `--baseline`.
+- `$T check`: everything the Android CI workflow runs (debug build, unit tests and detekt) in one Gradle run.
 - `$T gradle-stop`: stop the Gradle daemons (and with them their Kotlin daemons) to free their memory.
 - Batch related filters in one call, for example `$T test unit '*PackItemListScreenTest' '*WaterPurificationScreenTest'`. Android tests also accept multiple space-separated classes or class#method filters. One connected Gradle task builds and runs them, so include build time in `--timeout`. Wait on the running command or use completion notifications instead of sleeping and checking logs.
 - `$T test unit 'com.kylecorry.trail_sense.tools.beacons*'`. Use the package-qualified name or a `*` wildcard: a bare class name like `Flashlight` finds no tests and Gradle fails.
