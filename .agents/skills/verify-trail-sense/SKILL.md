@@ -21,6 +21,7 @@ $T <group> <cmd> --help   # flags for one command
 | Purpose | Commands |
 | --- | --- |
 | Readiness and targets | `doctor`, `devices`, `grants add\|remove\|list`, `emu start\|stop\|status\|list` |
+| Shared resources | `resources status [--last N]`, `resources acquire emulator [--minutes N]`, `resources release emulator` |
 | Build and test | `build`, `lint`, `test unit\|android`, `gradle-stop` |
 | The app | `app install\|seed\|launch\|kill\|idle\|clear\|restore...`, `open`, `tools`, `perm grant\|revoke\|reset\|list`, `widget` |
 | App state | `pref`, `db` |
@@ -56,6 +57,25 @@ Every command declares a risk level, and tsctl enforces it in one place before t
 - **Emulator settings:** tsctl starts emulators with `--gpu swiftshader_indirect -cores 2 -memory 2048 -no-snapshot-save` and won't start a second one. With swiftshader, host memory grows ~125 MB per UI session. When `doctor` or `emu status` reports memory above 4500 MB, restart the emulator (`emu stop`, `emu start`). Ask the user before a long unattended instrumented run.
 - **Don't use `--gpu host` by default:** on the user's machine (Iris Xe through Mesa, emulator 37.2.12), it crashed twice on 2026-11-21 with a segfault in `libgfxstream_backend.so`, right after app relaunches. If the emulator ever vanishes from `adb devices`, check `coredumpctl list qemu-system-x86_64`.
 - **Isolation:** there is one emulator and one app data directory, so don't run two verification sessions at once. tsctl only stops an emulator that tsctl started. If the user's own emulator is running, it is reused and left running.
+
+## Shared resources
+
+Every live Gradle command waits for a single Gradle slot across worktrees using the same user cache. Emulator commands also wait for exclusive access, independently of Gradle. Waiters run in arrival order within each resource, except that the reservation holder goes first. Use `--resource-timeout SECONDS` to change the default 600-second wait per resource. This is separate from a test timeout.
+
+For a multi-command emulator session, prepare the build first, then reserve the emulator. Use the same worktree for every step. If several agents share one checkout, set a distinct, stable `TSCTL_SESSION` environment variable for each agent on every invocation.
+
+```bash
+$T resources status
+$T resources acquire emulator --minutes 10
+$T emu start
+$T app install --no-build
+# Run verification and check crash logs before releasing.
+$T resources release emulator
+```
+
+Always release when done. Repeat acquire before expiry to renew. Expiry never interrupts an active command. If tsctl is killed during a build, the Gradle client retains the Gradle slot until it exits. An abandoned emulator reservation expires at the requested time. Only cooperating tsctl commands share these locks.
+
+`resources status` shows the reservation, active and waiting commands, available host memory, and the last five Gradle invocations (`--last 100` for all retained records). Times are Unix seconds, durations are seconds and memory is MiB. Linux CPU percentage measures the entire host during each invocation, including unrelated processes. Gradle samples Linux host memory and, for emulator tests, host emulator RSS at startup and every ten seconds. Warnings below 4096 MiB available or above 4500 MiB emulator RSS go to stderr. Finish the current batch and check `emu status` before continuing. Monitoring never kills a running test or restarts an emulator.
 
 ## Launch
 

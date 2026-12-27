@@ -12,9 +12,11 @@ import subprocess
 import sys
 import tempfile
 import time
+from contextlib import ExitStack
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from coordination import Coordinator, available_mb, cpu_ticks
 from core import (
     BASE_PACKAGE, NO_DEVICE, NO_DEVICE_DRY, PROTECTED_PACKAGE, VARIANTS, Failed, Policy, Refused,
     UsageError, apply_pref_edits, expired, check_dry_run, classify, decide, describe_node, flatten_layout,
@@ -129,6 +131,8 @@ class Ctx:
     approved: str = None
     json: bool = False
     target: Target = None
+    gradle_wait: float = 0
+    gradle_fd: int | None = None
     planned: list = field(default_factory=list)
 
     @property
@@ -415,6 +419,61 @@ def emulator_binary():
     return str(path) if path.exists() else (shutil.which("emulator") or "emulator")
 
 
+def coordinator():
+    session = os.environ.get("TSCTL_SESSION")
+    return Coordinator(STATE_DIR / "resources", f"{REPO}:{session}" if session else str(REPO))
+
+
+def cmd_resources_status(ctx):
+    data = coordinator().status()
+    history = STATE_DIR / "gradle-history.json"
+    data["recent"] = json.loads(history.read_text())[-ctx.args.last:] if history.exists() else []
+    return Out(data, json.dumps(data, indent=2))
+
+
+def cmd_resources_acquire(ctx):
+    data = coordinator().reserve(ctx.args.minutes)
+    return Out(data, f"Emulator reserved by {data['owner']} for {ctx.args.minutes} minutes")
+
+
+def cmd_resources_release(ctx):
+    coordinator().release()
+    return Out({}, "Emulator reservation released")
+
+
+def run_gradle(cmd, env, timeout, avd, metrics, ticket_fd):
+    start = time.monotonic()
+    warned = set()
+    # WHY: The client must keep the flock if tsctl exits before Gradle.
+    with subprocess.Popen(cmd, cwd=REPO, env=env, stdout=sys.stderr, pass_fds=(ticket_fd,)) as proc:
+        try:
+            while True:
+                available = available_mb()
+                if available is not None:
+                    metrics["min_available_mb"] = min(metrics.get("min_available_mb", available), available)
+                    if available < 4096 and "host" not in warned:
+                        log(f"Low host memory: {available} MB available. Avoid starting more heavy work.")
+                        warned.add("host")
+                if avd:
+                    rss = qemu_rss_mb(avd)
+                    if rss is not None:
+                        metrics["peak_emulator_mb"] = max(metrics.get("peak_emulator_mb", 0), rss)
+                        if rss > RSS_RESTART_MB and "emulator" not in warned:
+                            log(f"Emulator using {rss} MB. Restart between test batches if started by tsctl.")
+                            warned.add("emulator")
+                remaining = timeout - (time.monotonic() - start) if timeout else None
+                if remaining is not None and remaining <= 0:
+                    log(f"Timed out after {timeout}s")
+                    return 124
+                try:
+                    return proc.wait(timeout=min(10, remaining) if timeout else 10)
+                except subprocess.TimeoutExpired:
+                    continue
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+
+
 def gradle(ctx, tasks, serial=None, timeout=None):
     env = dict(os.environ)
     if serial:
@@ -423,13 +482,26 @@ def gradle(ctx, tasks, serial=None, timeout=None):
     if ctx.dry_run:
         ctx.plan((f"ANDROID_SERIAL={serial} " if serial else "") + shlex.join(cmd))
         return 0
+    avd = emulator_avd(serial) if serial and ctx.target.emulator else None
     log("$ " + shlex.join(cmd))
+    start = time.monotonic()
+    metrics = {"time": int(time.time()), "task": tasks[0], "wait_s": ctx.gradle_wait}
+    ctx.gradle_wait = 0
+    before = cpu_ticks()
+    code = run_gradle(cmd, env, timeout, avd, metrics, ctx.gradle_fd)
+    after = cpu_ticks()
+    if before and after and after[1] > before[1]:
+        metrics["host_cpu_percent"] = round(100 * (after[0] - before[0]) / (after[1] - before[1]), 1)
+    metrics.update(elapsed_s=round(time.monotonic() - start, 2), exit_code=code)
+    history = STATE_DIR / "gradle-history.json"
     try:
-        # Gradle output goes to stderr so stdout stays parseable with --json.
-        return subprocess.run(cmd, cwd=REPO, env=env, timeout=timeout, stdout=sys.stderr).returncode
-    except subprocess.TimeoutExpired:
-        log(f"Timed out after {timeout}s")
-        return 124
+        rows = json.loads(history.read_text()) if history.exists() else []
+        tmp = history.with_suffix(".tmp")
+        tmp.write_text(json.dumps((rows + [metrics])[-100:]))
+        tmp.replace(history)
+    except (OSError, ValueError) as e:
+        log(f"Could not save Gradle metrics: {e}")
+    return code
 
 
 def assemble_task(variant):
@@ -1517,6 +1589,8 @@ def build_parser():
                    help="show what a destructive command would do; rejected by commands without a dry-run mode")
     g.add_argument("--user-approved", metavar="SERIAL", default=argparse.SUPPRESS,
                    help="one-off approval for an action on a physical device; pass only after the user approved that action")
+    g.add_argument("--resource-timeout", type=positive_int, default=argparse.SUPPRESS,
+                   help="seconds to wait per shared resource (default 600)")
     g.add_argument("--json", action="store_true", default=argparse.SUPPRESS, help="machine-readable output on stdout")
 
     root = argparse.ArgumentParser(prog="tsctl", parents=[common], epilog=EPILOG,
@@ -1534,6 +1608,15 @@ def build_parser():
                               formatter_class=argparse.RawDescriptionHelpFormatter)
         p.set_defaults(fn=fn, policy=policy)
         return p
+
+    resources = group("resources", "coordinate emulator sessions and inspect Gradle runs")
+    status = leaf(resources, "status", cmd_resources_status, NO_DEVICE, "show reservation, queue, host memory and Gradle history")
+    status.add_argument("--last", type=positive_int, default=5)
+    acquire = leaf(resources, "acquire", cmd_resources_acquire, NO_DEVICE, "reserve the emulator across commands")
+    acquire.add_argument("resource", choices=["emulator"])
+    acquire.add_argument("--minutes", type=positive_int, default=10)
+    release = leaf(resources, "release", cmd_resources_release, NO_DEVICE, "release this session's emulator reservation")
+    release.add_argument("resource", choices=["emulator"])
 
     leaf(top, "devices", cmd_devices, NO_DEVICE, "list devices and whether each counts as emulator or PHYSICAL")
     leaf(top, "doctor", cmd_doctor, Policy(risk="inspect"),
@@ -1813,7 +1896,7 @@ def main(argv=None):
     name = command_name(args)
     policy = args.policy
     try:
-        old = prune_captures(ctx.dry_run)
+        old = [] if args.command == "resources" else prune_captures(ctx.dry_run)
     except OSError as e:
         old = []
         log(f"warning: could not prune old captures: {e}")
@@ -1822,19 +1905,28 @@ def main(argv=None):
         log(f"{verb} {len(old)} captures and backups older than {RETENTION_DAYS} days: " + ", ".join(str(p.relative_to(CAPTURES)) for p in old))
     try:
         check_dry_run(policy, ctx.dry_run, name)
-        if policy.device:
-            ctx.target = resolve_target(ctx.device)
-            decide(policy, is_emulator=ctx.target.emulator, serial=ctx.target.serial,
-                   touched=touched_packages(ctx, policy), dry_run=ctx.dry_run, approved=ctx.approved,
-                   granted=ctx.package in load_grants().get(ctx.target.serial, []),
-                   # A grant covers the package, not raw adb, which can touch anything.
-                   grantable=args.fn is not cmd_adb,
-                   action=f"`tsctl {name}` ({ctx.package})")
-        out = args.fn(ctx)
+        with ExitStack() as locks:
+            timeout = getattr(args, "resource_timeout", 600)
+            emulator = policy.device and (not ctx.device or ctx.device.startswith("emulator-"))
+            if not ctx.dry_run and (emulator or args.fn in (cmd_emu_start, cmd_emu_stop, cmd_resources_acquire)):
+                locks.enter_context(coordinator().hold("emulator", name, timeout))
+            needs_gradle = args.fn in (cmd_build, cmd_lint, cmd_gradle_stop, cmd_test_unit, cmd_test_android)
+            if not ctx.dry_run and (needs_gradle or (args.fn is cmd_app_install and not args.no_build)):
+                ctx.gradle_wait, ctx.gradle_fd = locks.enter_context(
+                    coordinator().hold("gradle", name, timeout))
+            if policy.device:
+                ctx.target = resolve_target(ctx.device)
+                decide(policy, is_emulator=ctx.target.emulator, serial=ctx.target.serial,
+                       touched=touched_packages(ctx, policy), dry_run=ctx.dry_run, approved=ctx.approved,
+                       granted=ctx.package in load_grants().get(ctx.target.serial, []),
+                       # A grant covers the package, not raw adb, which can touch anything.
+                       grantable=args.fn is not cmd_adb,
+                       action=f"`tsctl {name}` ({ctx.package})")
+            out = args.fn(ctx)
         render(ctx, out)
         return out.code
-    except (Refused, Failed, UsageError) as e:
-        code = {Refused: 3, Failed: 1, UsageError: 2}[type(e)]
+    except (Refused, Failed, UsageError, OSError) as e:
+        code = {Refused: 3, Failed: 1, UsageError: 2}.get(type(e), 1)
         if ctx.json:
             print(json.dumps({"ok": False, "error": str(e), "refused": code == 3}))
         log(("" if code == 3 else "error: ") + str(e))

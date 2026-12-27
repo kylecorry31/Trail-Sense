@@ -13,6 +13,8 @@ On the emulator, batch known sequences like `tsctl ui batch 'tap desc=Tools' 'ta
 
 For UI verification, use `tsctl ui find "first" "second"` to search one layout for multiple terms. Use `ui tap --wait 5000` or `ui type --wait 5000` for a target that may take time to appear, and `ui wait` for a visible result.
 
+Gradle runs queue automatically across worktrees. For multi-command emulator verification, prepare the build first, reserve the emulator with `tsctl resources acquire emulator --minutes 10`, and always run `tsctl resources release emulator` when finished. Renew before expiry if needed. Agents sharing one checkout must each set a distinct, stable `TSCTL_SESSION` for all commands. Use `tsctl resources status` to inspect ownership, the queue and recent Gradle measurements.
+
 tsctl defaults to the emulator. It needs explicit user approval for any action on a physical device, unless the user gave full control of that package on that device.
 
 If performing a code review, ignore the non en-US translations (strings, guides, and changelogs), the guide files outside of guides/en-US (site and app guides are copied from that on demand and do not need review), and the agent skills.
