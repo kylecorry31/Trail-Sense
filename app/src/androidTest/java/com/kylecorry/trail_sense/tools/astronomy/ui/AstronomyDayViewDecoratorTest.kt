@@ -7,9 +7,11 @@ import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.andromeda_temp.IconRowDrawable
 import com.kylecorry.trail_sense.test_utils.TestUtils
 import java.time.LocalDate
+import java.util.TimeZone
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
 import org.junit.Test
@@ -17,9 +19,17 @@ import org.junit.Test
 class AstronomyDayViewDecoratorTest {
 
     private val context = ContextThemeWrapper(TestUtils.context, R.style.AppTheme)
+    private val originalTimeZone = TimeZone.getDefault()
+
+    @After
+    fun restoreTimeZone() {
+        TimeZone.setDefault(originalTimeZone)
+    }
 
     @Test
     fun showsAnIconForEachEventOnTheDay() {
+        TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
+
         assertEquals(1, getIcons(LocalDate.of(2026, 8, 5)).size)
         assertEquals("moon, meteor shower, and solar eclipse", 3, getIcons(LocalDate.of(2026, 8, 12)).size)
         assertEquals("moon and lunar eclipse", 2, getIcons(LocalDate.of(2026, 8, 28)).size)
