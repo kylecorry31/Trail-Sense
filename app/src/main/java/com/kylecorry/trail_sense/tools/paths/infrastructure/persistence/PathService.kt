@@ -30,6 +30,7 @@ import com.kylecorry.trail_sense.tools.paths.domain.PathPoint
 import com.kylecorry.trail_sense.tools.paths.domain.PathSimplificationQuality
 import com.kylecorry.trail_sense.tools.paths.domain.PathSimplifier
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Instant
@@ -42,6 +43,9 @@ class PathService(
     private val session: IPreferences,
     private val time: IZonedDateTimeProvider = SystemZonedDateTimeProvider()
 ) : IPathService {
+
+    private val activePathId by lazy { MutableStateFlow(cache.getLong(BACKTRACK_PATH_KEY)) }
+    val backtrackPathIds: Flow<Long?> get() = activePathId
 
     private val backtrackLock = Mutex()
     private val waypointLock = Mutex()
@@ -74,6 +78,7 @@ class PathService(
             val backtrackId = if (id == null || getPath(id) == null) {
                 val newId = createBacktrackPath()
                 cache.putLong(BACKTRACK_PATH_KEY, newId)
+                activePathId.value = newId
                 newId
             } else {
                 id
@@ -90,6 +95,7 @@ class PathService(
                 addPath(path.copy(temporary = false))
             }
             cache.remove(BACKTRACK_PATH_KEY)
+            activePathId.value = null
         }
     }
 
@@ -161,6 +167,7 @@ class PathService(
     private fun stopBacktrackingTo(pathId: Long) {
         if (cache.getLong(BACKTRACK_PATH_KEY) == pathId) {
             cache.remove(BACKTRACK_PATH_KEY)
+            activePathId.value = null
         }
     }
 
@@ -196,6 +203,7 @@ class PathService(
 
         if (activePath != null) {
             cache.putLong(BACKTRACK_PATH_KEY, newPathId)
+            activePathId.value = newPathId
         }
 
         deletePathContents(start)

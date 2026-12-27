@@ -1,13 +1,9 @@
 package com.kylecorry.trail_sense.shared.sensors.speedometer
 
 import android.content.Context
-import android.os.Handler
-import android.os.Looper
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.Observer
+import androidx.lifecycle.asFlow
 import com.kylecorry.andromeda.core.sensors.AbstractSensor
 import com.kylecorry.andromeda.core.sensors.ISpeedometer
-import com.kylecorry.luna.concurrency.onMain
 import com.kylecorry.sol.units.Distance
 import com.kylecorry.sol.units.DistanceUnits
 import com.kylecorry.sol.units.Speed
@@ -21,6 +17,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import java.time.Duration
 import java.time.Instant
 
@@ -29,22 +27,11 @@ class BacktrackSpeedometer(private val context: Context) : AbstractSensor(), ISp
     private val pathService by lazy { PathService.getInstance(context) }
     private val prefs by lazy { UserPreferences(context) }
 
-    private val mainHandler = Handler(Looper.getMainLooper())
-
-    private val scope = CoroutineScope(Dispatchers.Default)
+    private val scope = CoroutineScope(Dispatchers.Main.immediate)
     private var loadJob: Job? = null
-
-    private var path: LiveData<List<PathPoint>>? = null
-
     private var _speed: Speed? = null
     private var lastPointTime: Instant? = null
-
-    private var pathObserver = Observer<List<PathPoint>> {
-        val waypoints = it.filter { point -> point.time != null }.sortedBy { point -> point.time }
-        _speed = getSpeed(waypoints)
-        lastPointTime = waypoints.lastOrNull()?.time
-        notifyListeners()
-    }
+    private val staleAfter get() = prefs.paths.backtrackRecordFrequency.multipliedBy(2).plus(TIMING_BUFFER)
 
     override val hasValidReading: Boolean
         get() = prefs.paths.backtrackEnabled && _speed != null
@@ -54,7 +41,6 @@ class BacktrackSpeedometer(private val context: Context) : AbstractSensor(), ISp
         get() {
             val stopped = Speed.from(0f, DistanceUnits.Meters, TimeUnits.Seconds)
             val lastTime = lastPointTime ?: return _speed ?: stopped
-            val staleAfter = prefs.paths.backtrackRecordFrequency.multipliedBy(2).plus(TIMING_BUFFER)
             return if (Duration.between(lastTime, Instant.now()) > staleAfter) {
                 stopped
             } else {
@@ -101,11 +87,25 @@ class BacktrackSpeedometer(private val context: Context) : AbstractSensor(), ISp
 
     override fun startImpl() {
         loadJob = scope.launch {
-            val backtrack = pathService.getBacktrackPathId() ?: return@launch
-            val waypoints = pathService.getWaypointsLive(backtrack)
-            onMain {
-                path = waypoints
-                waypoints.observeForever(pathObserver)
+            pathService.backtrackPathIds.collectLatest { id ->
+                _speed = null
+                lastPointTime = null
+                notifyListeners()
+                if (id == null) return@collectLatest
+                pathService.getWaypointsLive(id).asFlow().collectLatest { points ->
+                    val timed = points.filter { it.time != null }.sortedBy { it.time }
+                    _speed = getSpeed(timed)
+                    val last = timed.lastOrNull()?.time
+                    lastPointTime = last
+                    notifyListeners()
+                    if (last != null && _speed != null) {
+                        val remaining = Duration.between(Instant.now(), last.plus(staleAfter))
+                        if (!remaining.isNegative) {
+                            delay(remaining.toMillis() + 1)
+                            notifyListeners()
+                        }
+                    }
+                }
             }
         }
     }
@@ -113,10 +113,8 @@ class BacktrackSpeedometer(private val context: Context) : AbstractSensor(), ISp
     override fun stopImpl() {
         loadJob?.cancel()
         loadJob = null
-        mainHandler.post {
-            path?.removeObserver(pathObserver)
-            path = null
-        }
+        _speed = null
+        lastPointTime = null
     }
 
     private companion object {

@@ -8,6 +8,8 @@ import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.tools.paths.infrastructure.BacktrackAutomations
 import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.UserPreferences
+import com.kylecorry.trail_sense.shared.sensors.speedometer.BacktrackSpeedometer
+import java.util.concurrent.atomic.AtomicReference
 import com.kylecorry.trail_sense.shared.automations.AutomationRepo
 import com.kylecorry.trail_sense.shared.io.GpxIOService
 import com.kylecorry.trail_sense.shared.io.UriPicker
@@ -84,6 +86,30 @@ import org.junit.Assume.assumeFalse
 import org.junit.Test
 
 class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
+
+    @Test
+    fun speedometerFollowsNewSessionAndPublishesExpiry() = runBlocking {
+        val context = TestUtils.context
+        val service = PathService.getInstance(context)
+        val sensor = BacktrackSpeedometer(context)
+        val speed = AtomicReference<Float>()
+        sensor.start {
+            speed.set(sensor.speed.value)
+            true
+        }
+        try {
+            waitFor { assertEquals(0f, speed.get()) }
+            val interval = UserPreferences(context).paths.backtrackRecordFrequency
+            val last = Instant.now().minus(interval.multipliedBy(2)).minusSeconds(27)
+            service.addBacktrackPoint(PathPoint(0, 0, Coordinate(42.0, -71.0), time = last.minusSeconds(60)))
+            service.addBacktrackPoint(PathPoint(0, 0, Coordinate(42.01, -71.0), time = last))
+            waitFor { assertTrue(speed.get() > 0f) }
+            waitFor(6000) { assertEquals(0f, speed.get()) }
+        } finally {
+            sensor.stop(null)
+            service.endBacktrackPath()
+        }
+    }
 
     @Test
     fun activeMergeRetainsConcurrentPointAndFollowsSession() = runBlocking {
