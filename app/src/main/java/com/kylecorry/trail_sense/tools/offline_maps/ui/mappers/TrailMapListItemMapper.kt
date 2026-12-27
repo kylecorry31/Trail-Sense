@@ -1,6 +1,7 @@
 package com.kylecorry.trail_sense.tools.offline_maps.ui.mappers
 
 import android.content.Context
+import androidx.core.text.buildSpannedString
 import com.kylecorry.andromeda.core.system.Resources
 import com.kylecorry.andromeda.views.list.ListItem
 import com.kylecorry.andromeda.views.list.ListItemMapper
@@ -14,6 +15,7 @@ import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.CustomUiUtils.getPrimaryColor
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.colors.AppColor
+import com.kylecorry.trail_sense.shared.text.appendHiddenIndicator
 import com.kylecorry.trail_sense.tools.offline_maps.domain.OfflineMapState
 import com.kylecorry.trail_sense.tools.offline_maps.domain.getFileSize
 import com.kylecorry.trail_sense.tools.offline_maps.domain.isExternal
@@ -32,23 +34,19 @@ class TrailMapListItemMapper(
             value.id + 10000,
             value.name,
             icon = ResourceListIcon(R.drawable.maps, AppColor.Gray.color, size = 48f, foregroundSize = 24f),
-            subtitle = formatter.join(
-                formatter.formatDate(value.createdOn.toZonedDateTime(), includeWeekDay = false),
-                formatter.formatFileSize(value.getFileSize()),
-                separator = FormatService.Separator.Dot
-            ),
-            tags = getTags(value),
-            trailingIcon = ResourceListIcon(
-                if (value.visible) {
-                    R.drawable.ic_visible
-                } else {
-                    R.drawable.ic_not_visible
-                },
-                Resources.androidTextColorSecondary(context),
-                onClick = {
-                    actionHandler(value, TrailMapAction.ToggleVisibility)
+            subtitle = buildSpannedString {
+                if (!value.visible) {
+                    appendHiddenIndicator(context)
                 }
-            ),
+                append(
+                    formatter.join(
+                        formatter.formatDate(value.createdOn.toZonedDateTime(), includeWeekDay = false),
+                        formatter.formatFileSize(value.getFileSize()),
+                        separator = FormatService.Separator.Dot
+                    )
+                )
+            },
+            tags = getTags(value),
             menu = getMenu(value)
         ) {
             actionHandler(value, TrailMapAction.View)
@@ -106,6 +104,9 @@ class TrailMapListItemMapper(
         return listOfNotNull(
             ListMenuItem(context.getString(R.string.rename)) {
                 actionHandler(value, TrailMapAction.Rename)
+            },
+            ListMenuItem(context.getString(if (value.visible) R.string.hide else R.string.show)) {
+                actionHandler(value, TrailMapAction.ToggleVisibility)
             },
             ListMenuItem(context.getString(R.string.attribution)) {
                 actionHandler(value, TrailMapAction.EditAttribution)

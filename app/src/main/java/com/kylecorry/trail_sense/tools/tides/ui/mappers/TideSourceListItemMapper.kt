@@ -1,14 +1,14 @@
 package com.kylecorry.trail_sense.tools.tides.ui.mappers
 
 import android.content.Context
-import com.kylecorry.andromeda.core.system.Resources
-import com.kylecorry.andromeda.views.list.ListIcon
+import androidx.core.text.buildSpannedString
 import com.kylecorry.andromeda.views.list.ListItem
 import com.kylecorry.andromeda.views.list.ListItemMapper
 import com.kylecorry.andromeda.views.list.ListMenuItem
 import com.kylecorry.andromeda.views.list.ResourceListIcon
 import com.kylecorry.sol.science.oceanography.TideType
 import com.kylecorry.trail_sense.R
+import com.kylecorry.trail_sense.shared.text.appendHiddenIndicator
 import com.kylecorry.trail_sense.tools.tides.domain.TideSource
 import com.kylecorry.trail_sense.tools.tides.ui.TideFormatService
 
@@ -24,8 +24,13 @@ class TideSourceListItemMapper(
         return ListItem(
             source.id,
             formatter.formatSourceName(source),
-            getDescription(source),
-            icon = getIcon(source, value.second),
+            buildSpannedString {
+                if (!source.isVisible) {
+                    appendHiddenIndicator(context)
+                }
+                append(getDescription(source))
+            },
+            icon = ResourceListIcon(formatter.getTideTypeImage(value.second)),
             menu = if (value.first.isEditable) listOf(
                 ListMenuItem(context.getString(R.string.edit)) {
                     actionHandler(
@@ -49,13 +54,6 @@ class TideSourceListItemMapper(
             actionHandler(source, TideSourceAction.Select)
         }
 
-    }
-
-    private fun getIcon(tide: TideSource, type: TideType?): ListIcon {
-        return ResourceListIcon(
-            if (tide.isVisible) formatter.getTideTypeImage(type) else R.drawable.ic_not_visible,
-            if (tide.isVisible) null else Resources.androidTextColorSecondary(context)
-        )
     }
 
     private fun getDescription(tide: TideSource): String {

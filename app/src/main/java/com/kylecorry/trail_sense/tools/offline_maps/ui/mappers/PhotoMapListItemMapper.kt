@@ -4,9 +4,9 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.util.Size
 import androidx.core.graphics.createBitmap
+import androidx.core.text.buildSpannedString
 import androidx.lifecycle.LifecycleOwner
 import com.kylecorry.andromeda.bitmaps.BitmapUtils.rotate
-import com.kylecorry.luna.concurrency.onIO
 import com.kylecorry.andromeda.core.system.Resources
 import com.kylecorry.andromeda.print.Printer
 import com.kylecorry.andromeda.views.list.AsyncListIcon
@@ -15,6 +15,7 @@ import com.kylecorry.andromeda.views.list.ListItemMapper
 import com.kylecorry.andromeda.views.list.ListItemTag
 import com.kylecorry.andromeda.views.list.ListMenuItem
 import com.kylecorry.andromeda.views.list.ResourceListIcon
+import com.kylecorry.luna.concurrency.onIO
 import com.kylecorry.sol.time.Time.toZonedDateTime
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.R
@@ -23,9 +24,10 @@ import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.colors.AppColor
 import com.kylecorry.trail_sense.shared.io.FileSubsystem
+import com.kylecorry.trail_sense.shared.text.appendHiddenIndicator
 import com.kylecorry.trail_sense.tools.offline_maps.domain.OfflineMapState
-import com.kylecorry.trail_sense.tools.offline_maps.domain.photo_maps.PhotoMap
 import com.kylecorry.trail_sense.tools.offline_maps.domain.getFileSize
+import com.kylecorry.trail_sense.tools.offline_maps.domain.photo_maps.PhotoMap
 
 class PhotoMapListItemMapper(
     private val location: () -> Coordinate,
@@ -55,11 +57,18 @@ class PhotoMapListItemMapper(
             value.id,
             value.name,
             icon = icon,
-            subtitle = formatter.join(
-                value.createdOn?.let { formatter.formatDate(it.toZonedDateTime(), includeWeekDay = false) },
-                formatter.formatFileSize(value.getFileSize()),
-                separator = FormatService.Separator.Dot
-            ),
+            subtitle = buildSpannedString {
+                if (!value.visible) {
+                    appendHiddenIndicator(context)
+                }
+                append(
+                    formatter.join(
+                        value.createdOn?.let { formatter.formatDate(it.toZonedDateTime(), includeWeekDay = false) },
+                        formatter.formatFileSize(value.getFileSize()),
+                        separator = FormatService.Separator.Dot
+                    )
+                )
+            },
             tags = listOfNotNull(
                 if (onMap) {
                     ListItemTag(
@@ -85,20 +94,12 @@ class PhotoMapListItemMapper(
                     null
                 }
             ),
-            trailingIcon = ResourceListIcon(
-                if (value.visible) {
-                    R.drawable.ic_visible
-                } else {
-                    R.drawable.ic_not_visible
-                },
-                Resources.androidTextColorSecondary(context),
-                onClick = {
-                    actionHandler(value, MapAction.ToggleVisibility)
-                }
-            ),
             menu = listOfNotNull(
                 ListMenuItem(context.getString(R.string.rename)) {
                     actionHandler(value, MapAction.Rename)
+                },
+                ListMenuItem(context.getString(if (value.visible) R.string.hide else R.string.show)) {
+                    actionHandler(value, MapAction.ToggleVisibility)
                 },
                 ListMenuItem(context.getString(R.string.move_to)) {
                     actionHandler(value, MapAction.Move)

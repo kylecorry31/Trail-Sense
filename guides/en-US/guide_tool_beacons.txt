@@ -94,7 +94,7 @@ To navigate to a beacon, do one of the following:
 The Navigation tool opens with the beacon as the destination. For information about the navigation panel, see the Navigation panel section of the Navigation guide.
 
 ## Show or hide beacons on maps
-To choose which beacons are visible in the Navigation and Offline Maps tools, tap the eye icon on the right side of the beacon's row.
+To choose which beacons are visible in the Navigation and Offline Maps tools, tap the menu button on the beacon's row, and select **Show** or **Hide**. Hidden beacons have a crossed-out eye icon.
 
 To show or hide all beacons in a group, tap the menu button on the group's row, and select **Show all** or **Hide all**.
 

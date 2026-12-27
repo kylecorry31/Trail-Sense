@@ -176,7 +176,7 @@ To navigate to a specific point on the path, select the waypoint, and use its me
 When you start navigating, the Navigation tool opens and points you toward the next point on the path. It shows the distance, elevation gain and loss, and ETA, and a progress bar shows how far along the path you are. To open the path, tap the path name in the navigation panel. For more information, see the Navigation panel section of the Navigation guide.
 
 ## Show or hide paths on maps
-To choose which paths are visible on maps, tap the eye icon on the right side of the path's row. Paths are shown on maps that have the Paths layer enabled.
+To choose which paths are visible on maps, tap the menu button on the path's row, and select **Show** or **Hide**. Hidden paths have a crossed-out eye icon. Paths are shown on maps that have the Paths layer enabled.
 
 You can also show or hide a path from inside the path. Open the path, tap the menu button in the top-right corner, and select **Show** or **Hide**.
 

@@ -3,8 +3,8 @@ package com.kylecorry.trail_sense.tools.beacons.ui.list
 import android.content.Context
 import android.graphics.Color
 import android.widget.ImageView
+import androidx.core.text.buildSpannedString
 import com.kylecorry.andromeda.core.sensors.Quality
-import com.kylecorry.andromeda.core.system.Resources
 import com.kylecorry.andromeda.core.ui.Colors
 import com.kylecorry.andromeda.views.list.ListIcon
 import com.kylecorry.andromeda.views.list.ListItem
@@ -22,6 +22,7 @@ import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.Units
 import com.kylecorry.trail_sense.shared.UserPreferences
 import com.kylecorry.trail_sense.shared.sensors.CellSignalUtils
+import com.kylecorry.trail_sense.shared.text.appendHiddenIndicator
 import com.kylecorry.trail_sense.tools.beacons.domain.Beacon
 import com.kylecorry.trail_sense.tools.beacons.domain.BeaconOwner
 import com.kylecorry.trail_sense.tools.navigation.domain.NavigationService
@@ -38,8 +39,7 @@ class BeaconListItemMapper(
         return value.toListItem(
             context,
             prefs.baseDistanceUnits,
-            location(),
-            true
+            location()
         ) {
             actionHandler(value, it)
         }
@@ -49,31 +49,18 @@ class BeaconListItemMapper(
         context: Context,
         units: DistanceUnits,
         myLocation: Coordinate,
-        showVisibilityToggle: Boolean,
         action: (BeaconAction) -> Unit
     ): ListItem {
-
-        val hasTrailingIcon = showVisibilityToggle && !temporary
 
         return ListItem(
             id,
             title = getAppService<FormatService>().formatBeaconName(this),
             icon = getListIcon(context),
-            subtitle = getDescription(context, units, myLocation),
-            trailingIcon = if (hasTrailingIcon) {
-                ResourceListIcon(
-                    if (visible) {
-                        R.drawable.ic_visible
-                    } else {
-                        R.drawable.ic_not_visible
-                    },
-                    Resources.androidTextColorSecondary(context),
-                    onClick = {
-                        action(BeaconAction.ToggleVisibility)
-                    }
-                )
-            } else {
-                null
+            subtitle = buildSpannedString {
+                if (!visible && !temporary) {
+                    appendHiddenIndicator(context)
+                }
+                append(getDescription(context, units, myLocation))
             },
             longClickAction = { action(BeaconAction.Navigate) },
             menu = getMenu(context, action)
@@ -95,6 +82,9 @@ class BeaconListItemMapper(
             return shared
         }
         return shared + listOf(
+            ListMenuItem(context.getString(if (visible) R.string.hide else R.string.show)) {
+                action(BeaconAction.ToggleVisibility)
+            },
             ListMenuItem(context.getString(R.string.edit)) { action(BeaconAction.Edit) },
             ListMenuItem(context.getString(R.string.move_to)) { action(BeaconAction.Move) },
             ListMenuItem(context.getString(R.string.delete)) { action(BeaconAction.Delete) },
