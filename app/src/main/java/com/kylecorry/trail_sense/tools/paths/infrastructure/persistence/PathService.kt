@@ -174,10 +174,10 @@ class PathService(
         deleter.delete(group)
     }
 
-    override suspend fun mergePaths(startPathId: Long, endPathId: Long): Long {
+    override suspend fun mergePaths(startPathId: Long, endPathId: Long): Long = backtrackLock.withLock {
         val start = getPath(startPathId) ?: return 0L
         val end = getPath(endPathId) ?: return 0L
-        val backtrackId = getBacktrackPathId()
+        val backtrackId = cache.getLong(BACKTRACK_PATH_KEY)
         val activePath = listOf(start, end).firstOrNull { it.id == backtrackId }
         val owner = activePath?.owner ?: PathOwner.User
         val style = start.style
@@ -195,14 +195,12 @@ class PathService(
         addWaypointsToPath(allPoints, newPathId)
 
         if (activePath != null) {
-            backtrackLock.withLock {
-                cache.putLong(BACKTRACK_PATH_KEY, newPathId)
-            }
+            cache.putLong(BACKTRACK_PATH_KEY, newPathId)
         }
 
-        deletePath(start)
-        deletePath(end)
-        return newPathId
+        deletePathContents(start)
+        deletePathContents(end)
+        newPathId
     }
 
     override suspend fun simplifyPath(path: Long, quality: PathSimplificationQuality): Int {

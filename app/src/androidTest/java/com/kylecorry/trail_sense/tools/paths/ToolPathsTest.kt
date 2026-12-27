@@ -71,6 +71,7 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.time.Instant
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
@@ -83,6 +84,23 @@ import org.junit.Assume.assumeFalse
 import org.junit.Test
 
 class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
+
+    @Test
+    fun activeMergeRetainsConcurrentPointAndFollowsSession() = runBlocking {
+        val service = PathService.getInstance(TestUtils.context)
+        val other = TestData.addPath("Other", emptyList())
+        val first = PathPoint(0, 0, Coordinate(42.0, -71.0), time = Instant.now())
+        val second = first.copy(coordinate = Coordinate(42.01, -71.0), time = first.time?.plusSeconds(10))
+        service.addBacktrackPoint(first)
+        val active = requireNotNull(service.getBacktrackPathId())
+        val merge = async { service.mergePaths(other, active) }
+        service.addBacktrackPoint(second)
+        val merged = merge.await()
+        assertEquals(merged, service.getBacktrackPathId())
+        assertEquals(listOf(first.coordinate, second.coordinate), service.getWaypoints(merged).map { it.coordinate })
+        service.endBacktrackPath()
+        assertNull(service.getBacktrackPathId())
+    }
 
     @Test
     fun navigationStartsAndStopsBacktrack() = runBlocking {
