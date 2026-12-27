@@ -2,6 +2,9 @@ package com.kylecorry.trail_sense.tools.tools.widgets
 
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.drawable.Icon
+import android.os.Build
 import android.widget.RemoteViews
 import androidx.annotation.DrawableRes
 import androidx.annotation.LayoutRes
@@ -30,12 +33,35 @@ object WidgetHelper {
         return frame
     }
 
-    fun createThemedContext(context: Context, theme: WidgetTheme, isNight: Boolean): Context {
+    private fun createThemedContext(context: Context, theme: WidgetTheme, isNight: Boolean): Context {
         val nightMode = if (isNight) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
         val configuration = Configuration(context.resources.configuration).apply {
             uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or nightMode
         }
         return context.createConfigurationContext(configuration).also { applyTheme(it, theme) }
+    }
+
+    /**
+     * @param prefs the preferences of the home screen widget, or null if it's shown in the app
+     * @param createBitmap creates the bitmap using the colors of the provided context
+     */
+    fun setThemedBitmap(
+        context: Context,
+        prefs: WidgetPreferences?,
+        views: RemoteViews,
+        viewId: Int,
+        createBitmap: (Context) -> Bitmap
+    ) {
+        if (prefs == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            views.setImageViewBitmap(viewId, createBitmap(context))
+            return
+        }
+
+        // WHY: Widgets aren't updated when the system theme changes, so the launcher has to be given both versions
+        val (day, night) = listOf(false, true).map { isNight ->
+            Icon.createWithBitmap(createBitmap(createThemedContext(context, prefs.getTheme(), isNight)))
+        }
+        views.setIcon(viewId, "setImageIcon", day, night)
     }
 
     private fun applyTheme(context: Context, theme: WidgetTheme?) {

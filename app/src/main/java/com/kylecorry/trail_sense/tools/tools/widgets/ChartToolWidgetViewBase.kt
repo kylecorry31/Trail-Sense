@@ -2,8 +2,6 @@ package com.kylecorry.trail_sense.tools.tools.widgets
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.drawable.Icon
-import android.os.Build
 import android.view.View
 import android.widget.RemoteViews
 import androidx.lifecycle.Lifecycle
@@ -31,17 +29,7 @@ abstract class ChartToolWidgetViewBase : ToolWidgetView {
         views: RemoteViews,
         createView: (Context) -> View
     ) {
-        if (prefs == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            views.setImageViewBitmap(CHART, renderBitmap(context, createView))
-            return
-        }
-
-        // WHY: Widgets aren't updated when the system theme changes, so the launcher has to be given both versions
-        val (day, night) = listOf(false, true).map { isNight ->
-            val themedContext = WidgetHelper.createThemedContext(context, prefs.getTheme(), isNight)
-            Icon.createWithBitmap(renderBitmap(themedContext, createView))
-        }
-        views.setIcon(CHART, "setImageIcon", day, night)
+        WidgetHelper.setThemedBitmap(context, prefs, views, CHART) { renderBitmap(it, createView) }
     }
 
     private fun renderBitmap(context: Context, createView: (Context) -> View): Bitmap {
