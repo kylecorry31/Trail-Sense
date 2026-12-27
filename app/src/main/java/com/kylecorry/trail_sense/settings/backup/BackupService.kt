@@ -168,7 +168,10 @@ class BackupService(
         val appVersionFile =
             files.firstOrNull { (file, _) -> file.path.contains("app-version") }
         val version = appVersionFile?.let { extractVersionCode(it.file.path) }
-        if (version == null || version > Package.getVersionCode(context)) {
+        if (version == null) {
+            throw InvalidBackupException()
+        }
+        if (version > Package.getVersionCode(context)) {
             throw NewerBackupException()
         }
 

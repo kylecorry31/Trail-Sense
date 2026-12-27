@@ -36,8 +36,10 @@ class BackupServiceTest {
 
     @Test
     fun restoreTruncatedBackupThrowsInvalidBackup() {
-        // Without an app version file, a zip that somehow passes listing fails as a newer backup and never restores
         ZipOutputStream(file.outputStream()).use {
+            it.putNextEntry(ZipEntry("files/app-version-1.txt"))
+            it.putNextEntry(ZipEntry("shared_prefs/${context.packageName}_preferences.xml"))
+            it.write("<map />".toByteArray())
             it.putNextEntry(ZipEntry("files/a.txt"))
             it.write("a".toByteArray())
             it.closeEntry()
@@ -50,6 +52,35 @@ class BackupServiceTest {
         val service = BackupService(context)
         assertThrows(BackupService.InvalidBackupException::class.java) {
             runBlocking { service.restore(Uri.fromFile(file)) }
+        }
+    }
+
+    @Test
+    fun restoreFileThatIsNotABackupThrowsInvalidBackup() {
+        val service = BackupService(context)
+        file.writeText("not a zip")
+        assertThrows(BackupService.InvalidBackupException::class.java) {
+            runBlocking { service.restore(Uri.fromFile(file)) }
+        }
+
+        ZipOutputStream(file.outputStream()).use {
+            it.putNextEntry(ZipEntry("photos/a.txt"))
+        }
+        assertThrows(BackupService.InvalidBackupException::class.java) {
+            runBlocking { service.restore(Uri.fromFile(file)) }
+        }
+    }
+
+    @Test
+    fun restoreBackupFromNewerVersionThrowsNewerBackup() {
+        ZipOutputStream(file.outputStream()).use {
+            it.putNextEntry(ZipEntry("files/app-version-999999.txt"))
+            it.putNextEntry(ZipEntry("shared_prefs/${context.packageName}_preferences.xml"))
+            it.write("<map />".toByteArray())
+        }
+
+        assertThrows(BackupService.NewerBackupException::class.java) {
+            runBlocking { BackupService(context).restore(Uri.fromFile(file)) }
         }
     }
 
