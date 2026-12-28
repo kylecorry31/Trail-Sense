@@ -22,8 +22,6 @@ import com.kylecorry.sol.math.filters.RDPFilter
 import com.kylecorry.sol.math.geometry.Geometry
 import com.kylecorry.sol.math.geometry.Line
 import com.kylecorry.sol.math.geometry.Rectangle
-import com.kylecorry.sol.math.interpolation.Interpolation
-import com.kylecorry.sol.math.statistics.Statistics
 import com.kylecorry.sol.science.geology.CoordinateBounds
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.shared.canvas.InteractionUtils
@@ -45,7 +43,6 @@ import java.util.IdentityHashMap
 import kotlin.math.absoluteValue
 import kotlin.math.atan2
 import kotlin.math.hypot
-import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -214,76 +211,34 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
                 return@mapNotNull null
             }
 
-            val name = it.getName()
-            val labelSegments = if (shouldRenderLabels && name != null) {
-                pixelPoints.zipWithNext { p1, p2 ->
-                    LabelSegment(p1.midpoint(p2), p1.angleTo(p2))
-                }
-            } else {
-                emptyList()
-            }
-
             PrecomputedLineString(
                 it,
                 if (it.isClickable()) lineSegments else null,
                 lineSegments.takeIf { shouldRenderWithDrawLines },
-                name,
+                it.getName(),
                 it.getColor() ?: Color.TRANSPARENT,
                 it.getLineStyle() ?: LineStyle.Solid,
                 (it.getStrokeWeight()
                     ?: DEFAULT_LINE_STRING_STROKE_WEIGHT_DP) / DEFAULT_LINE_STRING_STROKE_WEIGHT_DP,
-                labelSegments,
                 path,
                 bounds,
-                projectedCorners
+                projectedCorners,
+                simplified
             )
         }
 
         simplifiedLines = nextSimplifiedLines
 
         val zoomLevel = projection.zoom.roundToInt()
-
-        val gridPoints = if (shouldRenderLabels && zoomLevel >= 11 && precomputed.any { it.name != null }) {
-            val resolution = when (zoomLevel) {
-                11 -> 0.192
-                12 -> 0.096
-                13 -> 0.048
-                14 -> 0.024
-                15 -> 0.016
-                16 -> 0.008
-                17 -> 0.004
-                18 -> 0.002
-                else -> 0.001
-            }
-
-            val latitudes = Interpolation.getMultiplesBetween(
-                bounds.south,
-                bounds.north,
-                resolution
-            )
-            val longitudes = Interpolation.getMultiplesBetween(
-                bounds.west,
-                bounds.east,
-                resolution
-            )
-
-            val points = mutableListOf<PixelCoordinate>()
-            for (lat in latitudes) {
-                for (lon in longitudes) {
-                    points.add(projection.toPixels(Coordinate(lat, lon)))
+        val namedPaths = precomputed.filter { it.name != null }
+        if (shouldRenderLabels && zoomLevel >= MIN_LABEL_ZOOM && namedPaths.isNotEmpty()) {
+            val labels = LineLabelPlacer.getLabels(namedPaths.map { it.coordinates }, bounds, zoomLevel)
+            namedPaths.zip(labels).forEach { (path, pathLabels) ->
+                path.labelPlacements = pathLabels.map {
+                    val center = projection.toPixels(it.location)
+                    LabelPlacement(center, center.angleTo(projection.toPixels(it.next)))
                 }
             }
-            points
-        } else {
-            emptyList()
-        }
-
-        if (shouldRenderLabels && gridPoints.isNotEmpty()) {
-            val canvasWidth = (viewBounds.right - viewBounds.left).absoluteValue
-            val canvasHeight = (viewBounds.bottom - viewBounds.top).absoluteValue
-            val minSeparationPx = max(canvasWidth, canvasHeight) / 4f
-            val maxLabels = 5
-            computeLabelPlacements(precomputed, gridPoints, minSeparationPx, maxLabels)
         }
 
         synchronized(lock) {
@@ -415,7 +370,6 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
 
             drawer.textSize(drawer.sp(10f * map.layerScale))
             val strokeWeight = drawer.dp(2.5f * map.layerScale)
-            val maxLabels = 5
 
             drawer.strokeWeight(strokeWeight)
             drawer.textMode(TextMode.Center)
@@ -439,10 +393,7 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
             val azimuth = map.mapAzimuth
 
 
-            var labelsDrawn = 0
             for (placement in placements) {
-                if (labelsDrawn >= maxLabels) break
-
                 labelPoint[0] = placement.center.x
                 labelPoint[1] = placement.center.y
                 matrix.mapPoints(labelPoint)
@@ -454,7 +405,6 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
                 drawer.rotate(drawAngle, center.x, center.y)
                 drawer.text(path.name, center.x, center.y)
                 drawer.pop()
-                labelsDrawn++
             }
         }
     }
@@ -462,13 +412,6 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
     private fun toUprightAngle(angle: Float): Float {
         val wrapped = deltaAngle(0f, angle)
         return if (wrapped.absoluteValue > 90f) wrapped + 180f else wrapped
-    }
-
-    private fun PixelCoordinate.midpoint(other: PixelCoordinate): PixelCoordinate {
-        return PixelCoordinate(
-            (this.x + other.x) / 2,
-            (this.y + other.y) / 2
-        )
     }
 
     private fun PixelCoordinate.angleTo(other: PixelCoordinate): Float {
@@ -486,16 +429,11 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
         val color: Int,
         val lineStyle: LineStyle,
         val thicknessScale: Float,
-        var labelSegments: List<LabelSegment>,
         val path: Path,
         val referenceBounds: CoordinateBounds,
         val projectedCorners: FloatArray,
+        val coordinates: List<Coordinate>,
         var labelPlacements: List<LabelPlacement> = emptyList()
-    )
-
-    class LabelSegment(
-        val center: PixelCoordinate,
-        val angle: Float
     )
 
     class LabelPlacement(
@@ -503,62 +441,8 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
         val angle: Float
     )
 
-    private fun getClosestSegment(segments: List<LabelSegment>, pixel: PixelCoordinate): Int {
-        var closestIndex = -1
-        var closestDistance = Float.POSITIVE_INFINITY
-        for (i in segments.indices) {
-            val distance = segments[i].center.squaredDistanceTo(pixel)
-            if (distance < closestDistance) {
-                closestDistance = distance
-                closestIndex = i
-            }
-        }
-        return closestIndex
-    }
-
-    private fun computeLabelPlacements(
-        paths: List<PrecomputedLineString>,
-        gridPoints: List<PixelCoordinate>,
-        minSeparationPx: Float,
-        maxLabels: Int
-    ) {
-        for (path in paths) {
-            val segments = path.labelSegments
-            if (segments.isEmpty()) {
-                path.labelPlacements = emptyList()
-                continue
-            }
-
-            val placements = mutableListOf<LabelPlacement>()
-            val chosenSegments = HashSet<Int>()
-            val placedCenters = mutableListOf<PixelCoordinate>()
-
-            for (gridPixel in gridPoints) {
-                if (placements.size >= maxLabels) break
-
-                val closestIndex = getClosestSegment(segments, gridPixel)
-
-                if (closestIndex >= 0) {
-                    val center = segments[closestIndex].center
-                    if (chosenSegments.contains(closestIndex)) continue
-                    if (placedCenters.any { it.distanceTo(center) < minSeparationPx }) continue
-
-                    chosenSegments.add(closestIndex)
-                    placedCenters.add(center)
-
-                    val angle = segments[closestIndex].angle
-                    val drawAngle = if (angle.absoluteValue > 90) angle + 180 else angle
-
-                    placements.add(LabelPlacement(center, drawAngle))
-                }
-            }
-
-            path.labelPlacements = placements
-            path.labelSegments = emptyList()
-        }
-    }
-
     companion object {
+        private const val MIN_LABEL_ZOOM = 11
         private const val BACKGROUND_OUTLINE = 1.6f
         private const val HIGHLIGHT_OUTER_WIDTH_SCALE = 3f
         private const val HIGHLIGHT_INNER_WIDTH_SCALE = 2.25f
