@@ -68,7 +68,7 @@ class AugmentedRealityPathLayerManager(
 
     private suspend fun loadPaths(reload: Boolean) = onDefault {
         bounds?.let {
-            pathLoader.update(paths, it, it, reload || !loaded)
+            pathLoader.update(paths, it, reload || !loaded)
             loaded = true
         }
 
