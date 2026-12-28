@@ -5,8 +5,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffColorFilter
 import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
@@ -104,6 +102,10 @@ class MainActivity : AndromedaActivity() {
 
         updateTheme()
 
+        if (userPrefs.theme == UserPreferences.Theme.Night) {
+            theme.applyStyle(R.style.NightThemeOverlay, true)
+        }
+
         val isBlackTheme =
             userPrefs.theme == UserPreferences.Theme.Black
                     || userPrefs.theme == UserPreferences.Theme.Night
@@ -127,15 +129,6 @@ class MainActivity : AndromedaActivity() {
         if (isBlackTheme) {
             window.decorView.rootView.setBackgroundColor(Color.BLACK)
             binding.bottomNavigation.setBackgroundColor(Color.BLACK)
-        }
-
-        if (userPrefs.theme == UserPreferences.Theme.Night) {
-            binding.colorFilter.setColorFilter(
-                PorterDuffColorFilter(
-                    Color.RED,
-                    PorterDuff.Mode.MULTIPLY
-                )
-            )
         }
 
         updateFullscreenMode()

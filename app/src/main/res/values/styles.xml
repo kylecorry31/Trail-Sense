@@ -52,6 +52,12 @@
 
         <item name="bottomSheetDialogTheme">@style/AppBottomSheetDialogTheme</item>
         <item name="alertDialogTheme">@style/AlertDialogTheme</item>
+        <item name="materialAlertDialogTheme">@style/AppMaterialAlertDialogTheme</item>
+        <item name="materialCalendarTheme">@style/AppDatePickerTheme</item>
+        <item name="materialTimePickerTheme">@style/AppTimePickerTheme</item>
+        <item name="android:dropDownListViewStyle">@style/Widget.App.DropDownListView</item>
+        <item name="windowOverlay">@null</item>
+        <item name="android:windowFrame">?attr/windowOverlay</item>
         <item name="quickActionButtonStyle">@style/Widget.App.QuickActionButton</item>
         <item name="preferenceTheme">@style/AppThemePreferenceThemeOverlay</item>
     </style>
@@ -121,8 +127,10 @@
         <item name="android:backgroundDimEnabled">false</item>
     </style>
 
+    <!-- WHY: Android ignores windowFrame in alerts, bottom sheets, and the time picker because they set their window background first, so they use a foreground -->
     <style name="AppBottomSheetDialogTheme" parent="ThemeOverlay.Material3.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/AppBottomSheetModalStyle</item>
+        <item name="android:foreground">?attr/windowOverlay</item>
     </style>
 
     <style name="AppBottomSheetModalStyle" parent="Widget.Material3.BottomSheet.Modal">
@@ -132,6 +140,27 @@
     <style name="AlertDialogTheme" parent="ThemeOverlay.Material3Expressive.Dialog.Alert">
         <item name="dialogCornerRadius">28dp</item>
         <item name="colorBackgroundFloating">?attr/colorSurfaceContainerHigh</item>
+        <item name="android:foreground">?attr/windowOverlay</item>
+    </style>
+
+    <style name="AppMaterialAlertDialogTheme" parent="ThemeOverlay.Material3Expressive.MaterialAlertDialog">
+        <item name="android:foreground">?attr/windowOverlay</item>
+    </style>
+
+    <style name="AppDatePickerTheme" parent="ThemeOverlay.Material3.MaterialCalendar">
+        <item name="android:windowFrame">?attr/windowOverlay</item>
+    </style>
+
+    <style name="AppTimePickerTheme" parent="ThemeOverlay.Material3.MaterialTimePicker">
+        <item name="android:foreground">?attr/windowOverlay</item>
+    </style>
+
+    <style name="NightThemeOverlay" parent="">
+        <item name="windowOverlay">@drawable/night_overlay</item>
+    </style>
+
+    <style name="Widget.App.DropDownListView" parent="Widget.AppCompat.ListView.DropDown">
+        <item name="android:foreground">?attr/windowOverlay</item>
     </style>
 
     <style name="Widget.App.QuickActionButton" parent="Widget.Material3Expressive.Button.IconButton.Tonal">
