@@ -44,7 +44,7 @@ class TideGeoJsonSource : GeoJsonSource {
         val time = Instant.ofEpochMilli(params.getLong(MapLayerParams.PARAM_TIME)).toZonedDateTime()
         val context = DependencyRegistry.get<Context>()
         val tideService = TideService(context)
-        val sources = TideSourceRepo.getInstance(context).getTideSources() + getNearbyTideSources(
+        val sources = TideSourceRepo.getInstance(context).getTideSources(bounds) + getNearbyTideSources(
             bounds,
             zoom,
             showModeledTides

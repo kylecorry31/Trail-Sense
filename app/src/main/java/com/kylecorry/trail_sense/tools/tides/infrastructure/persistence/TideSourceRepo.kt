@@ -3,7 +3,9 @@ package com.kylecorry.trail_sense.tools.tides.infrastructure.persistence
 import android.annotation.SuppressLint
 import android.content.Context
 import com.kylecorry.luna.concurrency.onIO
+import com.kylecorry.sol.science.geology.CoordinateBounds
 import com.kylecorry.sol.science.oceanography.Tide
+import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.main.persistence.AppDatabase
 import com.kylecorry.trail_sense.tools.tides.domain.TideSource
@@ -14,11 +16,12 @@ class TideSourceRepo private constructor(
     private val context: Context
 ) {
 
-    suspend fun getTideSources(): List<TideSource> = onIO {
+    suspend fun getTideSources(visibleIn: CoordinateBounds? = null): List<TideSource> = onIO {
         val sourceEntities = dao.getTideSources()
         val sources = mutableListOf<TideSource>()
 
         for (entity in sourceEntities) {
+            if (visibleIn != null && !entity.isVisibleIn(visibleIn)) continue
             val rows = dao.getTideSourceRows(entity.id).map { it.toTide() }.sortedBy { it.time }
             sources.add(entity.toTideSource(rows))
         }
@@ -32,6 +35,11 @@ class TideSourceRepo private constructor(
                 estimator = TideEstimator.Model()
             )
         ) + sources
+    }
+
+    private fun TideSourceEntity.isVisibleIn(bounds: CoordinateBounds): Boolean {
+        if (!isVisible || latitude == null || longitude == null) return false
+        return bounds.contains(Coordinate(latitude, longitude))
     }
 
     suspend fun getTideSource(id: Long): TideSource? {
