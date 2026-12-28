@@ -52,6 +52,15 @@ jobs:
                   problems.push(`The \`## ${section}\` section is empty. Replace the template comment with your own text.`);
                 }
               }
+
+              const verification = sectionContent('Human verification');
+              if (!/^[-*]\s*\[x\]\s*I am a human/im.test(verification ?? '')) {
+                problems.push('The box in the `## Human verification` section is not checked. The contributor must check it personally.');
+              }
+
+              if (sectionContent('Contributor feedback') === null) {
+                problems.push('Missing the `## Contributor feedback (optional)` section. It can be left blank, but not deleted.');
+              }
             }
 
             if (problems.length === 0) {

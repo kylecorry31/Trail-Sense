@@ -44,7 +44,8 @@ See the [Architectural Decision Record](docs/adr) for key decisions I've made fo
 ### Pull Request Policy
 - By submitting a pull request, you confirm that you have reviewed this contributing policy and your own changes, and that the pull request is ready for review by a maintainer.
 - You must understand the code you are submitting for review and be able to answer questions about the code.
-- All sections of the pull request description template must be filled out before it will be reviewed.
+- All sections of the pull request description template must be filled out before it will be reviewed. The contributor feedback section can be left blank, but don't delete it.
+- You must check the human verification box yourself. AI assistants and agents must not check it for you.
 - Use the PR description to describe what this change does and why (not how).
 - If your pull request contains a portion of the issue, explicitly call out what was changed and what is remaining (in the PR description).
 - If your change involves modifications to the app code (ex. not just tests/docs/etc), a screenshot is required.
