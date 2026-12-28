@@ -36,7 +36,8 @@ object TileMath {
             val left = getTiles(leftBounds, zoom)
             val right = getTiles(rightBounds, zoom)
             if (left.isEmpty() || right.isEmpty()) return emptyList()
-            return (left + right).distinct()
+            val firstColumn = left.first().x
+            return if (right.last().x < firstColumn) left + right else left + right.takeWhile { it.x < firstColumn }
         }
 
         val southWest = getTile(bounds.south, bounds.west, zoom)

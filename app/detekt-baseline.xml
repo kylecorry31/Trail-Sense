@@ -36,7 +36,7 @@
     <ID>CyclomaticComplexMethod:GeographicImageSource.kt:GeographicImageSource$suspend fun read</ID>
     <ID>CyclomaticComplexMethod:LineClipper.kt:LineClipper$fun clip</ID>
     <ID>CyclomaticComplexMethod:MapFragment.kt:MapFragment$override fun update</ID>
-    <ID>CyclomaticComplexMethod:MapLayerPreferenceManager.kt:MapLayerPreferenceManager$fun populatePreferences</ID>
+    <ID>CyclomaticComplexMethod:MapLayerPreferenceManager.kt:MapLayerPreferenceManager$fun populatePreferences: List&lt;LayerHeaderPreference&gt;</ID>
     <ID>CyclomaticComplexMethod:PhotoMapsFragment.kt:PhotoMapsFragment$override fun onViewCreated</ID>
     <ID>EmptyClassBlock:ProguardIgnore.kt:ProguardIgnore${ }</ID>
     <ID>EmptyFunctionBlock:FieldGuidePageFragment.kt:FieldGuidePageFragment${ }</ID>
@@ -49,7 +49,7 @@
     <ID>LongMethod:CreateTideFragment.kt:CreateTideFragment$override fun onViewCreated</ID>
     <ID>LongMethod:GeoJsonLineStringRenderer.kt:GeoJsonLineStringRenderer$private suspend fun renderFeaturesInBackground</ID>
     <ID>LongMethod:GeoJsonPointRenderer.kt:GeoJsonPointRenderer$private fun convertFeaturesToMarkers</ID>
-    <ID>LongMethod:MapLayerPreferenceManager.kt:MapLayerPreferenceManager$fun populatePreferences</ID>
+    <ID>LongMethod:MapLayerPreferenceManager.kt:MapLayerPreferenceManager$fun populatePreferences: List&lt;LayerHeaderPreference&gt;</ID>
     <ID>LongMethod:PathOverviewFragment.kt:PathOverviewFragment$override fun onViewCreated</ID>
     <ID>LongMethod:PathsSettingsFragment.kt:PathsSettingsFragment$override fun onCreatePreferences</ID>
     <ID>LongMethod:ThermometerSettingsFragment.kt:ThermometerSettingsFragment$override fun onCreatePreferences</ID>
