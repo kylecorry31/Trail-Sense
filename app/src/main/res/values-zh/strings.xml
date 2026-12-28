@@ -1748,5 +1748,5 @@
     <string name="hidden">已隐藏</string>
     <string name="climate_temperature_amount">气温：%s</string>
     <string name="climate_precipitation_amount">降水：月度总量 %s</string>
-    <string name="snap_to_path">移动到路径</string>
+    <string name="snap_to_path">吻合路径</string>
 </resources>
