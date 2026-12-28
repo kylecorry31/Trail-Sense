@@ -77,7 +77,7 @@ class FieldGuideSightingGeoJsonSource : GeoJsonSource {
         if (nameFormat.isEmpty()) {
             nameFormat = context.getString(R.string.sighting_label)
         }
-        val pages = service.getAllPages()
+        val pages = service.getMapPages(bounds)
 
         val allSightings = pages
             .flatMap { page ->
@@ -85,7 +85,6 @@ class FieldGuideSightingGeoJsonSource : GeoJsonSource {
                     Pair(sighting, page)
                 }
             }
-            .filter { (sighting, _) -> sighting.location != null && sighting.showOnMap && bounds.contains(sighting.location) }
 
         val currentPageIds = allSightings.map { it.second.id }.toSet()
         val keysToRemove = bitmapCache.keys.filter { it !in currentPageIds }
