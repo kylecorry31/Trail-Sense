@@ -84,6 +84,16 @@ class LineClipperTest {
     }
 
     @Test
+    fun clipsNearlyVerticalLinesThatPassThroughTheBounds() {
+        val lines = clip(
+            listOf(PixelCoordinate(754.07f, -234f), PixelCoordinate(754.071f, 6725f)),
+            bounds = Rectangle(0f, 2600f, 1180f, 0f)
+        )
+
+        assertLines(listOf(754.07f, 0f, 754.07f, 2600f), lines)
+    }
+
+    @Test
     fun skipsRepeatedPoints() {
         val lines = clip(
             listOf(
@@ -178,6 +188,7 @@ class LineClipperTest {
 
     private fun clip(
         pixels: List<PixelCoordinate>,
+        bounds: Rectangle = this.bounds,
         origin: PixelCoordinate = PixelCoordinate(0f, 0f),
         preventLineWrapping: Boolean = false,
         rdpFilterEpsilon: Float? = null,
