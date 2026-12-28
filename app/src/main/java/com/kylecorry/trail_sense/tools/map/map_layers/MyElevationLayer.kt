@@ -44,6 +44,7 @@ class MyElevationLayer : OverlayLayer() {
 
     override fun start() {
         Tools.subscribe(SensorsToolRegistration.BROADCAST_ELEVATION_CHANGED, this::onElevationChange)
+        updateElevation()
     }
 
     override fun drawOverlay(
@@ -90,6 +91,10 @@ class MyElevationLayer : OverlayLayer() {
     }
 
     private suspend fun onElevationChange(ignored: Bundle) {
+        updateElevation()
+    }
+
+    private fun updateElevation() {
         elevation = locationSubsystem.elevation.convertTo(prefs.baseDistanceUnits)
     }
 
