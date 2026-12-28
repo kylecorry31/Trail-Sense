@@ -13,6 +13,9 @@ interface FieldGuidePageDao {
     @Query("SELECT * FROM field_guide_pages WHERE _id = :id LIMIT 1")
     suspend fun getPage(id: Long): FieldGuidePageEntity?
 
+    @Query("SELECT * FROM field_guide_pages WHERE _id IN (:ids)")
+    suspend fun getPages(ids: List<Long>): List<FieldGuidePageEntity>
+
     @Delete
     suspend fun delete(page: FieldGuidePageEntity)
 

@@ -13,6 +13,12 @@ interface FieldGuideSightingDao {
     @Query("SELECT * FROM field_guide_sightings WHERE field_guide_page_id = :fieldGuidePageId")
     suspend fun getSightingsForPage(fieldGuidePageId: Long): List<FieldGuideSightingEntity>
 
+    @Query("""SELECT * FROM field_guide_sightings WHERE show_on_map = 1
+        AND latitude BETWEEN :south AND :north AND
+        ((:west <= :east AND longitude BETWEEN :west AND :east) OR
+        (:west > :east AND (longitude >= :west OR longitude <= :east)))""")
+    suspend fun getMapSightings(north: Double, east: Double, south: Double, west: Double): List<FieldGuideSightingEntity>
+
     @Query("SELECT * FROM field_guide_sightings")
     suspend fun getAllSightings(): List<FieldGuideSightingEntity>
 

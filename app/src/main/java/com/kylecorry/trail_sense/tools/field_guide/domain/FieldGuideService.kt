@@ -1,6 +1,7 @@
 package com.kylecorry.trail_sense.tools.field_guide.domain
 
 import android.content.Context
+import com.kylecorry.sol.science.geology.CoordinateBounds
 import com.kylecorry.trail_sense.shared.events.IEventEmitter
 import com.kylecorry.trail_sense.shared.text.TextUtils
 import com.kylecorry.trail_sense.tools.field_guide.FieldGuideToolRegistration
@@ -12,6 +13,8 @@ class FieldGuideService(
     private val repo: IFieldGuideRepo,
     private val eventBus: IEventEmitter
 ) {
+
+    suspend fun getMapPages(bounds: CoordinateBounds) = repo.getMapPages(bounds)
 
     suspend fun getAllPages(): List<FieldGuidePage> {
         return repo.getAllPages().sortedBy { it.name }
