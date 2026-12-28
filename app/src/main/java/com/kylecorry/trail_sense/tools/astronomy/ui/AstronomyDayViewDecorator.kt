@@ -74,8 +74,9 @@ class AstronomyDayViewDecorator(
         eclipse: Eclipse,
         size: Int
     ): Drawable {
-        val sun = astronomy.getSunPosition(location, eclipse.peak)
-        val moon = astronomy.getMoonPosition(location, eclipse.peak)
+        // WHY: Near the horizon, refraction moves the sun and moon closer together but the picture does not flatten them
+        val sun = astronomy.getSunPosition(location, eclipse.peak, withRefraction = false)
+        val moon = astronomy.getMoonPosition(location, eclipse.peak, withRefraction = false)
         return getSolarEclipseImageMapper(context).getEclipseImage(
             sun,
             moon,
