@@ -121,6 +121,6 @@ To import a packing list, do the following:
 1. Tap the **+** button in the bottom-right corner.
 2. Select **Import packing list**.
 3. Select a .csv file from your device. The file must be in the format exported by Trail Sense or LighterPack.
-4. Enter a name for the new packing list.
+4. Enter a name for the new packing list. By default, this is the name of the file.
 
 If the list had packed amounts, they are imported. To clear them, see the Clear the packed amounts section.
