@@ -1745,4 +1745,7 @@
     <string name="distance_to_path_end">距终点 %s</string>
     <string name="map_snap_to_trail_map">使测量路径吻合地图上的轨迹</string>
     <string name="navigation_menu_description">不然，导航按钮会打开“信标”</string>
+    <string name="hidden">已隐藏</string>
+    <string name="climate_temperature_amount">气温：%s</string>
+    <string name="climate_precipitation_amount">降水：月度总量 %s</string>
 </resources>
