@@ -348,7 +348,7 @@ fun <T> T.useLocationErrorBanner(current: CurrentLocation?, vararg values: Any?)
                     ),
                     R.drawable.satellite,
                     getString(R.string.retry),
-                    current.retry
+                    onAction = current.retry
                 )
             )
         }
