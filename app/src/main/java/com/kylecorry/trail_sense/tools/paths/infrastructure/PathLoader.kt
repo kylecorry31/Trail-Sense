@@ -8,7 +8,6 @@ import com.kylecorry.trail_sense.tools.paths.domain.IPathService
 import com.kylecorry.trail_sense.tools.paths.domain.Path
 import com.kylecorry.trail_sense.tools.paths.domain.PathPoint
 import com.kylecorry.trail_sense.tools.paths.domain.ShouldLoadPathSpecification
-import com.kylecorry.trail_sense.tools.paths.domain.ShouldUnloadPathSpecification
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Instant
@@ -53,41 +52,21 @@ class PathLoader(private val pathService: IPathService) {
     suspend fun update(
         paths: List<Path>,
         load: CoordinateBounds,
-        unload: CoordinateBounds,
         reload: Boolean = false
     ) = onIO {
         updateLock.withLock {
-            val backtrackId = pathService.getBacktrackPathId()
-            val shouldLoad = ShouldLoadPathSpecification(load, backtrackId)
-            val shouldUnload = ShouldUnloadPathSpecification(unload, backtrackId)
-
-            val visibleIds = paths.map { it.id }.toSet()
-            val toUnload = mutableListOf<Long>()
+            val shouldLoad = ShouldLoadPathSpecification(load, pathService.getBacktrackPathId())
+            val visibleIds = paths.filter { shouldLoad.isSatisfiedBy(it) }.map { it.id }.toSet()
             val toLoad = pointsLock.withLock {
-                val ids = mutableListOf<Long>()
-                for (path in paths) {
-                    val isLoaded = points.containsKey(path.id)
-                    val unloadPath = !reload && isLoaded && shouldUnload.isSatisfiedBy(path)
-                    if (unloadPath) {
-                        toUnload.add(path.id)
-                    }
-
-                    val loadPath = reload || !isLoaded
-                    if (loadPath && shouldLoad.isSatisfiedBy(path)) {
-                        ids.add(path.id)
-                    }
-                }
-                ids
+                if (reload) visibleIds.toList() else visibleIds.filterNot { it in points }
             }
-
-            val loaded =
-                pathService.getWaypoints(toLoad).mapValues { it.value.sortedByDescending { it.id } }
+            val loaded = if (toLoad.isEmpty()) emptyMap() else {
+                pathService.getWaypoints(toLoad).mapValues { it.value.sortedByDescending { point -> point.id } }
+            }
             pointsLock.withLock {
-                points.keys.retainAll(visibleIds)
-                toUnload.forEach { points.remove(it) }
+                if (reload) points.clear() else points.keys.retainAll(visibleIds)
                 points.putAll(loaded)
             }
         }
     }
-
 }
