@@ -1,16 +1,28 @@
 package com.kylecorry.trail_sense.tools.augmented_reality.ui.layers
 
+import com.kylecorry.andromeda.core.units.PixelCoordinate
+import com.kylecorry.sol.math.Vector3
+import com.kylecorry.sol.units.Bearing
 import com.kylecorry.sol.units.Coordinate
+import com.kylecorry.trail_sense.tools.augmented_reality.domain.position.AugmentedRealityCoordinate
+import com.kylecorry.trail_sense.tools.augmented_reality.ui.AugmentedRealityView
 import com.kylecorry.trail_sense.tools.navigation.domain.Destination
 import com.kylecorry.trail_sense.shared.map_layers.IMappablePath
+import com.kylecorry.trail_sense.shared.map_layers.MappableLocation
 import com.kylecorry.trail_sense.shared.map_layers.MappablePath
 import com.kylecorry.trail_sense.tools.paths.domain.LineStyle
 import com.kylecorry.trail_sense.tools.paths.domain.Path
 import com.kylecorry.trail_sense.tools.paths.domain.PathPoint
 import com.kylecorry.trail_sense.tools.paths.domain.PathStyle
+import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import org.mockito.kotlin.any
+import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.atLeastOnce
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.verify
 
 class ARPathLayerTest {
     private val layer = ARPathLayer(100f, false)
@@ -72,5 +84,61 @@ class ARPathLayerTest {
         layer.getPaths(start)
         layer.destination = null
         assertEquals(emptyList<MappablePath>(), layer.getPaths(start))
+    }
+
+    @Test
+    fun snapsNearestPathToUser() {
+        val positions = getDisplayedPositions(snapToPath = true)
+
+        positions.forEach { assertEquals(0f, it.x, 0.1f) }
+    }
+
+    @Test
+    fun showsPathAtRecordedLocationWhenSnapToPathIsOff() {
+        val positions = getDisplayedPositions(snapToPath = false)
+
+        positions.forEach { assertEquals(5f, it.x, 0.1f) }
+    }
+
+    @Test
+    fun snapsPathElevationToUser() {
+        val positions = getDisplayedPositions(snapToPath = true, adjustForPathElevation = true)
+
+        positions.forEach { assertEquals(-2f, it.z, 0.1f) }
+    }
+
+    @Test
+    fun showsPathAtRecordedElevationWhenSnapToPathIsOff() {
+        val positions = getDisplayedPositions(snapToPath = false, adjustForPathElevation = true)
+
+        positions.forEach { assertEquals(8f, it.z, 0.1f) }
+    }
+
+    /**
+     * @return the east, north, up positions in meters of a path that is 5 meters east of and 10 meters above the user
+     */
+    private fun getDisplayedPositions(
+        snapToPath: Boolean,
+        adjustForPathElevation: Boolean = false
+    ): List<Vector3> {
+        val view = mock<AugmentedRealityView> {
+            on { location } doReturn start
+            on { altitude } doReturn 100f
+            on { toPixel(any<AugmentedRealityCoordinate>(), any()) } doReturn PixelCoordinate(0f, 0f)
+        }
+        val east = start.plus(5.0, Bearing.from(90f))
+        val points = listOf(
+            east.plus(20.0, Bearing.from(180f)),
+            east.plus(20.0, Bearing.from(0f))
+        ).mapIndexed { index, point -> MappableLocation(index.toLong(), point, 0, null, elevation = 110f) }
+
+        val layer = ARPathLayer(100f, adjustForPathElevation, snapToPath)
+        layer.appearance = ARPathAppearance.Line
+        layer.setPaths(listOf(MappablePath(1, points, 0, LineStyle.Solid)))
+        runBlocking { layer.update(mock(), view) }
+
+        val coordinates = argumentCaptor<AugmentedRealityCoordinate>()
+        verify(view, atLeastOnce()).toPixel(coordinates.capture(), any())
+        return coordinates.allValues.map { it.position }
     }
 }
