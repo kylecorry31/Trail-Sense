@@ -69,10 +69,12 @@ class NavigatorUserErrors(
                 fragment.requireContext(),
                 fragment.getString(R.string.pref_compass_sensor_title)
             ),
-            R.drawable.ic_compass_icon
-        ) {
-            MissingSensorAlert(fragment.requireContext()).alert(fragment.getString(R.string.pref_compass_sensor_title))
-        }
+            R.drawable.ic_compass_icon,
+            subtitle = MissingSensorAlert.getMissingSensorMessage(
+                fragment.requireContext(),
+                fragment.getString(R.string.pref_compass_sensor_title)
+            )
+        )
     )
 
     private var isTimedOut = false
