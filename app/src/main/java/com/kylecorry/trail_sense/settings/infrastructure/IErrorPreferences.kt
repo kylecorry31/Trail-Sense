@@ -6,4 +6,6 @@ interface IErrorPreferences {
 
     fun canShowError(error: ErrorBannerReason): Boolean
 
+    fun setCanShowError(error: ErrorBannerReason, canShow: Boolean)
+
 }
