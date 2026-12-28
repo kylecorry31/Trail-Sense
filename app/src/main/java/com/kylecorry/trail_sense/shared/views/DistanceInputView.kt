@@ -69,13 +69,13 @@ class DistanceInputView(context: Context, attrs: AttributeSet? = null) :
     }
 
     override fun map(amount: Number, secondaryAmount: Number?, unit: DistanceUnits): Distance? {
-        val value = if (showSecondaryAmount) {
+        val total = if (showSecondaryAmount) {
             amount.toFloat() + (secondaryAmount?.toFloat() ?: 0f) / 12f
         } else {
             amount.toFloat()
         }
         // WHY: very large typed values overflow to infinity as a float
-        return if (value.isFinite()) Distance.from(value, unit) else null
+        return if (total.isFinite()) Distance.from(total, unit) else null
     }
 
     override fun getSecondaryAmount(value: Distance): Number? {
