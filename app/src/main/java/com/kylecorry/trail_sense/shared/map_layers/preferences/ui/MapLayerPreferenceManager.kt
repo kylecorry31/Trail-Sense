@@ -37,8 +37,9 @@ class MapLayerPreferenceManager(
     private val expanded = mutableSetOf<String>()
 
     var onScrollToTop: (() -> Unit)? = null
+    var onLayerDropped: ((LayerHeaderPreference, Int) -> Unit)? = null
 
-    fun populatePreferences(screen: PreferenceScreen, context: Context) {
+    fun populatePreferences(screen: PreferenceScreen, context: Context): List<LayerHeaderPreference> {
         val selectedLayers = repo.getActiveLayerIds(mapId).toMutableList()
         val factory = MapLayerViewPreferenceConverterFactory()
         screen.removeAll()
@@ -46,6 +47,7 @@ class MapLayerPreferenceManager(
         val displayed = layers.filter { selectedLayers.contains(it.id) }
             .sortedBy { selectedLayers.indexOf(it.id) }
             .reversed()
+        val headers = mutableListOf<LayerHeaderPreference>()
         val dividers = mutableListOf<Preference>()
         val categories = mutableMapOf<String, PreferenceCategory>()
         val onDragging: (Boolean) -> Unit = { dragging ->
@@ -62,17 +64,21 @@ class MapLayerPreferenceManager(
                     screen.addPreference(divider)
                 }
 
-                val header = LayerHeaderPreference(context, index, displayed.size, onDragging) { destination ->
+                val header = LayerHeaderPreference(context, index, displayed.size, onDragging) { destination, offset ->
                     val target = selectedLayers.indexOf(displayed[destination].id)
                     selectedLayers.remove(layer.id)
                     selectedLayers.add(target, layer.id)
                     repo.setActiveLayerIds(mapId, selectedLayers)
-                    populatePreferences(screen, context)
+                    val reordered = populatePreferences(screen, context)
+                    if (offset != null) {
+                        onLayerDropped?.invoke(reordered[destination], offset)
+                    }
                 }
                 header.title = layer.name
                 header.summary = layer.description
                 header.isExpanded = layer.id in expanded
                 screen.addPreference(header)
+                headers.add(header)
 
                 val category = createCategory(context)
                 categories[layer.id] = category
@@ -223,6 +229,7 @@ class MapLayerPreferenceManager(
         additionalLayersPreference.icon = Resources.drawable(context, R.drawable.ic_add)
         additionalLayersPreference.icon?.setTint(Resources.androidTextColorSecondary(context))
         screen.addPreference(additionalLayersPreference)
+        return headers
     }
 
     private fun getAdditionalLayerPickerLabel(

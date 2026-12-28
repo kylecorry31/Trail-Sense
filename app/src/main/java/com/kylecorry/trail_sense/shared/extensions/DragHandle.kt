@@ -29,7 +29,7 @@ fun View.bindDragHandle(
     up: String,
     down: String,
     onDragging: (Boolean) -> Unit = {},
-    move: (Int) -> Unit
+    move: (Int, Int?) -> Unit
 ) {
     tag = position
     isEnabled = count > 1
@@ -37,7 +37,7 @@ fun View.bindDragHandle(
     fun bindMove(action: AccessibilityActionCompat, label: String, destination: Int) {
         if (destination in 0 until count) {
             ViewCompat.replaceAccessibilityAction(this, action, label) { _, _ ->
-                move(destination)
+                move(destination, null)
                 true
             }
         } else {
@@ -96,7 +96,7 @@ private class RowDrag(
     private val grabY: Float,
     private val startY: Float,
     private val onDragging: (Boolean) -> Unit,
-    private val move: (Int) -> Unit
+    private val move: (Int, Int?) -> Unit
 ) : View.OnDragListener, Runnable, RecyclerView.OnChildAttachStateChangeListener {
     private val itemAnimator = list.itemAnimator
     private val density = list.resources.displayMetrics.density
@@ -141,7 +141,7 @@ private class RowDrag(
                 onDragging(false)
                 if (event.result && destination != source) {
                     list.doOnNextLayout { finish() }
-                    move(destination)
+                    move(destination, placeholder.bounds.top - list.paddingTop)
                 } else {
                     finish()
                 }
