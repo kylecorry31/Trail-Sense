@@ -133,7 +133,10 @@ class CalibrateAltimeterFragment : AndromedaPreferenceFragment() {
         }
 
         altitudeOverrideBarometerEdit.setOnPreferenceChangeListener { _, newValue ->
-            val seaLevelPressure = newValue.toString().toFloatOrNull() ?: 0.0f
+            val seaLevelPressure = newValue.toString().toFloatOrNull()
+            if (seaLevelPressure == null || !seaLevelPressure.isFinite() || seaLevelPressure <= 0f) {
+                return@setOnPreferenceChangeListener false
+            }
             setOverrideFromBarometer(seaLevelPressure)
             true
         }
