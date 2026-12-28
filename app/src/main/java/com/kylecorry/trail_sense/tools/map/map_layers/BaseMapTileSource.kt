@@ -33,26 +33,17 @@ class BaseMapTileSource : TileSource {
             bounds.east.toFloat(),
             bounds.north.toFloat()
         )
-        val xScale = tile.size.width / area.width()
-        val yScale = tile.size.height / area.height()
 
         val output = createBitmap(tile.size.width, tile.size.height)
         val canvas = Canvas(output)
 
-        LandPolygonRenderer.draw(canvas, shapes.land, area, xScale, yScale, fillPaint(shapes.landColor))
+        LandPolygonRenderer.draw(canvas, shapes.land, area, fillPaint(shapes.landColor))
         val onLand = PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP)
         for ((color, polygons) in shapes.coloredAreas) {
             val paint = fillPaint(color).apply { xfermode = onLand }
-            LandPolygonRenderer.draw(canvas, polygons, area, xScale, yScale, paint)
+            LandPolygonRenderer.draw(canvas, polygons, area, paint)
         }
-        LandPolygonRenderer.draw(
-            canvas,
-            shapes.lakes,
-            area,
-            xScale,
-            yScale,
-            fillPaint(DESTINATION_MAP_COLOR_LAKES)
-        )
+        LandPolygonRenderer.draw(canvas, shapes.lakes, area, fillPaint(DESTINATION_MAP_COLOR_LAKES))
         canvas.drawColor(DESTINATION_MAP_COLOR_OCEAN, PorterDuff.Mode.DST_OVER)
 
         output.setHasAlpha(false)
