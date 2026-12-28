@@ -64,8 +64,6 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneOffset
-import kotlin.coroutines.resume
-import kotlin.coroutines.suspendCoroutine
 
 object CustomUiUtils {
 
@@ -442,31 +440,21 @@ object CustomUiUtils {
         return sheet
     }
 
-    suspend fun takePhoto(fragment: AndromedaFragment, size: Size? = null): Uri? =
-        suspendCoroutine { cont ->
-            takePhoto(fragment, size) {
-                cont.resume(it)
-            }
-        }
-
-    private fun takePhoto(
-        fragment: AndromedaFragment,
-        size: Size? = null,
-        onCapture: (uri: Uri?) -> Unit
-    ) {
-        fragment.requestCamera {
-            if (!it) {
-                onCapture(null)
+    /**
+     * The photo is sent to the listener set by [PhotoImportBottomSheetFragment.setOnCaptureListener]
+     */
+    fun takePhoto(fragment: AndromedaFragment, requestKey: String, size: Size? = null) {
+        fragment.requestCamera { hasPermission ->
+            val tag = PhotoImportBottomSheetFragment::class.java.name
+            val fragmentManager = fragment.requireActivity().supportFragmentManager
+            // WHY: A recreated activity restores the open sheet, and the fragment may ask for it again
+            if (!hasPermission || fragmentManager.findFragmentByTag(tag) != null) {
                 return@requestCamera
             }
 
             val prefs = UserPreferences(fragment.requireContext()).camera
-
-            val sheet = PhotoImportBottomSheetFragment(size, prefs.useZeroShutterLag) { uri ->
-                onCapture(uri)
-            }
-
-            sheet.show(fragment)
+            PhotoImportBottomSheetFragment.create(requestKey, size, prefs.useZeroShutterLag)
+                .show(fragment, tag)
         }
     }
 

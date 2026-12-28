@@ -22,7 +22,9 @@ import com.kylecorry.luna.concurrency.onMain
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.databinding.FragmentOfflineMapListBinding
 import com.kylecorry.trail_sense.main.getAppService
+import com.kylecorry.trail_sense.shared.CustomUiUtils
 import com.kylecorry.trail_sense.shared.UserPreferences
+import com.kylecorry.trail_sense.shared.camera.PhotoImportBottomSheetFragment
 import com.kylecorry.luna.result.map
 import com.kylecorry.luna.result.unwrap
 import com.kylecorry.luna.result.unwrapError
@@ -51,7 +53,6 @@ import com.kylecorry.trail_sense.tools.offline_maps.ui.commands.RenameMapCommand
 import com.kylecorry.trail_sense.tools.offline_maps.ui.commands.ResizeMapCommand
 import com.kylecorry.trail_sense.tools.offline_maps.ui.commands.ShowMapsDisclaimerCommand
 import com.kylecorry.trail_sense.tools.offline_maps.ui.commands.ToggleVisibilityMapCommand
-import com.kylecorry.trail_sense.tools.offline_maps.ui.commands.create.CreateMapFromCameraCommand
 import com.kylecorry.trail_sense.tools.offline_maps.ui.commands.create.CreateMapFromFileCommand
 import com.kylecorry.trail_sense.tools.offline_maps.ui.commands.create.CreateMapFromUriCommand
 import com.kylecorry.trail_sense.tools.offline_maps.ui.commands.create.ICreateMapCommand
@@ -157,6 +158,10 @@ class OfflineMapListFragment : BoundFragment<FragmentOfflineMapListBinding>() {
         updateBackPressedCallback()
 
         setupMapCreateMenu()
+
+        PhotoImportBottomSheetFragment.setOnCaptureListener(this, REQUEST_KEY_PHOTO) { uri ->
+            uri?.let { createMap(CreateMapFromUriCommand(requireContext(), it)) }
+        }
     }
 
     override fun onHiddenChanged(hidden: Boolean) {
@@ -363,9 +368,7 @@ class OfflineMapListFragment : BoundFragment<FragmentOfflineMapListBinding>() {
                 }
 
                 R.id.action_import_map_camera -> {
-                    createMap(
-                        CreateMapFromCameraCommand(this)
-                    )
+                    CustomUiUtils.takePhoto(this, REQUEST_KEY_PHOTO)
                 }
 
                 R.id.action_create_map_group -> {
@@ -455,5 +458,8 @@ class OfflineMapListFragment : BoundFragment<FragmentOfflineMapListBinding>() {
         }
     }
 
+    companion object {
+        private const val REQUEST_KEY_PHOTO = "map_photo"
+    }
 
 }

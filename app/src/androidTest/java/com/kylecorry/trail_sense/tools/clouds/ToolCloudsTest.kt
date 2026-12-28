@@ -122,6 +122,22 @@ class ToolCloudsTest : ToolTestBase(Tools.CLOUDS) {
     }
 
     @Test
+    fun canScanCloudAfterTheActivityIsRecreated() {
+        assumeFalse(isStagingBuild)
+        assumeTrue(Camera.hasBackCamera(context))
+
+        click(R.id.add_btn)
+        click(string(R.string.camera))
+        isVisible(R.id.capture_button)
+
+        TestUtils.recreateCurrentActivity()
+
+        click(R.id.capture_button)
+        hasText(R.id.cloud_title, string(R.string.clouds))
+        isChecked(ListItem.checkbox)
+    }
+
+    @Test
     fun canScanCloudFromTheQuickAction() {
         assumeTrue(Camera.hasBackCamera(context))
 

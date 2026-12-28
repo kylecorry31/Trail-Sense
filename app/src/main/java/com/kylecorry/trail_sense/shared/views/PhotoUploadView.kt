@@ -21,6 +21,7 @@ import com.kylecorry.luna.concurrency.onIO
 import com.kylecorry.luna.concurrency.onMain
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.CustomUiUtils
+import com.kylecorry.trail_sense.shared.camera.PhotoImportBottomSheetFragment
 import com.kylecorry.luna.result.getOrNull
 import com.kylecorry.trail_sense.shared.io.FileSubsystem
 import com.kylecorry.trail_sense.shared.io.IntentUriPicker
@@ -60,16 +61,23 @@ class PhotoUploadView(context: Context, attrs: AttributeSet? = null) :
         }
 
         takePhotoButton.setOnClickListener {
-            val fragment = findFragment<AndromedaFragment>()
-            fragment.inBackground {
-                importPhoto(CustomUiUtils.takePhoto(fragment))
-            }
+            CustomUiUtils.takePhoto(findFragment(), REQUEST_KEY_PHOTO)
         }
 
         selectPhotoButton.setOnClickListener {
             val fragment = findFragment<AndromedaFragment>()
             fragment.inBackground(BackgroundMinimumState.Created) {
                 importPhoto(uriPicker.open(listOf("image/*")).getOrNull())
+            }
+        }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        val fragment = findFragment<AndromedaFragment>()
+        PhotoImportBottomSheetFragment.setOnCaptureListener(fragment, REQUEST_KEY_PHOTO) { uri ->
+            fragment.inBackground {
+                importPhoto(uri)
             }
         }
     }
@@ -127,5 +135,9 @@ class PhotoUploadView(context: Context, attrs: AttributeSet? = null) :
         files.save(path, rotated, quality, true)
 
         return path
+    }
+
+    companion object {
+        private const val REQUEST_KEY_PHOTO = "photo_upload"
     }
 }

@@ -1,6 +1,7 @@
 package com.kylecorry.trail_sense.tools.triangulate
 
 import androidx.test.uiautomator.Direction
+import com.kylecorry.andromeda.camera.Camera
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
@@ -17,9 +18,11 @@ import com.kylecorry.trail_sense.test_utils.ManualLaunch
 import com.kylecorry.trail_sense.test_utils.TestUtils.back
 import com.kylecorry.trail_sense.test_utils.TestUtils.backIfPossible
 import com.kylecorry.trail_sense.test_utils.TestUtils.context
+import com.kylecorry.trail_sense.test_utils.TestUtils.recreateCurrentActivity
 import com.kylecorry.trail_sense.test_utils.ToolTestBase
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 import org.junit.Assume.assumeFalse
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 class ToolTriangulateLocationTest : ToolTestBase(Tools.TRIANGULATE_LOCATION) {
@@ -123,6 +126,26 @@ class ToolTriangulateLocationTest : ToolTestBase(Tools.TRIANGULATE_LOCATION) {
         verifyLocationIsReset()
         switchLocation(1, 2)
         verifyLocationIsReset()
+    }
+
+    @Test
+    fun canSightABearingAfterTheActivityIsRecreated() {
+        assumeFalse(isStagingBuild)
+        assumeTrue(Camera.hasBackCamera(context))
+
+        scrollUntil {
+            click(R.id.camera_btn)
+        }
+        isVisible(R.id.capture_button)
+
+        recreateCurrentActivity()
+
+        click(R.id.capture_button)
+        scrollUntil {
+            hasText(R.id.bearing, message = "Expected a bearing") {
+                it != string(R.string.direction_not_set)
+            }
+        }
     }
 
     private fun openWithATriangulatedDestination() {

@@ -19,6 +19,7 @@ import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.databinding.FragmentToolCloudsBinding
 import com.kylecorry.trail_sense.shared.CustomUiUtils
 import com.kylecorry.trail_sense.shared.FormatService
+import com.kylecorry.trail_sense.shared.camera.PhotoImportBottomSheetFragment
 import com.kylecorry.luna.result.getOrNull
 import com.kylecorry.trail_sense.shared.io.FileSubsystem
 import com.kylecorry.trail_sense.shared.io.IntentUriPicker
@@ -65,6 +66,17 @@ class CloudFragment : BoundFragment<FragmentToolCloudsBinding>() {
         binding.cloudList.emptyView = binding.cloudEmptyText
         setupCreateMenu()
 
+        PhotoImportBottomSheetFragment.setOnCaptureListener(this, REQUEST_KEY_PHOTO) { uri ->
+            uri?.let {
+                findNavController().navigate(
+                    R.id.action_cloud_to_cloud_picker,
+                    Bundle().apply {
+                        putParcelable("image", uri)
+                    }
+                )
+            }
+        }
+
         val shouldOpenScanner = requireArguments().getBoolean("open_scanner", false)
         effect("open_scanner", shouldOpenScanner) {
             if (shouldOpenScanner) {
@@ -91,18 +103,11 @@ class CloudFragment : BoundFragment<FragmentToolCloudsBinding>() {
         requestCamera {
             if (it) {
                 inBackground {
-                    val uri = CustomUiUtils.takePhoto(
+                    CustomUiUtils.takePhoto(
                         this@CloudFragment,
+                        REQUEST_KEY_PHOTO,
                         Size(SoftmaxCloudClassifier.IMAGE_SIZE, SoftmaxCloudClassifier.IMAGE_SIZE)
                     )
-                    uri?.let {
-                        findNavController().navigate(
-                            R.id.action_cloud_to_cloud_picker,
-                            Bundle().apply {
-                                putParcelable("image", uri)
-                            }
-                        )
-                    }
                 }
             } else {
                 alertNoCameraPermission()
@@ -164,6 +169,10 @@ class CloudFragment : BoundFragment<FragmentToolCloudsBinding>() {
         effect("clouds", clouds, lifecycleHookTrigger.onResume()) {
             binding.cloudList.setItems(clouds, mapper)
         }
+    }
+
+    companion object {
+        private const val REQUEST_KEY_PHOTO = "cloud_photo"
     }
 
 }

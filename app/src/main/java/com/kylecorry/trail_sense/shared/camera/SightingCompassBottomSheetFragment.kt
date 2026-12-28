@@ -11,20 +11,25 @@ import androidx.camera.view.PreviewView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
+import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.LifecycleOwner
 import com.kylecorry.andromeda.fragments.BoundFullscreenDialogFragment
 import com.kylecorry.andromeda.fragments.inBackground
+import com.kylecorry.andromeda.fragments.observe
 import com.kylecorry.luna.concurrency.CoroutineQueueRunner
 import com.kylecorry.trail_sense.databinding.FragmentSightingCompassSheetBinding
 import com.kylecorry.trail_sense.shared.FormatService
+import com.kylecorry.trail_sense.shared.sensors.SensorService
 import kotlinx.coroutines.Dispatchers
 
-class SightingCompassBottomSheetFragment(
-    private val onSelect: (bearing: Float?) -> Unit
-) : BoundFullscreenDialogFragment<FragmentSightingCompassSheetBinding>() {
+class SightingCompassBottomSheetFragment :
+    BoundFullscreenDialogFragment<FragmentSightingCompassSheetBinding>() {
 
+    private val requestKey by lazy { requireArguments().getString(ARG_REQUEST_KEY, "") }
+    private val isRestorable by lazy { requireArguments().getBoolean(ARG_IS_RESTORABLE) }
     private val formatter by lazy { FormatService.getInstance(requireContext()) }
 
-    var bearing: Float? = null
+    private var bearing: Float? = null
         set(value) {
             field = value
             if (isBound) {
@@ -37,6 +42,15 @@ class SightingCompassBottomSheetFragment(
     @SuppressLint("UnsafeOptInUsageError")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        // WHY: The view which opened a recreated sheet may be gone, so nothing would get the bearing
+        if (savedInstanceState != null && !isRestorable) {
+            dismiss()
+            return
+        }
+
+        val compass = SensorService(requireContext()).getCompass()
+        observe(compass) { bearing = compass.rawBearing }
 
         val volumeKeys = listOf(KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_UP)
         dialog?.setOnKeyListener { _, keyCode, event ->
@@ -79,6 +93,13 @@ class SightingCompassBottomSheetFragment(
         updateUI()
     }
 
+    private fun onSelect(bearing: Float?) {
+        parentFragmentManager.setFragmentResult(
+            requestKey,
+            Bundle().apply { bearing?.let { putFloat(RESULT_BEARING, it) } }
+        )
+    }
+
     private fun updateUI() {
         inBackground {
             fovRunner.enqueue {
@@ -117,5 +138,43 @@ class SightingCompassBottomSheetFragment(
         container: ViewGroup?
     ): FragmentSightingCompassSheetBinding {
         return FragmentSightingCompassSheetBinding.inflate(layoutInflater, container, false)
+    }
+
+    companion object {
+        private const val ARG_REQUEST_KEY = "request_key"
+        private const val ARG_IS_RESTORABLE = "is_restorable"
+        private const val RESULT_BEARING = "bearing"
+
+        /**
+         * @param isRestorable false to close the sheet when the activity is recreated
+         */
+        fun create(requestKey: String, isRestorable: Boolean): SightingCompassBottomSheetFragment {
+            return SightingCompassBottomSheetFragment().apply {
+                arguments = Bundle().apply {
+                    putString(ARG_REQUEST_KEY, requestKey)
+                    putBoolean(ARG_IS_RESTORABLE, isRestorable)
+                }
+            }
+        }
+
+        fun setOnSelectListener(
+            activity: FragmentActivity,
+            lifecycleOwner: LifecycleOwner,
+            requestKey: String,
+            onSelect: (bearing: Float?) -> Unit
+        ) {
+            activity.supportFragmentManager.setFragmentResultListener(
+                requestKey,
+                lifecycleOwner
+            ) { _, result ->
+                onSelect(
+                    if (result.containsKey(RESULT_BEARING)) {
+                        result.getFloat(RESULT_BEARING)
+                    } else {
+                        null
+                    }
+                )
+            }
+        }
     }
 }
