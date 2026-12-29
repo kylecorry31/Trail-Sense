@@ -21,7 +21,7 @@ class ToolHeaderViewTest {
 
     @Test
     fun shortPhraseKeepsTheHeightOfAValue() {
-        show(NORMAL_WIDTH) { showValue("2h 0m") }
+        show(NORMAL_WIDTH) { showValue("2h 0min") }
         val valueHeight = header.height
 
         show(NORMAL_WIDTH) { showPhrase("Dusk") }

@@ -70,7 +70,7 @@ class ToolWeatherTest : ToolTestBase(Tools.WEATHER) {
     fun canUseWeatherMonitor() {
         assumeTrue(Tools.isToolAvailable(context, Tools.WEATHER))
 
-        hasText(R.id.play_bar_title, "Off - 30m")
+        hasText(R.id.play_bar_title, "Off - 30min")
         click(R.id.play_btn)
 
         if (AutomationLibrary.packageName == null) {
@@ -85,7 +85,7 @@ class ToolWeatherTest : ToolTestBase(Tools.WEATHER) {
             doesNotHaveText(string(R.string.battery_settings_limit_accuracy))
         }
 
-        hasText(R.id.play_bar_title, "On - 30m")
+        hasText(R.id.play_bar_title, "On - 30min")
 
         click(R.id.play_btn)
 
