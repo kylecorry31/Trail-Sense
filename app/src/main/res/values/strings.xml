@@ -1456,7 +1456,7 @@
     <string name="notifications_channel">Notifications (%s)</string>
     <string name="pref_weather_monitor_notification_link" translatable="false">pref_weather_monitor_notification_link</string>
     <string name="pref_pedometer_notification_link" translatable="false">pref_pedometer_notification_link</string>
-    <!--    %s will be the formatted time, ex. 30m or 1h-->
+    <!--    %s will be the formatted time, ex. 30min or 1h-->
     <string name="sunset_alert_scheduled">Alert scheduled for %s before sunset</string>
     <string name="sunrise_alert_scheduled">Alert scheduled for %s before sunrise</string>
     <string name="reset_calibration">Reset calibration</string>
@@ -1653,7 +1653,7 @@
     <string name="tool_magnifier_title">Magnifier</string>
     <string name="tool_turn_back">Turn Back</string>
     <string name="return_time">Return time</string>
-    <!--    First %s is the time to turn back (10:24), the second is the countdown to turn back (1h 10m), the third is the time of return (14:24)-->
+    <!--    First %s is the time to turn back (10:24), the second is the countdown to turn back (1h 10min), the third is the time of return (14:24)-->
     <string name="turn_back_instructions">Turn around by %1$s (%2$s) to return at %3$s</string>
     <string name="turn_back_alerts">Turn back alerts</string>
     <string name="turn_back_notification_title">It\'s time to turn back</string>

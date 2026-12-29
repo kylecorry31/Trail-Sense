@@ -11,7 +11,7 @@ To make water safe to drink, you must filter it and then boil it. Do the followi
 
 When the timer expires, the water is likely safe to drink.
 
-By default, the timer is set to **Auto**, which uses your current elevation to calculate the boiling time. To choose a boiling time yourself, tap **1m** or **3m** at the bottom of the screen.
+By default, the timer is set to **Auto**, which uses your current elevation to calculate the boiling time. To choose a boiling time yourself, tap **1min** or **3min** at the bottom of the screen.
 
 To stop the timer before it expires, tap **Cancel**.
 
