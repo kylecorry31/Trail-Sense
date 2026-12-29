@@ -76,11 +76,7 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
         path: Path,
         bounds: Rectangle
     ): FloatArray {
-        val segments = mutableListOf<Float>()
-
-        clipper.clip(pixels, bounds, segments)
-
-        val segmentArray = segments.toFloatArray()
+        val segmentArray = clipper.clipPaths(listOf(pixels), bounds)
         path.reset()
         if (segmentArray.isEmpty()) {
             return segmentArray
