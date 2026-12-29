@@ -165,10 +165,11 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
             viewBounds.bottom - margin
         )
 
-        val projectedNW = projection.toPixels(bounds.northWest)
-        val projectedNE = projection.toPixels(bounds.northEast)
-        val projectedSE = projection.toPixels(bounds.southEast)
-        val projectedSW = projection.toPixels(bounds.southWest)
+        val referenceBounds = bounds.renderReferenceBounds(projection.center.longitude)
+        val projectedNW = projection.toPixels(referenceBounds.northWest)
+        val projectedNE = projection.toPixels(referenceBounds.northEast)
+        val projectedSE = projection.toPixels(referenceBounds.southEast)
+        val projectedSW = projection.toPixels(referenceBounds.southWest)
 
         val projectedCorners = floatArrayOf(
             projectedNW.x, projectedNW.y,
@@ -217,7 +218,7 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
                 (it.getStrokeWeight()
                     ?: DEFAULT_LINE_STRING_STROKE_WEIGHT_DP) / DEFAULT_LINE_STRING_STROKE_WEIGHT_DP,
                 path,
-                bounds,
+                referenceBounds,
                 projectedCorners,
                 simplified
             )
