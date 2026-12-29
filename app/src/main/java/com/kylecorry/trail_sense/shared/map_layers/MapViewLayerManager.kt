@@ -107,13 +107,13 @@ class MapViewLayerManager(private val invalidateView: () -> Unit) {
     fun drawOverlay(context: Context, drawer: ICanvasDrawer, map: IMapView) {
         layers.forEach {
             try {
-                drawer.withLayerOpacity(it.opacity) {
-                    it.drawOverlay(context, drawer, map)
-                }
+                drawer.opacity(it.opacity)
+                it.drawOverlay(context, drawer, map)
             } catch (e: Exception) {
                 e.printStackTrace()
             }
         }
+        drawer.opacity(255)
     }
 
     fun draw(context: Context, drawer: ICanvasDrawer, map: IMapView) {

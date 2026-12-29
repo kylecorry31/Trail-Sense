@@ -146,23 +146,23 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
         assertEquals(existing + start + stop, rules.getAll().first())
 
         navigator.navigateToBearing(90f)
-        hasText(R.id.play_bar_title, "On - 1m")
+        hasText(R.id.play_bar_title, "On - 1min")
         assertTrue(paths.backtrackStartedAutomatically)
         isVisible(ListItem.title, waitForTime = GPS_WAIT_FOR_TIMEOUT)
         val recorded = requireNotNull(paths.getBacktrackPathId())
         assertEquals(PathOwner.AutomatedBacktrack, paths.getPath(recorded)?.owner)
         navigator.cancelAllNavigation { true }
-        hasText(R.id.play_bar_title, "On - 1m")
+        hasText(R.id.play_bar_title, "On - 1min")
         assertEquals(recorded, paths.getBacktrackPathId())
         navigator.cancelAllNavigation()
-        hasText(R.id.play_bar_title, "Off - 1m")
+        hasText(R.id.play_bar_title, "Off - 1min")
         assertFalse(paths.backtrackStartedAutomatically)
         assertEquals(PathOwner.AutomatedBacktrack, paths.getPath(recorded)?.owner)
         assertEquals(true, paths.getPath(recorded)?.temporary)
 
         prefs.putBoolean(string(R.string.pref_backtrack_keep_automated), true)
         navigator.navigateToBearing(120f)
-        hasText(R.id.play_bar_title, "On - 1m")
+        hasText(R.id.play_bar_title, "On - 1min")
         val kept = requireNotNull(withTimeoutOrNull(GPS_WAIT_FOR_TIMEOUT) {
             var id = paths.getBacktrackPathId()
             while (id == null) {
@@ -172,7 +172,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
             id
         })
         navigator.cancelAllNavigation()
-        hasText(R.id.play_bar_title, "Off - 1m")
+        hasText(R.id.play_bar_title, "Off - 1min")
         assertEquals(false, paths.getPath(kept)?.temporary)
 
         rules.setEnabled(start, false)
@@ -182,11 +182,11 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
             while (!paths.backtrackStartedAutomatically) delay(25)
             true
         })
-        hasText(R.id.play_bar_title, "Off - 1m")
+        hasText(R.id.play_bar_title, "Off - 1min")
         navigator.cancelAllNavigation()
 
         click(R.id.play_btn)
-        hasText(R.id.play_bar_title, "On - 1m")
+        hasText(R.id.play_bar_title, "On - 1min")
         val service = Tools.getService(context, PathsToolRegistration.SERVICE_BACKTRACK) as BacktrackToolService
         service.enable(automatic = true)
         assertFalse(paths.backtrackStartedAutomatically)
@@ -196,7 +196,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
         prefs.putBoolean(string(R.string.pref_backtrack_stop_automatic_only), false)
         navigator.navigateToBearing(180f)
         navigator.cancelAllNavigation()
-        hasText(R.id.play_bar_title, "Off - 1m")
+        hasText(R.id.play_bar_title, "Off - 1min")
         rules.setEnabled(stop, false)
         assertEquals(existing, rules.getAll().first())
     }
@@ -205,7 +205,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
     fun canRecordAPathWithBacktrack() {
         hasText(R.id.paths_title, string(R.string.paths))
 
-        hasText(R.id.play_bar_title, "Off - 1m")
+        hasText(R.id.play_bar_title, "Off - 1min")
 
         click(R.id.play_btn)
 
@@ -220,7 +220,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
             doesNotHaveText(string(R.string.battery_settings_limit_accuracy))
         }
 
-        hasText(R.id.play_bar_title, "On - 1m")
+        hasText(R.id.play_bar_title, "On - 1min")
 
         isVisible(ListItem.title, waitForTime = GPS_WAIT_FOR_TIMEOUT)
 
@@ -254,12 +254,12 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
 
         hasText(string(R.string.temporary), waitForTime = GPS_WAIT_FOR_TIMEOUT)
         TestUtils.closeQuickActions()
-        hasText(R.id.play_bar_title, "On - 1m")
+        hasText(R.id.play_bar_title, "On - 1min")
 
         TestUtils.openQuickActions()
         clickQuickAction(Tools.QUICK_ACTION_BACKTRACK)
         TestUtils.closeQuickActions()
-        hasText(R.id.play_bar_title, "Off - 1m")
+        hasText(R.id.play_bar_title, "Off - 1min")
 
         if (AutomationLibrary.packageName == null) {
             not { notification(BacktrackAlerter.NOTIFICATION_ID) }
@@ -470,7 +470,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
         hasText(R.id.path_title, "Test Path")
 
         // A path with one point has no length or climb
-        hasDataPoint("0m", string(R.string.duration))
+        hasDataPoint("0min", string(R.string.duration))
         hasDataPoint("0 ft", string(R.string.distance))
         scrollUntil(R.id.path_scroll) {
             hasDataPoint("1", string(R.string.points))
@@ -630,7 +630,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
             hasText(string(R.string.battery_settings_limit_accuracy))
             doesNotHaveText(string(R.string.battery_settings_limit_accuracy))
         }
-        hasText(R.id.play_bar_title, "On - 1m")
+        hasText(R.id.play_bar_title, "On - 1min")
 
         isVisible(ListItem.title, waitForTime = GPS_WAIT_FOR_TIMEOUT)
 
@@ -641,7 +641,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
         not { isVisible(R.id.stop_recording_btn) }
 
         back()
-        hasText(R.id.play_bar_title, "Off - 1m")
+        hasText(R.id.play_bar_title, "Off - 1min")
     }
 
     @Test
@@ -673,7 +673,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
         hasText(R.id.path_title, "Durfee Short")
 
         // Recorded from 17:20:52 to 17:36:23
-        hasDataPoint("15m", string(R.string.duration))
+        hasDataPoint("15min", string(R.string.duration))
         // 0.498 miles between the 39 recorded points
         hasDataPoint("0.5 mi", string(R.string.distance))
         scrollUntil(R.id.path_scroll) {
@@ -702,7 +702,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
         hasText(R.id.path_title, "Sprague")
         hasDataPoint("3.71 mi", string(R.string.distance))
         // The recording has no meaningful timestamps, so the duration is estimated from the pace
-        hasDataPoint(Regex("1h \\d+m"), string(R.string.duration))
+        hasDataPoint(Regex("1h \\d+min"), string(R.string.duration))
         scrollUntil(R.id.path_scroll) {
             hasDataPoint("90", string(R.string.points))
         }
@@ -734,7 +734,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
         isVisible(R.id.navigation_progress)
         // The route's distance is covered by PathRouteBuilderTest
         hasText(R.id.navigation_primary_stat, Regex("\\d+(\\.\\d+)? mi"), childId = R.id.stat_value)
-        hasText(R.id.navigation_secondary_stat, Regex("(\\d+h)?\\s?(\\d+m)?\\s?(\\d+s)?"), childId = R.id.stat_value)
+        hasText(R.id.navigation_secondary_stat, Regex("(\\d+h)?\\s?(\\d+min)?\\s?(\\d+s)?"), childId = R.id.stat_value)
 
         // Following a different direction replaces the route
         backUntil { isVisible(R.id.path_scroll) }

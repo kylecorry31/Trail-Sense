@@ -4,6 +4,7 @@ import com.kylecorry.andromeda.core.time.IZonedDateTimeProvider
 import com.kylecorry.sol.units.Bearing
 import com.kylecorry.sol.units.Coordinate
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import org.mockito.kotlin.mock
@@ -22,7 +23,6 @@ class SolarPanelServiceTest {
         // Northern hemisphere (Summer)
         "2024-07-01T00:00:00-05:00, PT24H, 42.0, -72.0, true, 7.0, 180.0",
         "2024-07-01T12:00:00-05:00, PT24H, 42.0, -72.0, true, 42.0, 263.0",
-        "2024-07-01T12:00:00-05:00, PT48H, 42.0, -72.0, false, 6.6, 153.6",
         // Northern hemisphere (night)
         "2024-02-11T20:00:00-05:00, PT24H, 42.0, -72.0, true, 79.0, 108.0",
         "2024-02-11T20:00:00-05:00, PT24H, 42.0, -72.0, false, 58.7, 180.1",
@@ -57,6 +57,22 @@ class SolarPanelServiceTest {
         val (tilt, azimuth) = service.getBestPosition(location, duration, restrictToToday)
         assertEquals(expectedTilt, tilt, 1f)
         assertEquals(expectedAzimuth, azimuth.value, 1f)
+    }
+
+    @Test
+    fun getBestPositionOfAnAlmostFlatPanel() {
+        val timeProvider = mock<IZonedDateTimeProvider>()
+        val service = SolarPanelService(timeProvider)
+        whenever(timeProvider.getTime()).thenReturn(ZonedDateTime.parse("2024-07-01T12:00:00-05:00"))
+        val location = Coordinate(42.0, -72.0)
+        val duration = Duration.ofDays(2)
+
+        val (tilt, azimuth) = service.getBestPosition(location, duration)
+
+        // WHY: The azimuth barely changes the energy of an almost flat panel. The expected values are from summing
+        // the energy with the sun at its positions from JPL Horizons, which is the most at 7.1 degrees facing south.
+        assertEquals(7.1f, tilt, 1f)
+        assertEquals(14.43f, service.getSolarEnergy(location, tilt, azimuth, duration), 0.05f)
     }
 
     @ParameterizedTest

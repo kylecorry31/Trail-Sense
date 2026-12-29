@@ -44,7 +44,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:textAlignment="center"
-            tools:text="1m ago" />
+            tools:text="1min ago" />
 
     </LinearLayout>
 

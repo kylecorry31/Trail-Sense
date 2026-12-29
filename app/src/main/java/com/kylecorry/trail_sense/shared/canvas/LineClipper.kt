@@ -1,17 +1,17 @@
 package com.kylecorry.trail_sense.shared.canvas
 
 import com.kylecorry.andromeda.core.units.PixelCoordinate
-import com.kylecorry.sol.math.MathExtensions.real
+import com.kylecorry.sol.math.Range
 import com.kylecorry.sol.math.Vector2
 import com.kylecorry.sol.math.filters.RDPFilter
 import com.kylecorry.sol.math.geometry.Geometry
 import com.kylecorry.sol.math.geometry.Line
 import com.kylecorry.sol.math.geometry.Rectangle
 import com.kylecorry.trail_sense.shared.extensions.isSamePixel
-import com.kylecorry.trail_sense.shared.toPixelCoordinate
 import com.kylecorry.trail_sense.shared.toVector2
 import kotlin.math.absoluteValue
-import kotlin.math.sqrt
+import kotlin.math.max
+import kotlin.math.min
 
 class LineClipper {
 
@@ -115,81 +115,45 @@ class LineClipper {
         endZ: Float?,
         zOutput: MutableList<Float>?
     ) {
-        if (bounds.contains(startVector) && bounds.contains(endVector)) {
-            lines.add(start.x - origin.x)
-            lines.add(start.y - origin.y)
-            lines.add(end.x - origin.x)
-            lines.add(end.y - origin.y)
-            if (zOutput != null) {
-                zOutput.add(interpolateZ(startZ, endZ, 0f))
-                zOutput.add(interpolateZ(startZ, endZ, 1f))
-            }
-            return
-        }
+        val visible = getVisiblePart(startVector, endVector, bounds) ?: return
+        addPoint(start, end, visible.start, origin, lines)
+        addPoint(start, end, visible.end, origin, lines)
+        zOutput?.add(interpolateZ(startZ, endZ, visible.start))
+        zOutput?.add(interpolateZ(startZ, endZ, visible.end))
+    }
 
-        val intersection =
-            Geometry.getIntersection(startVector, endVector, bounds)
-                .map { it.toPixelCoordinate(bounds.top) }
-
-        if (bounds.contains(startVector)) {
-            if (intersection.any()) {
-                lines.add(start.x - origin.x)
-                lines.add(start.y - origin.y)
-                lines.add(intersection[0].x - origin.x)
-                lines.add(intersection[0].y - origin.y)
-                if (zOutput != null) {
-                    val t = interpolationAmount(start, end, intersection[0])
-                    zOutput.add(interpolateZ(startZ, endZ, 0f))
-                    zOutput.add(interpolateZ(startZ, endZ, t))
-                }
-            }
-            return
-        }
-
-        if (bounds.contains(endVector)) {
-            if (intersection.any()) {
-                lines.add(intersection[0].x - origin.x)
-                lines.add(intersection[0].y - origin.y)
-                lines.add(end.x - origin.x)
-                lines.add(end.y - origin.y)
-                if (zOutput != null) {
-                    val t = interpolationAmount(start, end, intersection[0])
-                    zOutput.add(interpolateZ(startZ, endZ, t))
-                    zOutput.add(interpolateZ(startZ, endZ, 1f))
-                }
-            }
-            return
-        }
-
-        if (intersection.size == 2) {
-            val first = if (start.squaredDistanceTo(intersection[0]) <= start.squaredDistanceTo(intersection[1])) {
-                0
-            } else {
-                1
-            }
-            val second = 1 - first
-            lines.add(intersection[first].x - origin.x)
-            lines.add(intersection[first].y - origin.y)
-            lines.add(intersection[second].x - origin.x)
-            lines.add(intersection[second].y - origin.y)
-            if (zOutput != null) {
-                val t1 = interpolationAmount(start, end, intersection[first])
-                val t2 = interpolationAmount(start, end, intersection[second])
-                zOutput.add(interpolateZ(startZ, endZ, t1))
-                zOutput.add(interpolateZ(startZ, endZ, t2))
-            }
-        }
+    private fun addPoint(
+        start: PixelCoordinate,
+        end: PixelCoordinate,
+        amount: Float,
+        origin: PixelCoordinate,
+        lines: MutableList<Float>
+    ) {
+        val isEnd = amount == 1f
+        lines.add((if (isEnd) end.x else start.x + (end.x - start.x) * amount) - origin.x)
+        lines.add((if (isEnd) end.y else start.y + (end.y - start.y) * amount) - origin.y)
     }
 
     /**
-     * The fraction of the way from start to end that the point falls at
+     * Uses the Liang-Barsky algorithm
+     * @return the fractions of the way from start to end that are inside the bounds, or null if none of it is
      */
-    private fun interpolationAmount(
-        start: PixelCoordinate,
-        end: PixelCoordinate,
-        point: PixelCoordinate
-    ): Float {
-        return sqrt(start.squaredDistanceTo(point) / start.squaredDistanceTo(end).real(1f))
+    private fun getVisiblePart(start: Vector2, end: Vector2, bounds: Rectangle): Range<Float>? {
+        val x = getVisiblePart(start.x, end.x, bounds.left, bounds.right) ?: return null
+        val y = getVisiblePart(start.y, end.y, bounds.bottom, bounds.top) ?: return null
+        val from = max(x.start, y.start)
+        val to = min(x.end, y.end)
+        return if (from < to) Range(from, to) else null
+    }
+
+    private fun getVisiblePart(start: Float, end: Float, min: Float, max: Float): Range<Float>? {
+        val delta = end - start
+        if (delta == 0f) {
+            return if (start in min..max) Range(0f, 1f) else null
+        }
+        val first = (min - start) / delta
+        val second = (max - start) / delta
+        return Range(min(first, second).coerceAtLeast(0f), max(first, second).coerceAtMost(1f))
     }
 
     private fun interpolateZ(start: Float?, end: Float?, t: Float): Float {

@@ -13,7 +13,7 @@ class LayerHeaderPreference(
     private val position: Int,
     private val count: Int,
     private val onDragging: (Boolean) -> Unit,
-    private val move: (Int) -> Unit
+    private val move: (Int, Int?) -> Unit
 ) : Preference(context) {
 
     var isExpanded: Boolean = false

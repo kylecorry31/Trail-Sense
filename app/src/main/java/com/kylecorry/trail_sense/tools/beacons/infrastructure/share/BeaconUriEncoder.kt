@@ -16,10 +16,11 @@ class BeaconUriEncoder : IUriEncoder<Beacon> {
 
     override fun decode(uri: Uri): Beacon? {
         val geo = GeoUri.from(uri) ?: return null
+        val coordinate = geo.resolvedCoordinate ?: return null
         return Beacon(
             0,
-            geo.queryParameters.getOrDefault("label", ""),
-            geo.coordinate,
+            geo.label ?: "",
+            coordinate,
             elevation = geo.altitude ?: geo.queryParameters.getOrDefault("ele", "").toFloatOrNull(),
             color = AppColor.Orange.color
         )

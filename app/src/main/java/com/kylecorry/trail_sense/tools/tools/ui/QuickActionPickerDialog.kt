@@ -106,7 +106,7 @@ class QuickActionPickerDialog : DialogFragment() {
                     selected.size,
                     view.context.getString(R.string.move_quick_action_up, actions.getValue(id)),
                     view.context.getString(R.string.move_quick_action_down, actions.getValue(id))
-                ) { destination ->
+                ) { destination, _ ->
                     selected.add(destination, selected.removeAt(position))
                     refresh()
                 }

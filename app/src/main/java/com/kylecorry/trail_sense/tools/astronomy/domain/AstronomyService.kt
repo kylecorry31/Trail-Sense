@@ -88,9 +88,10 @@ class AstronomyService(private val clock: Clock = Clock.systemDefaultZone()) {
 
     fun getMoonPosition(
         location: Coordinate,
-        time: ZonedDateTime = ZonedDateTime.now()
+        time: ZonedDateTime = ZonedDateTime.now(),
+        withRefraction: Boolean = true
     ): CelestialObservation {
-        return Astronomy.getMoonPosition(time, location, withRefraction = true, withParallax = true)
+        return Astronomy.getMoonPosition(time, location, withRefraction, withParallax = true)
     }
 
     fun isMoonUp(location: Coordinate, time: ZonedDateTime = ZonedDateTime.now(clock)): Boolean {
@@ -209,9 +210,10 @@ class AstronomyService(private val clock: Clock = Clock.systemDefaultZone()) {
 
     fun getSunPosition(
         location: Coordinate,
-        time: ZonedDateTime = ZonedDateTime.now()
+        time: ZonedDateTime = ZonedDateTime.now(),
+        withRefraction: Boolean = true
     ): CelestialObservation {
-        return Astronomy.getSunPosition(time, location, withRefraction = true)
+        return Astronomy.getSunPosition(time, location, withRefraction)
     }
 
     fun getSunAboveHorizonTimes(location: Coordinate, time: ZonedDateTime): Range<ZonedDateTime>? {

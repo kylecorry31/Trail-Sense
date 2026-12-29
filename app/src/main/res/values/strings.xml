@@ -44,7 +44,7 @@
     <string name="kilometers_per_hour_format">%s km/h</string>
     <string name="miles_per_hour_format">%s mph</string>
     <string name="duration_hour_format">%dh</string>
-    <string name="duration_minute_format">%dm</string>
+    <string name="duration_minute_format">%dmin</string>
     <string name="duration_second_format">%ds</string>
     <string name="direction_north">N</string>
     <string name="direction_south">S</string>
@@ -950,7 +950,7 @@
     <string name="days">Days</string>
     <string name="milliseconds_format">%s ms</string>
     <string name="seconds_format">%s s</string>
-    <string name="minutes_format">%s m</string>
+    <string name="minutes_format">%s min</string>
     <string name="hours_format">%s h</string>
     <string name="days_format">%s d</string>
     <string name="time">Time</string>
@@ -1456,7 +1456,7 @@
     <string name="notifications_channel">Notifications (%s)</string>
     <string name="pref_weather_monitor_notification_link" translatable="false">pref_weather_monitor_notification_link</string>
     <string name="pref_pedometer_notification_link" translatable="false">pref_pedometer_notification_link</string>
-    <!--    %s will be the formatted time, ex. 30m or 1h-->
+    <!--    %s will be the formatted time, ex. 30min or 1h-->
     <string name="sunset_alert_scheduled">Alert scheduled for %s before sunset</string>
     <string name="sunrise_alert_scheduled">Alert scheduled for %s before sunrise</string>
     <string name="reset_calibration">Reset calibration</string>
@@ -1653,7 +1653,7 @@
     <string name="tool_magnifier_title">Magnifier</string>
     <string name="tool_turn_back">Turn Back</string>
     <string name="return_time">Return time</string>
-    <!--    First %s is the time to turn back (10:24), the second is the countdown to turn back (1h 10m), the third is the time of return (14:24)-->
+    <!--    First %s is the time to turn back (10:24), the second is the countdown to turn back (1h 10min), the third is the time of return (14:24)-->
     <string name="turn_back_instructions">Turn around by %1$s (%2$s) to return at %3$s</string>
     <string name="turn_back_alerts">Turn back alerts</string>
     <string name="turn_back_notification_title">It\'s time to turn back</string>
@@ -2220,4 +2220,7 @@
     <string name="retry">Retry</string>
     <string name="no_gps_signal_using_last_location">No GPS signal, using your last known location</string>
     <string name="do_not_show_again">Do not show again</string>
+    <string name="pref_ar_snap_to_path" translatable="false">pref_ar_snap_to_path</string>
+    <!-- Whether to move nearby paths so the closest one is at the user's location on the augmented reality tool -->
+    <string name="snap_to_path">Snap to path</string>
 </resources>

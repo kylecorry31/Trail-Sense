@@ -3,6 +3,7 @@ package com.kylecorry.trail_sense.tools.field_guide.infrastructure
 import android.annotation.SuppressLint
 import android.content.Context
 import com.kylecorry.luna.concurrency.onIO
+import com.kylecorry.sol.science.geology.CoordinateBounds
 import com.kylecorry.trail_sense.main.persistence.AppDatabase
 import com.kylecorry.trail_sense.shared.getUpsertedId
 import com.kylecorry.trail_sense.shared.io.FileSubsystem
@@ -25,6 +26,17 @@ class FieldGuideRepo private constructor(context: Context) : IFieldGuideRepo {
         migrateBuiltInPages()
         val sightings = sightingDao.getAllSightings().map { it.toSighting() }.groupBy { it.fieldGuidePageId }
         pageDao.getAllPages().map {
+            it.toFieldGuidePage().copy(sightings = sightings[it.id] ?: emptyList())
+        }
+    }
+
+    override suspend fun getMapPages(bounds: CoordinateBounds): List<FieldGuidePage> = onIO {
+        migrateBuiltInPages()
+        val sightings = sightingDao.getMapSightings(bounds.north, bounds.east, bounds.south, bounds.west)
+            .map { it.toSighting() }
+            .groupBy { it.fieldGuidePageId }
+        // WHY: SQLite allows at most 999 query parameters before Android 12
+        sightings.keys.chunked(500).flatMap { pageDao.getPages(it) }.map {
             it.toFieldGuidePage().copy(sightings = sightings[it.id] ?: emptyList())
         }
     }

@@ -130,7 +130,7 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
             hasText(R.id.navigation_tertiary_stat, Regex("\\d+ ft"), childId = R.id.stat_value)
         }
         // The arrival time depends on the current speed and time
-        hasText(R.id.navigation_secondary_stat, Regex("(\\d+h)?\\s?(\\d+m)?\\s?(\\d+s)?"), childId = R.id.stat_value)
+        hasText(R.id.navigation_secondary_stat, Regex("(\\d+h)?\\s?(\\d+min)?\\s?(\\d+s)?"), childId = R.id.stat_value)
         hasText(R.id.navigation_secondary_stat, Regex("Arrive \\d+:\\d+\\s(AM|PM)"), childId = R.id.stat_label)
 
         // The notes are shown on the beacon
@@ -334,7 +334,7 @@ class ToolNavigationTest : ToolTestBase(Tools.NAVIGATION, Coordinate(42.03, -71.
         hasText(R.id.navigation_primary_stat, "40.41 mi", childId = R.id.stat_value)
         hasText(R.id.navigation_tertiary_stat, "1000 ft", childId = R.id.stat_value)
         hasText(R.id.navigation_tertiary_stat, string(R.string.navigation_remaining_gain), childId = R.id.stat_label)
-        hasText(R.id.navigation_secondary_stat, Regex("(\\d+h)?\\s?(\\d+m)?\\s?(\\d+s)?"), childId = R.id.stat_value)
+        hasText(R.id.navigation_secondary_stat, Regex("(\\d+h)?\\s?(\\d+min)?\\s?(\\d+s)?"), childId = R.id.stat_value)
     }
 
     @Test

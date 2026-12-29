@@ -13,6 +13,7 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.roundToInt
 
 class MapLayerBackgroundTask {
@@ -28,6 +29,8 @@ class MapLayerBackgroundTask {
     private val runner = CoroutineQueueRunner(1, queuePolicy = BufferOverflow.DROP_OLDEST)
     private val lock = Mutex()
     private val taskLock = Any()
+    private val requestCount = AtomicLong()
+    private var latestRequest = 0L
     @Volatile
     private var isDirty = true
 
@@ -71,8 +74,15 @@ class MapLayerBackgroundTask {
             return
         }
 
+        val request = requestCount.incrementAndGet()
         scope.launch {
             lock.withLock {
+                // WHY: Coroutines can start out of order, so an older view must not replace a newer one
+                if (request < latestRequest) {
+                    return@launch
+                }
+                latestRequest = request
+
                 if (isUpToDate(newBounds, zoom, isInvalid)) {
                     return@launch
                 }

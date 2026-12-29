@@ -39,11 +39,24 @@ class LandModelTest {
         val hole = floatArrayOf(40f, 40f, 60f, 40f, 60f, 60f, 40f, 60f)
         val polygon = LandPolygon(listOf(ring, hole), RectF(-10f, 0f, 110f, 126f))
         val bitmap = Bitmap.createBitmap(100, 100, Bitmap.Config.ARGB_8888)
-        val area = RectF(0f, 0f, 100f, 100f)
-        LandPolygonRenderer.draw(Canvas(bitmap), listOf(polygon), area, 1f, 1f, Paint())
+        val area = RectF(0f, 0f, 100f, 80f)
+        LandPolygonRenderer.draw(Canvas(bitmap), listOf(polygon), area, Paint())
         assertEquals(Color.BLACK, bitmap.getPixel(5, 5))
         assertEquals(Color.TRANSPARENT, bitmap.getPixel(50, 50))
         assertEquals(Color.BLACK, bitmap.getPixel(95, 95))
+        bitmap.recycle()
+    }
+
+    @Test
+    fun drawsPolygonsInWebMercator() {
+        val middleOfTile = 40.9799f
+        val area = RectF(0f, 0f, 90f, 66.51326f)
+        val ring = floatArrayOf(0f, 0f, 90f, 0f, 90f, middleOfTile, 0f, middleOfTile)
+        val polygon = LandPolygon(listOf(ring), RectF(0f, 0f, 90f, middleOfTile))
+        val bitmap = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888)
+        LandPolygonRenderer.draw(Canvas(bitmap), listOf(polygon), area, Paint())
+        assertEquals(Color.TRANSPARENT, bitmap.getPixel(128, 126))
+        assertEquals(Color.BLACK, bitmap.getPixel(128, 129))
         bitmap.recycle()
     }
 

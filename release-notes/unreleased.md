@@ -35,6 +35,8 @@
 - Increased basemap resolution
 - Points and lines on the map are easier to see
 - Faster loading, lower memory use, and faster drawing of map layers, especially the elevation, hillshade, slope, contour, and lunar eclipse layers
+- Night, solar eclipse, and lunar eclipse layers have smooth edges, and the eclipse layers are accurate when zoomed out
+- Night layer matches the sunset and twilight times in the Astronomy tool
 - Slope, aspect, and ruggedness layers are more accurate when zoomed in and only show when zoomed in enough to be useful, and their High resolution setting was removed
 - Slope colors now match set angles (yellow at 10°, orange at 20°, red at 30°, and dark red at 45° or more)
 - Elevation and hillshade layers can be shown when zoomed out further
@@ -122,6 +124,7 @@
 - Weather: fixed duplicate daily forecasts after midnight
 - Backtrack: fixed speed not updating across recordings
 - Paths: fixed losing Backtrack points when merging paths
+- Astronomy: fixed solar eclipse times being off by several minutes when the sun is low
 - Map: fixed a crash when opening Layers twice
 - Elevation model: keep the installed model if an import fails
 - Offline maps: keep photo map measurements after closing Layers or returning to the screen (thanks to @happyx94 for the contribution)
