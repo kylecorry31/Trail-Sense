@@ -182,7 +182,8 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
                 return@mapNotNull null
             }
 
-            val simplified = simplifiedLines[geometry] ?: LineSimplifier.simplify(line, projection, simplificationTolerance)
+            val simplified = simplifiedLines[geometry]
+                ?: LineSimplifier.simplify(line, projection, simplificationTolerance, geometryBounds)
             nextSimplifiedLines[geometry] = simplified
             val pixelPoints = simplified.map { coordinate -> projection.toPixels(coordinate) }
             val path = pathPool.get()
