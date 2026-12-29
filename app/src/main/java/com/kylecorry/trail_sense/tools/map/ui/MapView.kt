@@ -12,7 +12,6 @@ import android.widget.OverScroller
 import com.kylecorry.andromeda.canvas.CanvasView
 import com.kylecorry.andromeda.core.units.PixelCoordinate
 import com.kylecorry.andromeda.geojson.GeoJsonFeature
-import com.kylecorry.luna.hooks.Hooks
 import com.kylecorry.sol.math.Vector2
 import com.kylecorry.sol.math.geometry.Rectangle
 import com.kylecorry.sol.math.optimization.Optimization
@@ -45,6 +44,11 @@ class MapView(context: Context, attrs: AttributeSet? = null) : CanvasView(contex
     var isZoomEnabled = true
     var isFlingEnabled = true
     var useDensityPixelsForZoom = true
+        set(value) {
+            if (field != value) clearProjection()
+            field = value
+            invalidate()
+        }
     override val isHighDetailMode: Boolean
         get() = !useDensityPixelsForZoom
     var clipPath: Path? = null
@@ -59,7 +63,13 @@ class MapView(context: Context, attrs: AttributeSet? = null) : CanvasView(contex
     override val layerManager = MapViewLayerManager {
         postInvalidateOnAnimation()
     }
-    private val hooks = Hooks()
+    private var currentProjection: IMapViewProjection? = null
+    private var currentBounds: CoordinateBounds? = null
+
+    private fun clearProjection() {
+        currentProjection = null
+        currentBounds = null
+    }
 
     private var onLongPressCallback: ((Coordinate) -> Unit)? = null
     private var onSingleTapCallback: ((Coordinate) -> Unit)? = null
@@ -101,11 +111,7 @@ class MapView(context: Context, attrs: AttributeSet? = null) : CanvasView(contex
         get() = paddingTop
 
     override val mapBounds: CoordinateBounds
-        get() = hooks.memo(
-            "bounds",
-            resolutionPixels, mapCenter, width, height, mapAzimuth != 0f,
-            projection, metersPerProjectedUnit, latitudeScaleFactor
-        ) {
+        get() = currentBounds ?: run {
             var rotated = Rectangle(
                 0f,
                 height.toFloat(),
@@ -128,7 +134,7 @@ class MapView(context: Context, attrs: AttributeSet? = null) : CanvasView(contex
                 north = bounds.north.coerceIn(-85.0, 85.0),
                 south = bounds.south.coerceIn(-85.0, 85.0)
             )
-        }
+        }.also { currentBounds = it }
 
     override var resolution: Float
         get() = resolutionPixels * density
@@ -158,18 +164,16 @@ class MapView(context: Context, attrs: AttributeSet? = null) : CanvasView(contex
 
     override var mapCenter: Coordinate = Coordinate.zero
         set(value) {
-            field = constrainToBounds(value)
+            val center = constrainToBounds(value)
+            if (field != center) clearProjection()
+            field = center
             onCenterChange?.invoke(field)
             invalidate()
         }
 
-    private val mapCenterPixels: Vector2
-        get() = hooks.memo("map_center_pixels", mapCenter, projection) {
-            projection.toPixels(mapCenter)
-        }
-
     override var mapAzimuth: Float = 0f
         set(value) {
+            if ((field == 0f) != (value == 0f)) currentBounds = null
             field = value
             invalidate()
         }
@@ -177,6 +181,7 @@ class MapView(context: Context, attrs: AttributeSet? = null) : CanvasView(contex
 
     var scale = 1f
         private set(value) {
+            if (field != value) clearProjection()
             field = value
             isScaleExplicitlySet = true
             onScaleChange?.invoke(resolutionPixels)
@@ -203,6 +208,7 @@ class MapView(context: Context, attrs: AttributeSet? = null) : CanvasView(contex
 
     var projection: IMapProjection = MercatorProjection()
         set(value) {
+            if (field != value) clearProjection()
             field = value
             layerManager.invalidate()
             invalidate()
@@ -210,6 +216,7 @@ class MapView(context: Context, attrs: AttributeSet? = null) : CanvasView(contex
 
     var metersPerProjectedUnit: Double = TileMath.WEB_MERCATOR_RADIUS
         set(value) {
+            if (field != value) clearProjection()
             field = value
             layerManager.invalidate()
             invalidate()
@@ -217,6 +224,7 @@ class MapView(context: Context, attrs: AttributeSet? = null) : CanvasView(contex
 
     var latitudeScaleFactor: (Double) -> Float = { MercatorProjection.getScaleForLatitude(it) }
         set(value) {
+            if (field != value) clearProjection()
             field = value
             layerManager.invalidate()
             invalidate()
@@ -232,19 +240,9 @@ class MapView(context: Context, attrs: AttributeSet? = null) : CanvasView(contex
     private var fitToViewPadding: Float = 1f
 
     override val mapProjection: IMapViewProjection
-        get() = hooks.memo(
-            "mapProjection",
-            mapCenter,
-            projection,
-            scale,
-            width,
-            height,
-            useDensityPixelsForZoom,
-            metersPerProjectedUnit,
-            latitudeScaleFactor
-        ) {
+        get() = currentProjection ?: run {
             val mapCenter = mapCenter
-            val center = mapCenterPixels
+            val center = this.projection.toPixels(mapCenter)
             val projection = projection
             val equatorialResolutionPixels = equatorialResolutionPixels
             val metersPerProjectedUnit = metersPerProjectedUnit
@@ -302,10 +300,11 @@ class MapView(context: Context, attrs: AttributeSet? = null) : CanvasView(contex
                 override val zoom: Float = zoom
                 override val center: Coordinate = mapCenter
             }
-        }
+        }.also { currentProjection = it }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
+        clearProjection()
         layerManager.invalidate()
     }
 
