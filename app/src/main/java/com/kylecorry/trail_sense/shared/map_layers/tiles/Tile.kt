@@ -5,9 +5,6 @@ import com.kylecorry.sol.math.arithmetic.Arithmetic.power
 import com.kylecorry.sol.math.trigonometry.Trigonometry.cosDegrees
 import com.kylecorry.sol.science.geology.CoordinateBounds
 import com.kylecorry.sol.units.Coordinate
-import kotlin.math.PI
-import kotlin.math.atan
-import kotlin.math.sinh
 
 data class Tile(
     val x: Int, val y: Int, val z: Int, val size: Size = Size(
@@ -30,11 +27,8 @@ data class Tile(
         val lonMin = x / n.toDouble() * 360.0 - 180.0
         val lonMax = (x + 1) / n.toDouble() * 360.0 - 180.0
 
-        val latRadMin = atan(sinh(PI * (1 - 2 * (y + 1).toDouble() / n)))
-        val latRadMax = atan(sinh(PI * (1 - 2 * y.toDouble() / n)))
-
-        val latMin = Math.toDegrees(latRadMin)
-        val latMax = Math.toDegrees(latRadMax)
+        val latMin = TileMath.getLatitude(y + 1.0, z)
+        val latMax = TileMath.getLatitude(y.toDouble(), z)
 
         return if (lonMax <= 180) {
             CoordinateBounds(latMax, lonMax, latMin, lonMin)

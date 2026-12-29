@@ -3,8 +3,21 @@ package com.kylecorry.trail_sense.shared.map_layers.tiles
 import com.kylecorry.sol.units.Coordinate
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import kotlin.math.atan
+import kotlin.math.sinh
 
 class TileMathTest {
+
+    @Test
+    fun tileLatitudesMatchMercatorAcrossCacheBoundary() {
+        for (zoom in 0..7) {
+            val count = 1 shl zoom
+            for (row in 0..count) {
+                val expected = Math.toDegrees(atan(sinh(Math.PI * (1 - 2.0 * row / count))))
+                assertEquals(expected, TileMath.getLatitude(row.toDouble(), zoom))
+            }
+        }
+    }
 
     @Test
     fun getZoomLevel() {
