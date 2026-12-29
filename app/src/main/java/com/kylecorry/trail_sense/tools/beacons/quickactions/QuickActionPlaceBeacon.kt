@@ -74,7 +74,18 @@ class QuickActionPlaceBeacon(btn: QuickActionButtonView, fragment: Fragment) :
                 onCancel = { job.cancel() }) {
                 job.join()
                 error?.let {
-                    CustomUiUtils.snackbar(fragment, getErrorMessage(it), Snackbar.LENGTH_LONG)
+                    if (it == CurrentLocationError.NoGPSSignal) {
+                        CustomUiUtils.snackbar(
+                            fragment,
+                            getErrorMessage(it),
+                            duration = Snackbar.LENGTH_LONG,
+                            action = fragment.getString(R.string.retry)
+                        ) {
+                            onClick()
+                        }
+                    } else {
+                        CustomUiUtils.snackbar(fragment, getErrorMessage(it), Snackbar.LENGTH_LONG)
+                    }
                 }
                 if (wasSuccessful) {
                     CustomUiUtils.snackbar(
