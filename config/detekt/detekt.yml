@@ -2,6 +2,37 @@ config:
   validation: true
 
 style:
+  ForbiddenImport:
+    active: true
+    forbiddenImports:
+      - value: 'kotlinx.coroutines.runBlocking'
+        reason: 'Blocks the calling thread. Make the caller suspend instead.'
+  ForbiddenImport/AndroidLog:
+    active: true
+    excludes: ['**/shared/logging/Logger.kt']
+    forbiddenImports:
+      - value: 'android.util.Log'
+        reason: 'Use the Logger in shared/logging.'
+  ForbiddenImport/BoundFragment:
+    active: true
+    excludes: ['**/shared/extensions/TrailSenseReactiveFragment.kt']
+    forbiddenImports:
+      - value: 'com.kylecorry.andromeda.fragments.BoundFragment'
+        reason: 'Extend TrailSenseReactiveFragment instead.'
+  ForbiddenImport/DomainLayer:
+    active: true
+    includes: ['**/domain/**']
+    forbiddenImports:
+      - value: 'android.*'
+        reason: 'Domain code is plain Kotlin.'
+      - value: 'androidx.room.*'
+        reason: 'Persistence belongs in infrastructure.'
+      - value: 'androidx.lifecycle.*'
+        reason: 'Domain code is plain Kotlin.'
+      - value: 'com.kylecorry.trail_sense.*.infrastructure.*'
+        reason: 'Domain code cannot depend on infrastructure.'
+      - value: 'com.kylecorry.trail_sense.*.ui.*'
+        reason: 'Domain code cannot depend on UI.'
   MagicNumber:
     active: false
   MaxLineLength:

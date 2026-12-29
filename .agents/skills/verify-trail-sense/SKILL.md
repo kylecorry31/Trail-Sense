@@ -241,7 +241,7 @@ $T env display status ; $T env display reset    # always reset when done
 
 - `$T build [variant...]`
 - `$T lint`: detekt, Android lint with `--android`, or regenerate `app/detekt-baseline.xml` with `--baseline`.
-- `$T check`: everything the Android CI workflow runs (debug build, unit tests and detekt) in one Gradle run.
+- `$T check`: everything the Android CI workflow runs (debug build, unit tests, detekt and the permission check).
 - `$T gradle-stop`: stop the Gradle daemons (and with them their Kotlin daemons) to free their memory.
 - Batch related filters in one call, for example `$T test unit '*PackItemListScreenTest' '*WaterPurificationScreenTest'`. Android tests also accept multiple space-separated classes or class#method filters. One connected Gradle task builds and runs them, so include build time in `--timeout`. Wait on the running command or use completion notifications instead of sleeping and checking logs.
 - `$T test unit 'com.kylecorry.trail_sense.tools.beacons*'`. Use the package-qualified name or a `*` wildcard: a bare class name like `Flashlight` finds no tests and Gradle fails.
