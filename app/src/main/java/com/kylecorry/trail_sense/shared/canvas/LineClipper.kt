@@ -15,6 +15,39 @@ import kotlin.math.min
 
 class LineClipper {
 
+    fun clipPaths(
+        paths: List<List<PixelCoordinate>>,
+        bounds: Rectangle,
+        reuse: FloatArray? = null
+    ): FloatArray {
+        var size = 0
+        for (path in paths) {
+            if (path.size < 2) continue
+            if (path.any { it.x !in bounds.left..bounds.right || it.y !in 0f..bounds.height() }) {
+                val output = mutableListOf<Float>()
+                paths.forEach { clip(it, bounds, output) }
+                return output.toFloatArray()
+            }
+            size += (path.size - 1) * 4
+        }
+
+        val segments = reuse?.takeIf { it.size == size } ?: FloatArray(size)
+        var index = 0
+        for (path in paths) {
+            var previous = path.firstOrNull() ?: continue
+            for (i in 1 until path.size) {
+                val point = path[i]
+                if (previous.isSamePixel(point)) continue
+                segments[index++] = previous.x
+                segments[index++] = previous.y
+                segments[index++] = point.x
+                segments[index++] = point.y
+                previous = point
+            }
+        }
+        return if (index == size) segments else segments.copyOf(index)
+    }
+
     fun clip(
         pixels: List<PixelCoordinate>,
         bounds: Rectangle,
@@ -39,7 +72,7 @@ class LineClipper {
                 ).absoluteValue
             } else null
 
-        val filteredIndices = filter?.filter(pixels.indices.toList()) ?: pixels.indices.toList()
+        val filteredIndices = filter?.filter(pixels.indices.toList()) ?: pixels.indices
 
         val multiplier = 1.5f
 

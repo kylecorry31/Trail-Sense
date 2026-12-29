@@ -3,6 +3,7 @@ package com.kylecorry.trail_sense.shared.canvas
 import com.kylecorry.andromeda.core.units.PixelCoordinate
 import com.kylecorry.sol.math.geometry.Rectangle
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Test
 
 class LineClipperTest {
@@ -11,6 +12,27 @@ class LineClipperTest {
 
     // Pixels are measured down from the top, so a pixel y of 0 sits at the rectangle's top
     private val bounds = Rectangle(0f, 100f, 100f, 0f)
+
+    @Test
+    fun reusesSegmentsForSeparateVisiblePaths() {
+        val paths = listOf(
+            listOf(PixelCoordinate(10f, 12f), PixelCoordinate(50f, 51f)),
+            listOf(PixelCoordinate(65f, 20f), PixelCoordinate(95f, 60f))
+        )
+        val buffer = FloatArray(8)
+        val segments = clipper.clipPaths(paths, bounds, buffer)
+        assertSame(buffer, segments)
+        assertLines(paths.flatMap { clip(it) }, segments.toList())
+    }
+
+    @Test
+    fun pathBatchMatchesClippingAcrossEdgesAndRepeatedPixels() {
+        val line = listOf(PixelCoordinate(10f, 10f), PixelCoordinate(10.1f, 10.1f), PixelCoordinate(90f, 85f))
+        val crossing = listOf(PixelCoordinate(40f, -20f), PixelCoordinate(40f, 120f))
+        val paths = listOf(emptyList(), line, crossing)
+        assertLines(clip(line), clipper.clipPaths(listOf(line), bounds).toList())
+        assertLines(paths.flatMap { clip(it) }, clipper.clipPaths(paths, bounds).toList())
+    }
 
     @Test
     fun producesNoLinesForFewerThanTwoPoints() {
