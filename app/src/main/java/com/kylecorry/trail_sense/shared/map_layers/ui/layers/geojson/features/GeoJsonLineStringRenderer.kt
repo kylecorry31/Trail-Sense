@@ -230,8 +230,12 @@ class GeoJsonLineStringRenderer : FeatureRenderer() {
         simplifiedLines = nextSimplifiedLines
 
         val zoomLevel = projection.zoom.roundToInt()
-        val namedPaths = precomputed.filter { it.name != null }
-        if (shouldRenderLabels && zoomLevel >= MIN_LABEL_ZOOM && namedPaths.isNotEmpty()) {
+        val namedPaths = if (shouldRenderLabels && zoomLevel >= MIN_LABEL_ZOOM) {
+            precomputed.filter { it.name != null }
+        } else {
+            emptyList()
+        }
+        if (namedPaths.isNotEmpty()) {
             val labels = LineLabelPlacer.getLabels(namedPaths.map { it.coordinates }, bounds, zoomLevel)
             namedPaths.zip(labels).forEach { (path, pathLabels) ->
                 path.labelPlacements = pathLabels.map {
