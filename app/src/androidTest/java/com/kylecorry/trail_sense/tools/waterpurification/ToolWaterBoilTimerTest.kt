@@ -22,11 +22,11 @@ class ToolWaterBoilTimerTest : ToolTestBase(Tools.WATER_BOIL_TIMER) {
         hasText(R.id.chip_auto, string(R.string.auto))
         hasText(R.id.time_left, waitForTime = GPS_WAIT_FOR_TIMEOUT) { it == "180" || it == "60" }
 
-        hasText(R.id.chip_3_min, "3m")
+        hasText(R.id.chip_3_min, "3min")
         click(R.id.chip_3_min)
         hasText(R.id.time_left, "180")
 
-        hasText(R.id.chip_1_min, "1m")
+        hasText(R.id.chip_1_min, "1min")
         click(R.id.chip_1_min)
         hasText(R.id.time_left, "60")
     }
