@@ -705,6 +705,11 @@ def cmd_lint(ctx):
 
 def cmd_check(ctx):
     code = gradle(ctx, ["assembleDebug", "testDebugUnitTest", "detekt", "--continue"])
+    cmd = [sys.executable, "scripts/check_permissions.py"]
+    if ctx.dry_run:
+        ctx.plan(shlex.join(cmd))
+    else:
+        code = subprocess.run(cmd, cwd=REPO, stdout=sys.stderr).returncode or code
     return Out({"exit_code": code}, code=code)
 
 
@@ -1655,7 +1660,7 @@ def build_parser():
     ln = leaf(top, "lint", cmd_lint, NO_DEVICE_DRY, "detekt, Android lint with --android, or regenerate the detekt baseline with --baseline")
     ln.add_argument("--android", action="store_true")
     ln.add_argument("--baseline", action="store_true", help="regenerate app/detekt-baseline.xml")
-    leaf(top, "check", cmd_check, NO_DEVICE_DRY, "everything the Android CI workflow runs: debug build, unit tests and detekt in one Gradle run")
+    leaf(top, "check", cmd_check, NO_DEVICE_DRY, "everything the Android CI workflow runs: debug build, unit tests, detekt and the permission check")
     leaf(top, "gradle-stop", cmd_gradle_stop, NO_DEVICE_DRY, "stop the Gradle daemons to free their memory (for example before a long training run)")
 
     test = group("test", "unit tests on the JVM or instrumented tests on the target")

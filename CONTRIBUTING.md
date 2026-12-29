@@ -20,7 +20,7 @@ I will consider all requests, and if I choose not to implement your suggestion I
 - Requires a lot of effort to use (external data from a website, many steps, external tools, etc.)
 - Dangerous (to the user or their device)
 - Requires Internet (may be better as a plugin)
-- Significantly increases APK size (definition of significant varies by feature usefulness - APK should be under 10 MB)
+- Significantly increases APK size (definition of significant varies by feature usefulness)
 - Clutters the UI
 - High maintenance burden or likely to cause confusion
 - Not technically feasible or will be inaccurate

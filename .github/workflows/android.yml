@@ -34,3 +34,7 @@ jobs:
 
       - name: Build, run unit tests and lint
         run: ./gradlew assembleDebug testDebugUnitTest detekt --continue
+
+      - name: Check permissions
+        if: ${{ !cancelled() }}
+        run: python3 scripts/check_permissions.py
