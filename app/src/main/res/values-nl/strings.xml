@@ -143,7 +143,7 @@
     <string name="direction_east">O</string>
     <string name="direction_south">Z</string>
     <string name="direction_north">N</string>
-    <string name="duration_minute_format">%dm</string>
+    <string name="duration_minute_format">%dmin</string>
     <string name="duration_hour_format">%du</string>
     <string name="miles_per_hour_format">%s mph</string>
     <string name="kilometers_per_hour_format">%s km/u</string>
@@ -437,7 +437,7 @@
     <string name="time">Tijd</string>
     <string name="days_format">%s d</string>
     <string name="hours_format">%s h</string>
-    <string name="minutes_format">%s m</string>
+    <string name="minutes_format">%s min</string>
     <string name="seconds_format">%s s</string>
     <string name="milliseconds_format">%s ms</string>
     <string name="days">Dagen</string>
