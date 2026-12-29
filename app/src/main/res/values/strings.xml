@@ -2219,6 +2219,7 @@
     <string name="close">Close</string>
     <string name="retry">Retry</string>
     <string name="no_gps_signal_using_last_location">No GPS signal, using your last known location</string>
+    <string name="do_not_show_again">Do not show again</string>
     <string name="pref_ar_snap_to_path" translatable="false">pref_ar_snap_to_path</string>
     <!-- Whether to move nearby paths so the closest one is at the user's location on the augmented reality tool -->
     <string name="snap_to_path">Snap to path</string>

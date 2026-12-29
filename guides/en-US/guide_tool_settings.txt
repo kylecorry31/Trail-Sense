@@ -200,7 +200,7 @@ Open **Settings > Privacy** to change the following privacy settings:
 - **Prevent screenshots**: Prevents screenshots while the app is open.
 
 ## Errors
-Some tools, such as Navigation and Astronomy, show error banners at the top of the screen. To turn off banners, open **Settings > Errors**. The following banners can appear:
+Some tools, such as Navigation and Astronomy, show error banners at the top of the screen. Tap a banner to see its details. To turn off a banner, tap it, select **Do not show again**, and then tap **OK**. To turn banners on or off, open **Settings > Errors**. The following banners can appear:
 
 - **Compass unavailable**: The compass isn't available on your device.
 - **GPS unavailable**: The GPS isn't available on your device.
