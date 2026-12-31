@@ -88,18 +88,7 @@ internal class DailyTemperatureCalculatorTest {
 
     @Test
     fun theTemperatureIsContinuousAcrossTheDay() = runBlocking {
-        val calculator = calculator()
-
-        var previous = calculator.calculate(zoned(date.atTime(0, 0))).celsius().value
-        for (minutes in 15..(24 * 60) step 15) {
-            val time = zoned(date.atStartOfDay().plusMinutes(minutes.toLong()))
-            val temperature = calculator.calculate(time).celsius().value
-            assertTrue(
-                kotlin.math.abs(temperature - previous) < 2f,
-                "Jump of ${temperature - previous} at $time"
-            )
-            previous = temperature
-        }
+        assertContinuous(calculator(), zoned(date.atTime(0, 0)))
     }
 
     @Test
@@ -157,6 +146,53 @@ internal class DailyTemperatureCalculatorTest {
         }
     }
 
+    @Test
+    fun theTemperatureDoesNotDependOnWhatWasCalculatedBefore() = runBlocking {
+        val time = utc(2024, 1, 1, 11)
+        val calculator = calculator(nearTheArcticCircle)
+        calculator.calculate(utc(2024, 1, 1, 0))
+
+        val afterAnEarlierTime = calculator.calculate(time).celsius().value
+        val alone = calculator(nearTheArcticCircle).calculate(time).celsius().value
+
+        assertEquals(alone, afterAnEarlierTime, 0.01f)
+    }
+
+    @Test
+    fun theTemperatureIsContinuousWhenTheSunBarelyRises() = runBlocking {
+        assertContinuous(calculator(nearTheArcticCircle), utc(2024, 1, 1, 0))
+    }
+
+    @Test
+    fun theTemperatureIsContinuousWhenTheTimeZoneDoesNotMatchTheLocation() = runBlocking {
+        val pacific = Coordinate(45.0, -135.0)
+
+        assertContinuous(calculator(pacific), utc(2024, 1, 1, 0))
+    }
+
+    private suspend fun assertContinuous(calculator: DailyTemperatureCalculator, start: ZonedDateTime) {
+        var previous = calculator.calculate(start).celsius().value
+        for (minutes in 15..(24 * 60) step 15) {
+            val time = start.plusMinutes(minutes.toLong())
+            val temperature = calculator.calculate(time).celsius().value
+            assertTrue(
+                kotlin.math.abs(temperature - previous) < 2f,
+                "Jump of ${temperature - previous} at $time"
+            )
+            previous = temperature
+        }
+    }
+
+    private fun utc(year: Int, month: Int, day: Int, hour: Int): ZonedDateTime {
+        return ZonedDateTime.of(year, month, day, hour, 0, 0, 0, ZoneId.of("UTC"))
+    }
+
+    private fun calculator(location: Coordinate): DailyTemperatureCalculator {
+        return DailyTemperatureCalculator(location) { _, _ ->
+            Range(Temperature.celsius(10f), Temperature.celsius(20f))
+        }
+    }
+
     private suspend fun temperature(time: java.time.LocalDateTime): Float {
         return calculator().calculate(zoned(time)).celsius().value
     }
@@ -174,6 +210,7 @@ internal class DailyTemperatureCalculatorTest {
 
     companion object {
         private val location = Coordinate(40.0, -80.0)
+        private val nearTheArcticCircle = Coordinate(67.0, 0.0)
         private val zone = ZoneId.of("America/New_York")
         private val date = LocalDate.of(2024, 6, 21)
     }
