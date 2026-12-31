@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
@@ -367,10 +366,6 @@ internal class AstronomyServiceTest {
         assertTrue(eclipse.peakAltitude > 40f, "alt ${eclipse.peakAltitude}")
     }
 
-    @Disabled(
-        "Sol reports a magnitude of 0.96 (partial) for Dallas and Kerrville, which were on the " +
-                "center line of the 2024-04-08 totality path, and a peak about 5 minutes late"
-    )
     @Test
     fun reportsTheTotalSolarEclipseOnTheCenterLine() {
         // Dallas, TX: totality lasted about 3m50s and was centered near 1:42 PM CDT (2:42 PM EDT)

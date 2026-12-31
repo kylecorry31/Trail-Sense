@@ -4,12 +4,9 @@ import com.kylecorry.andromeda.core.units.PixelCoordinate
 import com.kylecorry.sol.math.Range
 import com.kylecorry.sol.math.Vector2
 import com.kylecorry.sol.math.filters.RDPFilter
-import com.kylecorry.sol.math.geometry.Geometry
-import com.kylecorry.sol.math.geometry.Line
 import com.kylecorry.sol.math.geometry.Rectangle
 import com.kylecorry.trail_sense.shared.extensions.isSamePixel
 import com.kylecorry.trail_sense.shared.toVector2
-import kotlin.math.absoluteValue
 import kotlin.math.max
 import kotlin.math.min
 
@@ -64,15 +61,7 @@ class LineClipper {
             return
         }
 
-        val filter =
-            if (rdpFilterEpsilon != null) RDPFilter<Int>(rdpFilterEpsilon) { pointIdx, startIdx, endIdx ->
-                Geometry.pointLineDistance(
-                    vectors[pointIdx],
-                    Line(vectors[startIdx], vectors[endIdx])
-                ).absoluteValue
-            } else null
-
-        val filteredIndices = filter?.filter(pixels.indices.toList()) ?: pixels.indices
+        val filteredIndices = rdpFilterEpsilon?.let { RDPFilter.filterIndices(vectors, it) }
 
         val multiplier = 1.5f
 
@@ -85,7 +74,8 @@ class LineClipper {
         var previousVector: Vector2? = null
         var previousZ: Float? = null
 
-        for (idx in filteredIndices) {
+        for (i in 0 until (filteredIndices?.size ?: pixels.size)) {
+            val idx = filteredIndices?.get(i) ?: i
             val pixel = pixels[idx]
             val z = zValues?.getOrNull(idx)
             val vector = vectors[idx]
