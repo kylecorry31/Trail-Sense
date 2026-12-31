@@ -6,10 +6,9 @@ import com.kylecorry.andromeda.gpx.GPXWaypoint
 import com.kylecorry.luna.result.Result
 import com.kylecorry.sol.units.Coordinate
 import kotlinx.coroutines.runBlocking
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.Test
-import org.mockito.kotlin.mock
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
@@ -17,7 +16,7 @@ import java.io.OutputStream
 
 class GpxIOServiceTest {
 
-    private val uri = mock<Uri>()
+    private val uri = Uri.parse("content://paths.gpx")
     private val data = GPXData(
         listOf(GPXWaypoint(Coordinate(42.5, -72.25), elevation = 100f)),
         emptyList(),
