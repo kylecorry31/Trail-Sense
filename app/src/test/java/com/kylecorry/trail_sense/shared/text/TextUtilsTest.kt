@@ -204,4 +204,9 @@ class TextUtilsTest {
         )
     }
 
+    @Test
+    fun aQueryWithoutKeywordsMatchesNothing() {
+        assertEquals(0f, TextUtils.getQueryMatchPercent("the", "This is a test"), 0f)
+        assertEquals(0f, TextUtils.getQueryMatchPercent("?!", "This is a test"), 0f)
+    }
 }
