@@ -113,6 +113,11 @@ android {
         execution = "ANDROIDX_TEST_ORCHESTRATOR"
         animationsDisabled = true
         unitTests.all {
+            // WHY: Tests run in their own process, so lynx can't see the Gradle system properties otherwise
+            listOf("lynx.seed", "lynx.iterations.multiplier").forEach { name ->
+                providers.systemProperty(name).orNull?.let { value -> it.systemProperty(name, value) }
+            }
+            it.testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
             it.useJUnitPlatform {
                 if (!project.hasProperty("manualTests")) {
                     excludeTags("manual")
@@ -251,4 +256,5 @@ dependencies {
     testRuntimeOnly(libs.junit.jupiter.engine)
     testRuntimeOnly(libs.junit.platform.launcher)
     testImplementation(libs.mockito.kotlin)
+    testImplementation(libs.lynx)
 }
