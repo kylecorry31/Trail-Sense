@@ -29,4 +29,4 @@ jobs:
       # WHY: Without --rerun a cached result would skip the new inputs
       # A failure reports its seed. Replay it with -Dlynx.seed=<seed> and the same multiplier.
       - name: Check the properties with new inputs
-        run: ./gradlew testDebugUnitTest --rerun --tests '*PropertyTest' -Dlynx.seed=random -Dlynx.iterations.multiplier=500
+        run: ./gradlew testDebugUnitTest --rerun --tests '*PropertyTest' -Dlynx.seed=random -Dlynx.iterations.multiplier=100

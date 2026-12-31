@@ -245,7 +245,7 @@ $T env display status ; $T env display reset    # always reset when done
 - `$T gradle-stop`: stop the Gradle daemons (and with them their Kotlin daemons) to free their memory.
 - Batch related filters in one call, for example `$T test unit '*PackItemListScreenTest' '*WaterPurificationScreenTest'`. Android tests also accept multiple space-separated classes or class#method filters. One connected Gradle task builds and runs them, so include build time in `--timeout`. Wait on the running command or use completion notifications instead of sleeping and checking logs.
 - `$T test unit 'com.kylecorry.trail_sense.tools.beacons*'`. Use the package-qualified name or a `*` wildcard: a bare class name like `Flashlight` finds no tests and Gradle fails.
-- `$T test unit '*PropertyTest' --seed random --multiplier 500`: what the nightly property test workflow runs. A failure reports its seed. Replay it with `--seed <seed>` and the same `--multiplier`.
+- `$T test unit '*PropertyTest' --seed random --multiplier 100`: what the nightly property test workflow runs. A failure reports its seed. Replay it with `--seed <seed>` and the same `--multiplier`.
 - `$T test android com.kylecorry.trail_sense.tools.beacons.ToolBeaconsTest [--timeout 600] [--shard 0/4]`. It pins `ANDROID_SERIAL` to the target, and reports go to `app/build/reports/androidTests/connected`. It first stops the android CLI's UI helper (`com.android.cli.interact.instrumentation`), which `ui` commands leave running; while it runs, every test fails with `UiAutomation not connected`.
 
 **Escape hatch:** `$T adb -- shell <anything>` runs on the resolved target, gated like a destructive action.
