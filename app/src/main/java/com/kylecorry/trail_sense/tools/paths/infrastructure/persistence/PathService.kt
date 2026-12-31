@@ -38,12 +38,15 @@ import kotlinx.coroutines.sync.withLock
 import java.time.Instant
 
 class PathService(
-    private val pathRepo: PathRepo,
+    private val pathRepo: IPathRepo,
     private val waypointRepo: IWaypointRepo,
     private val pathPreferences: IPathPreferences,
     private val cache: IPreferences,
     private val session: IPreferences,
-    private val time: IZonedDateTimeProvider = SystemZonedDateTimeProvider()
+    private val time: IZonedDateTimeProvider = SystemZonedDateTimeProvider(),
+    private val cancelPathNavigation: (pathId: Long) -> Unit = {
+        DependencyRegistry.get<Navigator>().cancelPathNavigation(it)
+    }
 ) : IPathService {
 
     private val activePathId by lazy { MutableStateFlow(cache.getLong(BACKTRACK_PATH_KEY)) }
@@ -188,7 +191,7 @@ class PathService(
     }
 
     private suspend fun deletePathContents(path: Path) {
-        DependencyRegistry.get<Navigator>().cancelPathNavigation(path.id)
+        cancelPathNavigation(path.id)
         waypointRepo.deleteInPath(path.id)
         pathRepo.delete(path)
     }

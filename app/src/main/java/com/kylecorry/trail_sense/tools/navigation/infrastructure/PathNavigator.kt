@@ -24,6 +24,7 @@ import com.kylecorry.trail_sense.tools.paths.infrastructure.persistence.IPathPre
 import com.kylecorry.trail_sense.tools.paths.infrastructure.persistence.PathService
 import com.kylecorry.trail_sense.tools.tools.infrastructure.ToolEventEmitter
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -42,7 +43,8 @@ class PathNavigator(
     private val paths: IPathService,
     private val currentLocation: () -> Coordinate,
     private val currentAccuracy: () -> Distance?,
-    private val eventBus: IEventEmitter
+    private val eventBus: IEventEmitter,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Default
 ) {
     private val destinationState = MutableStateFlow<Destination.Path?>(null)
     private val restoringState = MutableStateFlow(false)
@@ -92,7 +94,7 @@ class PathNavigator(
 
     private fun startBuild(reason: BuildReason): Job {
         restoringState.value = true
-        return CoroutineScope(Dispatchers.Default).launch {
+        return CoroutineScope(dispatcher).launch {
             try {
                 val built = try {
                     build()
