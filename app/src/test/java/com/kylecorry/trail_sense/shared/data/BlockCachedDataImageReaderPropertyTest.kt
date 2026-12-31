@@ -1,7 +1,8 @@
 package com.kylecorry.trail_sense.shared.data
 
-import com.kylecorry.lynx.edgeInt
-import com.kylecorry.lynx.forRandom
+import com.kylecorry.lynx.checkThat
+import com.kylecorry.lynx.edgeCaseInt
+import com.kylecorry.lynx.everySample
 import com.kylecorry.luna.cache.MemoryLRUCache
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
@@ -26,27 +27,27 @@ class BlockCachedDataImageReaderPropertyTest {
 
     /** A region inside the image, at least one pixel wide and tall */
     private fun Random.region(width: Int, height: Int): PixelRect {
-        val left = edgeInt(0 until width)
-        val top = edgeInt(0 until height)
-        return PixelRect(left, top, edgeInt(left + 1..width), edgeInt(top + 1..height))
+        val left = edgeCaseInt(0 until width)
+        val top = edgeCaseInt(0 until height)
+        return PixelRect(left, top, edgeCaseInt(left + 1..width), edgeCaseInt(top + 1..height))
     }
 
     private fun Random.case(): Case {
-        val width = edgeInt(1..40)
-        val height = edgeInt(1..40)
+        val width = edgeCaseInt(1..40)
+        val height = edgeCaseInt(1..40)
         return Case(
             width,
             height,
-            channels = edgeInt(1..4),
-            blockSize = edgeInt(1..16),
-            cachedBlocks = edgeInt(1..8),
-            regions = List(edgeInt(1..6)) { region(width, height) }
+            channels = edgeCaseInt(1..4),
+            blockSize = edgeCaseInt(1..16),
+            cachedBlocks = edgeCaseInt(1..8),
+            regions = List(edgeCaseInt(1..6)) { region(width, height) }
         )
     }
 
     @Test
     fun `reading through the cache gives the same values as reading the image directly`() {
-        forRandom(300) { case() }.holds { case ->
+        checkThat(everySample { case() }).satisfies { case ->
             val image = FakeDataImageReader(case.width, case.height, case.channels)
             val cached = BlockCachedDataImageReader(
                 image,

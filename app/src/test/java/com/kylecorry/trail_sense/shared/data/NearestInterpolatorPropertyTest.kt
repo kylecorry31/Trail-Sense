@@ -1,9 +1,10 @@
 package com.kylecorry.trail_sense.shared.data
 
 import com.kylecorry.andromeda.core.units.PixelCoordinate
-import com.kylecorry.lynx.edgeFloat
-import com.kylecorry.lynx.edgeInt
-import com.kylecorry.lynx.forRandom
+import com.kylecorry.lynx.checkThat
+import com.kylecorry.lynx.edgeCaseFloat
+import com.kylecorry.lynx.edgeCaseInt
+import com.kylecorry.lynx.everySample
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 import kotlin.math.abs
@@ -34,9 +35,9 @@ class NearestInterpolatorPropertyTest {
 
     private fun Random.case(): Case {
         return Case(
-            known = List(edgeInt(0..6)) { Pixel(edgeInt(-10..10), edgeInt(-10..10)) }.distinct(),
-            point = PixelCoordinate(edgeFloat(-10f, 10f), edgeFloat(-10f, 10f)),
-            radius = edgeInt(0..25)
+            known = List(edgeCaseInt(0..6)) { Pixel(edgeCaseInt(-10..10), edgeCaseInt(-10..10)) }.distinct(),
+            point = PixelCoordinate(edgeCaseFloat(-10f, 10f), edgeCaseFloat(-10f, 10f)),
+            radius = edgeCaseInt(0..25)
         )
     }
 
@@ -52,7 +53,7 @@ class NearestInterpolatorPropertyTest {
 
     @Test
     fun `the value comes from the closest known pixel within reach`() {
-        forRandom(500) { case() }.holds { case ->
+        checkThat(everySample { case() }).satisfies { case ->
             val value = runBlocking {
                 NearestInterpolator(case.radius).interpolate(case.point) { x, y -> case.valueAt(x, y) }
             }

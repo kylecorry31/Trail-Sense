@@ -1,9 +1,10 @@
 package com.kylecorry.trail_sense.shared.sensors.gps.modules
 
-import com.kylecorry.lynx.edgeFloat
-import com.kylecorry.lynx.edgeInt
-import com.kylecorry.lynx.edgeLong
-import com.kylecorry.lynx.forRandom
+import com.kylecorry.lynx.checkThat
+import com.kylecorry.lynx.edgeCaseFloat
+import com.kylecorry.lynx.edgeCaseInt
+import com.kylecorry.lynx.edgeCaseLong
+import com.kylecorry.lynx.everySample
 import com.kylecorry.lynx.orNull
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.settings.infrastructure.IGPSPreferences
@@ -41,12 +42,12 @@ class GPSModulePropertyTest {
     private fun Random.track(): Track {
         val start = coordinate(maxLatitude = 80.0)
         var seconds = 1L
-        val fixes = List(edgeInt(1..30)) {
+        val fixes = List(edgeCaseInt(1..30)) {
             // Includes repeated times and long gaps
-            seconds += edgeLong(0L..600L)
-            Fix(seconds, coordinateNear(start, 0.01), orNull { edgeFloat(0f, 1000f) })
+            seconds += edgeCaseLong(0L..600L)
+            Fix(seconds, coordinateNear(start, 0.01), orNull { edgeCaseFloat(0f, 1000f) })
         }
-        return Track(edgeInt(0..100), fixes)
+        return Track(edgeCaseInt(0..100), fixes)
     }
 
     // One for each smoothing setting
@@ -75,7 +76,7 @@ class GPSModulePropertyTest {
     // A real location has no NaN or Infinity
     @Test
     fun `smoothing always gives a real location`() {
-        forRandom(300) { track() }.holds { track ->
+        checkThat(everySample { track() }).satisfies { track ->
             smooth(track).all { it.location.latitude.isFinite() && it.location.longitude.isFinite() }
         }
     }

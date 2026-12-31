@@ -1,6 +1,7 @@
 package com.kylecorry.trail_sense.shared.map_layers.tiles
 
-import com.kylecorry.lynx.edgeInt
+import com.kylecorry.lynx.checkThat
+import com.kylecorry.lynx.edgeCaseInt
 import com.kylecorry.lynx.system
 import org.junit.jupiter.api.Test
 import kotlin.random.Random
@@ -25,9 +26,9 @@ class LazyPriorityQueuePropertyTest {
     // Enqueues are the most common, so the queue has something in it
     private fun Random.operation(): Operation {
         return when (nextInt(8)) {
-            0, 1, 2 -> Operation.Enqueue(edgeInt(0..10))
-            3, 4 -> Operation.Dequeue(edgeInt(0..5))
-            5, 6 -> Operation.Reprioritize(edgeInt(0..20), edgeInt(0..10))
+            0, 1, 2 -> Operation.Enqueue(edgeCaseInt(0..10))
+            3, 4 -> Operation.Dequeue(edgeCaseInt(0..5))
+            5, 6 -> Operation.Reprioritize(edgeCaseInt(0..20), edgeCaseInt(0..10))
             else -> Operation.Clear
         }
     }
@@ -36,9 +37,10 @@ class LazyPriorityQueuePropertyTest {
     // Items with equal priority may come out in either order, so only priorities are compared.
     @Test
     fun `items are dequeued lowest priority first`() {
-        system { LazyPriorityQueue<Item>(1, compareBy { it.priority }) }
+        checkThat(system { LazyPriorityQueue<Item>(1, compareBy { it.priority }) })
             .behavesLike { mutableListOf<Item>() }
-            .forRandomSequences(iterations = 300, of = { operation() }) { model, queue, operation ->
+            .underRandomOperations { operation() }
+            .whenApplying { model, queue, operation ->
                 when (operation) {
                     is Operation.Enqueue -> {
                         val item = Item(operation.priority)

@@ -1,7 +1,8 @@
 package com.kylecorry.trail_sense.shared.io
 
-import com.kylecorry.lynx.edgeInt
-import com.kylecorry.lynx.forRandom
+import com.kylecorry.lynx.checkThat
+import com.kylecorry.lynx.edgeCaseInt
+import com.kylecorry.lynx.everySample
 import org.junit.jupiter.api.Test
 import java.io.File
 import java.nio.file.Files
@@ -41,7 +42,7 @@ class FileMovesPropertyTest {
         folder("backup", depth = 1),
         merge = nextBoolean(),
         // Few moves are needed, so low numbers are the ones which happen
-        failingMoves = List(failures) { edgeInt(0..8) }.toSet()
+        failingMoves = List(failures) { edgeCaseInt(0..8) }.toSet()
     )
 
     private fun write(node: Node, file: File) {
@@ -112,7 +113,7 @@ class FileMovesPropertyTest {
 
     @Test
     fun `a successful restore adds the backup and keeps the files it does not replace`() {
-        forRandom(200) { case(failures = 0) }.holds { case ->
+        checkThat(everySample { case(failures = 0) }).satisfies { case ->
             val restore = restore(case)
             restore.isSuccessful && restore.app == overlay(case.app, case.backup, case.merge)
         }
@@ -121,7 +122,7 @@ class FileMovesPropertyTest {
     // Only one move fails here, so everything can be put back
     @Test
     fun `a failed restore leaves every file as it was`() {
-        forRandom(200) { case(failures = 1) }.holds { case ->
+        checkThat(everySample { case(failures = 1) }).satisfies { case ->
             val restore = restore(case)
             restore.isSuccessful || restore.app == case.app
         }
@@ -130,7 +131,7 @@ class FileMovesPropertyTest {
     // With several failures the old files may not all be back in place, but they must be kept somewhere
     @Test
     fun `a failed restore never deletes a file, even if putting files back also fails`() {
-        forRandom(200) { case(failures = 4) }.holds { case ->
+        checkThat(everySample { case(failures = 4) }).satisfies { case ->
             val restore = restore(case)
             restore.isSuccessful || contentsOfFiles(restore.everythingLeft).containsAll(contentsOfFiles(case.app))
         }

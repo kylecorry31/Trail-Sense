@@ -1,9 +1,10 @@
 package com.kylecorry.trail_sense.tools.weather.infrastructure.forecasting
 
-import com.kylecorry.lynx.edgeFloat
-import com.kylecorry.lynx.edgeInt
-import com.kylecorry.lynx.edgeLong
-import com.kylecorry.lynx.forRandom
+import com.kylecorry.lynx.checkThat
+import com.kylecorry.lynx.edgeCaseFloat
+import com.kylecorry.lynx.edgeCaseInt
+import com.kylecorry.lynx.edgeCaseLong
+import com.kylecorry.lynx.everySample
 import com.kylecorry.lynx.orNull
 import com.kylecorry.sol.math.Range
 import com.kylecorry.sol.math.Vector2
@@ -52,25 +53,25 @@ class WeatherForecasterPropertyTest {
 
     // Minutes before now, often exactly now or the same as another reading
     private fun Random.age(): Duration {
-        val minutes = if (nextBoolean()) edgeInt(0..12) * 15L else edgeLong(0L..3 * 24 * 60L)
+        val minutes = if (nextBoolean()) edgeCaseInt(0..12) * 15L else edgeCaseLong(0L..3 * 24 * 60L)
         return Duration.ofMinutes(minutes)
     }
 
     private fun Random.case(): Case {
         val location = coordinate()
-        val observations = List(edgeInt(0..40)) {
+        val observations = List(edgeCaseInt(0..40)) {
             // Mostly ordinary pressures, sometimes a wild reading from a bad sensor or a fast elevator
-            val pressure = if (nextInt(8) == 0) edgeFloat(300f, 1100f) else edgeFloat(980f, 1040f)
+            val pressure = if (nextInt(8) == 0) edgeCaseFloat(300f, 1100f) else edgeCaseFloat(980f, 1040f)
             WeatherObservation(
                 it.toLong(),
                 now.minus(age()),
                 Pressure.hpa(pressure),
-                Temperature.celsius(edgeFloat(-60f, 60f)),
-                orNull { edgeFloat(0f, 100f) },
+                Temperature.celsius(edgeCaseFloat(-60f, 60f)),
+                orNull { edgeCaseFloat(0f, 100f) },
                 location
             )
         }.sortedBy { it.time }
-        val clouds = List(edgeInt(0..5)) {
+        val clouds = List(edgeCaseInt(0..5)) {
             Reading(orNull { CloudGenus.entries.random(this) }, now.minus(age()))
         }.sortedBy { it.time }
         return Case(
@@ -114,7 +115,7 @@ class WeatherForecasterPropertyTest {
     }
 
     private fun checkForecasts(isValid: (WeatherForecast) -> Boolean) {
-        forRandom(150) { case() }.holds { isValid(forecast(it)) }
+        checkThat(everySample { case() }).satisfies { isValid(forecast(it)) }
     }
 
     @Test

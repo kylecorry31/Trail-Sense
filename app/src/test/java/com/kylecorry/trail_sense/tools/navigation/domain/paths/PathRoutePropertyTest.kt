@@ -1,8 +1,9 @@
 package com.kylecorry.trail_sense.tools.navigation.domain.paths
 
-import com.kylecorry.lynx.edgeFloat
-import com.kylecorry.lynx.edgeInt
-import com.kylecorry.lynx.forRandom
+import com.kylecorry.lynx.checkThat
+import com.kylecorry.lynx.edgeCaseFloat
+import com.kylecorry.lynx.edgeCaseInt
+import com.kylecorry.lynx.everySample
 import com.kylecorry.lynx.orNull
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.Distance
@@ -36,21 +37,21 @@ class PathRoutePropertyTest {
     // Neighboring points are a few hundred meters apart at most. A quarter of fixes can be about 5 km off the path.
     private fun Random.hike(): Hike {
         var last = coordinate(maxLatitude = 80.0)
-        val path = List(edgeInt(2..20)) {
+        val path = List(edgeCaseInt(2..20)) {
             // Some points repeat, as they do when recording while standing still
             last = if (nextInt(5) == 0) last else coordinateNear(last, 0.003)
-            PathPoint(it.toLong(), 1, last, orNull { edgeFloat(-100f, 1000f) })
+            PathPoint(it.toLong(), 1, last, orNull { edgeCaseFloat(-100f, 1000f) })
         }
-        val fixes = List(edgeInt(1..15)) {
+        val fixes = List(edgeCaseInt(1..15)) {
             val spread = if (nextInt(4) == 0) 0.05 else 0.0005
-            Fix(coordinateNear(path.random(this).coordinate, spread), orNull { edgeFloat(0f, 200f) })
+            Fix(coordinateNear(path.random(this).coordinate, spread), orNull { edgeCaseFloat(0f, 200f) })
         }
         return Hike(path, fixes)
     }
 
     // Checks a rule against the guidance after every fix, since guidance depends on the earlier fixes
     private fun checkEveryGuidance(isValid: (Hike, PathGuidance) -> Boolean) {
-        forRandom(500) { hike() }.holds { hike ->
+        checkThat(everySample { hike() }).satisfies { hike ->
             hike.guidance().all { isValid(hike, it) }
         }
     }

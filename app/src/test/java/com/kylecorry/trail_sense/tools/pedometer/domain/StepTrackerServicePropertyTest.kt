@@ -1,8 +1,9 @@
 package com.kylecorry.trail_sense.tools.pedometer.domain
 
-import com.kylecorry.lynx.edgeInt
-import com.kylecorry.lynx.edgeLong
-import com.kylecorry.lynx.forRandom
+import com.kylecorry.lynx.checkThat
+import com.kylecorry.lynx.edgeCaseInt
+import com.kylecorry.lynx.edgeCaseLong
+import com.kylecorry.lynx.everySample
 import com.kylecorry.sol.math.arithmetic.Arithmetic
 import com.kylecorry.trail_sense.tools.pedometer.domain.abstractions.IStepTrackerRepository
 import com.kylecorry.trail_sense.tools.pedometer.infrastructure.IPedometerPreferences
@@ -29,8 +30,8 @@ class StepTrackerServicePropertyTest {
     // Steps taken at various times of one day, which may arrive out of order
     private fun Random.walks(): List<Walk> {
         val midnight = date.atStartOfDay(zone).toInstant()
-        return List(edgeInt(1..20)) {
-            Walk(midnight.plusSeconds(edgeLong(0L..86_399L)), edgeLong(1L..10_000L))
+        return List(edgeCaseInt(1..20)) {
+            Walk(midnight.plusSeconds(edgeCaseLong(0L..86_399L)), edgeCaseLong(1L..10_000L))
         }
     }
 
@@ -75,7 +76,7 @@ class StepTrackerServicePropertyTest {
 
     @Test
     fun `no steps are lost or counted twice`() {
-        forRandom(200) { walks() }.holds { walks ->
+        checkThat(everySample { walks() }).satisfies { walks ->
             val period = runBlocking { record(walks).getOpenStepTrackingPeriod() }
             period?.steps == walks.sumOf { it.steps }
         }
@@ -84,7 +85,7 @@ class StepTrackerServicePropertyTest {
     // Splitting by hour rounds, so it may differ by one step
     @Test
     fun `the hourly counts add up to the daily total`() {
-        forRandom(200) { walks() }.holds { walks ->
+        checkThat(everySample { walks() }).satisfies { walks ->
             val hours = runBlocking { record(walks).getHourlyStepCounts(date, zone) }
             val hourlySteps = hours.sumOf { it.steps }.toDouble()
             val walkedSteps = walks.sumOf { it.steps }.toDouble()

@@ -1,9 +1,10 @@
 package com.kylecorry.trail_sense.shared.andromeda_temp.geopoint
 
-import com.kylecorry.lynx.edgeDouble
-import com.kylecorry.lynx.edgeInt
-import com.kylecorry.lynx.edgeLong
-import com.kylecorry.lynx.forRandom
+import com.kylecorry.lynx.checkThat
+import com.kylecorry.lynx.edgeCaseDouble
+import com.kylecorry.lynx.edgeCaseInt
+import com.kylecorry.lynx.edgeCaseLong
+import com.kylecorry.lynx.everySample
 import com.kylecorry.sol.math.arithmetic.Arithmetic
 import com.kylecorry.trail_sense.shared.andromeda_temp.ByteRangeReader
 import com.kylecorry.trail_sense.test_utils.Approximately
@@ -57,26 +58,26 @@ class GeoPointFilePropertyTest {
     // A random file. Values use the full range of their size.
     private fun Random.fileSpec(): FileSpec {
         // Three bytes is the largest size a float can hold exactly
-        val bytes = edgeInt(1..3)
+        val bytes = edgeCaseInt(1..3)
         return FileSpec(
             cellDegrees = listOf(5, 15, 30, 90).random(this),
             stepsPerDegree = listOf(1L, 240L, 10_000L, 10_000_000L).random(this),
             centered = nextBoolean(),
             bytes = bytes,
             delta = nextBoolean(),
-            blockPoints = edgeInt(1..50),
-            points = List(edgeInt(0..30)) {
-                val value = edgeLong(0L until (1L shl (8 * bytes))).toFloat()
-                Point(edgeDouble(-90.0, 90.0), edgeDouble(-180.0, 180.0), value)
+            blockPoints = edgeCaseInt(1..50),
+            points = List(edgeCaseInt(0..30)) {
+                val value = edgeCaseLong(0L until (1L shl (8 * bytes))).toFloat()
+                Point(edgeCaseDouble(-90.0, 90.0), edgeCaseDouble(-180.0, 180.0), value)
             }
         )
     }
 
     // A random area, which may cross the antimeridian
     private fun Random.area(): Area {
-        val south = edgeDouble(-90.0, 90.0)
-        val west = edgeDouble(-360.0, 360.0)
-        return Area(south, edgeDouble(south, 90.0), west, west + edgeDouble(0.0, 360.0))
+        val south = edgeCaseDouble(-90.0, 90.0)
+        val west = edgeCaseDouble(-360.0, 360.0)
+        return Area(south, edgeCaseDouble(south, 90.0), west, west + edgeCaseDouble(0.0, 360.0))
     }
 
     private fun FileSpec.open(): GeoPointFile = runBlocking {
@@ -91,7 +92,7 @@ class GeoPointFilePropertyTest {
 
     @Test
     fun `every value written is read back`() {
-        forRandom(200) { fileSpec() }.holds { spec ->
+        checkThat(everySample { fileSpec() }).satisfies { spec ->
             val read = spec.open().read(wholeWorld)
             read.map { it.value }.sorted() == spec.points.map { it.value }.sorted()
         }
@@ -100,7 +101,7 @@ class GeoPointFilePropertyTest {
     // Positions are rounded when written, so they are not exact
     @Test
     fun `every position is read back to the precision of the file`() {
-        forRandom(200) { fileSpec() }.holds { spec ->
+        checkThat(everySample { fileSpec() }).satisfies { spec ->
             val read = spec.open().read(wholeWorld)
             // WHY: The north pole is stored as the step below it, so allow slightly over one step
             val tolerance = 1.001 / spec.stepsPerDegree
@@ -116,7 +117,7 @@ class GeoPointFilePropertyTest {
     // It may return more, because whole grid cells are read
     @Test
     fun `reading an area returns every point inside it`() {
-        forRandom(200) { fileSpec() to area() }.holds { (spec, area) ->
+        checkThat(everySample { fileSpec() to area() }).satisfies { (spec, area) ->
             val file = spec.open()
             val expected = file.read(wholeWorld).filter { it in area }
             val actual = file.read(area).toSet()
@@ -127,16 +128,16 @@ class GeoPointFilePropertyTest {
     // A valid file with up to 8 bytes overwritten, and sometimes cut short
     private fun Random.corruptedFile(): ByteArray {
         val bytes = fileSpec().build()
-        repeat(edgeInt(1..8)) {
-            bytes[edgeInt(bytes.indices)] = nextInt().toByte()
+        repeat(edgeCaseInt(1..8)) {
+            bytes[edgeCaseInt(bytes.indices)] = nextInt().toByte()
         }
-        return if (nextInt(4) == 0) bytes.copyOf(edgeInt(0..bytes.size)) else bytes
+        return if (nextInt(4) == 0) bytes.copyOf(edgeCaseInt(0..bytes.size)) else bytes
     }
 
     // The check is that no exception escapes
     @Test
     fun `reading a corrupted file never throws`() {
-        forRandom(1000) { corruptedFile() }.holds { bytes ->
+        checkThat(everySample { corruptedFile() }).satisfies { bytes ->
             runBlocking {
                 val file = GeoPointFile.open(ByteRangeReader.fromBytes(bytes))
                 file?.getCells(-90.0, 90.0, -180.0, 180.0)
@@ -148,8 +149,8 @@ class GeoPointFilePropertyTest {
     // Random bytes in place of a compressed block
     private fun Random.randomBlock(): ByteArray {
         // WHY: Small numbers are more likely to get past the first checks
-        return ByteArray(edgeInt(0..40)) {
-            (if (nextBoolean()) edgeInt(0..3) else edgeInt(0..255)).toByte()
+        return ByteArray(edgeCaseInt(0..40)) {
+            (if (nextBoolean()) edgeCaseInt(0..3) else edgeCaseInt(0..255)).toByte()
         }
     }
 
@@ -158,7 +159,7 @@ class GeoPointFilePropertyTest {
     fun `an invalid block is rejected with a documented exception`() {
         val field = GeoPointField(FIELD, 2, 1.0, 0.0, delta = true)
         val decoder = GeoPointBlockDecoder(GeoPointGrid(30, 4), listOf(field))
-        forRandom(3000) { randomBlock() }.holds { block ->
+        checkThat(everySample { randomBlock() }).satisfies { block ->
             val error = runCatching { decoder.decode(block, 0, 71) }.exceptionOrNull()
             error == null || error is IllegalArgumentException || error is IndexOutOfBoundsException
         }

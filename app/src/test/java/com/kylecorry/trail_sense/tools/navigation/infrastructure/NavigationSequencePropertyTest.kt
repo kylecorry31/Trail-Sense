@@ -1,6 +1,7 @@
 package com.kylecorry.trail_sense.tools.navigation.infrastructure
 
-import com.kylecorry.lynx.edgeInt
+import com.kylecorry.lynx.checkThat
+import com.kylecorry.lynx.edgeCaseInt
 import com.kylecorry.lynx.system
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.Distance
@@ -59,9 +60,9 @@ class NavigationSequencePropertyTest {
 
     private fun Random.target(): Target {
         return when (nextInt(3)) {
-            0 -> Target.ToBeacon(edgeInt(5..6).toLong())
-            1 -> Target.ToBearing(edgeInt(0..3) * 90f)
-            else -> Target.AlongPath(edgeInt(1..2).toLong())
+            0 -> Target.ToBeacon(edgeCaseInt(5..6).toLong())
+            1 -> Target.ToBearing(edgeCaseInt(0..3) * 90f)
+            else -> Target.AlongPath(edgeCaseInt(1..2).toLong())
         }
     }
 
@@ -81,7 +82,7 @@ class NavigationSequencePropertyTest {
             4, 5 -> Operation.CancelAll(nextBoolean(), duringUndo())
             6 -> Operation.CancelBeacon
             7 -> Operation.ClearBearing
-            8 -> Operation.CancelPath(edgeInt(1..2).toLong())
+            8 -> Operation.CancelPath(edgeCaseInt(1..2).toLong())
             9, 10 -> Operation.FinishBuildingRoute
             else -> Operation.RestartApp
         }
@@ -266,9 +267,9 @@ class NavigationSequencePropertyTest {
 
     /** Runs random operations, checking the rule after each one */
     private fun checkAfterEveryOperation(isValid: (Model, App) -> Boolean) {
-        system { Scenario() }
-            .forRandomSequences(of = { operation() })
-            .holds { scenario, operation ->
+        checkThat(system { Scenario() })
+            .underRandomOperations { operation() }
+            .satisfies { scenario, operation ->
                 runBlocking { apply(operation, scenario.model, scenario.app) }
                 isValid(scenario.model, scenario.app)
             }
