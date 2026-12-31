@@ -1034,7 +1034,13 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
             return true
         }
 
-        override suspend fun outputStream(uri: Uri): OutputStream = ByteArrayOutputStream()
+        override suspend fun outputStream(uri: Uri): OutputStream {
+            return object : ByteArrayOutputStream() {
+                override fun close() {
+                    text = toString()
+                }
+            }
+        }
 
         override suspend fun read(uri: Uri): String? = text
 
