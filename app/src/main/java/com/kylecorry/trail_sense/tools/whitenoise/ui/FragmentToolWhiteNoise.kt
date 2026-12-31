@@ -18,6 +18,7 @@ import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.CustomUiUtils
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.extensions.TrailSenseReactiveFragment
+import com.kylecorry.trail_sense.shared.extensions.usePauseEffect
 import com.kylecorry.trail_sense.shared.extensions.useResumeEffect
 import com.kylecorry.trail_sense.shared.extensions.useToolEventListener
 import com.kylecorry.trail_sense.shared.extensions.useTrigger
@@ -266,6 +267,11 @@ class FragmentToolWhiteNoise :
 
         useResumeEffect {
             setIsPlaying(WhiteNoiseService.isRunning)
+            WhiteNoiseService.isLowLatency = true
+        }
+
+        usePauseEffect {
+            WhiteNoiseService.isLowLatency = false
         }
 
         // WHY: The timer is cleared even when the user stops playback

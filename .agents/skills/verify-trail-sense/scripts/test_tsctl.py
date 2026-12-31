@@ -347,6 +347,9 @@ class ParserTest(unittest.TestCase):
             "output": "AudioOut_D", "output_flags": "AUDIO_OUTPUT_FLAG_DEEP_BUFFER", "active": True,
             "sample_rate": 44100, "buffer_frames": 4012, "underruns": 1}])
 
+        resized = dump.replace("   4012    2012", "   4012r   2012")
+        self.assertEqual(core.parse_audio_tracks(resized, "36")[0]["buffer_frames"], 4012)
+
     def test_tool_ids_skip_quick_actions_and_resolve_names(self):
         ids = parse_tool_ids("const val BEACONS = 7L\nconst val BUBBLE_LEVEL = 12L\nconst val QUICK_ACTION_FOO = 9L")
         self.assertEqual(ids, {"beacons": 7, "bubble-level": 12})
