@@ -720,6 +720,11 @@ def cmd_gradle_stop(ctx):
 
 def cmd_test_unit(ctx):
     tasks = ["testDebugUnitTest"]
+    properties = [("lynx.seed", ctx.args.seed), ("lynx.iterations.multiplier", ctx.args.multiplier)]
+    overrides = [f"-D{name}={value}" for name, value in properties if value is not None]
+    if overrides:
+        # WHY: A random seed looks unchanged to Gradle, which would reuse the last result
+        tasks.extend(["--rerun", *overrides])
     filters = [pattern for pattern in ctx.args.filters if pattern]
     for pattern in filters:
         tasks.extend(["--tests", pattern])
@@ -1666,6 +1671,8 @@ def build_parser():
     test = group("test", "unit tests on the JVM or instrumented tests on the target")
     tu = leaf(test, "unit", cmd_test_unit, NO_DEVICE_DRY, "JVM unit tests", "example: tsctl test unit '*BeaconNavigatorTest'")
     tu.add_argument("filters", metavar="filter", nargs="*", help="Gradle --tests pattern")
+    tu.add_argument("--seed", help="property test seed: random, or the seed from a failure to replay it")
+    tu.add_argument("--multiplier", type=positive_int, help="multiply the property test iterations")
     ta = leaf(test, "android", cmd_test_android, DESTRUCTIVE,
               "instrumented tests (destructive: clearPackageData wipes the debug app and AGP uninstalls it; its prefs and db are backed up first)",
               "example: tsctl test android com.kylecorry.trail_sense.tools.beacons.ToolBeaconsTest --timeout 600")

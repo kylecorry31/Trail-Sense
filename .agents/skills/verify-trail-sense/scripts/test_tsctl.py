@@ -113,6 +113,15 @@ class BatchTest(unittest.TestCase):
         cli.cmd_test_unit(ctx)
         gradle.assert_called_once_with(ctx, ["testDebugUnitTest"])
 
+    @patch.object(cli, "gradle", return_value=0)
+    def test_property_test_overrides_rerun_the_tests(self, gradle):
+        ctx = self.context("test", "unit", "*PropertyTest", "--seed", "random", "--multiplier", "5")
+        cli.cmd_test_unit(ctx)
+        gradle.assert_called_once_with(ctx, [
+            "testDebugUnitTest", "--rerun", "-Dlynx.seed=random", "-Dlynx.iterations.multiplier=5",
+            "--tests", "*PropertyTest", "-PmanualTests",
+        ])
+
     @patch.object(cli, "backup_app_data", return_value=None)
     @patch.object(cli, "gradle", return_value=124)
     def test_connected_run_builds_and_tests_once(self, gradle, backup):

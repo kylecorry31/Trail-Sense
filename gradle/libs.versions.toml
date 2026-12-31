@@ -29,6 +29,7 @@ navVersion = "2.10.2"
 lifecycleVersion = "2.11.0"
 material = "1.14.0"
 luna = "2.5.0"
+lynx = "2.0.0"
 mockitoKotlin = "6.4.0"
 mapsforge = "8c02d7ea50"
 orion = "1.2.1"
@@ -103,6 +104,7 @@ lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx
 lifecycle-service = { module = "androidx.lifecycle:lifecycle-service", version.ref = "lifecycleVersion" }
 lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "lifecycleVersion" }
 luna = { module = "com.github.kylecorry31:luna", version.ref = "luna" }
+lynx = { module = "com.github.kylecorry31:lynx", version.ref = "lynx" }
 mapsforge-map-android = { module = "com.github.kylecorry31.mapsforge:mapsforge-map-android", version.ref = "mapsforge" }
 mapsforge-map-reader = { module = "com.github.kylecorry31.mapsforge:mapsforge-map-reader", version.ref = "mapsforge" }
 material = { module = "com.google.android.material:material", version.ref = "material" }
