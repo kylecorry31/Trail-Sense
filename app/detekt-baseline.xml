@@ -45,7 +45,7 @@
     <ID>LargeClass:Licenses.kt:Licenses</ID>
     <ID>LargeClass:PathOverviewFragment.kt:PathOverviewFragment : BoundFragment</ID>
     <ID>LongMethod:ARAstronomyLayer.kt:ARAstronomyLayer$private fun updatePositions</ID>
-    <ID>LongMethod:AppDatabase.kt:AppDatabase.Companion$private fun buildDatabase: AppDatabase</ID>
+    <ID>LongMethod:AppDatabase.kt:AppDatabase.Companion$@VisibleForTesting internal fun buildDatabase: AppDatabase</ID>
     <ID>LongMethod:CreateTideFragment.kt:CreateTideFragment$override fun onViewCreated</ID>
     <ID>LongMethod:GeoJsonLineStringRenderer.kt:GeoJsonLineStringRenderer$private suspend fun renderFeaturesInBackground</ID>
     <ID>LongMethod:GeoJsonPointRenderer.kt:GeoJsonPointRenderer$private fun convertFeaturesToMarkers</ID>

@@ -3,6 +3,7 @@ import java.time.LocalDate
 plugins {
     id("com.android.application")
     id("com.google.devtools.ksp")
+    id("androidx.room")
     id("dev.detekt")
     id("kotlin-parcelize")
 }
@@ -148,6 +149,10 @@ kotlin {
     compilerOptions {
         freeCompilerArgs.add("-Xannotation-default-target=param-property")
     }
+}
+
+room {
+    schemaDirectory("$projectDir/schemas")
 }
 
 detekt {
