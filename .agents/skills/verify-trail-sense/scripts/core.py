@@ -312,8 +312,10 @@ def parse_audio_tracks(dumpsys_flinger: str, pid: str) -> list:
         row = re.match(rf"\s+(?:\S+\s+)?(?:\d+\s+)?(yes|no)\s+{pid}/\s*(.*)$", line)
         if row:
             fields = row.group(2).split()
+            # AudioFlinger appends a letter to the frame count of a resized buffer, ex. 8820r
+            buffer_frames = int(re.match(r"\d+", fields[18]).group())
             tracks.append({"output": output, "output_flags": output_flags, "active": row.group(1) == "yes",
-                           "sample_rate": int(fields[7]), "buffer_frames": int(fields[18]),
+                           "sample_rate": int(fields[7]), "buffer_frames": buffer_frames,
                            "underruns": int(fields[21])})
     return tracks
 
