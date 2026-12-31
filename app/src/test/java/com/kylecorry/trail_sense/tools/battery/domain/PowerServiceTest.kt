@@ -39,6 +39,17 @@ class PowerServiceTest {
     }
 
     @Test
+    fun deepSleepIsNeverOverOneHundredPercent() {
+        val elapsed = Duration.ofMillis(671091)
+        val readings = listOf(
+            reading(Duration.ZERO, uptime = Duration.ZERO, elapsed = Duration.ZERO),
+            reading(elapsed, uptime = Duration.ZERO, elapsed = elapsed)
+        )
+
+        assertEquals(100f, service.getDeepSleep(readings)!!.percent, 0f)
+    }
+
+    @Test
     fun deepSleepIgnoresIntervalsWhereTheClocksReset() {
         val readings = listOf(
             reading(Duration.ZERO, uptime = Duration.ofHours(10), elapsed = Duration.ofHours(20)),
