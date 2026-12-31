@@ -8,6 +8,7 @@ import com.kylecorry.sol.math.Vector2
 import com.kylecorry.sol.math.Vector3
 import com.kylecorry.sol.math.geometry.Size
 import com.kylecorry.sol.science.optics.Optics
+import com.kylecorry.trail_sense.shared.data.PixelRect
 import kotlin.math.max
 
 class CalibratedCameraAnglePixelMapper(
@@ -19,8 +20,8 @@ class CalibratedCameraAnglePixelMapper(
 
     private var focalLength: Vector2? = null
     private var opticalCenter: Vector2? = null
-    private var preActiveArray: Rect? = null
-    private var activeArray: Rect? = null
+    private var preActiveArray: PixelRect? = null
+    private var activeArray: PixelRect? = null
     private var distortion: FloatArray? = null
     private val linear = LinearCameraAnglePixelMapper()
 
@@ -51,9 +52,9 @@ class CalibratedCameraAnglePixelMapper(
 
         val pctX = (x - rectLeft) / rectWidth
         val pctY = (y - rectTop) / rectHeight
-        val activeX = pctX * activeArray.width()
-        val invertedY = pctY * activeArray.height()
-        val activeY = activeArray.height() - invertedY
+        val activeX = pctX * activeArray.width
+        val invertedY = pctY * activeArray.height
+        val activeY = activeArray.height - invertedY
 
         val correctedX = activeX + activeArray.left
         val correctedY = activeY + activeArray.top
@@ -97,30 +98,27 @@ class CalibratedCameraAnglePixelMapper(
         return opticalCenter
     }
 
-    private fun getPreActiveArraySize(): Rect? {
+    private fun getPreActiveArraySize(): PixelRect? {
         if (preActiveArray == null) {
-            val activeArray = camera.getActiveArraySize(true) ?: return null
-            val rotation = camera.sensorRotation.toInt()
-            this.preActiveArray = if (rotation == 90 || rotation == 270) {
-                Rect(activeArray.top, activeArray.left, activeArray.bottom, activeArray.right)
-            } else {
-                activeArray
-            }
+            preActiveArray = camera.getActiveArraySize(true)?.toSensorOrientation()
         }
         return preActiveArray
     }
 
-    private fun getActiveArraySize(): Rect? {
+    private fun getActiveArraySize(): PixelRect? {
         if (activeArray == null) {
-            val activeArray = camera.getActiveArraySize(false) ?: return null
-            val rotation = camera.sensorRotation.toInt()
-            this.activeArray = if (rotation == 90 || rotation == 270) {
-                Rect(activeArray.top, activeArray.left, activeArray.bottom, activeArray.right)
-            } else {
-                activeArray
-            }
+            activeArray = camera.getActiveArraySize(false)?.toSensorOrientation()
         }
         return activeArray
+    }
+
+    private fun Rect.toSensorOrientation(): PixelRect {
+        val rotation = camera.sensorRotation.toInt()
+        return if (rotation == 90 || rotation == 270) {
+            PixelRect(top, left, bottom, right)
+        } else {
+            PixelRect(left, top, right, bottom)
+        }
     }
 
     private fun getDistortion(): FloatArray? {
@@ -176,7 +174,7 @@ class CalibratedCameraAnglePixelMapper(
         val activeX = corrected.x - activeArray.left
         val activeY = corrected.y - activeArray.top
 
-        val invertedY = activeArray.height() - activeY
+        val invertedY = activeArray.height - activeY
 
         val zoom = getZoom()
         val rectLeft = imageRect.centerX() - zoom * imageRect.width() / 2f
@@ -184,8 +182,8 @@ class CalibratedCameraAnglePixelMapper(
         val rectTop = imageRect.centerY() - zoom * imageRect.height() / 2f
         val rectHeight = zoom * imageRect.height()
 
-        val pctX = activeX / activeArray.width()
-        val pctY = invertedY / activeArray.height()
+        val pctX = activeX / activeArray.width
+        val pctY = invertedY / activeArray.height
         val pixelX = pctX * rectWidth + rectLeft
         val pixelY = pctY * rectHeight + rectTop
 
@@ -195,7 +193,7 @@ class CalibratedCameraAnglePixelMapper(
     private fun undistort(
         x: Float,
         y: Float,
-        activeArray: Rect,
+        activeArray: PixelRect,
         cx: Float,
         cy: Float,
         distortion: FloatArray
