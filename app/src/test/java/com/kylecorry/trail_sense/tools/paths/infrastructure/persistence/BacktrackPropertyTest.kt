@@ -2,8 +2,9 @@ package com.kylecorry.trail_sense.tools.paths.infrastructure.persistence
 
 import androidx.lifecycle.LiveData
 import com.kylecorry.andromeda.core.time.IZonedDateTimeProvider
-import com.kylecorry.lynx.edgeInt
-import com.kylecorry.lynx.edgeLong
+import com.kylecorry.lynx.checkThat
+import com.kylecorry.lynx.edgeCaseInt
+import com.kylecorry.lynx.edgeCaseLong
 import com.kylecorry.lynx.system
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.settings.migrations.InMemoryPreferences
@@ -47,9 +48,9 @@ class BacktrackPropertyTest {
         return when (nextInt(10)) {
             0, 1, 2, 3 -> Operation.Record(nextBoolean())
             4 -> Operation.Stop
-            5 -> Operation.Delete(edgeInt(0..5))
-            6 -> Operation.Merge(edgeInt(0..5), edgeInt(0..5))
-            7, 8 -> Operation.Wait(edgeLong(1L..90L))
+            5 -> Operation.Delete(edgeCaseInt(0..5))
+            6 -> Operation.Merge(edgeCaseInt(0..5), edgeCaseInt(0..5))
+            7, 8 -> Operation.Wait(edgeCaseLong(1L..90L))
             else -> Operation.ExpireOldPoints
         }
     }
@@ -244,9 +245,9 @@ class BacktrackPropertyTest {
     private fun checkAfterEveryOperation(isValid: suspend (Model, App) -> Boolean) {
         for (keepManual in listOf(false, true)) {
             for (keepAutomatic in listOf(false, true)) {
-                system { scenario(keepManual, keepAutomatic) }
-                    .forRandomSequences(iterations = 75, of = { operation() })
-                    .holds { scenario, operation ->
+                checkThat(system { scenario(keepManual, keepAutomatic) })
+                    .underRandomOperations { operation() }
+                    .satisfies { scenario, operation ->
                         apply(operation, scenario.model, scenario.app)
                         runBlocking { isValid(scenario.model, scenario.app) }
                     }

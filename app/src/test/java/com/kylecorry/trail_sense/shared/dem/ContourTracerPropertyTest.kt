@@ -1,8 +1,9 @@
 package com.kylecorry.trail_sense.shared.dem
 
 import com.kylecorry.andromeda.bitmaps.FloatBitmap
-import com.kylecorry.lynx.edgeInt
-import com.kylecorry.lynx.forRandom
+import com.kylecorry.lynx.checkThat
+import com.kylecorry.lynx.edgeCaseInt
+import com.kylecorry.lynx.everySample
 import com.kylecorry.sol.math.arithmetic.Arithmetic
 import kotlin.math.floor
 import kotlin.random.Random
@@ -36,10 +37,10 @@ class ContourTracerPropertyTest {
     }
 
     private fun Random.terrain(): Terrain {
-        val width = edgeInt(2..8)
-        val height = edgeInt(2..8)
-        val elevations = List(width * height) { edgeInt(0..4) }
-        return Terrain(width, height, elevations, edgeInt(0..4) + if (nextBoolean()) 0.5f else 0f)
+        val width = edgeCaseInt(2..8)
+        val height = edgeCaseInt(2..8)
+        val elevations = List(width * height) { edgeCaseInt(0..4) }
+        return Terrain(width, height, elevations, edgeCaseInt(0..4) + if (nextBoolean()) 0.5f else 0f)
     }
 
     /**
@@ -65,7 +66,7 @@ class ContourTracerPropertyTest {
 
     @Test
     fun `every contour point is at the contour elevation`() {
-        forRandom(1000) { terrain() }.holds { terrain ->
+        checkThat(everySample { terrain() }).satisfies { terrain ->
             terrain.contours().flatten().all {
                 Arithmetic.isApproximatelyEqual(terrain.interpolate(it), terrain.threshold, tolerance = 0.001f)
             }
@@ -74,7 +75,7 @@ class ContourTracerPropertyTest {
 
     @Test
     fun `contours either form a loop or run from one border to another`() {
-        forRandom(1000) { terrain() }.holds { terrain ->
+        checkThat(everySample { terrain() }).satisfies { terrain ->
             terrain.contours().all { line ->
                 val isLoop = line.first() == line.last()
                 isLoop || terrain.isOnBorder(line.first()) && terrain.isOnBorder(line.last())

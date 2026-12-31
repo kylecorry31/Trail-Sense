@@ -1,9 +1,10 @@
 package com.kylecorry.trail_sense.shared.map_layers.tiles
 
 import android.util.Size
-import com.kylecorry.lynx.edgeDouble
-import com.kylecorry.lynx.edgeInt
-import com.kylecorry.lynx.forRandom
+import com.kylecorry.lynx.checkThat
+import com.kylecorry.lynx.edgeCaseDouble
+import com.kylecorry.lynx.edgeCaseInt
+import com.kylecorry.lynx.everySample
 import com.kylecorry.sol.science.geology.CoordinateBounds
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.test_utils.coordinate
@@ -34,16 +35,16 @@ class TileMathPropertyTest {
 
     // An area up to 8 tiles wide and 1 tile (in degrees) tall, so that the tile count stays small
     private fun Random.area(): Area {
-        val zoom = edgeInt(1..18)
+        val zoom = edgeCaseInt(1..18)
         val tileDegrees = 360.0 / (1 shl zoom)
-        val south = edgeDouble(-maxLatitude, maxLatitude - minSize)
-        val north = min(maxLatitude, south + edgeDouble(minSize, min(170.0, tileDegrees)))
-        val west = edgeDouble(-180.0, 179.999999)
-        val width = edgeDouble(minSize, min(359.0, tileDegrees * 8))
+        val south = edgeCaseDouble(-maxLatitude, maxLatitude - minSize)
+        val north = min(maxLatitude, south + edgeCaseDouble(minSize, min(170.0, tileDegrees)))
+        val west = edgeCaseDouble(-180.0, 179.999999)
+        val width = edgeCaseDouble(minSize, min(359.0, tileDegrees * 8))
         val bounds = CoordinateBounds(north, Coordinate.toLongitude(west + width), south, west)
         val points = List(5) {
-            val latitude = edgeDouble(south + inset, north - inset)
-            Coordinate(latitude, Coordinate.toLongitude(west + edgeDouble(inset, width - inset)))
+            val latitude = edgeCaseDouble(south + inset, north - inset)
+            Coordinate(latitude, Coordinate.toLongitude(west + edgeCaseDouble(inset, width - inset)))
         }
         return Area(bounds, zoom, points)
     }
@@ -57,7 +58,7 @@ class TileMathPropertyTest {
     // The 1e-9 allows for rounding
     @Test
     fun `the tile of a location contains it`() {
-        forRandom(2000) { coordinate(maxLatitude) to edgeInt(1..20) }.holds { (location, zoom) ->
+        checkThat(everySample { coordinate(maxLatitude) to edgeCaseInt(1..20) }).satisfies { (location, zoom) ->
             val bounds = tileContaining(location, zoom).copy(size = size).getBounds()
             // The easternmost tile ends at 180, which is normalized to -180
             val east = if (bounds.east == -180.0) 180.0 else bounds.east
@@ -69,7 +70,7 @@ class TileMathPropertyTest {
 
     @Test
     fun `the tiles of an area cover every point in it`() {
-        forRandom(1000) { area() }.holds { area ->
+        checkThat(everySample { area() }).satisfies { area ->
             val tiles = TileMath.getTiles(area.bounds, area.zoom).map { it.id() }.toSet()
             area.pointsInside.all { tileContaining(it, area.zoom).id() in tiles }
         }
@@ -77,7 +78,7 @@ class TileMathPropertyTest {
 
     @Test
     fun `the tiles of an area are not repeated`() {
-        forRandom(1000) { area() }.holds { area ->
+        checkThat(everySample { area() }).satisfies { area ->
             val tiles = TileMath.getTiles(area.bounds, area.zoom).map { it.id() }
             tiles.size == tiles.toSet().size
         }

@@ -3,9 +3,10 @@ package com.kylecorry.trail_sense.shared.data
 import android.graphics.Bitmap
 import android.util.Size
 import com.kylecorry.andromeda.bitmaps.FloatBitmap
-import com.kylecorry.lynx.edgeDouble
-import com.kylecorry.lynx.edgeInt
-import com.kylecorry.lynx.forRandom
+import com.kylecorry.lynx.checkThat
+import com.kylecorry.lynx.edgeCaseDouble
+import com.kylecorry.lynx.edgeCaseInt
+import com.kylecorry.lynx.everySample
 import com.kylecorry.sol.math.arithmetic.Arithmetic
 import com.kylecorry.sol.science.geology.CoordinateBounds
 import com.kylecorry.sol.units.Coordinate
@@ -55,15 +56,15 @@ class GeographicImageSourcePropertyTest {
     private fun Random.degrees(): Double {
         val isNearSeam = nextBoolean()
         return if (isNearSeam) {
-            edgeDouble(tileSize - 1.0, tileSize + 1.0)
+            edgeCaseDouble(tileSize - 1.0, tileSize + 1.0)
         } else {
-            edgeDouble(margin, 2 * tileSize - margin)
+            edgeCaseDouble(margin, 2 * tileSize - margin)
         }
     }
 
     private fun Random.terrain() = Terrain(
-        Slope(edgeInt(-100..100).toFloat(), edgeInt(-100..100).toFloat()),
-        interpolationOrder = edgeInt(1..2)
+        Slope(edgeCaseInt(-100..100).toFloat(), edgeCaseInt(-100..100).toFloat()),
+        interpolationOrder = edgeCaseInt(1..2)
     )
 
     private fun Random.case() = Case(
@@ -121,7 +122,7 @@ class GeographicImageSourcePropertyTest {
 
     @Test
     fun `a single location has the elevation of the terrain, even next to a seam`() {
-        forRandom(200) { case() }.holds { case ->
+        checkThat(everySample { case() }).satisfies { case ->
             val tiles = tiles(case.terrain)
 
             case.locations.all { location ->
@@ -138,7 +139,7 @@ class GeographicImageSourcePropertyTest {
 
     @Test
     fun `a grid spanning several tiles has the elevation of the terrain at every point`() {
-        forRandom(200) { case() }.holds { case ->
+        checkThat(everySample { case() }).satisfies { case ->
             val tiles = tiles(case.terrain)
             val latitudes = case.locations.map { it.latitude }.sorted().toDoubleArray()
             val longitudes = case.locations.map { it.longitude }.sorted().toDoubleArray()

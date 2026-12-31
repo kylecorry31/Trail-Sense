@@ -1,9 +1,10 @@
 package com.kylecorry.trail_sense.tools.battery.domain
 
-import com.kylecorry.lynx.edgeFloat
-import com.kylecorry.lynx.edgeInt
-import com.kylecorry.lynx.edgeLong
-import com.kylecorry.lynx.forRandom
+import com.kylecorry.lynx.checkThat
+import com.kylecorry.lynx.edgeCaseFloat
+import com.kylecorry.lynx.edgeCaseInt
+import com.kylecorry.lynx.edgeCaseLong
+import com.kylecorry.lynx.everySample
 import com.kylecorry.lynx.orNull
 import org.junit.jupiter.api.Test
 import java.time.Duration
@@ -18,24 +19,24 @@ class PowerServicePropertyTest {
 
     private val service = PowerService()
 
-    private fun Random.duration() = Duration.ofMillis(edgeLong(0L..1_000_000_000L))
+    private fun Random.duration() = Duration.ofMillis(edgeCaseLong(0L..1_000_000_000L))
 
     // Readings can be in any order, and the device clocks reset on reboot
     private fun Random.reading() = BatteryReading(
-        Instant.ofEpochMilli(edgeLong(0L..1_000_000_000L)),
-        edgeFloat(0f, 100f),
-        edgeFloat(0f, 5000f),
+        Instant.ofEpochMilli(edgeCaseLong(0L..1_000_000_000L)),
+        edgeCaseFloat(0f, 100f),
+        edgeCaseFloat(0f, 5000f),
         nextBoolean(),
         orNull { duration() },
         orNull { duration() }
     )
 
     // Up to 20 unrelated readings, far messier than a real battery
-    private fun Random.readings() = List(edgeInt(0..20)) { reading() }
+    private fun Random.readings() = List(edgeCaseInt(0..20)) { reading() }
 
     @Test
     fun `deep sleep is between zero and one hundred percent`() {
-        forRandom(1000) { readings() }.holds { readings ->
+        checkThat(everySample { readings() }).satisfies { readings ->
             val sleep = service.getDeepSleep(readings)
             sleep == null || sleep.percent in 0f..100f
         }
@@ -43,7 +44,7 @@ class PowerServicePropertyTest {
 
     @Test
     fun `charge rates are finite`() {
-        forRandom(1000) { readings() to nextBoolean() }.holds { (readings, hasCapacity) ->
+        checkThat(everySample { readings() to nextBoolean() }).satisfies { (readings, hasCapacity) ->
             service.getRates(readings, Duration.ZERO, hasCapacity).all { it.isFinite() }
         }
     }

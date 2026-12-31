@@ -1,8 +1,9 @@
 package com.kylecorry.trail_sense.tools.paths.domain.hiking
 
-import com.kylecorry.lynx.edgeFloat
-import com.kylecorry.lynx.edgeInt
-import com.kylecorry.lynx.forRandom
+import com.kylecorry.lynx.checkThat
+import com.kylecorry.lynx.edgeCaseFloat
+import com.kylecorry.lynx.edgeCaseInt
+import com.kylecorry.lynx.everySample
 import com.kylecorry.lynx.orNull
 import com.kylecorry.sol.math.arithmetic.Arithmetic
 import com.kylecorry.trail_sense.test_utils.coordinate
@@ -19,9 +20,9 @@ class ElevationChangePropertyTest {
 
     private fun Random.path(): List<PathPoint> {
         var last = coordinate(maxLatitude = 80.0)
-        return List(edgeInt(0..40)) {
+        return List(edgeCaseInt(0..40)) {
             last = if (nextInt(5) == 0) last else coordinateNear(last, 0.001)
-            PathPoint(it.toLong(), 1, last, orNull { edgeFloat(-400f, 8000f) })
+            PathPoint(it.toLong(), 1, last, orNull { edgeCaseFloat(-400f, 8000f) })
         }
     }
 
@@ -36,7 +37,7 @@ class ElevationChangePropertyTest {
     // Loss is negative here, so the two are added
     @Test
     fun `gain and loss add up to the change in elevation`() {
-        forRandom(1000) { path() }.holds { path ->
+        checkThat(everySample { path() }).satisfies { path ->
             val known = path.mapNotNull { it.elevation }
             val change = if (known.isEmpty()) 0f else known.last() - known.first()
             val (loss, gain) = lossAndGain(path)
@@ -46,7 +47,7 @@ class ElevationChangePropertyTest {
 
     @Test
     fun `points without an elevation do not change the gain or loss`() {
-        forRandom(1000) { path() }.holds { path ->
+        checkThat(everySample { path() }).satisfies { path ->
             val (loss, gain) = lossAndGain(path)
             val (knownLoss, knownGain) = lossAndGain(path.filter { it.elevation != null })
             isClose(loss, knownLoss) && isClose(gain, knownGain)
@@ -55,7 +56,7 @@ class ElevationChangePropertyTest {
 
     @Test
     fun `smoothing keeps the same points`() {
-        forRandom(300) { path() to edgeFloat(0f, 1f) }.holds { (path, smoothing) ->
+        checkThat(everySample { path() to edgeCaseFloat(0f, 1f) }).satisfies { (path, smoothing) ->
             val smoothed = HikingService.correctElevations(path, smoothing)
             smoothed.map { it.copy(elevation = null) } == path.map { it.copy(elevation = null) }
         }
@@ -63,7 +64,7 @@ class ElevationChangePropertyTest {
 
     @Test
     fun `smoothing does not invent or break elevations`() {
-        forRandom(300) { path() to edgeFloat(0f, 1f) }.holds { (path, smoothing) ->
+        checkThat(everySample { path() to edgeCaseFloat(0f, 1f) }).satisfies { (path, smoothing) ->
             HikingService.correctElevations(path, smoothing).zip(path).all { (after, before) ->
                 if (before.elevation == null) after.elevation == null else after.elevation!!.isFinite()
             }

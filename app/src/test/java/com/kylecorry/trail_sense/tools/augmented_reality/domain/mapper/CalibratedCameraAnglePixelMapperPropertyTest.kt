@@ -4,9 +4,10 @@ import android.graphics.Rect
 import android.graphics.RectF
 import com.kylecorry.andromeda.camera.ICamera
 import com.kylecorry.andromeda.camera.ZoomInfo
-import com.kylecorry.lynx.edgeFloat
-import com.kylecorry.lynx.edgeInt
-import com.kylecorry.lynx.forRandom
+import com.kylecorry.lynx.checkThat
+import com.kylecorry.lynx.edgeCaseFloat
+import com.kylecorry.lynx.edgeCaseInt
+import com.kylecorry.lynx.everySample
 import com.kylecorry.sol.math.Range
 import com.kylecorry.sol.math.arithmetic.Arithmetic
 import com.kylecorry.sol.math.geometry.Size
@@ -41,28 +42,28 @@ class CalibratedCameraAnglePixelMapperPropertyTest {
     )
 
     private fun Random.case(): Case {
-        val sensorWidth = edgeInt(500..8000)
-        val sensorHeight = edgeInt(500..8000)
+        val sensorWidth = edgeCaseInt(500..8000)
+        val sensorHeight = edgeCaseInt(500..8000)
         return Case(
             rotation = listOf(0, 90, 180, 270).random(this),
             calibration = listOf(
-                edgeFloat(500f, 8000f),
-                edgeFloat(500f, 8000f),
-                edgeFloat(0f, sensorWidth.toFloat()),
-                edgeFloat(0f, sensorHeight.toFloat())
+                edgeCaseFloat(500f, 8000f),
+                edgeCaseFloat(500f, 8000f),
+                edgeCaseFloat(0f, sensorWidth.toFloat()),
+                edgeCaseFloat(0f, sensorHeight.toFloat())
             ),
-            sensorLeft = edgeInt(0..100),
-            sensorTop = edgeInt(0..100),
+            sensorLeft = edgeCaseInt(0..100),
+            sensorTop = edgeCaseInt(0..100),
             sensorWidth = sensorWidth,
             sensorHeight = sensorHeight,
-            previewCenterX = edgeFloat(-2000f, 2000f),
-            previewCenterY = edgeFloat(-2000f, 2000f),
-            previewWidth = edgeFloat(100f, 4000f),
-            previewHeight = edgeFloat(100f, 4000f),
-            zoom = edgeFloat(1f, 10f),
+            previewCenterX = edgeCaseFloat(-2000f, 2000f),
+            previewCenterY = edgeCaseFloat(-2000f, 2000f),
+            previewWidth = edgeCaseFloat(100f, 4000f),
+            previewHeight = edgeCaseFloat(100f, 4000f),
+            zoom = edgeCaseFloat(1f, 10f),
             // Stops short of 90 degrees, where the pixel goes to infinity
-            bearing = edgeFloat(-80f, 80f),
-            altitude = edgeFloat(-80f, 80f)
+            bearing = edgeCaseFloat(-80f, 80f),
+            altitude = edgeCaseFloat(-80f, 80f)
         )
     }
 
@@ -90,7 +91,7 @@ class CalibratedCameraAnglePixelMapperPropertyTest {
 
     @Test
     fun `an angle converted to a pixel converts back to the same angle`() {
-        forRandom(500) { case() }.holds { case ->
+        checkThat(everySample { case() }).satisfies { case ->
             current = case
             sensor.left = case.sensorLeft
             sensor.top = case.sensorTop
