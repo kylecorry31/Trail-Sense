@@ -122,4 +122,5 @@ work-testing = { module = "androidx.work:work-testing", version.ref = "workRunti
 android-application = { id = "com.android.application", version.ref = "androidApplication" }
 detekt = { id = "dev.detekt", version.ref = "detekt" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+room = { id = "androidx.room", version.ref = "roomVersion" }
 kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlinParcelize" }

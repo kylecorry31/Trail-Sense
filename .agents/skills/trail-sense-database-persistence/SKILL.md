@@ -155,7 +155,7 @@ In `AppDatabase.kt`, add entity to `@Database` annotation:
 @Database(
     entities = [..., {Model}Entity::class],
     version = {NEXT_VERSION},  // Increment from current
-    exportSchema = false
+    exportSchema = true
 )
 ```
 
@@ -198,6 +198,15 @@ Append to the list inside `.addMigrations(*withLogging(...))`:
     MIGRATION_{PREV}_{NEXT}
 ))
 ```
+
+### Migration Tests
+
+For every version bump:
+
+1. Build, then include the new `app/schemas/**/{NEXT_VERSION}.json` with the change. Never edit older schemas or `database-schema-history.json`.
+2. Only if existing data changes, update `MigrationRules.kt` in `androidTest`: non-null columns added to a table, converted, renamed, or removed columns, and removed tables.
+3. If a migration depends on particular values or links between rows, add a test to `DatabaseMigrationTest` which creates rows that do and don't meet the condition. The generic sample rows may never meet it.
+4. Run `tsctl test android com.kylecorry.trail_sense.main.persistence.DatabaseMigrationTest`.
 
 ## 4. Repository
 

@@ -1,6 +1,7 @@
 package com.kylecorry.trail_sense.main.persistence
 
 import android.content.Context
+import androidx.annotation.VisibleForTesting
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -103,7 +104,7 @@ import com.kylecorry.trail_sense.tools.whitenoise.infrastructure.persistence.Sle
         AutomationEntity::class
     ],
     version = 67,
-    exportSchema = false
+    exportSchema = true
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
@@ -136,6 +137,7 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
         private const val TAG = "AppDatabase"
+        private const val DATABASE_NAME = "trail_sense"
 
         @Volatile
         private var instance: AppDatabase? = null
@@ -168,7 +170,8 @@ abstract class AppDatabase : RoomDatabase() {
             }.toTypedArray()
         }
 
-        private fun buildDatabase(context: Context): AppDatabase {
+        @VisibleForTesting
+        internal fun buildDatabase(context: Context, name: String = DATABASE_NAME): AppDatabase {
 
             val MIGRATION_1_2 = object : Migration(1, 2) {
                 override fun migrate(db: SupportSQLiteDatabase) {
@@ -678,7 +681,7 @@ abstract class AppDatabase : RoomDatabase() {
                 }
             }
 
-            return Room.databaseBuilder(context, AppDatabase::class.java, "trail_sense")
+            return Room.databaseBuilder(context, AppDatabase::class.java, name)
                 .addMigrations(*withLogging(
                     MIGRATION_1_2,
                     MIGRATION_2_3,
