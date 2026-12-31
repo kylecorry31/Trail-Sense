@@ -1,6 +1,5 @@
 package com.kylecorry.trail_sense.shared.data
 
-import android.graphics.Rect
 import com.kylecorry.andromeda.bitmaps.FloatBitmap
 import com.kylecorry.luna.concurrency.onIO
 import com.kylecorry.andromeda.core.units.PixelCoordinate
@@ -147,7 +146,7 @@ class GeographicImageSource(
             return@onIO
         }
 
-        val rect = Rect(left, top, right, bottom)
+        val rect = PixelRect(left, top, right, bottom)
         val (pixelGrid, hasData) = reader.getRegion(rect) ?: return@onIO
 
         if (!hasData) {
@@ -221,11 +220,11 @@ class GeographicImageSource(
         return bounds.contains(location)
     }
 
-    suspend fun getRegion(rect: Rect): Pair<FloatBitmap, Boolean>? = onIO {
+    suspend fun getRegion(rect: PixelRect): Pair<FloatBitmap, Boolean>? = onIO {
         reader.getRegion(rect)
     }
 
-    private fun getRect(pixels: List<PixelCoordinate>, interpolationOrder: Int): Rect? {
+    private fun getRect(pixels: List<PixelCoordinate>, interpolationOrder: Int): PixelRect? {
         if (pixels.isEmpty()) {
             return null
         }
@@ -258,7 +257,7 @@ class GeographicImageSource(
             return null
         }
 
-        return Rect(left, top, right, bottom)
+        return PixelRect(left, top, right, bottom)
     }
 
     private fun partitionPixels(

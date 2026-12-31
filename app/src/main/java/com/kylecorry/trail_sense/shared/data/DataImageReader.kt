@@ -1,7 +1,6 @@
 package com.kylecorry.trail_sense.shared.data
 
 import android.graphics.Bitmap
-import android.graphics.Rect
 import android.util.Size
 import com.kylecorry.andromeda.bitmaps.FloatBitmap
 
@@ -17,7 +16,7 @@ interface DataImageReader {
      * @return A pair containing the 3D array of floats and a boolean indicating if any data was found in the region
      */
     suspend fun getRegion(
-        rect: Rect,
+        rect: PixelRect,
         config: Bitmap.Config = Bitmap.Config.ARGB_8888
     ): Pair<FloatBitmap, Boolean>?
 }

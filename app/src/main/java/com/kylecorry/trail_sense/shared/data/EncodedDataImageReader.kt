@@ -1,7 +1,6 @@
 package com.kylecorry.trail_sense.shared.data
 
 import android.graphics.Bitmap
-import android.graphics.Rect
 import android.util.Size
 import androidx.core.graphics.alpha
 import androidx.core.graphics.blue
@@ -30,10 +29,10 @@ class EncodedDataImageReader(
         return reader.getSize()
     }
 
-    override suspend fun getRegion(rect: Rect, config: Bitmap.Config): Pair<FloatBitmap, Boolean>? {
+    override suspend fun getRegion(rect: PixelRect, config: Bitmap.Config): Pair<FloatBitmap, Boolean>? {
         var pixelGrid: FloatBitmap? = null
         var isAllNaN = true
-        reader.getRegion(rect)?.use {
+        reader.getRegion(rect.toRect())?.use {
             val pixels = getPixels()
             val w = width
             val h = height

@@ -1,6 +1,5 @@
 package com.kylecorry.trail_sense.shared.data
 
-import android.graphics.Rect
 import com.kylecorry.andromeda.bitmaps.FloatBitmap
 import com.kylecorry.andromeda.core.units.PixelCoordinate
 import com.kylecorry.sol.units.Coordinate
@@ -9,11 +8,11 @@ import kotlin.math.roundToInt
 class CrossBoundaryPixelProvider(
     private val primarySource: GeographicImageSource,
     private val primaryBitmap: FloatBitmap,
-    private val primaryRect: Rect,
+    private val primaryRect: PixelRect,
     private val neighborSources: List<GeographicImageSource>
 ) {
     private val neighborCache =
-        mutableMapOf<GeographicImageSource, MutableList<Pair<FloatBitmap, Rect>>>()
+        mutableMapOf<GeographicImageSource, MutableList<Pair<FloatBitmap, PixelRect>>>()
 
     suspend fun getPixel(x: Int, y: Int, channel: Int): Float? {
         val localX = x - primaryRect.left
@@ -68,7 +67,7 @@ class CrossBoundaryPixelProvider(
 
     private fun getValueFromRegion(
         neighbor: GeographicImageSource,
-        regionData: Pair<FloatBitmap, Rect>,
+        regionData: Pair<FloatBitmap, PixelRect>,
         location: Coordinate,
         channel: Int
     ): Float? {
@@ -86,7 +85,7 @@ class CrossBoundaryPixelProvider(
     private suspend fun loadNeighborRegion(
         source: GeographicImageSource,
         location: Coordinate
-    ): Pair<FloatBitmap, Rect>? {
+    ): Pair<FloatBitmap, PixelRect>? {
         val pixel = source.getPixel(location, clamp = false)
         val imageSize = source.imageSize
         val padding = 8
@@ -102,7 +101,7 @@ class CrossBoundaryPixelProvider(
             return null
         }
 
-        val rect = Rect(left, top, right, bottom)
+        val rect = PixelRect(left, top, right, bottom)
         val result = source.getRegion(rect) ?: return null
         val regionData = result.first to rect
         neighborCache.getOrPut(source) { mutableListOf() }.add(regionData)

@@ -1,6 +1,5 @@
 package com.kylecorry.trail_sense.shared.data
 
-import android.graphics.Rect
 import com.kylecorry.andromeda.bitmaps.FloatBitmap
 import com.kylecorry.andromeda.core.units.PixelCoordinate
 import kotlin.math.max
@@ -17,7 +16,7 @@ class FloatBitmapInterpolator(
 
     suspend fun getValue(
         bitmap: FloatBitmap,
-        rect: Rect,
+        rect: PixelRect,
         x: Float,
         y: Float,
         dest: FloatArray,
@@ -41,7 +40,7 @@ class FloatBitmapInterpolator(
         }
     }
 
-    suspend fun getValue(bitmap: FloatBitmap, rect: Rect, x: Float, y: Float): FloatArray {
+    suspend fun getValue(bitmap: FloatBitmap, rect: PixelRect, x: Float, y: Float): FloatArray {
         val interpolated = FloatArray(bitmap.channels)
         getValue(bitmap, rect, x, y, interpolated)
         return interpolated
@@ -50,7 +49,7 @@ class FloatBitmapInterpolator(
     private suspend fun interpolate(
         localPixel: PixelCoordinate,
         bitmap: FloatBitmap,
-        rect: Rect,
+        rect: PixelRect,
         channel: Int
     ): Float {
         val pixelProvider = pixelProvider ?: return fallbackInterpolate(localPixel, bitmap, channel)
