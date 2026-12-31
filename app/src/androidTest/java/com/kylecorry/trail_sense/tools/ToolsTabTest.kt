@@ -23,6 +23,7 @@ import com.kylecorry.trail_sense.test_utils.TestUtils.closeQuickActions
 import com.kylecorry.trail_sense.test_utils.TestUtils.context
 import com.kylecorry.trail_sense.test_utils.TestUtils.openQuickActions
 import com.kylecorry.trail_sense.test_utils.TestUtils.waitFor
+import com.kylecorry.trail_sense.test_utils.TestUtils.waitForAppFocus
 import com.kylecorry.trail_sense.test_utils.ToolTestBase
 import com.kylecorry.trail_sense.test_utils.views.dragTo
 import com.kylecorry.trail_sense.test_utils.views.view
@@ -134,6 +135,7 @@ class ToolsTabTest : ToolTestBase(0L) {
         click(string(android.R.string.cancel))
         isNotVisible(R.id.quick_action_picker)
         assertEquals(expected, prefs.toolQuickActions)
+        waitForAppFocus()
         back()
         back()
         isVisible(R.id.tools)
