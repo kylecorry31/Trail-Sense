@@ -33,6 +33,8 @@ DEFAULT_AVD = "Pixel_9A"
 DEFAULT_GPU = "swiftshader_indirect"
 # With swiftshader the host memory grows ~125 MB per UI session; restart above this.
 RSS_RESTART_MB = 4500
+EMULATOR_MAX_MB = 8192
+MIN_AVAILABLE_MB = 10240
 STATE_DIR = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "tsctl"
 CAPTURES = REPO / "captures" / "verify"
 BACKUPS = CAPTURES / "backups"
@@ -474,6 +476,39 @@ def run_gradle(cmd, env, timeout, avd, metrics, ticket_fd):
                 proc.kill()
 
 
+def require_memory(action, stop_daemons):
+    available = available_mb()
+    if available is None or available >= MIN_AVAILABLE_MB:
+        return
+    log(f"Only {available} MB of memory available. Stopping idle Gradle daemons.")
+    stop_daemons()
+    available = available_mb()
+    if available < MIN_AVAILABLE_MB:
+        raise Failed(f"Not starting {action}: {available} MB of memory available, "
+                     f"{MIN_AVAILABLE_MB} MB needed. Close other programs or stop the emulator.")
+
+
+def stop_gradle_daemons():
+    subprocess.run(["./gradlew", "--stop"], cwd=REPO, stdout=sys.stderr)
+
+
+def stop_gradle_daemons_if_idle():
+    try:
+        with coordinator().hold("gradle", "emu start", 0):
+            stop_gradle_daemons()
+    except Failed:
+        log("A Gradle build is running, so its daemons were left alone.")
+
+
+def memory_cap():
+    cap = ["systemd-run", "--user", "--scope", "--slice-inherit", "--collect", "--quiet",
+           "-p", f"MemoryMax={EMULATOR_MAX_MB}M", "-p", "MemorySwapMax=0"]
+    if shutil.which(cap[0]) and subprocess.run([*cap, "true"], capture_output=True).returncode == 0:
+        return cap
+    log("warning: systemd-run is not usable, so the emulator's memory is not capped")
+    return []
+
+
 def gradle(ctx, tasks, serial=None, timeout=None):
     env = dict(os.environ)
     if serial:
@@ -482,6 +517,8 @@ def gradle(ctx, tasks, serial=None, timeout=None):
     if ctx.dry_run:
         ctx.plan((f"ANDROID_SERIAL={serial} " if serial else "") + shlex.join(cmd))
         return 0
+    if tasks != ["--stop"]:
+        require_memory("Gradle", stop_gradle_daemons)
     avd = emulator_avd(serial) if serial and ctx.target.emulator else None
     log("$ " + shlex.join(cmd))
     start = time.monotonic()
@@ -634,6 +671,7 @@ def cmd_emu_start(ctx):
         avd = emulator_avd(running[0])
         return Out({"serial": running[0], "avd": avd, "reused": True},
                    f"Reusing running emulator {running[0]} (avd={avd}); not starting another.")
+    require_memory("the emulator", stop_gradle_daemons_if_idle)
     used = {int(s.split("-")[1]) for s in adb_serials() if s.startswith("emulator-")}
     port = next(p for p in range(5554, 5684, 2) if p not in used)
     serial = f"emulator-{port}"
@@ -648,7 +686,7 @@ def cmd_emu_start(ctx):
     log_file = STATE_DIR / f"{serial}.log"
     log(f"Starting {a.avd} as {serial} (log: {log_file})")
     with open(log_file, "w") as fh:
-        proc = subprocess.Popen(cmd, stdout=fh, stderr=subprocess.STDOUT, start_new_session=True)
+        proc = subprocess.Popen([*memory_cap(), *cmd], stdout=fh, stderr=subprocess.STDOUT, start_new_session=True)
     state = load_state()
     state[serial] = {"pid": proc.pid, "avd": a.avd, "gpu": a.gpu, "started": time.time()}
     save_state(state)

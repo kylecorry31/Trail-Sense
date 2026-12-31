@@ -27,6 +27,26 @@ class CoordinationTest(unittest.TestCase):
                 self.assertEqual(len(self.one.status()["requests"]), 2)
         self.assertEqual(self.one.status()["requests"], [])
 
+    def test_memory_gate_stops_daemons_then_refuses(self):
+        for readings, stops, refused in (([20000], 0, False), ([3000, 20000], 1, False), ([3000, 4000], 1, True)):
+            stopped = []
+            with patch("cli.available_mb", side_effect=readings), patch("cli.log"):
+                if refused:
+                    with self.assertRaises(Failed):
+                        cli.require_memory("Gradle", lambda: stopped.append(True))
+                else:
+                    cli.require_memory("Gradle", lambda: stopped.append(True))
+            self.assertEqual(len(stopped), stops)
+
+    def test_daemons_left_alone_while_a_build_runs(self):
+        with patch("cli.coordinator", return_value=self.two), patch("cli.log"), \
+                patch("cli.stop_gradle_daemons") as stop:
+            with self.one.hold("gradle", "build", 0):
+                cli.stop_gradle_daemons_if_idle()
+            stop.assert_not_called()
+            cli.stop_gradle_daemons_if_idle()
+            stop.assert_called_once()
+
     def test_reservation_survives_commands_and_expires(self):
         self.one.reserve(1)
         with self.assertRaises(Failed):
