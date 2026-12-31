@@ -59,7 +59,9 @@ class NearestInterpolator(private val maxSearchRadius: Int = 10) : PixelInterpol
                     process(right, cy)
                 }
             }
-            if (bestValue != null) {
+            // WHY: A later square ring can be closer than a corner of this one. The next is at least r + 0.5 away.
+            val nextRingDistance = r + 0.5f
+            if (bestDist <= nextRingDistance * nextRingDistance) {
                 return bestValue
             }
         }
