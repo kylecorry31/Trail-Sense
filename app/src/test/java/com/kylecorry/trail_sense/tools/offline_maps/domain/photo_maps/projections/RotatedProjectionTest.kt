@@ -45,7 +45,7 @@ internal class RotatedProjectionTest {
         "45, 0.0, 30.0, 112.132034, 170.71068",
         "45, 5.0, 25.0, 6.066017, 135.35535"
     )
-    fun canProject(
+    fun `projects locations onto a rotated map`(
         rotation: Float,
         latitude: Double,
         longitude: Double,

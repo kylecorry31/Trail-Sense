@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 class PerimeterQuadrilateralScoringStrategyTest {
 
     @Test
-    fun scoreReturnsQuadrilateralPerimeter() {
+    fun `returns quadrilateral perimeter`() {
         val quadrilateral = Polygon(
             listOf(
                 Vector2(0f, 0f),

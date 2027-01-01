@@ -12,7 +12,7 @@ internal class IsBeaconFormDataCompleteTest {
 
     @ParameterizedTest
     @MethodSource("provideData")
-    fun isSatisfiedByCompletedForm(data: CreateBeaconData, expected: Boolean) {
+    fun `checks whether the beacon form is complete`(data: CreateBeaconData, expected: Boolean) {
         val spec = IsBeaconFormDataComplete()
         assertEquals(expected, spec.isSatisfiedBy(data))
     }

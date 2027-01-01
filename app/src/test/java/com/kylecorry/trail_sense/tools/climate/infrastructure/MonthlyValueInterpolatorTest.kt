@@ -8,7 +8,7 @@ import java.time.Month
 class MonthlyValueInterpolatorTest {
 
     @Test
-    fun canInterpolateFromDecemberTowardJanuary() {
+    fun `can interpolate from December toward January`() {
         val monthlyValues = Month.entries.associateWith { it.value.toFloat() }
         val interpolator = MonthlyValueInterpolator()
 

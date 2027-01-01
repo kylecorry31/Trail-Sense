@@ -14,7 +14,7 @@ import org.mockito.kotlin.whenever
 internal class ClosestBeaconSortTest {
 
     @Test
-    fun sort() = runBlocking {
+    fun `sorts beacons from nearest to farthest`() = runBlocking {
 
         val beaconService = mock<IBeaconService>()
         val loader = mock<IGroupLoader<IBeacon>>()

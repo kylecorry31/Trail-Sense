@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 
 class LineSimplifierTest {
     @Test
-    fun preservesDirectionAcrossTheDateLine() {
+    fun `preserves direction across the date line`() {
         for (direction in listOf(-1, 1)) {
             val line = (0..360 step 5).map {
                 GeoJsonPosition(Coordinate.toLongitude(120.0 + direction * it), 80.0)
@@ -23,14 +23,14 @@ class LineSimplifierTest {
     }
 
     @Test
-    fun shortStraightLineStillSimplifiesToItsEndpoints() {
+    fun `short straight line still simplifies to its endpoints`() {
         val line = (-40..40 step 5).map { GeoJsonPosition(it.toDouble(), 80.0) }
         val simplified = LineSimplifier.simplify(line, MercatorProjection(), 1f, CoordinateBounds.from(line.map { it.coordinate }))
         assertEquals(listOf(line.first().coordinate, line.last().coordinate), simplified)
     }
 
     @Test
-    fun narrowDateLineCrossingMatchesTheFullLongitudeCheck() {
+    fun `narrow date line crossing matches the full longitude check`() {
         val line = (135..225 step 5).map { GeoJsonPosition(Coordinate.toLongitude(it.toDouble()), 40.0) }
         val bounds = CoordinateBounds.from(line.map { it.coordinate })
         assertEquals(90.0, bounds.widthDegrees())

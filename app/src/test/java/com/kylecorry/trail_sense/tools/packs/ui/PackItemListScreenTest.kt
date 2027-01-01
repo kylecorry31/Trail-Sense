@@ -18,13 +18,13 @@ class PackItemListScreenTest {
     private val heavy = PackItem(2, 1, "Heavy", ItemCategory.Food, 2.0, 2.0, Weight.from(1f, WeightUnits.Kilograms))
 
     @Test
-    fun showsLoadingUntilThePackAndItemsAreKnown() {
+    fun `shows loading until the pack and items are known`() {
         assertEquals(PackItemListScreen.Loading, PackItemListScreen.from(null, emptyList(), settings))
         assertEquals(PackItemListScreen.Loading, PackItemListScreen.from(pack, null, settings))
     }
 
     @Test
-    fun showsAnEmptyPack() {
+    fun `shows an empty pack`() {
         val screen = getScreen(emptyList())
 
         assertEquals(emptyList<PackItem>(), screen.items)
@@ -33,7 +33,7 @@ class PackItemListScreenTest {
     }
 
     @Test
-    fun usesTheSelectedSort() {
+    fun `uses the selected sort`() {
         assertEquals(listOf(heavy, light), getScreen(listOf(light, heavy)).items)
 
         val ascending = settings.copy(sort = PackItemSortMethod.WeightAscending)
@@ -41,7 +41,7 @@ class PackItemListScreenTest {
     }
 
     @Test
-    fun totalsThePackedItems() {
+    fun `totals the packed items`() {
         val screen = getScreen(listOf(light, heavy))
 
         assertEquals(WeightUnits.Grams, screen.packedWeight?.units)

@@ -61,7 +61,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migration0To1RemovesExperimentalPreferences() {
+    fun `migration 0 to 1 removes experimental preferences`() {
         prefs.putBoolean("pref_enable_experimental", true)
         prefs.putBoolean("pref_use_camera_features", true)
 
@@ -72,7 +72,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migration0To1KeepsCameraFeaturesWhenExperimentalWasNeverSet() {
+    fun `migration 0 to 1 keeps camera features when experimental was never set`() {
         prefs.putBoolean("pref_use_camera_features", true)
 
         migrate(0)
@@ -81,7 +81,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migration2To3RemovesThePressureSetpointCache() {
+    fun `migration 2 to 3 removes the pressure setpoint cache`() {
         val keys = listOf(
             "cache_pressure_setpoint",
             "cache_pressure_setpoint_altitude",
@@ -96,7 +96,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migration3To4ConvertsThePathColorToALong() {
+    fun `migration 3 to 4 converts the path color to a long`() {
         val key = context.getString(R.string.pref_backtrack_path_color)
         prefs.putInt(key, 12345)
 
@@ -106,7 +106,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migration4To5RemovesTheWaypointStyle() {
+    fun `migration 4 to 5 removes the waypoint style`() {
         prefs.putString("pref_path_waypoint_style", "dot")
 
         migrate(4)
@@ -115,7 +115,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migration5To6RemovesTheExperimentalBarometerPreferences() {
+    fun `migration 5 to 6 removes the experimental barometer preferences`() {
         val keys = listOf(
             "pref_experimental_barometer_calibration",
             "pref_sea_level_require_dwell",
@@ -131,7 +131,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migration10To11MovesTheAstronomyAlertRunDate() {
+    fun `migration 10 to 11 moves the astronomy alert run date`() {
         val date = LocalDate.of(2024, 1, 2)
         prefs.putLocalDate("pref_astronomy_alerts_last_run_date", date)
 
@@ -147,7 +147,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migration11To12MovesTheLastAltitudeToTheAltimeterCache() {
+    fun `migration 11 to 12 moves the last altitude to the altimeter cache`() {
         prefs.putFloat(PreferenceMigrator.LEGACY_LAST_ALTITUDE, 123f)
 
         migrate(11)
@@ -156,7 +156,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migration16To17ReplacesTheOldToolQuickActions() {
+    fun `migration 16 to 17 replaces the old tool quick actions`() {
         val leftKey = context.getString(R.string.pref_navigation_quick_action_left)
         val arrayKey = context.getString(R.string.pref_tool_quick_actions)
         prefs.putString(leftKey, "7")
@@ -172,7 +172,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migration17To18DisablesTheMapLayerForReturningUsersOnly() {
+    fun `migration 17 to 18 disables the map layer for returning users only`() {
         AppState.isReturningUser = true
         migrate(17)
         assertEquals(false, prefs.getBoolean("pref_navigation_map_layer_enabled"))
@@ -183,7 +183,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migration18To19MovesContourElevationColoringToTheColorStrategy() {
+    fun `migration 18 to 19 moves contour elevation coloring to the color strategy`() {
         prefs.putBoolean("pref_navigation_contour_layer_color_with_elevation", true)
         prefs.putBoolean("pref_map_contour_layer_color_with_elevation", false)
 
@@ -197,7 +197,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migration20To21DisablesNewLayersWithoutOverridingChoices() {
+    fun `migration 20 to 21 disables new layers without overriding choices`() {
         prefs.putBoolean("pref_navigation_elevation_layer_enabled", true)
 
         migrate(20)
@@ -208,7 +208,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migration21To22DisablesTheSlopeLayersByDefault() {
+    fun `migration 21 to 22 disables the slope layers by default`() {
         prefs.putBoolean("pref_map_slope_layer_enabled", true)
 
         migrate(21)
@@ -219,7 +219,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migration22To23DisablesTheAspectLayersByDefault() {
+    fun `migration 22 to 23Disables the aspect layers by default`() {
         prefs.putBoolean("pref_map_aspect_layer_enabled", true)
 
         migrate(22)
@@ -230,7 +230,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migration23To24MovesEnabledLayersIntoTheLayerRepo() {
+    fun `migration 23 to 24 moves enabled layers into the layer repo`() {
         val repo = createMapLayerRepo()
         prefs.putBoolean("pref_navigation_hillshade_layer_enabled", false)
 
@@ -242,7 +242,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migration24To25MovesTheNearbyDistanceToTheViewDistance() {
+    fun `migration 24 to 25 moves the nearby distance to the view distance`() {
         prefs.putString(context.getString(R.string.pref_max_beacon_distance), "5000")
 
         migrate(24)
@@ -252,7 +252,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migration26To27AddsOfflineMapsBelowElevation() {
+    fun `migration 26 to 27 adds offline maps below elevation`() {
         val repo = createMapLayerRepo()
         val mapId = NavigationToolRegistration.MAP_ID
         repo.setActiveLayerIds(
@@ -285,7 +285,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migration27To28HidesNavigationLabelsForReturningUsersOnly() {
+    fun `migration 27 to 28 hides navigation labels for returning users only`() {
         val key = context.getString(R.string.pref_use_bottom_navigation_labels)
 
         AppState.isReturningUser = false
@@ -298,7 +298,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migration29To30OptsReturningUsersOutOfTheDailyOdometerReset() {
+    fun `migration 29 to 30 opts returning users out of the daily odometer reset`() {
         val key = context.getString(R.string.pref_odometer_reset_daily)
         AppState.isReturningUser = true
 
@@ -308,7 +308,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migration29To30LeavesNewUsersOnTheDefault() {
+    fun `migration 29 to 30 leaves new users on the default`() {
         val key = context.getString(R.string.pref_odometer_reset_daily)
         AppState.isReturningUser = false
 
@@ -318,7 +318,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migration29To30DoesNotOverrideAnExplicitChoice() {
+    fun `migration 29 to 30 does not override an explicit choice`() {
         val key = context.getString(R.string.pref_odometer_reset_daily)
         AppState.isReturningUser = true
         prefs.putBoolean(key, true)
@@ -329,7 +329,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migration30To31CombinesTheGpsCacheIntoOneJsonPreference() {
+    fun `migration 30 to 31 combines the GPS cache into one JSON preference`() {
         prefs.putDouble(PreferenceMigrator.LEGACY_LAST_KALMAN_VARIANCE, 3.123456789)
         prefs.putDouble(PreferenceMigrator.LEGACY_LAST_KALMAN_VELOCITY_VARIANCE, 0.25)
         prefs.putDouble(PreferenceMigrator.LEGACY_LAST_LATITUDE, 42.0)
@@ -369,7 +369,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migration36To37ConvertsAutomaticLocationToGpsSource() {
+    fun `migration 36 to 37 converts automatic location to GPS source`() {
         prefs.putBoolean(PreferenceMigrator.LEGACY_AUTO_LOCATION, true)
 
         migrate(36)
@@ -382,7 +382,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migration36To37ConvertsDisabledAutomaticLocationToManualSource() {
+    fun `migration 36 to 37 converts disabled automatic location to manual source`() {
         prefs.putBoolean(PreferenceMigrator.LEGACY_AUTO_LOCATION, false)
 
         migrate(36)
@@ -395,14 +395,14 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migration36To37LeavesSourceUnsetWithoutLegacySetting() {
+    fun `migration 36 to 37 leaves source unset without legacy setting`() {
         migrate(36)
 
         assertFalse(prefs.contains(context.getString(R.string.pref_location_source)))
     }
 
     @Test
-    fun migration37To38PlacesNavigationAbovePathsForNewUsers() {
+    fun `migration 37 to 38 places navigation above paths for new users`() {
         val repo = createMapLayerRepo()
         val enabledKey = MapLayerPreferenceRepo.getPreferenceKey(
             NavigationToolRegistration.MAP_ID,
@@ -439,7 +439,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migration37To38AddsNavigationForReturningUsers() {
+    fun `migration 37 to 38 adds navigation for returning users`() {
         AppState.isReturningUser = true
 
         val repo = createMapLayerRepo()
@@ -452,7 +452,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migration37To38KeepsExistingOrderForReturningUsers() {
+    fun `migration 37 to 38 keeps existing order for returning users`() {
         AppState.isReturningUser = true
         val repo = createMapLayerRepo()
         val layers = listOf(
@@ -470,7 +470,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migratesGpsSmoothingSwitchToPercentage() {
+    fun `migrates GPS smoothing switch to percentage`() {
         val migration = PreferenceMigrator.migrations.first { it.fromVersion == 32 }
         for (enabled in listOf(null, false, true)) {
             val settings = InMemoryPreferences()
@@ -482,7 +482,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migrationPreservesExistingGpsSmoothingPercentage() {
+    fun `migration preserves existing GPS smoothing percentage`() {
         prefs.putInt("pref_gps_smoothing", 45)
         prefs.putBoolean("pref_use_filtered_gps", false)
         PreferenceMigrator.migrations.first { it.fromVersion == 32 }.action(mock(), prefs)
@@ -491,7 +491,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migratesBacktrackFrequencyForExistingUsers() {
+    fun `migrates backtrack frequency for existing users`() {
         val settings = InMemoryPreferences()
         val context = backtrackContext()
         settings.putBoolean("backtrack_enabled", false)
@@ -502,7 +502,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun doesNotMigrateBacktrackFrequencyForNewUsers() {
+    fun `does not migrate backtrack frequency for new users`() {
         val settings = InMemoryPreferences()
 
         PreferenceMigrator.migrations.first { it.fromVersion == 34 }.action(backtrackContext(), settings)
@@ -511,7 +511,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migrationPreservesExistingBacktrackFrequency() {
+    fun `migration preserves existing backtrack frequency`() {
         val settings = InMemoryPreferences()
         settings.putBoolean("backtrack_enabled", true)
         settings.putDuration("backtrack_frequency", Duration.ofMinutes(5))
@@ -522,7 +522,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migratesWeatherFrequencyForExistingUsers() {
+    fun `migrates weather frequency for existing users`() {
         val settings = InMemoryPreferences()
         settings.putBoolean("monitor_weather", false)
 
@@ -532,7 +532,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun doesNotMigrateWeatherFrequencyForNewUsers() {
+    fun `does not migrate weather frequency for new users`() {
         val settings = InMemoryPreferences()
 
         PreferenceMigrator.migrations.first { it.fromVersion == 35 }.action(weatherContext(), settings)
@@ -541,7 +541,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migrationPreservesExistingWeatherFrequency() {
+    fun `migration preserves existing weather frequency`() {
         val settings = InMemoryPreferences()
         settings.putBoolean("monitor_weather", true)
         settings.putDuration("weather_frequency", Duration.ofMinutes(5))
@@ -552,7 +552,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migratesLockScreenSwitchesToOneMode() {
+    fun `migrates lock screen switches to one mode`() {
         val cases = listOf(
             Triple(null, null, null),
             Triple(false, false, null),
@@ -575,7 +575,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migratesFourHourPressureHistoryToSixHours() {
+    fun `migrates four hour pressure history to six hours`() {
         val cases = listOf(null to null, "4" to "6", "12" to "12", "48" to "48")
         for ((stored, expected) in cases) {
             val settings = InMemoryPreferences()
@@ -588,7 +588,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun migratesTheSleepSoundToASelectionOfSounds() {
+    fun `migrates the sleep sound to a selection of sounds`() {
         val cases = listOf(
             null to null,
             2L to "2",
@@ -611,7 +611,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun keepsTheClosestTideOffForReturningUsers() {
+    fun `keeps the closest tide off for returning users`() {
         val cases = listOf(
             Triple(true, null, false),
             Triple(true, true, true),
@@ -630,7 +630,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun keepsDailyWeatherNotificationsOnForReturningUsers() {
+    fun `keeps daily weather notifications on for returning users`() {
         val cases = listOf(
             Triple(true, null, true),
             Triple(true, true, true),
@@ -649,7 +649,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun runsEveryMigrationInOrderForANewInstall() {
+    fun `runs every migration in order for a new install`() {
         val ran = migrate()
 
         assertEquals(PreferenceMigrator.migrations, ran)
@@ -657,7 +657,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun skipsVersionsWithoutAMigration() {
+    fun `skips versions without a migration`() {
         val ran = migrate()
 
         // There is no 1 -> 2 migration, so version 2 is reached without running anything
@@ -666,7 +666,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun onlyRunsMigrationsAboveTheStoredVersion() {
+    fun `only runs migrations above the stored version`() {
         prefs.putInt(PreferenceMigrator.VERSION_KEY, PreferenceMigrator.version - 1)
 
         val ran = migrate()
@@ -679,7 +679,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun doesNothingWhenAlreadyUpToDate() {
+    fun `does nothing when already up to date`() {
         prefs.putInt(PreferenceMigrator.VERSION_KEY, PreferenceMigrator.version)
 
         assertEquals(emptyList<PreferenceMigration>(), migrate())
@@ -687,7 +687,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun doesNotDowngradeAVersionFromTheFuture() {
+    fun `does not downgrade a version from the future`() {
         val future = PreferenceMigrator.version + 5
         prefs.putInt(PreferenceMigrator.VERSION_KEY, future)
 
@@ -696,7 +696,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun isIdempotent() {
+    fun `running the same migration twice leaves preferences unchanged`() {
         migrate()
 
         assertEquals(emptyList<PreferenceMigration>(), migrate())
@@ -704,7 +704,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun retriesAFailedMigrationOnTheNextRun() {
+    fun `retries a failed migration on the next run`() {
         val failAt = PreferenceMigrator.migrations.first().toVersion
         var shouldFail = true
 
@@ -727,7 +727,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun marksExistingInstallsAsReturningUsers() {
+    fun `marks existing installs as returning users`() {
         prefs.putInt(PreferenceMigrator.VERSION_KEY, 1)
 
         migrate()
@@ -736,14 +736,14 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun doesNotMarkNewInstallsAsReturningUsers() {
+    fun `does not mark new installs as returning users`() {
         migrate()
 
         assertFalse(AppState.isReturningUser)
     }
 
     @Test
-    fun everyMigrationAdvancesBySingleVersion() {
+    fun `every migration advances by single version`() {
         PreferenceMigrator.migrations.forEach {
             assertEquals(
                 it.fromVersion + 1,
@@ -754,7 +754,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun everyMigrationIsWithinTheCurrentVersion() {
+    fun `every migration is within the current version`() {
         PreferenceMigrator.migrations.forEach {
             assertTrue(
                 it.fromVersion >= 0 && it.toVersion <= PreferenceMigrator.version,
@@ -764,7 +764,7 @@ class PreferenceMigratorTest {
     }
 
     @Test
-    fun onlyOneMigrationExistsPerVersion() {
+    fun `only one migration exists per version`() {
         val duplicates = PreferenceMigrator.migrations
             .groupBy { it.fromVersion }
             .filterValues { it.size > 1 }

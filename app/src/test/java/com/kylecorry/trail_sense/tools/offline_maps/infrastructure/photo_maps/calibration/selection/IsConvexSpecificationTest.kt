@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test
 class IsConvexSpecificationTest {
 
     @Test
-    fun isSatisfiedByRejectsConcaveQuadrilateral() {
+    fun `rejects concave quadrilateral`() {
         val specification = IsConvexSpecification()
 
         assertTrue(specification.isSatisfiedBy(criteria(rectangle(4f, 4f))))

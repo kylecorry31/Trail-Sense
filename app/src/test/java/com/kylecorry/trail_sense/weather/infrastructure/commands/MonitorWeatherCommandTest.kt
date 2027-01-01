@@ -36,7 +36,7 @@ internal class MonitorWeatherCommandTest {
     }
 
     @Test
-    fun canRecordWeather() = runBlocking {
+    fun `records a weather observation`() = runBlocking {
         val weather = WeatherForecast(
             Instant.EPOCH,
             CurrentConditions(null, PressureTendency(PressureCharacteristic.Falling, -1f), null),

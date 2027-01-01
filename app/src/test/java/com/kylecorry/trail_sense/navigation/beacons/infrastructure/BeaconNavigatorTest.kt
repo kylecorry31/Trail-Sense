@@ -32,7 +32,7 @@ internal class BeaconNavigatorTest {
     }
 
     @Test
-    fun navigates() = runBlocking {
+    fun `starts navigation to a saved beacon`() = runBlocking {
         val beacon = Beacon(2, "Test", Coordinate.zero)
 
         navigator.navigateTo(beacon)
@@ -42,7 +42,7 @@ internal class BeaconNavigatorTest {
     }
 
     @Test
-    fun createsAndNavigates() = runBlocking {
+    fun `saves a new beacon before starting navigation`() = runBlocking {
         val beacon = Beacon(0, "Test", Coordinate.zero)
 
         whenever(service.add(beacon))

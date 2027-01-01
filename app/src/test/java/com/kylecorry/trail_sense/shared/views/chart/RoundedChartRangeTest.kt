@@ -15,7 +15,7 @@ class RoundedChartRangeTest {
         "960, 1020, 1, 40, 10, 950, 1030",
         "1000, 1040, 1, 40, 10, 990, 1050"
     )
-    fun theRangeIsRoundedAndHasEveryValue(
+    fun `the range is rounded and has every value`(
         lowest: Float,
         highest: Float,
         margin: Float,
@@ -40,7 +40,7 @@ class RoundedChartRangeTest {
         "29.83, 29.96, 0.03, 1.18, 29.2, 30.4",
         "5, 5, 0, 10, 0, 10"
     )
-    fun theRoundingSuitsTheRange(
+    fun `the rounding suits the range`(
         lowest: Float,
         highest: Float,
         margin: Float,
@@ -68,7 +68,7 @@ class RoundedChartRangeTest {
         "2750, 3000",
         "17000, 20000"
     )
-    fun theRangeFromZeroIncludesTheMaximum(maximum: Float, expectedEnd: Float) {
+    fun `the range from zero includes the maximum`(maximum: Float, expectedEnd: Float) {
         val range = RoundedChartRange.fromZero(maximum)
 
         assertEquals(0f, range.start)
@@ -77,7 +77,7 @@ class RoundedChartRangeTest {
 
     @ParameterizedTest
     @CsvSource("0.3, 0.5", "1, 1", "1.2, 2", "4, 5", "7, 10", "30, 50")
-    fun theLabelSpacingIsRoundedUp(minimum: Float, expected: Float) {
+    fun `the label spacing is rounded up`(minimum: Float, expected: Float) {
         assertEquals(expected, RoundedChartRange.getLabelSpacing(minimum), 0.001f)
     }
 }

@@ -42,7 +42,7 @@ internal class StepTrackerServiceTest {
     }
 
     @Test
-    fun getAllStepTrackingPeriodsReturnsRepositoryPeriodsWithBuckets() = runBlocking {
+    fun `loads tracking periods with their step buckets`() = runBlocking {
         val startTime = Instant.parse("2026-01-01T00:00:00Z")
         val period = repository.addPeriod(period(id = 1, startTime = startTime))
         val bucket = bucket(id = 2, periodId = period.id, startTime = startTime, steps = 100)
@@ -54,13 +54,13 @@ internal class StepTrackerServiceTest {
     }
 
     @Test
-    fun getAllStepTrackingPeriodsReturnsEmptyListWhenRepositoryIsEmpty() = runBlocking {
+    fun `returns no periods when the repository is empty`() = runBlocking {
         val periods = service.getAllStepTrackingPeriods()
         assertEquals(emptyList<StepTrackingPeriod>(), periods)
     }
 
     @Test
-    fun getHourlyStepCountsSplitsBucketsProportionallyAcrossHours() = runBlocking {
+    fun `splits step counts across hours in proportion to the overlap`() = runBlocking {
         val period = repository.addPeriod(
             period(
                 id = 1,
@@ -99,7 +99,7 @@ internal class StepTrackerServiceTest {
     }
 
     @Test
-    fun getHourlyStepCountsUsesActualHoursOnSpringDstDay() = runBlocking {
+    fun `counts the actual hours when clocks move forward`() = runBlocking {
         val zone = ZoneId.of("America/New_York")
         val date = LocalDate.of(2026, 3, 8)
         val startTime = date.atStartOfDay(zone).toInstant()
@@ -124,7 +124,7 @@ internal class StepTrackerServiceTest {
     }
 
     @Test
-    fun getHourlyStepCountsUsesActualHoursOnFallDstDay() = runBlocking {
+    fun `counts the actual hours when clocks move back`() = runBlocking {
         val zone = ZoneId.of("America/New_York")
         val date = LocalDate.of(2026, 11, 1)
         val startTime = date.atStartOfDay(zone).toInstant()
@@ -149,7 +149,7 @@ internal class StepTrackerServiceTest {
     }
 
     @Test
-    fun startNewStepTrackingPeriodClosesOpenPeriodWithStepsAndCreatesNewOpenPeriod() = runBlocking {
+    fun `starting a period closes the previous one if it has steps`() = runBlocking {
         val startTime = Instant.parse("2026-01-01T10:15:00Z")
         val endTime = Instant.parse("2026-01-01T12:00:00Z")
         val openPeriod = repository.addPeriod(period(id = 1, startTime = startTime))
@@ -166,7 +166,7 @@ internal class StepTrackerServiceTest {
     }
 
     @Test
-    fun startNewStepTrackingPeriodDeletesEmptyOpenPeriodBeforeCreatingNewPeriod() = runBlocking {
+    fun `starting a period replaces an empty open period`() = runBlocking {
         val startTime = Instant.parse("2026-01-01T10:15:00Z")
         val endTime = Instant.parse("2026-01-01T12:00:00Z")
         val emptyOpenPeriod = repository.addPeriod(period(id = 1, startTime = startTime))
@@ -181,7 +181,7 @@ internal class StepTrackerServiceTest {
     }
 
     @Test
-    fun addStepsCreatesOpenPeriodAndHourlyBucketWhenNoPeriodExists() = runBlocking {
+    fun `the first steps create a tracking period and an hourly bucket`() = runBlocking {
         val time = Instant.parse("2026-01-01T10:15:30Z")
         service.addSteps(12, time)
 
@@ -204,7 +204,7 @@ internal class StepTrackerServiceTest {
     }
 
     @Test
-    fun addStepsAddsToExistingBucketWhenTimeIsInsideBucket() = runBlocking {
+    fun `steps in the same hour accumulate in the existing bucket`() = runBlocking {
         val startTime = Instant.parse("2026-01-01T10:00:00Z")
         val openPeriod = repository.addPeriod(period(id = 1, startTime = startTime))
         repository.addBucket(
@@ -231,7 +231,7 @@ internal class StepTrackerServiceTest {
     }
 
     @Test
-    fun addStepsSavesActiveTimeToNewBucket() = runBlocking {
+    fun `new buckets retain the recorded active time`() = runBlocking {
         val time = Instant.parse("2026-01-01T10:15:30Z")
 
         service.addSteps(12, time, activeTime = Duration.ofSeconds(5))
@@ -243,7 +243,7 @@ internal class StepTrackerServiceTest {
     }
 
     @Test
-    fun addStepsMovesOpenPeriodStartTimeEarlierWhenTimeIsBeforeStartTime() = runBlocking {
+    fun `earlier steps move the start of the open period back`() = runBlocking {
         val startTime = Instant.parse("2026-01-01T10:00:00Z")
         val earlierTime = Instant.parse("2026-01-01T09:15:00Z")
         val openPeriod = repository.addPeriod(period(id = 1, startTime = startTime))
@@ -269,7 +269,7 @@ internal class StepTrackerServiceTest {
     }
 
     @Test
-    fun addStepsCreatesNewBucketWhenTimeIsAtExistingBucketEnd() = runBlocking {
+    fun `steps at the end of a bucket belong to the next bucket`() = runBlocking {
         val startTime = Instant.parse("2026-01-01T10:00:00Z")
         val openPeriod = repository.addPeriod(period(id = 1, startTime = startTime))
         repository.addBucket(bucket(id = 2, periodId = openPeriod.id, startTime = startTime, steps = 10))
@@ -293,7 +293,7 @@ internal class StepTrackerServiceTest {
     }
 
     @Test
-    fun deleteStepTrackingPeriodDeletesBucketsAndPeriod() = runBlocking {
+    fun `deleting a period also deletes its buckets`() = runBlocking {
         val period = repository.addPeriod(period(id = 1))
         repository.addBucket(bucket(id = 2, periodId = period.id))
 
@@ -307,7 +307,7 @@ internal class StepTrackerServiceTest {
     }
 
     @Test
-    fun cleanDeletesBucketsOlderThanStepHistory() = runBlocking {
+    fun `cleanup removes buckets older than the retention period`() = runBlocking {
         val cutoff = NOW.minus(Duration.ofDays(30))
         val period = repository.addPeriod(period(id = 1, endTime = NOW))
         val oldBucket = bucket(
@@ -333,7 +333,7 @@ internal class StepTrackerServiceTest {
     }
 
     @Test
-    fun cleanAdvancesOpenPeriodStartTimeToHistoryCutoff() = runBlocking {
+    fun `cleanup moves the start of an open period to the retention cutoff`() = runBlocking {
         val originalStartTime = NOW.minus(Duration.ofDays(31))
         val retainedStartTime = NOW.minus(Duration.ofDays(29))
         val cutoff = NOW.minus(Duration.ofDays(30))
@@ -360,7 +360,7 @@ internal class StepTrackerServiceTest {
     }
 
     @Test
-    fun cleanAdvancesPeriodStartTimeAndEmitsWhenNoBucketsAreDeleted() = runBlocking {
+    fun `cleanup reports a changed start time even when no buckets are removed`() = runBlocking {
         val cutoff = NOW.minus(Duration.ofDays(30))
         repository.addPeriod(period(id = 1, startTime = cutoff.minusSeconds(1)))
         repository.addBucket(
@@ -379,7 +379,7 @@ internal class StepTrackerServiceTest {
     }
 
     @Test
-    fun cleanDoesNotAdvanceClosedPeriodStartPastEndTime() = runBlocking {
+    fun `cleanup never moves the start of a closed period past its end`() = runBlocking {
         val cutoff = NOW.minus(Duration.ofDays(30))
         val endTime = cutoff.minusSeconds(1)
         val originalStartTime = cutoff.minus(Duration.ofDays(1))
@@ -403,7 +403,7 @@ internal class StepTrackerServiceTest {
     }
 
     @Test
-    fun cleanDeletesEmptyClosedPeriods() = runBlocking {
+    fun `cleanup removes empty closed periods`() = runBlocking {
         val startTime = NOW.minus(Duration.ofDays(1))
         val emptyClosedPeriod = repository.addPeriod(
             period(id = 1, startTime = startTime, endTime = NOW)
@@ -432,7 +432,7 @@ internal class StepTrackerServiceTest {
     }
 
     @Test
-    fun cleanDoesNotEmitWhenNothingIsDeleted() = runBlocking {
+    fun `cleanup sends no update when nothing changes`() = runBlocking {
         val openPeriod = repository.addPeriod(
             period(id = 1, startTime = NOW.minus(Duration.ofDays(1)), endTime = null)
         )

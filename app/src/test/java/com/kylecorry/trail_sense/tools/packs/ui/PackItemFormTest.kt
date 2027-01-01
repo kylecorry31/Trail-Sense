@@ -17,24 +17,24 @@ class PackItemFormTest {
     private val filled = PackItemForm("Item", "1", "2.5", ItemCategory.Tools, weight, true)
 
     @Test
-    fun createsANewItem() {
+    fun `creates a new item`() {
         assertEquals(item.copy(id = 0), filled.toItem(1, null))
         assertEquals(PackItem(0, 1, "", ItemCategory.Food), blank.toItem(1, null))
     }
 
     @Test
-    fun keepsTheIdOfTheEditedItem() {
+    fun `keeps the ID of the edited item`() {
         assertEquals(item.copy(name = "New"), filled.copy(name = "New").toItem(1, item))
     }
 
     @Test
-    fun aBlankNewItemHasNoChanges() {
+    fun `a blank new item has no changes`() {
         assertFalse(blank.hasChanges(null, ItemCategory.Food))
         assertFalse(blank.copy(isOptional = true).hasChanges(null, ItemCategory.Food))
     }
 
     @Test
-    fun aNewItemHasChangesWhenAnythingIsEntered() {
+    fun `a new item has changes when anything is entered`() {
         assertTrue(blank.hasChanges(null, ItemCategory.Other))
         assertTrue(blank.copy(name = "A").hasChanges(null, ItemCategory.Food))
         assertTrue(blank.copy(amount = "0").hasChanges(null, ItemCategory.Food))
@@ -43,7 +43,7 @@ class PackItemFormTest {
     }
 
     @Test
-    fun anEditedItemHasChangesWhenItDiffers() {
+    fun `an edited item has changes when it differs`() {
         assertFalse(filled.hasChanges(item, ItemCategory.Food))
         assertFalse(filled.copy(amount = "1.0").hasChanges(item, ItemCategory.Food))
         assertTrue(filled.copy(isOptional = false).hasChanges(item, ItemCategory.Food))

@@ -24,7 +24,7 @@ internal class PhotoMapTest {
         "45, 5217.0303",
         "135, 5217.0303"
     )
-    fun distancePerPixelUsesCalibratedPixelDistance(
+    fun `distance per pixel uses calibrated pixel distance`(
         rotation: Float,
         expectedMetersPerPixel: Float
     ) {
@@ -38,7 +38,7 @@ internal class PhotoMapTest {
     }
 
     @Test
-    fun distancePerPixelUsesPdfSize() {
+    fun `distance per pixel uses PDF size`() {
         val map = map(
             metadata = PhotoMapGeoreference(
                 size = Size(200f, 400f),
@@ -55,7 +55,7 @@ internal class PhotoMapTest {
     }
 
     @Test
-    fun distancePerPixelIsNullWhenUncalibrated() {
+    fun `distance per pixel is null when uncalibrated`() {
         val map = map(calibrationPoints = emptyList())
 
         assertNull(map.distancePerPixel())
@@ -70,7 +70,7 @@ internal class PhotoMapTest {
         "45, 9.9999997, 30.0000008, -0.0000007, 19.9999994",
         "135, 9.9999997, 30.0000008, -0.0000007, 19.9999994"
     )
-    fun boundsUseCalibratedCorners(
+    fun `bounds use calibrated corners`(
         rotation: Float,
         expectedNorth: Double,
         expectedEast: Double,
@@ -86,7 +86,7 @@ internal class PhotoMapTest {
     }
 
     @Test
-    fun boundsUsePdfSize() {
+    fun `bounds use PDF size`() {
         val map = map(
             metadata = PhotoMapGeoreference(
                 size = Size(200f, 400f),
@@ -102,14 +102,14 @@ internal class PhotoMapTest {
     }
 
     @Test
-    fun boundsAreNullWhenUncalibrated() {
+    fun `bounds are null when uncalibrated`() {
         val map = map(calibrationPoints = emptyList())
 
         assertNull(map.bounds)
     }
 
     @Test
-    fun boundsAreWorldWhenFullWorld() {
+    fun `bounds are world when full world`() {
         val map = map(isFullWorld = true)
 
         assertEquals(CoordinateBounds.world, map.bounds)

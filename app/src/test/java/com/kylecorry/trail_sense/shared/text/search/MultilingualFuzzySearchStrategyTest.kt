@@ -18,21 +18,21 @@ class MultilingualFuzzySearchStrategyTest {
         "NAVIGATION, Navigation",
         "导航, 导航"
     )
-    fun boostsExactEnglishAndChineseTitleMatches(query: String, title: String) {
+    fun `boosts exact English and Chinese title matches`(query: String, title: String) {
         val item = SearchItem("navigation", title)
 
         assertEquals(1.1f, strategy.getSearchScore(query, item), 0.001f)
     }
 
     @Test
-    fun returnsAnUnboostedScoreForPartialChineseTitleMatches() {
+    fun `returns an unboosted score for partial Chinese title matches`() {
         val item = SearchItem("navigation", "导航 工具")
 
         assertEquals(1f, strategy.getSearchScore("导航", item), 0.001f)
     }
 
     @Test
-    fun returnsAnExactScoreForKeywordMatchWhenTitleDoesNotMatch() {
+    fun `returns an exact score for keyword match when title does not match`() {
         val item = SearchItem(
             id = "navigation",
             title = "Compass",
@@ -43,7 +43,7 @@ class MultilingualFuzzySearchStrategyTest {
     }
 
     @Test
-    fun givesAPositiveButUnboostedScoreForFuzzyEnglishMatch() {
+    fun `gives a positive but unboosted score for fuzzy English match`() {
         val item = SearchItem("navigation", "Navigation")
         val score = strategy.getSearchScore("navigtion", item)
 
@@ -52,7 +52,7 @@ class MultilingualFuzzySearchStrategyTest {
     }
 
     @Test
-    fun boostsKeywordScoreWhenParentTitleMatches() {
+    fun `boosts keyword score when parent title matches`() {
         val itemWithoutParent = SearchItem(
             id = "compass",
             title = "Compass",
@@ -73,7 +73,7 @@ class MultilingualFuzzySearchStrategyTest {
 
     @ParameterizedTest
     @ValueSource(strings = ["", "🧭", "---", "   "])
-    fun returnsZeroWhenTheTokenizerCannotProduceTokens(text: String) {
+    fun `returns zero when the tokenizer cannot produce tokens`(text: String) {
         val item = SearchItem("compass", text)
         val score = strategy.getSearchScore(text, item)
 

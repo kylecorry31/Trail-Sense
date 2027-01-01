@@ -19,7 +19,7 @@ internal class SleepSoundMixTest {
         "'Rain', 0.7, 0.2, false",
         "'Rain,Fan,Wind', 0.7, 0.2, false"
     )
-    fun matchesTheSameSoundsAndVolumes(sounds: String, rain: Float, fan: Float, expected: Boolean) {
+    fun `matches the same sounds and volumes`(sounds: String, rain: Float, fan: Float, expected: Boolean) {
         val mix = SleepSoundMix(1, "Mine", volumes)
         val current = mapOf(SleepSound.Rain to rain, SleepSound.Fan to fan)
 
@@ -31,7 +31,7 @@ internal class SleepSoundMixTest {
     }
 
     @Test
-    fun ignoresTheVolumeOfASoundPlayingAlone() {
+    fun `ignores the volume of a sound playing alone`() {
         val mix = SleepSoundMix(1, "Mine", mapOf(SleepSound.Rain to 0.7f))
 
         assertTrue(mix.matches(listOf(SleepSound.Rain)) { 0.1f })

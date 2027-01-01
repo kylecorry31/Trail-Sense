@@ -41,17 +41,17 @@ class PeakOverlayTest {
     private val summit = 44.0 to -71.0
 
     @Test
-    fun scalesTheElevationAboveTheBaseAtTheSummit() = runBlocking {
+    fun `scales the elevation above the base at the summit`() = runBlocking {
         assertEquals(600f, open(summit).getOffset(44.0, -71.0, 1000f), 0.01f)
     }
 
     @Test
-    fun addsNothingBelowTheBase() = runBlocking {
+    fun `adds nothing below the base`() = runBlocking {
         assertEquals(0f, open(summit).getOffset(44.0, -71.0, 300f), 0f)
     }
 
     @Test
-    fun followsTheElevationOfTheModel() = runBlocking {
+    fun `follows the elevation of the model`() = runBlocking {
         val overlay = open(summit)
 
         assertEquals(1200f, overlay.getOffset(44.0, -71.0, 1600f), 0.01f)
@@ -59,7 +59,7 @@ class PeakOverlayTest {
     }
 
     @Test
-    fun fadesToNothingAtTheRadius() = runBlocking {
+    fun `fades to nothing at the radius`() = runBlocking {
         val overlay = open(summit)
         val degreesFor4Km = 4.0 / 111.0
 
@@ -70,7 +70,7 @@ class PeakOverlayTest {
     }
 
     @Test
-    fun usesTheRadiusOfTheFile() = runBlocking {
+    fun `uses the radius of the file`() = runBlocking {
         val overlay = open(summit, radiusMeters = 2000)
         val degreesFor2Km = 2.0 / 111.0
 
@@ -79,7 +79,7 @@ class PeakOverlayTest {
     }
 
     @Test
-    fun usesTheDistanceOnTheGroundInLongitude() = runBlocking {
+    fun `uses the distance on the ground in longitude`() = runBlocking {
         val overlay = open(summit)
         val degreesFor4Km = 4.0 / (111.0 * cos(Math.toRadians(44.0)))
 
@@ -88,12 +88,12 @@ class PeakOverlayTest {
     }
 
     @Test
-    fun nearbySummitsAddUp() = runBlocking {
+    fun `nearby summits add up`() = runBlocking {
         assertEquals(1200f, open(summit, summit).getOffset(44.0, -71.0, 1000f), 0.01f)
     }
 
     @Test
-    fun findsASummitInTheNextCell() = runBlocking {
+    fun `finds a summit in the next cell`() = runBlocking {
         // 45 degrees is on the edge of two cells
         val overlay = open(44.999 to -71.0)
 
@@ -102,7 +102,7 @@ class PeakOverlayTest {
     }
 
     @Test
-    fun wrapsAroundTheAntimeridian() = runBlocking {
+    fun `wraps around the antimeridian`() = runBlocking {
         val overlay = open(10.0 to 179.995)
 
         assertTrue(overlay.getOffset(10.0, -179.995, 1000f) > 100f)
@@ -110,7 +110,7 @@ class PeakOverlayTest {
     }
 
     @Test
-    fun addsToAGridOnlyWhereThereIsData() = runBlocking {
+    fun `adds to a grid only where there is data`() = runBlocking {
         val overlay = open(summit)
         // Fine enough that the area each point covers barely changes the amount
         val latitudes = doubleArrayOf(43.9999, 44.0, 44.0001)
@@ -128,7 +128,7 @@ class PeakOverlayTest {
     }
 
     @Test
-    fun leavesAGridAwayFromSummitsAlone() = runBlocking {
+    fun `leaves a grid away from summits alone`() = runBlocking {
         val data = FloatArray(4) { 1000f }
 
         open(summit).addTo(doubleArrayOf(44.5, 44.51), doubleArrayOf(-71.0, -70.99), data, 1)
@@ -137,7 +137,7 @@ class PeakOverlayTest {
     }
 
     @Test
-    fun keepsASummitOnACoarseGrid() = runBlocking {
+    fun `keeps a summit on a coarse grid`() = runBlocking {
         // A 0.1 degree grid, so no point is within the radius of the summit
         val overlay = open(44.02 to -71.02)
         val data = FloatArray(4) { 1000f }
@@ -150,7 +150,7 @@ class PeakOverlayTest {
     }
 
     @Test
-    fun summitsInTheAreaOfAPointDoNotStack() = runBlocking {
+    fun `summits in the area of a point do not stack`() = runBlocking {
         val overlay = open(44.02 to -71.02, 44.03 to -71.01)
         val data = FloatArray(4) { 1000f }
 
@@ -171,7 +171,7 @@ class PeakOverlayTest {
     }
 
     @Test
-    fun addsToAGridCrossingTheAntimeridian() = runBlocking {
+    fun `adds to a grid crossing the antimeridian`() = runBlocking {
         val overlay = open(10.0 to 179.995)
         val longitudes = doubleArrayOf(179.99, 179.995, -180.0, -179.995)
         val data = FloatArray(4) { 1000f }
@@ -185,7 +185,7 @@ class PeakOverlayTest {
     }
 
     @Test
-    fun doesNotReadDistantCellsForAGridCrossingTheAntimeridian() = runBlocking {
+    fun `does not read distant cells for a grid crossing the antimeridian`() = runBlocking {
         val (overlay, reads) = openCountingReads(10.0, 0.0)
 
         overlay.addTo(doubleArrayOf(10.0), doubleArrayOf(179.99, -179.99), FloatArray(2) { 1000f }, 1)
@@ -194,7 +194,7 @@ class PeakOverlayTest {
     }
 
     @Test
-    fun readsTheCellsOfAGridNotCrossingTheAntimeridian() = runBlocking {
+    fun `reads the cells of a grid not crossing the antimeridian`() = runBlocking {
         val (overlay, reads) = openCountingReads(10.0, 0.0)
         val data = FloatArray(2) { 1000f }
 
@@ -205,7 +205,7 @@ class PeakOverlayTest {
     }
 
     @Test
-    fun ignoresFilesItDoesNotUnderstand() = runBlocking {
+    fun `ignores files it does not understand`() = runBlocking {
         suspend fun open(builder: GeoPointFileBuilder) = PeakOverlay.open(ByteRangeReader.fromBytes(builder.build()))
 
         assertNotNull(open(builder()))

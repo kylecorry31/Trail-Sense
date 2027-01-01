@@ -9,7 +9,7 @@ internal class ForecastTimelineLayoutSelectorTest {
     private val layouts = ForecastTimelineLayoutSelector(1f).getLayouts()
 
     @Test
-    fun showsMoreAsTheHeightGrows() {
+    fun `shows more as the height grows`() {
         assertEquals(
             listOf(
                 Triple(0, 12f, 0f),
@@ -26,19 +26,19 @@ internal class ForecastTimelineLayoutSelectorTest {
     }
 
     @Test
-    fun shrinksTheIconForTheSmallestWidget() {
+    fun `shrinks the icon for the smallest widget`() {
         assertEquals(12f, layouts.getValue(0f).iconSizeDp)
     }
 
     @Test
-    fun largerFontsNeedMoreHeight() {
+    fun `larger fonts need more height`() {
         val large = ForecastTimelineLayoutSelector(1.5f).getLayouts()
 
         assertTrue(large.keys.max() > layouts.keys.max())
     }
 
     @Test
-    fun smallerFontsDoNotShrinkTheRows() {
+    fun `smaller fonts do not shrink the rows`() {
         assertEquals(layouts, ForecastTimelineLayoutSelector(0.8f).getLayouts())
     }
 }

@@ -64,7 +64,7 @@ class SharedGPSPipelineTest {
     }
 
     @Test
-    fun startupConsidersOnlyRecentNewerFixes() = runBlocking<Unit> {
+    fun `startup considers only recent newer fixes`() = runBlocking<Unit> {
         val cases = listOf(
             999_994L to 999_994L,
             999_994L to 999_995L,
@@ -101,7 +101,7 @@ class SharedGPSPipelineTest {
     }
 
     @Test
-    fun startupWithoutLocationAcceptsBaseReadingButOnlyNotifiesForRecentNewerFixes() = runBlocking<Unit> {
+    fun `startup without location accepts base reading but only notifies for recent newer fixes`() = runBlocking<Unit> {
         for (seconds in listOf(0L, 999_994L, 999_995L, 1_000_000L)) {
             val pipeline = SharedGPSPipeline(mock(), timeProvider) { GPSPipeline(emptyList()) }
             val consumer = Consumer(pipeline).consumer
@@ -115,7 +115,7 @@ class SharedGPSPipelineTest {
     }
 
     @Test
-    fun startupPrepopulatesAnInaccurateBaseFixWithoutNotifying() = runBlocking<Unit> {
+    fun `startup prepopulates an inaccurate base fix without notifying`() = runBlocking<Unit> {
         val preferences = mock<IGPSPreferences> {
             on { accuracyFilter }.thenReturn(GPSAccuracyFilter(16f, Duration.ofSeconds(8)))
         }
@@ -139,7 +139,7 @@ class SharedGPSPipelineTest {
     }
 
     @Test
-    fun startupFixStillPassesThroughFilters() = runBlocking<Unit> {
+    fun `startup fix still passes through filters`() = runBlocking<Unit> {
         val pipeline = SharedGPSPipeline(mock(), timeProvider) {
             GPSPipeline(listOf(object : GPSModule {
                 override suspend fun update(previousData: ModularGPSData, newData: ModularGPSData) = false
@@ -156,7 +156,7 @@ class SharedGPSPipelineTest {
 
     @Test
     @Timeout(5)
-    fun suspendingModuleSerializesConsumers() = runBlocking<Unit> {
+    fun `suspending module serializes consumers`() = runBlocking<Unit> {
         val entered = kotlinx.coroutines.CompletableDeferred<Unit>()
         val resume = kotlinx.coroutines.CompletableDeferred<Unit>()
         val previousTimes = mutableListOf<Instant>()
@@ -185,7 +185,7 @@ class SharedGPSPipelineTest {
     }
 
     @Test
-    fun consumersShareEstimatesButDeliverFixesIndependently() = runBlocking<Unit> {
+    fun `consumers share estimates but deliver fixes independently`() = runBlocking<Unit> {
         val fast = Consumer(shared).consumer
         val slow = Consumer(shared).consumer
         assertTrue(fast.update(reading(1)))
@@ -205,7 +205,7 @@ class SharedGPSPipelineTest {
     }
 
     @Test
-    fun lateConsumerIsNotDeliveredTheFixItStartedWith() = runBlocking<Unit> {
+    fun `late consumer is not delivered the fix it started with`() = runBlocking<Unit> {
         val first = Consumer(shared).consumer
         first.start()
         assertTrue(first.update(reading(1)))
@@ -217,7 +217,7 @@ class SharedGPSPipelineTest {
     }
 
     @Test
-    fun consumersStartingAfterSharedTimeoutAreNotified() = runBlocking<Unit> {
+    fun `consumers starting after shared timeout are notified`() = runBlocking<Unit> {
         for (hasFix in listOf(false, true)) {
             lateinit var fireTimeout: suspend () -> Unit
             val pipeline = SharedGPSPipeline(mock()) { notifyTimeout ->
@@ -243,7 +243,7 @@ class SharedGPSPipelineTest {
 
     @Test
     @Timeout(5)
-    fun timeoutQueuedDuringUpdateCannotExpireTheNewFix() = runBlocking<Unit> {
+    fun `timeout queued during update cannot expire the new fix`() = runBlocking<Unit> {
         val entered = kotlinx.coroutines.CompletableDeferred<Unit>()
         val resume = kotlinx.coroutines.CompletableDeferred<Unit>()
         lateinit var fireTimeout: suspend () -> Unit
@@ -290,7 +290,7 @@ class SharedGPSPipelineTest {
     }
 
     @Test
-    fun timeoutRerunsTheRejectedLastInputThroughThePipeline() = runBlocking<Unit> {
+    fun `timeout reruns the rejected last input through the pipeline`() = runBlocking<Unit> {
         lateinit var fireTimeout: suspend () -> Unit
         val timer = mock<ITimer>()
         val geoid = object : GeoidService {
@@ -339,7 +339,7 @@ class SharedGPSPipelineTest {
     }
 
     @Test
-    fun timeoutDoesNotRerunAnInputFromBeforeTheRestart() = runBlocking<Unit> {
+    fun `timeout does not rerun an input from before the restart`() = runBlocking<Unit> {
         lateinit var fireTimeout: suspend () -> Unit
         val pipeline = SharedGPSPipeline(mock()) { notifyTimeout ->
             GPSPipeline(listOf(
@@ -365,7 +365,7 @@ class SharedGPSPipelineTest {
     }
 
     @Test
-    fun timeoutFromClearedPipelineCannotExpireItsReplacement()= runBlocking<Unit> {
+    fun `timeout from cleared pipeline cannot expire its replacement`()= runBlocking<Unit> {
         lateinit var fireTimeout: suspend () -> Unit
         val pipeline = SharedGPSPipeline(mock()) { notifyTimeout ->
             GPSPipeline(listOf(TimeoutGPSModule(notifyTimeout, mock(), { fireTimeout = it; mock() }, timeProvider)))
@@ -386,7 +386,7 @@ class SharedGPSPipelineTest {
     }
 
     @Test
-    fun duplicateCallbacksDoNotApplyKalmanCorrectionTwice() = runBlocking<Unit> {
+    fun `duplicate callbacks do not apply Kalman correction twice`() = runBlocking<Unit> {
         val continuous = GPSPipeline(listOf(KalmanGPSModule(prefs, mock())))
         for (second in 1L..10L) {
             val source = reading(second, 1.0 + second * 0.0001)
@@ -401,7 +401,7 @@ class SharedGPSPipelineTest {
     }
 
     @Test
-    fun startingDoesNotDeliverTheRestoredCache() = runBlocking<Unit> {
+    fun `starting does not deliver the restored cache`() = runBlocking<Unit> {
         cacheModule().update(ModularGPSData(), reading(10))
         val pipeline = SharedGPSPipeline(mock()) { GPSPipeline(listOf(cacheModule())) }
         val consumer = Consumer(pipeline).consumer
@@ -415,7 +415,7 @@ class SharedGPSPipelineTest {
     }
 
     @Test
-    fun restartedConsumerIsDeliveredTheFixItMissed() = runBlocking<Unit> {
+    fun `restarted consumer is delivered the fix it missed`() = runBlocking<Unit> {
         val first = Consumer(shared).consumer
         val second = Consumer(shared).consumer
         assertFalse(first.start())
@@ -430,7 +430,7 @@ class SharedGPSPipelineTest {
     }
 
     @Test
-    fun cachedFixIsRestoredBeforeAnyConsumerStarts() = runBlocking<Unit> {
+    fun `cached fix is restored before any consumer starts`() = runBlocking<Unit> {
         cacheModule().update(ModularGPSData(), reading(10))
         val pipeline = SharedGPSPipeline(mock()) { GPSPipeline(listOf(cacheModule())) }
         assertEquals(reading(10).location, pipeline.reading.location)
@@ -438,7 +438,7 @@ class SharedGPSPipelineTest {
     }
 
     @Test
-    fun rejectedUpdateKeepsRestoredCacheWithoutDelivering() = runBlocking<Unit> {
+    fun `rejected update keeps restored cache without delivering`() = runBlocking<Unit> {
         cacheModule().update(ModularGPSData(), reading(10))
         val pipeline = SharedGPSPipeline(mock()) {
             GPSPipeline(listOf(
@@ -460,7 +460,7 @@ class SharedGPSPipelineTest {
     }
 
     @Test
-    fun olderCallbacksCannotRewindState() = runBlocking<Unit> {
+    fun `older callbacks cannot rewind state`() = runBlocking<Unit> {
         shared.update(reading(10))
         val snapshot = shared.reading
         shared.update(reading(9, 2.0))
@@ -471,7 +471,7 @@ class SharedGPSPipelineTest {
     }
 
     @Test
-    fun anyConsumerPostponesSharedTimeoutAndAllActiveConsumersAreNotified() = runBlocking<Unit> {
+    fun `any consumer postpones shared timeout and all active consumers are notified`() = runBlocking<Unit> {
         val timer = mock<ITimer>()
         lateinit var fireTimeout: suspend () -> Unit
         val pipeline = SharedGPSPipeline(mock()) { notifyTimeout ->
@@ -517,7 +517,7 @@ class SharedGPSPipelineTest {
     }
 
     @Test
-    fun restartingAfterTheLastConsumerStopsClearsTheTimeout() = runBlocking<Unit> {
+    fun `restarting after the last consumer stops clears the timeout`() = runBlocking<Unit> {
         lateinit var fireTimeout: suspend () -> Unit
         val pipeline = SharedGPSPipeline(mock()) { notifyTimeout ->
             GPSPipeline(listOf(TimeoutGPSModule(notifyTimeout, mock(), { fireTimeout = it; mock() }, timeProvider)))
@@ -537,7 +537,7 @@ class SharedGPSPipelineTest {
     }
 
     @Test
-    fun modulesRunUntilLastConsumerStopsAndStateSurvivesRestart()= runBlocking<Unit> {
+    fun `modules run until last consumer stops and state survives restart`()= runBlocking<Unit> {
         var starts = 0
         var stops = 0
         val lifecycle = object : GPSModule {
@@ -565,7 +565,7 @@ class SharedGPSPipelineTest {
     }
 
     @Test
-    fun clearingCacheResetsSharedEstimateAndFilter() = runBlocking<Unit> {
+    fun `clearing cache resets shared estimate and filter`() = runBlocking<Unit> {
         val consumer = Consumer(shared).consumer
         consumer.start()
         consumer.update(reading(1))
@@ -578,7 +578,7 @@ class SharedGPSPipelineTest {
     }
 
     @Test
-    fun smoothingPreferenceChangesApplyToExistingPipeline() = runBlocking<Unit> {
+    fun `smoothing preference changes apply to existing pipeline`() = runBlocking<Unit> {
         val pipeline = SharedGPSPipeline(mock()) {
             GPSPipeline(listOf(KalmanGPSModule(prefs, mock()), cacheModule()))
         }
@@ -598,7 +598,7 @@ class SharedGPSPipelineTest {
     }
 
     @Test
-    fun concurrentSubscriptionsCannotOverwriteNewerFixes() = runBlocking<Unit> {
+    fun `concurrent subscriptions cannot overwrite newer fixes`() = runBlocking<Unit> {
         val executor = Executors.newFixedThreadPool(4)
         val ready = CountDownLatch(1)
         try {

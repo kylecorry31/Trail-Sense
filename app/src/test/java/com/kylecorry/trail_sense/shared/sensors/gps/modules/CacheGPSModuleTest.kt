@@ -42,7 +42,7 @@ class CacheGPSModuleTest {
     )
 
     @Test
-    fun preservesSpeedSourceAndTreatsLegacyCacheAsUnknown() = runBlocking<Unit> {
+    fun `preserves speed source and treats legacy cache as unknown`() = runBlocking<Unit> {
         val restored = ModularGPSData()
         for (source in SpeedSource.entries) {
             module.update(previous, reading().apply { speedSource = source })
@@ -56,7 +56,7 @@ class CacheGPSModuleTest {
     }
 
     @Test
-    fun persistsFilterStateSeparatelyFromReportedAccuracy() = runBlocking<Unit> {
+    fun `persists filter state separately from reported accuracy`() = runBlocking<Unit> {
         val candidate = reading().apply {
             kalmanState = GPSKalmanState(
                 listOf(1f, 2f, 3f, 4f),
@@ -78,7 +78,7 @@ class CacheGPSModuleTest {
     }
 
     @Test
-    fun cachesBearingAndRemovesItWhenUnavailable() = runBlocking<Unit> {
+    fun `caches bearing and removes it when unavailable`() = runBlocking<Unit> {
         val candidate = reading().apply { rawBearing = 123f }
         module.update(previous, candidate)
         val restored = ModularGPSData()
@@ -93,7 +93,7 @@ class CacheGPSModuleTest {
     }
 
     @Test
-    fun cachesBearingWhenRawBearingIsUnavailable() = runBlocking<Unit> {
+    fun `caches bearing when raw bearing is unavailable`() = runBlocking<Unit> {
         module.update(previous, reading().apply { bearing = Bearing.from(90f) })
         val restored = ModularGPSData()
         module.restore(restored)
@@ -102,7 +102,7 @@ class CacheGPSModuleTest {
     }
 
     @Test
-    fun restoresPersistedFieldsAcrossModuleInstances() = runBlocking<Unit> {
+    fun `restores persisted fields across module instances`() = runBlocking<Unit> {
         val candidate = reading()
         assertTrue(module.update(previous, candidate))
         val restored = ModularGPSData()
@@ -118,7 +118,7 @@ class CacheGPSModuleTest {
     }
 
     @Test
-    fun persistsTheCacheAsOneJsonPreference() = runBlocking<Unit> {
+    fun `persists the cache as one JSON preference`() = runBlocking<Unit> {
         val candidate = reading().apply {
             rawBearing = 123f
             kalmanState = GPSKalmanState(
@@ -135,7 +135,7 @@ class CacheGPSModuleTest {
     }
 
     @Test
-    fun missingAccuraciesRemovePreviouslyCachedValues() = runBlocking<Unit> {
+    fun `missing accuracies remove previously cached values`() = runBlocking<Unit> {
         module.update(previous, reading())
         module.update(previous, reading().apply {
             horizontalAccuracy = null
@@ -148,7 +148,7 @@ class CacheGPSModuleTest {
     }
 
     @Test
-    fun restoreClearsFieldsThatAreNotPersisted() = runBlocking<Unit> {
+    fun `restore clears fields that are not persisted`() = runBlocking<Unit> {
         module.update(previous, reading())
         val restored = ModularGPSData(
             rawBearing = 20f, bearing = Bearing.from(20f), bearingAccuracy = 1f,
@@ -163,7 +163,7 @@ class CacheGPSModuleTest {
     }
 
     @Test
-    fun emptyCacheRestoresDefaults() = runBlocking<Unit> {
+    fun `empty cache restores defaults`() = runBlocking<Unit> {
         val restored = reading()
         module.restore(restored)
         assertEquals(Coordinate.zero, restored.location)
@@ -177,7 +177,7 @@ class CacheGPSModuleTest {
     }
 
     @Test
-    fun onlyReadingsNewerThanCurrentDataAreRestorable() = runBlocking<Unit> {
+    fun `only readings newer than current data are restorable`() = runBlocking<Unit> {
         assertFalse(module.hasNewerReading(ModularGPSData()))
         val candidate = reading()
         module.update(previous, candidate)
@@ -194,7 +194,7 @@ class CacheGPSModuleTest {
     }
 
     @Test
-    fun estimatesTheElapsedTimeOfAFixFromAPreviousBoot() = runBlocking<Unit> {
+    fun `estimates the elapsed time of a fix from a previous boot`() = runBlocking<Unit> {
         module.update(previous, reading())
         elapsedMillis = 5_000L
         wallMillis = fixTime.toEpochMilli() + 60_000L
@@ -220,7 +220,7 @@ class CacheGPSModuleTest {
     }
 
     @Test
-    fun detectsARebootFromTheElapsedTimeWhenTheBootCountIsUnavailable() = runBlocking<Unit> {
+    fun `detects a reboot from the elapsed time when the boot count is unavailable`() = runBlocking<Unit> {
         module(null).update(previous, reading())
         val sameBoot = ModularGPSData()
         module(null).restore(sameBoot)
@@ -236,7 +236,7 @@ class CacheGPSModuleTest {
     }
 
     @Test
-    fun estimatesTheElapsedTimeOfALegacyCache() = runBlocking<Unit> {
+    fun `estimates the elapsed time of a legacy cache`() = runBlocking<Unit> {
         preferences.putString(
             CacheGPSModule.LAST_GPS,
             JsonConvert.toJson(GPSCacheData(latitude = 1.0, longitude = 2.0, updateTimeMillis = fixTime.toEpochMilli()))
@@ -247,7 +247,7 @@ class CacheGPSModuleTest {
     }
 
     @Test
-    fun aFixFromTheFutureIsRestoredAsCurrent() = runBlocking<Unit> {
+    fun `a fix from the future is restored as current`() = runBlocking<Unit> {
         module.update(previous, reading())
         elapsedMillis = 5_000L
         wallMillis = fixTime.toEpochMilli() - 60_000L
@@ -257,14 +257,14 @@ class CacheGPSModuleTest {
     }
 
     @Test
-    fun ignoresACachedZeroLocation() = runBlocking<Unit> {
+    fun `ignores a cached zero location`() = runBlocking<Unit> {
         module.update(previous, reading().apply { location = Coordinate.zero })
 
         assertFalse(module(1).hasNewerReading(ModularGPSData()))
     }
 
     @Test
-    fun keepsTheLastKnownAltitudeWhenAFixHasNoAltitude() = runBlocking<Unit> {
+    fun `keeps the last known altitude when a fix has no altitude`() = runBlocking<Unit> {
         module.update(previous, reading())
         val newLocation = Coordinate(43.0, -73.0)
         repeat(2) {
@@ -283,7 +283,7 @@ class CacheGPSModuleTest {
     }
 
     @Test
-    fun remembersThatNoAltitudeIsKnown() = runBlocking<Unit> {
+    fun `remembers that no altitude is known`() = runBlocking<Unit> {
         module.update(previous, reading().apply {
             altitude = 0f
             hasAltitude = false
@@ -296,7 +296,7 @@ class CacheGPSModuleTest {
     }
 
     @Test
-    fun existingCachesHaveAnAltitude() {
+    fun `existing caches have an altitude`() {
         preferences.putString(
             CacheGPSModule.LAST_GPS,
             """{"latitude":1,"longitude":2,"altitude":123}"""

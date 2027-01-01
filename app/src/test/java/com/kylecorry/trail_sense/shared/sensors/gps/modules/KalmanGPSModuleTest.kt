@@ -21,7 +21,7 @@ import org.mockito.kotlin.whenever
 
 class KalmanGPSModuleTest {
     @Test
-    fun horizontalConfidenceRadiusIsConvertedToPerAxisVariance() = runBlocking<Unit> {
+    fun `horizontal confidence radius is converted to per axis variance`() = runBlocking<Unit> {
         val first = reading(1)
         module.update(previous, first)
         // A 10 m circle contains 68% of a 2D Gaussian with sigma about 6.624 m.
@@ -41,7 +41,7 @@ class KalmanGPSModuleTest {
 
     @ParameterizedTest
     @CsvSource("50,1", "100,1", "50,5", "100,5", "50,15", "100,15")
-    fun followsHikingStopsRestartsAndSwitchbacks(smoothing: Int, interval: Long) = runBlocking<Unit> {
+    fun `follows hiking stops restarts and switchbacks`(smoothing: Int, interval: Long) = runBlocking<Unit> {
         whenever(prefs.smoothing).thenReturn(smoothing)
         val origin = Coordinate(1.0, 1.0)
         for (withVelocity in listOf(false, true)) {
@@ -94,7 +94,7 @@ class KalmanGPSModuleTest {
     ).apply { speedSource = SpeedSource.Provider }
 
     @Test
-    fun zeroSmoothingBypassesAndClearsFilterState() = runBlocking<Unit> {
+    fun `zero smoothing bypasses and clears filter state`() = runBlocking<Unit> {
         val first = reading(1)
         module.update(previous, first)
         whenever(prefs.smoothing).thenReturn(0)
@@ -113,7 +113,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun increasingSmoothingReducesResponseToPositionJump() = runBlocking<Unit> {
+    fun `increasing smoothing reduces response to position jump`() = runBlocking<Unit> {
         var previousError = 0f
         for (smoothing in listOf(1, 5, 10, 20, 25, 50, 75, 100)) {
             whenever(prefs.smoothing).thenReturn(smoothing)
@@ -141,7 +141,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun onlyProviderSpeedContributesVelocity() = runBlocking<Unit> {
+    fun `only provider speed contributes velocity`() = runBlocking<Unit> {
         suspend fun run(source: SpeedSource, withBearing: Boolean): ModularGPSData {
             val filter = KalmanGPSModule(prefs, mock())
             val first = reading(1).apply { speedSource = SpeedSource.Unknown }
@@ -164,7 +164,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun invalidSpeedInitializesLikeMissingVelocity() = runBlocking<Unit> {
+    fun `invalid speed initializes like missing velocity`() = runBlocking<Unit> {
         for (speed in listOf(-1f, Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY)) {
             val invalid = reading(1).apply {
                 this.speed = Speed.from(speed, DistanceUnits.Meters, TimeUnits.Seconds)
@@ -179,7 +179,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun invalidSpeedCorrectsLikeMissingVelocity() = runBlocking<Unit> {
+    fun `invalid speed corrects like missing velocity`() = runBlocking<Unit> {
         suspend fun correct(speed: Float, bearing: Float?): ModularGPSData {
             val filter = KalmanGPSModule(prefs, mock())
             val first = reading(1).apply {
@@ -207,7 +207,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun predictsUsingCachedVelocityInEachDirection() = runBlocking<Unit> {
+    fun `predicts using cached velocity in each direction`() = runBlocking<Unit> {
         for (direction in listOf(0f, 90f, 180f, 270f)) {
             val filter = KalmanGPSModule(prefs, mock())
             val cached = reading(1).apply {
@@ -222,7 +222,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun missingBearingDoesNotAssumeNorthwardMotion() = runBlocking<Unit> {
+    fun `missing bearing does not assume northward motion`() = runBlocking<Unit> {
         val cached = reading(1).apply {
             speed = Speed.from(10f, DistanceUnits.Meters, TimeUnits.Seconds)
         }
@@ -232,7 +232,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun newVelocityIsUsedForFollowingFix() = runBlocking<Unit> {
+    fun `new velocity is used for following fix`() = runBlocking<Unit> {
         val first = reading(1).apply {
             bearing = Bearing.from(90f)
             speed = Speed.from(10f, DistanceUnits.Meters, TimeUnits.Seconds)
@@ -248,7 +248,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun initializesFromCachedPreviousReading() = runBlocking<Unit> {
+    fun `initializes from cached previous reading`() = runBlocking<Unit> {
         val cached = reading(1)
         val next = reading(2, 1.001)
         module.update(cached, next)
@@ -264,7 +264,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun cachedFixIsNotFilteredAgain() = runBlocking<Unit> {
+    fun `cached fix is not filtered again`() = runBlocking<Unit> {
         val cached = reading(1)
         val duplicate = reading(1, 1.001).apply { eventTime = eventTime.plusNanos(123456) }
         module.update(cached, duplicate)
@@ -273,7 +273,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun resynchronizesWithNewerReadingFromAnotherInstance() = runBlocking<Unit> {
+    fun `resynchronizes with newer reading from another instance`() = runBlocking<Unit> {
         module.update(previous, reading(1))
         val other = KalmanGPSModule(prefs, mock())
         val cached = reading(2, 1.001)
@@ -293,7 +293,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun restoredNewerFixIsNotFilteredAgain() = runBlocking<Unit> {
+    fun `restored newer fix is not filtered again`() = runBlocking<Unit> {
         module.update(previous, reading(1))
         val cached = reading(3, 1.002).apply { horizontalAccuracy = 4f }
         val duplicate = reading(3, 1.003).apply { eventTime = eventTime.plusNanos(123456) }
@@ -303,7 +303,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun ignoresPreviousReadingFromTheFuture() = runBlocking<Unit> {
+    fun `ignores previous reading from the future`() = runBlocking<Unit> {
         val next = reading(1)
         assertTrue(module.update(reading(2, 1.001), next))
         assertEquals(Coordinate(1.0, 1.0), next.location)
@@ -311,7 +311,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun smoothsPositionAndRetainsStateAcrossRestarts() = runBlocking<Unit> {
+    fun `smooths position and retains state across restarts`() = runBlocking<Unit> {
         module.update(previous, reading(1))
         module.stop(previous)
         module.start(previous)
@@ -323,7 +323,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun duplicateFixReusesEstimateWithoutReducingUncertainty() = runBlocking<Unit> {
+    fun `duplicate fix reuses estimate without reducing uncertainty`() = runBlocking<Unit> {
         module.update(previous, reading(1))
         val next = reading(2, 1.001)
         module.update(previous, next)
@@ -337,7 +337,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun identicalCoordinatesWithNewFixTimeAreNewMeasurements() = runBlocking<Unit> {
+    fun `identical coordinates with new fix time are new measurements`() = runBlocking<Unit> {
         val first = reading(1)
         module.update(previous, first)
         val next = reading(2)
@@ -349,7 +349,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun resetsForOlderFixes() = runBlocking<Unit> {
+    fun `resets for older fixes`() = runBlocking<Unit> {
         module.update(previous, reading(2))
         val next = reading(1, 1.001)
         assertTrue(module.update(previous, next))
@@ -362,7 +362,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun resetsWhenNewTimePrecedesPreviousData() = runBlocking<Unit> {
+    fun `resets when new time precedes previous data`() = runBlocking<Unit> {
         module.update(previous, reading(1))
         val next = reading(2, 1.001)
         module.update(reading(3), next)
@@ -371,7 +371,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun republishedFixReportsTheAcceptedReadingWhileRunningAheadOfIt() =
+    fun `republished fix reports the accepted reading while running ahead of it`() =
         runBlocking<Unit> {
             val accepted = acceptFirstFix(module)
             // Absorbed, then rejected downstream, so the accepted reading stays behind the filter.
@@ -387,7 +387,7 @@ class KalmanGPSModuleTest {
         }
 
     @Test
-    fun republishedFixLeavesTheFilterRunningAheadUnchanged() = runBlocking<Unit> {
+    fun `republished fix leaves the filter running ahead unchanged`() = runBlocking<Unit> {
         suspend fun advance(module: KalmanGPSModule, republish: Boolean): ModularGPSData {
             val accepted = acceptFirstFix(module)
             // Absorbed, then rejected downstream, so the accepted reading stays behind the filter.
@@ -413,7 +413,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun predictsUsingElapsedTimeWhenFixTimeDisagrees() = runBlocking<Unit> {
+    fun `predicts using elapsed time when fix time disagrees`() = runBlocking<Unit> {
         fun moving(seconds: Long) = reading(seconds).apply {
             rawBearing = 90f
             speed = Speed.from(10f, DistanceUnits.Meters, TimeUnits.Seconds)
@@ -436,7 +436,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun repeatedFixTimeWithNewElapsedTimeIsANewMeasurement() = runBlocking<Unit> {
+    fun `repeated fix time with new elapsed time is a new measurement`() = runBlocking<Unit> {
         module.update(previous, reading(1))
         val next = reading(1, 1.001).apply { eventTimeElapsedNanos = 2_000_000_000 }
         module.update(previous, next)
@@ -444,7 +444,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun uncertaintyGrowsDuringLongPause() = runBlocking<Unit> {
+    fun `uncertainty grows during long pause`() = runBlocking<Unit> {
         module.update(previous, reading(1))
         val next = reading(3601, 1.001)
         module.update(previous, next)
@@ -452,7 +452,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun fifteenSecondIntervalStillUsesThePreviousEstimate() = runBlocking<Unit> {
+    fun `fifteen second interval still uses the previous estimate`() = runBlocking<Unit> {
         val first = reading(1)
         module.update(previous, first)
         val next = reading(16, 1.001)
@@ -462,7 +462,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun supportsVariableBacktrackIntervalsAcrossStopsAndRestarts() = runBlocking<Unit> {
+    fun `supports variable backtrack intervals across stops and restarts`() = runBlocking<Unit> {
         val last = reading(1).apply {
             speed = Speed.from(30f, DistanceUnits.Meters, TimeUnits.Seconds)
             rawBearing = 90f
@@ -488,7 +488,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun longGapRetainsMeasurementUncertaintyForFollowingFix() = runBlocking<Unit> {
+    fun `long gap retains measurement uncertainty for following fix`() = runBlocking<Unit> {
         module.update(previous, reading(1))
         val sparse = reading(1 + 365L * 86400, 1.001)
         module.update(previous, sparse)
@@ -503,7 +503,7 @@ class KalmanGPSModuleTest {
 
     @ParameterizedTest
     @ValueSource(ints = [50, 100])
-    fun reducesStationaryNoiseAtOneHertz(smoothing: Int) = runBlocking<Unit> {
+    fun `reduces stationary noise at one hertz`(smoothing: Int) = runBlocking<Unit> {
         whenever(prefs.smoothing).thenReturn(smoothing)
         val truth = Coordinate(1.0, 1.0)
         val random = java.util.Random(42)
@@ -527,7 +527,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun tracksDrivingAtOneHertzWithoutAccumulatingLag() = runBlocking<Unit> {
+    fun `tracks driving at one hertz without accumulating lag`() = runBlocking<Unit> {
         val origin = Coordinate(1.0, 1.0)
         val last = ModularGPSData(eventTime = Instant.EPOCH)
         repeat(120) { index ->
@@ -547,7 +547,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun uncertainVelocityTrustsPositionMoreThanPreciseVelocity() = runBlocking<Unit> {
+    fun `uncertain velocity trusts position more than precise velocity`() = runBlocking<Unit> {
         suspend fun filtered(error: Float): ModularGPSData {
             val filter = KalmanGPSModule(prefs, mock())
             val first = reading(1).apply {
@@ -564,7 +564,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun longGapDiscardsOldMotionAndMatchesFreshFilter() = runBlocking<Unit> {
+    fun `long gap discards old motion and matches fresh filter`() = runBlocking<Unit> {
         for (gap in listOf(120L, 900L, 3600L, 86400L, 365L * 86400)) {
             val filter = KalmanGPSModule(prefs, mock())
             val first = reading(1).apply {
@@ -590,7 +590,7 @@ class KalmanGPSModuleTest {
 
     @ParameterizedTest
     @ValueSource(ints = [50, 100])
-    fun tracksNoisyWalkingWithIrregularFixIntervals(smoothing: Int) = runBlocking<Unit> {
+    fun `tracks noisy walking with irregular fix intervals`(smoothing: Int) = runBlocking<Unit> {
         whenever(prefs.smoothing).thenReturn(smoothing)
         val origin = Coordinate(1.0, 1.0)
         val random = java.util.Random(27)
@@ -622,7 +622,7 @@ class KalmanGPSModuleTest {
 
     @ParameterizedTest
     @ValueSource(floats = [Float.MIN_VALUE, Float.MAX_VALUE, 0f, -1f, Float.NaN, Float.POSITIVE_INFINITY])
-    fun extremePositionUncertaintyDoesNotPoisonLaterFixes(accuracy: Float) = runBlocking<Unit> {
+    fun `extreme position uncertainty does not poison later fixes`(accuracy: Float) = runBlocking<Unit> {
         val first = reading(1).apply { horizontalAccuracy = accuracy }
         module.update(previous, first)
         val next = reading(2, 1.0001).apply { horizontalAccuracy = accuracy }
@@ -648,7 +648,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun overflowingVelocityUncertaintyIsIgnoredDuringInitializationAndCorrection() = runBlocking<Unit> {
+    fun `overflowing velocity uncertainty is ignored during initialization and correction`() = runBlocking<Unit> {
         val expectedModule = KalmanGPSModule(prefs, mock())
         var last = previous
         var expectedLast = previous
@@ -669,7 +669,7 @@ class KalmanGPSModuleTest {
     }
 
     @Test
-    fun handlesAntimeridianAndInvalidAccuracy() = runBlocking<Unit> {
+    fun `handles antimeridian and invalid accuracy`() = runBlocking<Unit> {
         module.update(previous, reading(1, 179.999))
         val next = reading(2, -179.999).apply { horizontalAccuracy = Float.NaN }
         module.update(previous, next)
@@ -689,7 +689,7 @@ class KalmanGPSModuleTest {
 
     @ParameterizedTest
     @CsvSource("50,1", "100,1", "50,5", "100,5", "50,15", "100,15")
-    fun reducesErrorOnNoisyHikingRouteWithStopsAndReversals(smoothing: Int, interval: Long) = runBlocking<Unit> {
+    fun `reduces error on noisy hiking route with stops and reversals`(smoothing: Int, interval: Long) = runBlocking<Unit> {
         whenever(prefs.smoothing).thenReturn(smoothing)
         val origin = Coordinate(1.0, 1.0)
         var rawSquaredError = 0.0

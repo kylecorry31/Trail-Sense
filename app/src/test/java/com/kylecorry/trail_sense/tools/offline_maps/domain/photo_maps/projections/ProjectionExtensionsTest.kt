@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class ProjectionExtensionsTest {
 
     @Test
-    fun distancePerPixelUsesCoordinateDistanceAndProjectedPixelDistance() {
+    fun `distance per pixel uses coordinate distance and projected pixel distance`() {
         val location1 = Coordinate(0.0, 0.0)
         val location2 = Coordinate(1.0, 1.0)
         val projection = ScaledProjection(3f, 4f)
@@ -25,7 +25,7 @@ internal class ProjectionExtensionsTest {
     }
 
     @Test
-    fun distancePerPixelIsNullWhenLocationsAreTheSame() {
+    fun `distance per pixel is null when locations are the same`() {
         val location = Coordinate(0.0, 0.0)
         val projection = ScaledProjection(3f, 4f)
 
@@ -33,7 +33,7 @@ internal class ProjectionExtensionsTest {
     }
 
     @Test
-    fun distancePerPixelIsNullWhenLocationsProjectToTheSamePixel() {
+    fun `distance per pixel is null when locations project to the same pixel`() {
         val location1 = Coordinate(0.0, 0.0)
         val location2 = Coordinate(0.0, 1.0)
         val projection = SamePixelProjection

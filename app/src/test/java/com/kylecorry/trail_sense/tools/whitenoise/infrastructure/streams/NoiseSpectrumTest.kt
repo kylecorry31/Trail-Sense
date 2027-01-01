@@ -8,17 +8,17 @@ import kotlin.math.pow
 internal class NoiseSpectrumTest {
 
     @Test
-    fun whiteNoisePowerDoublesEachOctave() {
+    fun `white noise power doubles each octave`() {
         assertOctavePower(WhiteNoiseAudioStream(), ratio = 2.0)
     }
 
     @Test
-    fun pinkNoiseHasEqualPowerInEachOctave() {
+    fun `pink noise has equal power in each octave`() {
         assertOctavePower(PinkNoiseAudioStream(), ratio = 1.0)
     }
 
     @Test
-    fun brownNoisePowerHalvesEachOctaveAboveTheBassCorner() {
+    fun `brown noise power halves each octave above the bass corner`() {
         assertOctavePower(BrownNoiseAudioStream(), ratio = 0.5, firstBin = 32, octaves = 4)
     }
 

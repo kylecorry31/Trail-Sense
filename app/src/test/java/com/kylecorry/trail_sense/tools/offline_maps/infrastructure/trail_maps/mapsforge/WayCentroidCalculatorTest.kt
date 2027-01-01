@@ -13,7 +13,7 @@ internal class WayCentroidCalculatorTest {
     }
 
     @Test
-    fun calculateSquare() {
+    fun `finds the center of a square`() {
         val centroid = WayCentroidCalculator.calculate(
             listOf(
                 way(
@@ -32,7 +32,7 @@ internal class WayCentroidCalculatorTest {
     }
 
     @Test
-    fun calculateClosedTriangle() {
+    fun `finds the centroid of a closed triangle`() {
         val centroid = WayCentroidCalculator.calculate(
             listOf(
                 way(
@@ -51,7 +51,7 @@ internal class WayCentroidCalculatorTest {
     }
 
     @Test
-    fun calculateMultipleRingsWithHole() {
+    fun `excludes holes from the centroid calculation`() {
         val centroid = WayCentroidCalculator.calculate(
             listOf(
                 way(
@@ -76,7 +76,7 @@ internal class WayCentroidCalculatorTest {
     }
 
     @Test
-    fun calculateIgnoresInvalidRings() {
+    fun `ignores invalid rings`() {
         val centroid = WayCentroidCalculator.calculate(
             listOf(
                 way(
@@ -97,7 +97,7 @@ internal class WayCentroidCalculatorTest {
     }
 
     @Test
-    fun calculateReturnsNullForZeroArea() {
+    fun `a shape with no area has no centroid`() {
         val centroid = WayCentroidCalculator.calculate(
             listOf(
                 way(
@@ -114,7 +114,7 @@ internal class WayCentroidCalculatorTest {
     }
 
     @Test
-    fun calculateAcrossMultipleWays() {
+    fun `finds the centroid across multiple ways`() {
         val centroid = WayCentroidCalculator.calculate(
             listOf(
                 way(

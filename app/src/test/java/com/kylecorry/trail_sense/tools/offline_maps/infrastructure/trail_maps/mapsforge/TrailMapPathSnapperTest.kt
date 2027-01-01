@@ -29,7 +29,7 @@ internal class TrailMapPathSnapperTest {
         "highway=path;access=acc_no;foot=ft_designated, true",
         "highway=pedestrian;area=yes, false"
     )
-    fun onlySnapsToWalkablePaths(tags: String, expected: Boolean) {
+    fun `only snaps to walkable paths`(tags: String, expected: Boolean) {
                 assertEquals(expected, TrailMapPathSnapper.isWalkable(parse(tags)))
     }
 
@@ -41,7 +41,7 @@ internal class TrailMapPathSnapperTest {
         "highway=tertiary, true",
         "highway=trunk;foot=yes, true"
     )
-    fun separatesRoadsFromTrails(tags: String, expected: Boolean) {
+    fun `separates roads from trails`(tags: String, expected: Boolean) {
         assertEquals(expected, TrailMapPathSnapper.isRoad(parse(tags)))
     }
 

@@ -40,7 +40,7 @@ class ARPathLayerTest {
     }
 
     @Test
-    fun navigationPreservesElevationProfileAsRouteAdvances() {
+    fun `navigation preserves elevation profile as route advances`() {
         layer.destination = Destination.Path(path, listOf(
             PathPoint(1, path.id, start, 100f),
             PathPoint(2, path.id, middle, 200f),
@@ -53,7 +53,7 @@ class ARPathLayerTest {
     }
 
     @Test
-    fun hiddenDestinationIsShownAndRouteAdvances() {
+    fun `hidden destination is shown and route advances`() {
         layer.destination = destination
         val initial = layer.getPaths(start).single()
         assertEquals(path.name, initial.name)
@@ -65,7 +65,7 @@ class ARPathLayerTest {
     }
 
     @Test
-    fun destinationReplacesSavedPathAndClearingRestoresIt() {
+    fun `destination replaces saved path and clearing restores it`() {
         val saved = MappablePath(path.id, emptyList(), path.style.color, LineStyle.Solid)
         val other = saved.copy(id = 2)
         layer.setPaths(listOf(saved, other))
@@ -79,7 +79,7 @@ class ARPathLayerTest {
     }
 
     @Test
-    fun clearingHiddenDestinationRemovesRoute() {
+    fun `clearing hidden destination removes route`() {
         layer.destination = destination
         layer.getPaths(start)
         layer.destination = null
@@ -87,28 +87,28 @@ class ARPathLayerTest {
     }
 
     @Test
-    fun snapsNearestPathToUser() {
+    fun `snaps nearest path to user`() {
         val positions = getDisplayedPositions(snapToPath = true)
 
         positions.forEach { assertEquals(0f, it.x, 0.1f) }
     }
 
     @Test
-    fun showsPathAtRecordedLocationWhenSnapToPathIsOff() {
+    fun `shows path at recorded location when snap to path is off`() {
         val positions = getDisplayedPositions(snapToPath = false)
 
         positions.forEach { assertEquals(5f, it.x, 0.1f) }
     }
 
     @Test
-    fun snapsPathElevationToUser() {
+    fun `snaps path elevation to user`() {
         val positions = getDisplayedPositions(snapToPath = true, adjustForPathElevation = true)
 
         positions.forEach { assertEquals(-2f, it.z, 0.1f) }
     }
 
     @Test
-    fun showsPathAtRecordedElevationWhenSnapToPathIsOff() {
+    fun `shows path at recorded elevation when snap to path is off`() {
         val positions = getDisplayedPositions(snapToPath = false, adjustForPathElevation = true)
 
         positions.forEach { assertEquals(8f, it.z, 0.1f) }

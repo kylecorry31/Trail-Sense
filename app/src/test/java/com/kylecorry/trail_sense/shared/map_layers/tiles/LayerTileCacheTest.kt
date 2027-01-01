@@ -11,7 +11,7 @@ import java.util.UUID
 internal class LayerTileCacheTest {
 
     @Test
-    fun movesLoadedTilesBetweenLayerAndSharedCaches() {
+    fun `moves loaded tiles between layer and shared caches`() {
         val owner = UUID.randomUUID().toString()
         val cache = LayerTileCache(owner, 1)
         val firstTile = Tile(0, 0, 1)
@@ -29,7 +29,7 @@ internal class LayerTileCacheTest {
     }
 
     @Test
-    fun keepsSharedTileWhenLoadCompletesWithoutImage() = runBlocking {
+    fun `keeps shared tile when load completes without image`() = runBlocking {
         val owner = UUID.randomUUID().toString()
         val cache = LayerTileCache(owner, 1)
         val firstTile = Tile(0, 0, 1)
@@ -63,7 +63,7 @@ internal class LayerTileCacheTest {
     }
 
     @Test
-    fun clearingLayerDoesNotEvictOtherOwnersFromSharedCache() {
+    fun `clearing layer does not evict other owners from shared cache`() {
         val otherOwner = UUID.randomUUID().toString()
         val clearedOwner = UUID.randomUUID().toString()
         val otherCache = LayerTileCache(otherOwner, 1)
@@ -94,7 +94,7 @@ internal class LayerTileCacheTest {
     }
 
     @Test
-    fun invalidatesTilesInBothCaches() {
+    fun `invalidates tiles in both caches`() {
         val owner = UUID.randomUUID().toString()
         val cache = LayerTileCache(owner, 1)
         val firstTile = Tile(0, 0, 1)

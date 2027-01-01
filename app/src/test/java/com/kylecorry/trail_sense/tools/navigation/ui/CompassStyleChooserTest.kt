@@ -16,7 +16,7 @@ internal class CompassStyleChooserTest {
 
     @ParameterizedTest
     @MethodSource("provideStyle")
-    fun getStyle(
+    fun `chooses the compass style for the device orientation`(
         useLinear: Boolean,
         orientation: DeviceOrientation.Orientation,
         expected: CompassStyle
@@ -34,7 +34,7 @@ internal class CompassStyleChooserTest {
         "-30, Radar",
         "-90, Radar"
     )
-    fun getStyleFromIncline(incline: Float, expected: CompassStyle) {
+    fun `chooses the compass style based on incline`(incline: Float, expected: CompassStyle) {
         val prefs = mock<ICompassStylePreferences>()
         whenever(prefs.useLinearCompass).thenReturn(true)
         val chooser = CompassStyleChooser(prefs, true)
@@ -42,7 +42,7 @@ internal class CompassStyleChooserTest {
     }
 
     @Test
-    fun getStylesReturnsRadarWhenNoCompassInsteadOfLinear() {
+    fun `uses radar instead of a linear compass when the compass sensor is missing`() {
         val prefs = mock<ICompassStylePreferences>()
         whenever(prefs.useLinearCompass).thenReturn(true)
         val chooser = CompassStyleChooser(prefs, false)
@@ -50,7 +50,7 @@ internal class CompassStyleChooserTest {
     }
 
     @Test
-    fun getStylesReturnsRadarWhenNoCompassInsteadOfRound() {
+    fun `uses radar instead of a round compass when the compass sensor is missing`() {
         val prefs = mock<ICompassStylePreferences>()
         whenever(prefs.useLinearCompass).thenReturn(true)
         val chooser = CompassStyleChooser(prefs, false)

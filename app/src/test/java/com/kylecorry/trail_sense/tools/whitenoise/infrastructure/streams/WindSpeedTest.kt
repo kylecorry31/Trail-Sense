@@ -8,7 +8,7 @@ import kotlin.random.Random
 class WindSpeedTest {
 
     @Test
-    fun windMostlyBlowsAtItsUsualSpeed() {
+    fun `wind mostly blows at its usual speed`() {
         val speeds = speedsOver(minutes = 30, seed = 1).sorted()
 
         assertEquals(1f, speeds[speeds.size / 2], 0.05f)
@@ -16,7 +16,7 @@ class WindSpeedTest {
     }
 
     @Test
-    fun windGustsAndDiesDown() {
+    fun `wind gusts and dies down`() {
         val speeds = speedsOver(minutes = 10, seed = 2)
 
         assertTrue(speeds.max() > 1.2f)
@@ -24,7 +24,7 @@ class WindSpeedTest {
     }
 
     @Test
-    fun windIsStrongOnlyAFractionOfTheTime() {
+    fun `wind is strong only a fraction of the time`() {
         val speeds = speedsOver(minutes = 30, seed = 3)
 
         val strong = speeds.count { it > 1.2f } / speeds.size.toFloat()

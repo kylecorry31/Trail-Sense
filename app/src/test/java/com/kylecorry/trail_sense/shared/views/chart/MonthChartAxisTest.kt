@@ -12,7 +12,7 @@ class MonthChartAxisTest {
 
     @ParameterizedTest
     @ValueSource(ints = [2023, 2024])
-    fun positionsConvertBackToTheSameDate(year: Int) {
+    fun `positions convert back to the same date`(year: Int) {
         val dates = (1..Year.of(year).length()).map { LocalDate.ofYearDay(year, it) }
 
         val converted = dates.map { MonthChartAxis.getDate(MonthChartAxis.getPosition(it), year) }
@@ -29,12 +29,12 @@ class MonthChartAxisTest {
         "12.5, 2024-12-31",
         "20, 2024-12-31"
     )
-    fun getDate(position: Float, expected: LocalDate) {
+    fun `converts a chart position to a calendar date`(position: Float, expected: LocalDate) {
         assertEquals(expected, MonthChartAxis.getDate(position, 2024))
     }
 
     @Test
-    fun theMiddleOfAMonthIsAtTheMonthNumber() {
+    fun `the middle of a month is at the month number`() {
         assertEquals(6f, MonthChartAxis.getPosition(LocalDate.of(2024, 6, 15)), 0.05f)
     }
 }

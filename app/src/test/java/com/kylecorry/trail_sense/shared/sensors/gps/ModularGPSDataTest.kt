@@ -7,7 +7,7 @@ import org.mockito.kotlin.mock
 
 class ModularGPSDataTest {
     @Test
-    fun preservesSpeedSourceWhenCopyingOrPopulatingFromData() {
+    fun `preserves speed source when copying or populating from data`() {
         for (source in SpeedSource.entries) {
             val original = ModularGPSData().apply { speedSource = source }
             val copy = ModularGPSData()
@@ -19,7 +19,7 @@ class ModularGPSDataTest {
     }
 
     @Test
-    fun preservesHasAltitudeWhenCopyingOrPopulatingFromData() {
+    fun `preserves has altitude when copying or populating from data`() {
         for (hasAltitude in listOf(true, false)) {
             val original = ModularGPSData(hasAltitude = hasAltitude)
             val copy = ModularGPSData(hasAltitude = !hasAltitude)
@@ -33,7 +33,7 @@ class ModularGPSDataTest {
     }
 
     @Test
-    fun marksExternalGPSAsProvider() {
+    fun `marks external GPS as provider`() {
         val source = ModularGPSData()
         val gps = mock<IGPS>(defaultAnswer = org.mockito.AdditionalAnswers.delegatesTo(source))
         val data = ModularGPSData().apply { speedSource = SpeedSource.PositionDerived }

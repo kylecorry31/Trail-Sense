@@ -31,7 +31,7 @@ internal class DistanceAlertCommandTest {
     }
 
     @Test
-    fun doesNotAlertWhenNoDistanceSet() = runBlocking {
+    fun `skips the alert when no distance is set`() = runBlocking {
         whenever(prefs.alertDistance).thenReturn(null)
         whenever(calculator.distance(100)).thenReturn(Distance.meters(100f))
 
@@ -42,7 +42,7 @@ internal class DistanceAlertCommandTest {
     }
 
     @Test
-    fun doesNotAlertWhenDistanceNotReached() = runBlocking {
+    fun `waits until the distance target is reached`() = runBlocking {
         whenever(prefs.alertDistance).thenReturn(Distance.meters(100f))
         whenever(stepTrackerService.getOpenStepTrackingPeriod()).thenReturn(getOpenPeriod(100))
         whenever(calculator.distance(100)).thenReturn(Distance.meters(99f))
@@ -54,7 +54,7 @@ internal class DistanceAlertCommandTest {
     }
 
     @Test
-    fun alertsWhenDistanceReached() = runBlocking {
+    fun `alerts exactly at the distance target`() = runBlocking {
         whenever(prefs.alertDistance).thenReturn(Distance.meters(100f))
         whenever(stepTrackerService.getOpenStepTrackingPeriod()).thenReturn(getOpenPeriod(100))
         whenever(calculator.distance(100)).thenReturn(Distance.meters(100f))
@@ -66,7 +66,7 @@ internal class DistanceAlertCommandTest {
     }
 
     @Test
-    fun alertsWhenDistanceExceeded() = runBlocking {
+    fun `alerts when the distance exceeds the target`() = runBlocking {
         whenever(prefs.alertDistance).thenReturn(Distance.meters(100f))
         whenever(stepTrackerService.getOpenStepTrackingPeriod()).thenReturn(getOpenPeriod(100))
         whenever(calculator.distance(100)).thenReturn(Distance.meters(101f))

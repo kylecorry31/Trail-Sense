@@ -28,7 +28,7 @@ class MapGroupLoaderTest {
         "Closest, 1 10 4 11",
         "Name, 4 1 11 10"
     )
-    fun sortsGroupsByTheirContents(sort: MapSortMethod, expected: String) = runBlocking {
+    fun `sorts groups by their contents`(sort: MapSortMethod, expected: String) = runBlocking {
         val items = listOf(MapGroup(11, "C"), map(1, "B", 100, 1.0), MapGroup(10, "D"), map(4, "A", 200, 9.0))
         whenever(service.getMapList(7)).thenReturn(
             GroupedList(items, mapOf(10L to listOf(50L, 300L))) { (it as OfflineMap).createdOn!!.toEpochMilli() }
@@ -39,7 +39,7 @@ class MapGroupLoaderTest {
     }
 
     @Test
-    fun prefersMapsThatContainTheLocation() = runBlocking {
+    fun `prefers maps that contain the location`() = runBlocking {
         val containing = map(1, "A", 0, 0.0).copy(bounds = CoordinateBounds(3.0, 1.0, -1.0, -1.0))
         val closer = map(2, "B", 0, 0.5)
         val draft = map(3, "C", 0, 0.0).copy(bounds = null)

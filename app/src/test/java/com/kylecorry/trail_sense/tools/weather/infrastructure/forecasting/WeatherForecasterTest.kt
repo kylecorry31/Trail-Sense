@@ -54,7 +54,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun returnsTheMostRecentObservation() = runBlocking {
+    fun `returns the most recent observation`() = runBlocking {
         val observations = fallingPressure(Duration.ofHours(3), 1015f, 1013f)
 
         val weather = forecaster().forecast(observations, emptyList(), polarLocation)
@@ -63,14 +63,14 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun hasNoObservationWhenThereAreNoReadings() = runBlocking {
+    fun `has no observation when there are no readings`() = runBlocking {
         val weather = forecaster().forecast(emptyList(), emptyList(), polarLocation)
 
         assertNull(weather.current.observation)
     }
 
     @Test
-    fun returnsTheMostRecentCloudObservationWithinFourHours() = runBlocking {
+    fun `returns the most recent cloud observation within four hours`() = runBlocking {
         val cloud = Reading<CloudGenus?>(CloudGenus.Cumulus, now.minus(Duration.ofHours(3)))
 
         val weather = forecaster().forecast(emptyList(), listOf(cloud), polarLocation)
@@ -79,7 +79,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun ignoresCloudObservationsOlderThanFourHours() = runBlocking {
+    fun `ignores cloud observations older than four hours`() = runBlocking {
         val cloud = Reading<CloudGenus?>(CloudGenus.Cumulus, now.minus(Duration.ofHours(5)))
 
         val weather = forecaster().forecast(emptyList(), listOf(cloud), polarLocation)
@@ -88,7 +88,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun reportsTheThreeHourPressureTendency() = runBlocking {
+    fun `reports the three hour pressure tendency`() = runBlocking {
         val observations = fallingPressure(Duration.ofHours(3), 1015f, 1012f)
 
         val weather = forecaster().forecast(observations, emptyList(), polarLocation)
@@ -99,7 +99,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun reportsARisingPressureTendency() = runBlocking {
+    fun `reports a rising pressure tendency`() = runBlocking {
         val observations = fallingPressure(Duration.ofHours(3), 1012f, 1015f)
 
         val weather = forecaster().forecast(observations, emptyList(), polarLocation)
@@ -109,7 +109,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun removesTheDailyPressureTideFromTheTendency() = runBlocking {
+    fun `removes the daily pressure tide from the tendency`() = runBlocking {
         val equator = Coordinate(0.0, 0.0)
         val observations = fallingPressure(Duration.ofHours(3), 1013f, 1013f, equator)
 
@@ -121,7 +121,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun ignoresPressureReadingsThatSpanLessThanTenMinutes() = runBlocking {
+    fun `ignores pressure readings that span less than ten minutes`() = runBlocking {
         // The same drop over 5 minutes is not enough history to be trusted
         val observations = fallingPressure(Duration.ofMinutes(5), 1015f, 1009f)
 
@@ -132,7 +132,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun usesPressureReadingsThatSpanAtLeastTenMinutes() = runBlocking {
+    fun `uses pressure readings that span at least ten minutes`() = runBlocking {
         val observations = fallingPressure(Duration.ofMinutes(15), 1015f, 1014.8f)
 
         val weather = forecaster().forecast(observations, emptyList(), polarLocation)
@@ -141,7 +141,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun includesTheTemperatureRangeFromTheTemperatureService() = runBlocking {
+    fun `includes the temperature range from the temperature service`() = runBlocking {
         setTemperatures(low = 4f, high = 24f)
 
         val weather = forecaster().forecast(emptyList(), emptyList(), polarLocation)
@@ -153,7 +153,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun alertsWhenTheDayWillBeCold() = runBlocking {
+    fun `alerts when the day will be cold`() = runBlocking {
         setTemperatures(low = 0f, high = 10f)
 
         val weather = forecaster().forecast(emptyList(), emptyList(), polarLocation)
@@ -163,7 +163,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun alertsWhenTheDayWillBeHot() = runBlocking {
+    fun `alerts when the day will be hot`() = runBlocking {
         setTemperatures(low = 25f, high = 35f)
 
         val weather = forecaster().forecast(emptyList(), emptyList(), polarLocation)
@@ -173,7 +173,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun doesNotAlertForComfortableTemperatures() = runBlocking {
+    fun `does not alert for comfortable temperatures`() = runBlocking {
         setTemperatures(low = 10f, high = 20f)
 
         val weather = forecaster().forecast(emptyList(), emptyList(), polarLocation)
@@ -182,7 +182,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun alertsWhenAStormIsPredicted() = runBlocking {
+    fun `alerts when a storm is predicted`() = runBlocking {
         val observations = fallingPressure(Duration.ofHours(3), 1015f, 985f)
 
         val weather = forecaster().forecast(observations, emptyList(), polarLocation)
@@ -191,7 +191,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun theForecastIsIssuedAtTheLastReadingInThreePeriods() = runBlocking {
+    fun `the forecast is issued at the last reading in three periods`() = runBlocking {
         val observations = fallingPressure(Duration.ofHours(12), 1010f, 995f, temperateLocation)
 
         val weather = forecaster().forecast(observations, emptyList(), temperateLocation)
@@ -206,7 +206,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun everyPeriodHasOneSky() = runBlocking {
+    fun `every period has one sky`() = runBlocking {
         val observations = fallingPressure(Duration.ofHours(12), 1010f, 995f, temperateLocation)
 
         val weather = forecaster().forecast(observations, emptyList(), temperateLocation)
@@ -231,7 +231,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun steadyHighPressureIsLessCloudyThanSteadyLowPressure() = runBlocking {
+    fun `steady high pressure is less cloudy than steady low pressure`() = runBlocking {
         val high = steadySky(1025f)
         val low = steadySky(1000f)
 
@@ -250,7 +250,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun theForecastPredictsPrecipitationFromAFastFallingLow() = runBlocking {
+    fun `the forecast predicts precipitation from a fast falling low`() = runBlocking {
         val observations = fallingPressure(Duration.ofHours(12), 1010f, 995f, temperateLocation)
 
         val weather = forecaster().forecast(observations, emptyList(), temperateLocation)
@@ -259,7 +259,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun aMoreSensitiveForecastPredictsPrecipitationFromSmallerFalls() = runBlocking {
+    fun `a more sensitive forecast predicts precipitation from smaller falls`() = runBlocking {
         val falls = ForecastSensitivity.entries.map { sensitivity ->
             whenever(prefs.forecastSensitivity).thenReturn(sensitivity)
             countFallsPredicting(WeatherCondition.Rain, DRY_MONTHLY_PRECIPITATION_MM)
@@ -269,7 +269,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun aMoreSensitiveStormSettingAlertsFromSmallerFalls() = runBlocking {
+    fun `a more sensitive storm setting alerts from smaller falls`() = runBlocking {
         val falls = ForecastSensitivity.entries.map { sensitivity ->
             whenever(prefs.stormSensitivity).thenReturn(sensitivity)
             countFalls { WeatherAlertType.Storm in it.alertTypes }
@@ -279,7 +279,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun theStormSettingDoesNotChangeTheForecast() = runBlocking {
+    fun `the storm setting does not change the forecast`() = runBlocking {
         val observations = fallingPressure(Duration.ofHours(12), 1015f, 995f, temperateLocation)
         val forecasts = ForecastSensitivity.entries.map { sensitivity ->
             whenever(prefs.stormSensitivity).thenReturn(sensitivity)
@@ -290,7 +290,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun theForecastGivesTheProbabilityOfItsConditions() = runBlocking {
+    fun `the forecast gives the probability of its conditions`() = runBlocking {
         val observations = fallingPressure(Duration.ofHours(12), 1010f, 995f, temperateLocation)
 
         val weather = forecaster().forecast(observations, emptyList(), temperateLocation)
@@ -301,7 +301,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun theSkyHasAProbability() = runBlocking {
+    fun `the sky has a probability`() = runBlocking {
         val observations = fallingPressure(Duration.ofHours(12), 1010f, 995f, temperateLocation)
 
         val weather = forecaster().forecast(observations, emptyList(), temperateLocation)
@@ -310,7 +310,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun theLaterForecastGivesProbabilities() = runBlocking {
+    fun `the later forecast gives probabilities`() = runBlocking {
         val observations = fallingPressure(Duration.ofHours(12), 1010f, 995f, temperateLocation)
 
         val weather = forecaster().forecast(observations, emptyList(), temperateLocation)
@@ -321,7 +321,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun theForecastGivesTheProbabilityOfTheSkyFromALoggedCloud() = runBlocking {
+    fun `the forecast gives the probability of the sky from a logged cloud`() = runBlocking {
         val observations = fallingPressure(Duration.ofHours(24), 1030f, 1030f, temperateLocation)
         val cloud = Reading<CloudGenus?>(CloudGenus.Stratus, now.minus(Duration.ofMinutes(30)))
 
@@ -331,7 +331,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun theForecastUsesALoggedClearSky() = runBlocking {
+    fun `the forecast uses a logged clear sky`() = runBlocking {
         val observations = fallingPressure(Duration.ofHours(12), 1012f, 1010f, temperateLocation)
         val clear = Reading<CloudGenus?>(null, now.minus(Duration.ofMinutes(30)))
         val cloudy = Reading<CloudGenus?>(CloudGenus.Stratus, now.minus(Duration.ofMinutes(30)))
@@ -344,7 +344,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun theForecastUsesALoggedCloudForTheSky() = runBlocking {
+    fun `the forecast uses a logged cloud for the sky`() = runBlocking {
         val observations = fallingPressure(Duration.ofHours(24), 1030f, 1030f, temperateLocation)
         val cloud = Reading<CloudGenus?>(CloudGenus.Stratus, now.minus(Duration.ofMinutes(30)))
 
@@ -355,7 +355,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun predictsSnowInAFreezingClimate() = runBlocking {
+    fun `predicts snow in a freezing climate`() = runBlocking {
         val observations = fallingPressure(Duration.ofHours(12), 1010f, 995f, temperateLocation)
         val forecaster = WeatherForecaster(temperatureService, prefs, testWeatherNetworks, clock = clock, climate = climate(80f, low = -15f, high = -5f))
 
@@ -366,7 +366,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun aLoggedCloudForecastsWithoutAPressureHistory() = runBlocking {
+    fun `a logged cloud forecasts without a pressure history`() = runBlocking {
         val cloud = Reading<CloudGenus?>(CloudGenus.Nimbostratus, now.minus(Duration.ofMinutes(30)))
 
         val weather = forecaster().forecast(emptyList(), listOf(cloud), temperateLocation)
@@ -376,7 +376,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun aCloudLoggedHoursAgoStillForecastsWithoutAPressureHistory() = runBlocking {
+    fun `a cloud logged hours ago still forecasts without a pressure history`() = runBlocking {
         val cloud = Reading<CloudGenus?>(CloudGenus.Nimbostratus, now.minus(Duration.ofHours(2)))
 
         val weather = forecaster().forecast(emptyList(), listOf(cloud), temperateLocation)
@@ -385,7 +385,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun aCloudLoggedOverFourHoursAgoDoesNotForecast() = runBlocking {
+    fun `a cloud logged over four hours ago does not forecast`() = runBlocking {
         val cloud = Reading<CloudGenus?>(CloudGenus.Nimbostratus, now.minus(Duration.ofHours(5)))
 
         val weather = forecaster().forecast(emptyList(), listOf(cloud), temperateLocation)
@@ -394,7 +394,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun withoutAClimateThereIsNoPressureForecast() = runBlocking {
+    fun `without a climate there is no pressure forecast`() = runBlocking {
         val observations = fallingPressure(Duration.ofHours(3), 1015f, 985f)
         val forecaster = WeatherForecaster(temperatureService, prefs, testWeatherNetworks, clock = clock)
 
@@ -406,7 +406,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun withoutAClimateThereIsNoCloudForecast() = runBlocking {
+    fun `without a climate there is no cloud forecast`() = runBlocking {
         val cloud = Reading<CloudGenus?>(CloudGenus.Nimbostratus, now.minus(Duration.ofMinutes(30)))
         val forecaster = WeatherForecaster(temperatureService, prefs, testWeatherNetworks, clock = clock)
 
@@ -416,7 +416,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun theForecastIgnoresPressureReadingsOlderThanThreeHours() = runBlocking {
+    fun `the forecast ignores pressure readings older than three hours`() = runBlocking {
         val observations = fallingPressure(Duration.ofHours(12), 1010f, 995f, temperateLocation, Duration.ofHours(4))
 
         val weather = forecaster().forecast(observations, emptyList(), temperateLocation)
@@ -426,7 +426,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun theForecastUsesReadingsWithinTwiceTheUpdateFrequency() = runBlocking {
+    fun `the forecast uses readings within twice the update frequency`() = runBlocking {
         whenever(prefs.weatherUpdateFrequency).thenReturn(Duration.ofHours(3))
         val observations = fallingPressure(Duration.ofHours(12), 1010f, 995f, temperateLocation, Duration.ofHours(5))
 
@@ -436,7 +436,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun cloudOnlyForecastDoesNotCreditShortOrStalePressureHistory() = runBlocking {
+    fun `cloud only forecast does not credit short or stale pressure history`() = runBlocking {
         val cloud = Reading<CloudGenus?>(CloudGenus.Nimbostratus, now.minus(Duration.ofMinutes(30)))
         val histories = listOf(
             fallingPressure(Duration.ofHours(1), 1010f, 990f, temperateLocation),
@@ -451,7 +451,7 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun theForecastNeedsTwoHoursOfHistory() = runBlocking {
+    fun `the forecast needs two hours of history`() = runBlocking {
         val observations = fallingPressure(Duration.ofHours(1), 1010f, 990f, temperateLocation)
 
         val weather = forecaster().forecast(observations, emptyList(), temperateLocation)

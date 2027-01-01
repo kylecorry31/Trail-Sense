@@ -20,7 +20,7 @@ class CanSendDailyForecastTest {
         "0, 30, 3, 30, true",
         "0, 30, 3, 31, false",
     )
-    fun isSatisfiedBy(startHour: Int, startMinute: Int, currentHour: Int, currentMinute: Int, shouldAlert: Boolean) {
+    fun `checks whether the current time is in the daily forecast window`(startHour: Int, startMinute: Int, currentHour: Int, currentMinute: Int, shouldAlert: Boolean) {
         val canSendDailyForecast = CanSendDailyForecast(LocalTime.of(startHour, startMinute))
         assertEquals(shouldAlert, canSendDailyForecast.isSatisfiedBy(LocalTime.of(currentHour, currentMinute)))
     }

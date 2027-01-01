@@ -10,7 +10,7 @@ internal class TideSourceSelectorTest {
 
     @ParameterizedTest
     @MethodSource("selections")
-    fun select(
+    fun `selects a tide source using the previous selection and proximity settings`(
         sources: List<TideSource>,
         lastId: Long?,
         useLast: Boolean,
