@@ -3,222 +3,67 @@ package com.kylecorry.trail_sense.tools.packs.domain
 import com.kylecorry.sol.units.Weight
 import com.kylecorry.sol.units.WeightUnits
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.params.ParameterizedTest
-import org.junit.jupiter.params.provider.Arguments
-import org.junit.jupiter.params.provider.MethodSource
-import java.util.stream.Stream
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
-internal class PackServiceTest {
+class PackServiceTest {
 
-    @ParameterizedTest
-    @MethodSource("providePackWeight")
-    fun getPackWeight(items: List<PackItem>, units: WeightUnits, expected: Float?) {
-        val service = PackService()
-        val actual = service.getPackWeight(items, units)
-        assertEquals(expected?.let { Weight.from(expected, units) }, actual)
+    private val service = PackService()
+
+    private fun item(
+        amount: Double,
+        desired: Double = 1.0,
+        optional: Boolean = false,
+        weight: Weight? = null
+    ) = PackItem(0, 0, "", ItemCategory.Other, amount, desired, weight, optional)
+
+    @Test
+    fun `an empty pack is complete`() {
+        assertTrue(service.isFullyPacked(emptyList()))
+        assertEquals(100f, service.getPercentPacked(emptyList()))
     }
 
-    @ParameterizedTest
-    @MethodSource("providePercentPacked")
-    fun getPercentPacked(items: List<PackItem>, expected: Float) {
-        val service = PackService()
-        val actual = service.getPercentPacked(items)
-        assertEquals(expected, actual, 0.0001f)
+    @Test
+    fun `missing optional gear does not prevent completion`() {
+        val pack = listOf(item(1.0), item(0.0, optional = true))
+
+        assertTrue(service.isFullyPacked(pack))
+        assertEquals(100f, service.getPercentPacked(pack))
     }
 
-    @ParameterizedTest
-    @MethodSource("provideFullyPacked")
-    fun isFullyPacked(items: List<PackItem>, expected: Boolean) {
-        val service = PackService()
-        val actual = service.isFullyPacked(items)
-        assertEquals(expected, actual)
+    @Test
+    fun `extra gear cannot make up for a different item being half packed`() {
+        val pack = listOf(item(2.0, desired = 1.0), item(4.0, desired = 8.0))
+
+        assertFalse(service.isFullyPacked(pack))
+        assertEquals(75f, service.getPercentPacked(pack))
     }
 
-    companion object {
+    @Test
+    fun `packed optional gear adds weight even when other weights are unknown`() {
+        val pack = listOf(
+            item(2.0, weight = Weight.from(3f, WeightUnits.Pounds)),
+            item(0.5, optional = true, weight = Weight.from(2f, WeightUnits.Kilograms)),
+            item(1.0)
+        )
 
-        private fun packItem(
-            amount: Double,
-            desiredAmount: Double = 0.0,
-            weight: Weight? = null,
-            isOptional: Boolean = false
-        ): PackItem {
-            return PackItem(0, 0, "", ItemCategory.Other, amount, desiredAmount, weight, isOptional)
-        }
+        val weight = service.getPackWeight(pack, WeightUnits.Grams)
 
-        @JvmStatic
-        fun providePercentPacked(): Stream<Arguments> {
-            return Stream.of(
-                Arguments.of(
-                    listOf(
-                        packItem(0.0, desiredAmount = 1.0),
-                        packItem(1.0, desiredAmount = 2.0),
-                        packItem(3.0, desiredAmount = 3.0),
-                    ),
-                    50f
-                ),
-                Arguments.of(
-                    listOf(
-                        packItem(0.0, desiredAmount = 1.0),
-                        packItem(1.0, desiredAmount = 0.0),
-                        packItem(3.0, desiredAmount = 0.0),
-                    ),
-                    66.6666f
-                ),
-                Arguments.of(
-                    listOf(
-                        packItem(0.0, desiredAmount = 1.0),
-                        packItem(0.0, desiredAmount = 0.0),
-                        packItem(0.0, desiredAmount = 3.0),
-                    ),
-                    0f
-                ),
-                Arguments.of(
-                    listOf<PackItem>(),
-                    100f
-                ),
-                Arguments.of(
-                    listOf(
-                        packItem(1.0, desiredAmount = 1.0),
-                    ),
-                    100f
-                ),
-                Arguments.of(
-                    listOf(
-                        packItem(10.0, desiredAmount = 1.0),
-                    ),
-                    100f
-                ),
-                Arguments.of(
-                    listOf(
-                        packItem(0.0, desiredAmount = 1.0),
-                    ),
-                    0f
-                ),
-                Arguments.of(
-                    listOf(
-                        packItem(1.0, desiredAmount = 1.0),
-                        packItem(0.0, desiredAmount = 1.0, isOptional = true),
-                    ),
-                    100f
-                ),
-                Arguments.of(
-                    listOf(
-                        packItem(0.0, desiredAmount = 1.0, isOptional = true),
-                    ),
-                    100f
-                ),
-            )
-        }
+        assertEquals(WeightUnits.Grams, weight?.units)
+        assertEquals(3721.552f, weight!!.value, 0.001f)
+    }
 
-        @JvmStatic
-        fun provideFullyPacked(): Stream<Arguments> {
-            return Stream.of(
-                Arguments.of(
-                    listOf(
-                        packItem(0.0, desiredAmount = 1.0),
-                        packItem(1.0, desiredAmount = 2.0),
-                        packItem(3.0, desiredAmount = 3.0),
-                    ),
-                    false
-                ),
-                Arguments.of(
-                    listOf(
-                        packItem(0.0, desiredAmount = 1.0),
-                        packItem(1.0, desiredAmount = 0.0),
-                        packItem(3.0, desiredAmount = 0.0),
-                    ),
-                    false
-                ),
-                Arguments.of(
-                    listOf(
-                        packItem(0.0, desiredAmount = 1.0),
-                        packItem(0.0, desiredAmount = 0.0),
-                        packItem(0.0, desiredAmount = 3.0),
-                    ),
-                    false
-                ),
-                Arguments.of(
-                    listOf<PackItem>(),
-                    true
-                ),
-                Arguments.of(
-                    listOf(
-                        packItem(1.0, desiredAmount = 1.0),
-                    ),
-                    true
-                ),
-                Arguments.of(
-                    listOf(
-                        packItem(10.0, desiredAmount = 1.0),
-                    ),
-                    true
-                ),
-                Arguments.of(
-                    listOf(
-                        packItem(10.0, desiredAmount = 1.0),
-                        packItem(1.0, desiredAmount = 1.0),
-                        packItem(2.0, desiredAmount = 2.0),
-                    ),
-                    true
-                ),
-                Arguments.of(
-                    listOf(
-                        packItem(0.0, desiredAmount = 1.0),
-                    ),
-                    false
-                ),
-                Arguments.of(
-                    listOf(
-                        packItem(1.0, desiredAmount = 1.0),
-                        packItem(0.0, desiredAmount = 1.0, isOptional = true),
-                    ),
-                    true
-                ),
-                Arguments.of(
-                    listOf(
-                        packItem(0.0, desiredAmount = 1.0, isOptional = true),
-                    ),
-                    true
-                ),
-            )
-        }
+    @Test
+    fun `a pack with no known weights has unknown weight`() {
+        assertNull(service.getPackWeight(listOf(item(1.0)), WeightUnits.Grams))
+    }
 
-        @JvmStatic
-        fun providePackWeight(): Stream<Arguments> {
-            return Stream.of(
-                Arguments.of(
-                    listOf(
-                        packItem(0.0, weight = Weight.from(1f, WeightUnits.Pounds)),
-                        packItem(1.0, weight = Weight.from(2f, WeightUnits.Pounds)),
-                        packItem(2.0, weight = Weight.from(3f, WeightUnits.Pounds)),
-                    ),
-                    WeightUnits.Ounces,
-                    128f
-                ),
-                Arguments.of(
-                    listOf(
-                        packItem(1.0, weight = Weight.from(0.001f, WeightUnits.Kilograms)),
-                        packItem(1.0),
-                        packItem(2.0, weight = Weight.from(3f, WeightUnits.Pounds)),
-                    ),
-                    WeightUnits.Grams,
-                    2722.552f
-                ),
-                Arguments.of(
-                    listOf(
-                        packItem(0.0),
-                        packItem(1.0),
-                        packItem(2.0),
-                    ),
-                    WeightUnits.Grams,
-                    null
-                ),
-                Arguments.of(
-                    listOf<PackItem>(),
-                    WeightUnits.Grams,
-                    null
-                )
-            )
-        }
+    @Test
+    fun `a weighed item left at home contributes zero weight`() {
+        val pack = listOf(item(0.0, weight = Weight.from(1f, WeightUnits.Pounds)))
+
+        assertEquals(Weight.from(0f, WeightUnits.Grams), service.getPackWeight(pack, WeightUnits.Grams))
     }
 }

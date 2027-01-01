@@ -23,6 +23,8 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 import java.time.Duration
@@ -35,7 +37,7 @@ internal class AverageWalkingSpeedCalculatorTest {
     private lateinit var pathService: IPathService
     private lateinit var timeProvider: IZonedDateTimeProvider
     private lateinit var calculator: AverageWalkingSpeedCalculator
-    private val now = Instant.now()
+    private val now = Instant.parse("2025-06-01T12:00:00Z")
 
     @BeforeEach
     fun setup() {
@@ -63,42 +65,25 @@ internal class AverageWalkingSpeedCalculatorTest {
             period(1, now.minus(Duration.ofHours(2)), null, 3600, Duration.ofHours(1))
         )
         setBacktrack(Distance.meters(6480f), Duration.ofHours(1))
-        whenever(stepTrackerService.getAllStepTrackingPeriods()).thenReturn(
-            listOf(closedPeriod(2, daysAgo = 1, steps = 4320, activeTime = Duration.ofHours(1)))
-        )
+        setWalkYesterday(steps = 4320)
 
         assertSpeed(1f, calculator.getAverageWalkingSpeed())
     }
 
-    @Test
-    fun `uses backtrack when open pedometer session is too short`() = runBlocking {
-        whenever(stepTrackerService.getOpenStepTrackingPeriod()).thenReturn(
-            period(1, now.minus(Duration.ofHours(1)), null, 900, Duration.ofMinutes(15))
-        )
+    @ParameterizedTest(name = "{0} steps in {1} minutes")
+    @CsvSource(
+        "900, 15",
+        "9000, 60",
+        "720, 60"
+    )
+    fun `an open session that is too short, fast or slow falls back to backtrack`(
+        steps: Long,
+        minutes: Long
+    ) = runBlocking {
+        val session = period(1, now.minus(Duration.ofHours(2)), null, steps, Duration.ofMinutes(minutes))
+        whenever(stepTrackerService.getOpenStepTrackingPeriod()).thenReturn(session)
         setBacktrack(Distance.meters(6480f), Duration.ofHours(1))
-        whenever(stepTrackerService.getAllStepTrackingPeriods()).thenReturn(
-            listOf(closedPeriod(2, daysAgo = 1, steps = 4320, activeTime = Duration.ofHours(1)))
-        )
-
-        assertSpeed(1.8f, calculator.getAverageWalkingSpeed())
-    }
-
-    @Test
-    fun `uses backtrack when open pedometer session is too fast`() = runBlocking {
-        whenever(stepTrackerService.getOpenStepTrackingPeriod()).thenReturn(
-            period(1, now.minus(Duration.ofHours(2)), null, 9000, Duration.ofHours(1))
-        )
-        setBacktrack(Distance.meters(6480f), Duration.ofHours(1))
-
-        assertSpeed(1.8f, calculator.getAverageWalkingSpeed())
-    }
-
-    @Test
-    fun `uses backtrack when open pedometer session is too slow`() = runBlocking {
-        whenever(stepTrackerService.getOpenStepTrackingPeriod()).thenReturn(
-            period(1, now.minus(Duration.ofHours(2)), null, 720, Duration.ofHours(1))
-        )
-        setBacktrack(Distance.meters(6480f), Duration.ofHours(1))
+        setWalkYesterday(steps = 4320)
 
         assertSpeed(1.8f, calculator.getAverageWalkingSpeed())
     }
@@ -110,42 +95,19 @@ internal class AverageWalkingSpeedCalculatorTest {
         assertSpeed(1f, calculator.getAverageWalkingSpeed())
     }
 
-    @Test
-    fun `uses past pedometer sessions when backtrack is too short`() = runBlocking {
-        setBacktrack(Distance.meters(900f), Duration.ofMinutes(15))
-        whenever(stepTrackerService.getAllStepTrackingPeriods()).thenReturn(
-            listOf(closedPeriod(1, daysAgo = 1, steps = 5400, activeTime = Duration.ofHours(1)))
-        )
-
-        assertSpeed(1.5f, calculator.getAverageWalkingSpeed())
-    }
-
-    @Test
-    fun `uses past pedometer sessions when backtrack is too fast`() = runBlocking {
-        setBacktrack(Distance.kilometers(36f), Duration.ofHours(1))
-        whenever(stepTrackerService.getAllStepTrackingPeriods()).thenReturn(
-            listOf(closedPeriod(1, daysAgo = 1, steps = 5400, activeTime = Duration.ofHours(1)))
-        )
-
-        assertSpeed(1.5f, calculator.getAverageWalkingSpeed())
-    }
-
-    @Test
-    fun `uses past pedometer sessions when backtrack is too slow`() = runBlocking {
-        setBacktrack(Distance.meters(720f), Duration.ofHours(1))
-        whenever(stepTrackerService.getAllStepTrackingPeriods()).thenReturn(
-            listOf(closedPeriod(1, daysAgo = 1, steps = 5400, activeTime = Duration.ofHours(1)))
-        )
-
-        assertSpeed(1.5f, calculator.getAverageWalkingSpeed())
-    }
-
-    @Test
-    fun `uses past pedometer sessions when backtrack has no times`() = runBlocking {
-        setBacktrack(Distance.meters(6480f), null)
-        whenever(stepTrackerService.getAllStepTrackingPeriods()).thenReturn(
-            listOf(closedPeriod(1, daysAgo = 1, steps = 5400, activeTime = Duration.ofHours(1)))
-        )
+    @ParameterizedTest(name = "{0} meters in {1} minutes")
+    @CsvSource(
+        "900, 15",
+        "36000, 60",
+        "720, 60",
+        "6480,"
+    )
+    fun `a backtrack without a valid walking speed or duration falls back to past sessions`(
+        meters: Float,
+        minutes: Long?
+    ) = runBlocking {
+        setBacktrack(Distance.meters(meters), minutes?.let { Duration.ofMinutes(it) })
+        setWalkYesterday(steps = 5400)
 
         assertSpeed(1.5f, calculator.getAverageWalkingSpeed())
     }
@@ -153,9 +115,7 @@ internal class AverageWalkingSpeedCalculatorTest {
     @Test
     fun `uses past pedometer sessions when backtrack is not running`() = runBlocking {
         whenever(pathService.getBacktrackPathId()).thenReturn(null)
-        whenever(stepTrackerService.getAllStepTrackingPeriods()).thenReturn(
-            listOf(closedPeriod(1, daysAgo = 1, steps = 5400, activeTime = Duration.ofHours(1)))
-        )
+        setWalkYesterday(steps = 5400)
 
         assertSpeed(1.5f, calculator.getAverageWalkingSpeed())
     }
@@ -229,6 +189,11 @@ internal class AverageWalkingSpeedCalculatorTest {
     private fun assertSpeed(expectedMetersPerSecond: Float, actual: Speed?) {
         val metersPerSecond = actual?.convertTo(DistanceUnits.Meters, TimeUnits.Seconds)?.value
         assertEquals(expectedMetersPerSecond, metersPerSecond!!, 0.001f)
+    }
+
+    private suspend fun setWalkYesterday(steps: Long) {
+        val walk = closedPeriod(2, daysAgo = 1, steps = steps, activeTime = Duration.ofHours(1))
+        whenever(stepTrackerService.getAllStepTrackingPeriods()).thenReturn(listOf(walk))
     }
 
     private suspend fun setBacktrack(distance: Distance, duration: Duration?) {

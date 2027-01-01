@@ -216,13 +216,18 @@ internal class WeatherForecasterTest {
     }
 
     @Test
-    fun everyPeriodHasAPrecipitationChanceEvenWhenItIsNotPredicted() = runBlocking {
+    fun `steady high pressure gives a precipitation chance without predicting rain`() = runBlocking {
         val observations = fallingPressure(Duration.ofHours(24), 1030f, 1030f, temperateLocation)
 
         val weather = forecaster().forecast(observations, emptyList(), temperateLocation)
 
-        assertTrue(weather.periods.all { it.precipitation.condition !in it.conditions.map { c -> c.condition } })
-        assertTrue(weather.periods.all { it.precipitation.probability > 0f })
+        assertEquals(3, weather.periods.size)
+        assertFalse(WeatherCondition.Rain in weather.hourly)
+        for (period in weather.periods) {
+            val predicted = period.conditions.map { it.condition }
+            assertFalse(period.precipitation.condition in predicted)
+            assertTrue(period.precipitation.probability > 0f)
+        }
     }
 
     @Test
@@ -251,15 +256,6 @@ internal class WeatherForecasterTest {
         val weather = forecaster().forecast(observations, emptyList(), temperateLocation)
 
         assertTrue(WeatherCondition.Rain in weather.hourly)
-    }
-
-    @Test
-    fun theForecastDoesNotPredictPrecipitationFromSteadyHighPressure() = runBlocking {
-        val observations = fallingPressure(Duration.ofHours(24), 1030f, 1030f, temperateLocation)
-
-        val weather = forecaster().forecast(observations, emptyList(), temperateLocation)
-
-        assertFalse(WeatherCondition.Rain in weather.hourly)
     }
 
     @Test

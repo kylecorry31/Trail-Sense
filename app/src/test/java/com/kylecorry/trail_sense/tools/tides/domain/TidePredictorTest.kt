@@ -7,6 +7,7 @@ import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.Distance
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
@@ -21,7 +22,7 @@ import java.util.stream.Stream
 internal class TidePredictorTest {
 
     @Test
-    fun getTides() {
+    fun `entered tides are preserved and missing tides are predicted`() {
         val source = TideSource(
             0, listOf(
                 Tide.high(time(10, 1, 42), 3.25f),
@@ -34,58 +35,38 @@ internal class TidePredictorTest {
 
         val predictor = TidePredictor(source)
 
-        val tides9 = predictor.getTides(LocalDate.of(2022, 1, 9))
-        val tides10 = predictor.getTides(LocalDate.of(2022, 1, 10))
-        val tides11 = predictor.getTides(LocalDate.of(2022, 1, 11))
-        val tides12 = predictor.getTides(LocalDate.of(2022, 1, 12))
-
-        check(
-            tides9,
-            listOf(
-                Tide.high(time(9, 0, 48), 3.39f),
-                Tide.low(time(9, 6, 48), 0.53f),
-                Tide.high(time(9, 13, 7), 3.25f),
-                Tide.low(time(9, 18, 33), 0.39f),
-            ),
-            listOf(false, false, false, false)
+        assertTides(
+            predictor.getTides(LocalDate.of(2022, 1, 9)),
+            predicted(Tide.high(time(9, 0, 48), 3.39f)),
+            predicted(Tide.low(time(9, 6, 48), 0.53f)),
+            predicted(Tide.high(time(9, 13, 7), 3.25f)),
+            predicted(Tide.low(time(9, 18, 33), 0.39f)),
         )
-
-        check(
-            tides10,
-            listOf(
-                Tide.high(time(10, 1, 42), 3.25f),
-                Tide.low(time(10, 8, 23), 0.4f),
-                Tide.high(time(10, 14, 0), 2.71f),
-                Tide.low(time(10, 19, 27), 0.39f),
-            ),
-            listOf(true, false, true, true)
+        assertTides(
+            predictor.getTides(LocalDate.of(2022, 1, 10)),
+            entered(Tide.high(time(10, 1, 42), 3.25f)),
+            predicted(Tide.low(time(10, 8, 23), 0.4f)),
+            entered(Tide.high(time(10, 14, 0), 2.71f)),
+            entered(Tide.low(time(10, 19, 27), 0.39f)),
         )
-
-        check(
-            tides11,
-            listOf(
-                Tide.high(time(11, 2, 37), 2.54f),
-                Tide.low(time(11, 9, 25), 0.39f),
-                Tide.high(time(11, 14, 56), 2.54f),
-                Tide.low(time(11, 20, 20), 0.4f),
-            ),
-            listOf(false, false, true, true)
+        assertTides(
+            predictor.getTides(LocalDate.of(2022, 1, 11)),
+            predicted(Tide.high(time(11, 2, 37), 2.54f)),
+            predicted(Tide.low(time(11, 9, 25), 0.39f)),
+            entered(Tide.high(time(11, 14, 56), 2.54f)),
+            entered(Tide.low(time(11, 20, 20), 0.4f)),
         )
-
-        check(
-            tides12,
-            listOf(
-                Tide.high(time(12, 3, 37), 3.07f),
-                Tide.low(time(12, 10, 11), 0.56f),
-                Tide.high(time(12, 15, 56), 3.25f),
-                Tide.low(time(12, 21, 11), 0.36f),
-            ),
-            listOf(false, false, false, false)
+        assertTides(
+            predictor.getTides(LocalDate.of(2022, 1, 12)),
+            predicted(Tide.high(time(12, 3, 37), 3.07f)),
+            predicted(Tide.low(time(12, 10, 11), 0.56f)),
+            predicted(Tide.high(time(12, 15, 56), 3.25f)),
+            predicted(Tide.low(time(12, 21, 11), 0.36f)),
         )
     }
 
     @Test
-    fun getTidesReturnsTheEnteredTimesExactly() {
+    fun `entered tide times stay exact even when a height is missing`() {
         val entered = listOf(
             Tide(time(10, 7, 34), true, null),
             Tide(time(10, 13, 47), false, 0.4f),
@@ -104,14 +85,14 @@ internal class TidePredictorTest {
 
     @ParameterizedTest
     @MethodSource("predictionSources")
-    fun getDailyTideDataHasPredictions(source: TideSource, harmonics: List<TidalHarmonic>, expected: Boolean) {
+    fun `daily tide data reports whether predictions are available`(source: TideSource, harmonics: List<TidalHarmonic>, expected: Boolean) {
         val data = TidePredictor(source, harmonics).getDailyTideData(LocalDate.of(2022, 1, 10))
 
         assertEquals(expected, data.hasPredictions)
     }
 
     @Test
-    fun getPhase() {
+    fun `phase wraps from 360 degrees to zero at high tide`() {
         val source = TideSource(
             0, listOf(
                 Tide.low(time(10, 8, 0), 0f),
@@ -128,7 +109,7 @@ internal class TidePredictorTest {
     }
 
     @Test
-    fun getPhaseBetweenMidnightAndFirstTideUsesPreviousDaysTide() {
+    fun `phase is available before the first tide of the day`() {
         val source = TideSource(
             0, listOf(
                 Tide.high(time(10, 14, 0), 2.71f),
@@ -142,32 +123,24 @@ internal class TidePredictorTest {
         assertNotNull(phase)
     }
 
-    @Suppress("UNCHECKED_CAST")
-    @Test
-    fun testRealWorldAccuracyHighLow() {
-        val testData = provideTides()
-        for (data in testData) {
-            val references = data[0] as List<Tide>
-            val dates = data[1] as List<LocalDate>
-            val expected = data[2] as List<Tide>
-            val isSemidiurnal = data[3] as Boolean
-            val source = TideSource(
-                0,
-                references.map { toMeters(it) },
-                estimator = TideEstimator.Clock(isSemidiurnal = isSemidiurnal)
-            )
-            val predictor = TidePredictor(source)
-            val actual = mutableListOf<Tide>()
-            for (date in dates) {
-                actual.addAll(
-                    predictor.getTides(
-                        date,
-                        references.firstOrNull()?.time?.zone ?: ZoneId.systemDefault()
-                    )
-                )
-            }
-            check(actual, expected.map { toMeters(it) }, expected.map { false })
-        }
+    @ParameterizedTest(name = "tide table {index}")
+    @MethodSource("provideTides")
+    fun `predictions match published tide tables`(
+        references: List<Tide>,
+        dates: List<LocalDate>,
+        expected: List<Tide>,
+        isSemidiurnal: Boolean
+    ) {
+        val source = TideSource(
+            0,
+            references.map { toMeters(it) },
+            estimator = TideEstimator.Clock(isSemidiurnal = isSemidiurnal)
+        )
+        val predictor = TidePredictor(source)
+        val zone = references.first().time.zone
+        val actual = dates.flatMap { predictor.getTides(it, zone) }
+        val predictions = expected.map { predicted(toMeters(it)) }
+        assertTides(actual, *predictions.toTypedArray())
     }
 
     companion object {
@@ -184,7 +157,7 @@ internal class TidePredictorTest {
         }
 
         @JvmStatic
-        fun provideTides(): Stream<List<Any>> {
+        fun provideTides(): Stream<Arguments> {
 
             val maineJune1 = listOf(
                 tide(2022, 6, 1, 0, 28, true, 11.24f),
@@ -304,46 +277,45 @@ internal class TidePredictorTest {
             val laJan = laJan1 + laJan2
 
 
-            // Reference, date, expected
             return Stream.of(
                 // ME
-                listOf(
+                Arguments.of(
                     maineJune1,
                     dates(2022, 6, 1, 1),
                     maineJune1,
                     true
                 ),
-                listOf(
+                Arguments.of(
                     maineJune1 + maineJune2,
                     dates(2022, 6, 1, 2),
                     maineJune1 + maineJune2,
                     true
                 ),
-                listOf(
+                Arguments.of(
                     maineJune1.take(3) + maineJune2 + maineJune4,
                     dates(2022, 6, 1, 4),
                     maineJune,
                     true
                 ),
-                listOf(
+                Arguments.of(
                     maineJune1 + maineJune2,
                     dates(2022, 6, 1, 4),
                     maineJune,
                     true
                 ),
-                listOf(
+                Arguments.of(
                     maineJune1 + maineJune2,
                     dates(2022, 8, 1, 1),
                     maineAug1,
                     true
                 ),
-                listOf(
+                Arguments.of(
                     maineJune1 + maineJune2 + maineAug + maineJan,
                     dates(2022, 6, 1, 2) + dates(2022, 8, 1, 3) + dates(2023, 1, 1, 2),
                     maineJune1 + maineJune2 + maineAug + maineDec31Low + maineJan,
                     true
                 ),
-                listOf(
+                Arguments.of(
                     maineJune1.take(1),
                     dates(2022, 6, 1, 3),
                     (maineJune1 + maineJune2 + maineJune3).map { it.copy(height = if (it.isHigh) it.height else 8.24f) },
@@ -351,49 +323,49 @@ internal class TidePredictorTest {
                 ),
 
                 // LA
-                listOf(
+                Arguments.of(
                     laJune1,
                     dates(2022, 6, 1, 1),
                     laJune1,
                     false
                 ),
-                listOf(
+                Arguments.of(
                     laJune1 + laJune2,
                     dates(2022, 6, 1, 2),
                     laJune1 + laJune2,
                     false
                 ),
-                listOf(
+                Arguments.of(
                     laJune1.take(1) + laJune2 + laJune4,
                     dates(2022, 6, 1, 4),
                     laJune,
                     false
                 ),
-                listOf(
+                Arguments.of(
                     laJune1 + laJune2,
                     dates(2022, 6, 1, 4),
                     laJune,
                     false
                 ),
-                listOf(
+                Arguments.of(
                     laJune1 + laJune2,
                     dates(2022, 8, 1, 1),
                     laAug1.take(1),
                     false
                 ), // Near end of day, so it is predicting it will be in the morning instead of evening
-                listOf(
+                Arguments.of(
                     laJune1 + laJune2,
                     dates(2022, 8, 2, 1),
                     laAug1.takeLast(1) + laAug2.take(1),
                     false
                 ), // Near end of day, so it is predicting it will be in the morning instead of evening
-                listOf(
+                Arguments.of(
                     laJune1 + laJune2 + laAug + laJan,
                     dates(2022, 6, 1, 2) + dates(2022, 8, 2, 2) + dates(2023, 1, 1, 1),
                     laJune1 + laJune2 + laAug2 + laAug3 + laJan1,
                     false
                 ), // Tweaked to handle late night / early morning tides
-                listOf(
+                Arguments.of(
                     laJune1.take(1),
                     dates(2022, 6, 1, 3),
                     (laJune1 + laJune2 + laJune3).map { it.copy(height = if (it.isHigh) it.height else -1.66f) },
@@ -455,31 +427,21 @@ internal class TidePredictorTest {
             return Tide(time, high, height)
         }
 
-        private fun check(
-            actual: List<Tide>,
-            expected: List<Tide>,
-            exact: List<Boolean>
-        ) {
+        private data class ExpectedTide(val tide: Tide, val meters: Float, val minutes: Long)
+
+        private fun entered(tide: Tide) = ExpectedTide(tide, meters = 0.0001f, minutes = 1)
+
+        private fun predicted(tide: Tide) = ExpectedTide(tide, meters = 1.5f, minutes = 90)
+
+        private fun assertTides(actual: List<Tide>, vararg expected: ExpectedTide) {
             assertEquals(expected.size, actual.size)
-            actual.zip(expected.zip(exact)).forEach {
-                check(it.first, it.second.first, it.second.second)
+            expected.forEachIndexed { index, (tide, meters, minutes) ->
+                val result = actual[index]
+                assertEquals(tide.isHigh, result.isHigh, "Tide at ${tide.time}")
+                assertEquals(tide.height!!, result.height!!, meters, "Height at ${tide.time}")
+                val error = Duration.between(tide.time, result.time).abs()
+                assertTrue(error <= Duration.ofMinutes(minutes), "Expected ${tide.time}, got ${result.time}")
             }
         }
-
-        private fun check(
-            actual: Tide,
-            expected: Tide,
-            exact: Boolean = false
-        ) {
-            assertEquals(expected.isHigh, actual.isHigh)
-            assertEquals(
-                expected.height!!,
-                actual.height!!,
-                if (exact) 0.0001f else 1.5f
-            )
-            val delta = Duration.between(actual.time, expected.time).seconds / 60f
-            assertEquals(0f, delta, if (exact) 1f else 90f)
-        }
     }
-
 }
