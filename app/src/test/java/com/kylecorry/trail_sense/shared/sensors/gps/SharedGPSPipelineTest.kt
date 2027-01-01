@@ -23,6 +23,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Timeout
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
@@ -154,6 +155,7 @@ class SharedGPSPipelineTest {
     }
 
     @Test
+    @Timeout(5)
     fun suspendingModuleSerializesConsumers() = runBlocking<Unit> {
         val entered = kotlinx.coroutines.CompletableDeferred<Unit>()
         val resume = kotlinx.coroutines.CompletableDeferred<Unit>()
@@ -240,6 +242,7 @@ class SharedGPSPipelineTest {
     }
 
     @Test
+    @Timeout(5)
     fun timeoutQueuedDuringUpdateCannotExpireTheNewFix() = runBlocking<Unit> {
         val entered = kotlinx.coroutines.CompletableDeferred<Unit>()
         val resume = kotlinx.coroutines.CompletableDeferred<Unit>()

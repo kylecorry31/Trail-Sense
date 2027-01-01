@@ -8,6 +8,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Timeout
 
 class MeanSeaLevelGPSModuleTest {
     private val lookups = mutableListOf<Coordinate>()
@@ -34,6 +35,7 @@ class MeanSeaLevelGPSModuleTest {
     )
 
     @Test
+    @Timeout(5)
     fun awaitsGeoidForNewCellBeforeApplyingAltitude() = runBlocking<Unit> {
         val requested = kotlinx.coroutines.CompletableDeferred<Unit>()
         val offset = kotlinx.coroutines.CompletableDeferred<Float>()

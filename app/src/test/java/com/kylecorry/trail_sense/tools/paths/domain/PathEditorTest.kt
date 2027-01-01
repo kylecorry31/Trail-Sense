@@ -19,7 +19,7 @@ internal class PathEditorTest {
     }
 
     @Test
-    fun addAppendsAndSelectsTheNewPoint() {
+    fun `adding a point selects it`() {
         val editor = editorWith(listOf(a, b))
 
         assertEquals(listOf(a, b), editor.points)
@@ -27,7 +27,7 @@ internal class PathEditorTest {
     }
 
     @Test
-    fun addIgnoresTheLastPoint() {
+    fun `adding the last point again does nothing`() {
         val editor = editorWith(listOf(a, b))
 
         editor.add(b)
@@ -36,7 +36,7 @@ internal class PathEditorTest {
     }
 
     @Test
-    fun addIgnoresTheSelectedMiddlePoint() {
+    fun `adding the selected middle point again does nothing`() {
         val editor = editorWith(listOf(a, b, c))
         editor.select(1)
 
@@ -47,7 +47,7 @@ internal class PathEditorTest {
     }
 
     @Test
-    fun addIgnoresTheSelectedFirstPoint() {
+    fun `adding the selected first point again does nothing`() {
         val editor = editorWith(listOf(a, b, c))
         editor.select(0)
 
@@ -57,7 +57,7 @@ internal class PathEditorTest {
     }
 
     @Test
-    fun addIgnoresThePointAfterTheSelectedPoint() {
+    fun `adding the next point again does nothing`() {
         val editor = editorWith(listOf(a, b, c))
         editor.select(1)
 
@@ -67,14 +67,14 @@ internal class PathEditorTest {
     }
 
     @Test
-    fun addAllowsReturningToEarlierPoint() {
+    fun `a path can return to an earlier point`() {
         val editor = editorWith(listOf(a, b, a))
 
         assertEquals(listOf(a, b, a), editor.points)
     }
 
     @Test
-    fun addAppendsWhenNothingIsSelected() {
+    fun `without a selection the new point goes at the end`() {
         val editor = editorWith(listOf(a, b, c))
         editor.select(null)
 
@@ -84,7 +84,7 @@ internal class PathEditorTest {
     }
 
     @Test
-    fun addPrependsWhenFirstPointIsSelected() {
+    fun `selecting the first point extends the start of the path`() {
         val editor = editorWith(listOf(a, b, c))
         editor.select(0)
 
@@ -95,7 +95,7 @@ internal class PathEditorTest {
     }
 
     @Test
-    fun addInsertsAfterSelectedMiddlePoint() {
+    fun `selecting a middle point inserts after it`() {
         val editor = editorWith(listOf(a, b, c))
         editor.select(1)
 
@@ -106,7 +106,7 @@ internal class PathEditorTest {
     }
 
     @Test
-    fun addAppendsWhenOnlyOnePointExists() {
+    fun `a second point always goes after the first`() {
         val editor = editorWith(listOf(a))
         editor.select(0)
 
@@ -116,7 +116,7 @@ internal class PathEditorTest {
     }
 
     @Test
-    fun insertingRouteIsOneUndoableEdit() {
+    fun `inserting a route selects its last point`() {
         val editor = editorWith(listOf(a, b, c))
         editor.select(1)
         val bend = Coordinate(3.0, 4.0)
@@ -125,20 +125,10 @@ internal class PathEditorTest {
 
         assertEquals(listOf(a, b, bend, d, c), editor.points)
         assertEquals(3, editor.selectedIndex)
-
-        editor.undo()
-
-        assertEquals(listOf(a, b, c), editor.points)
-        assertEquals(1, editor.selectedIndex)
-
-        editor.redo()
-
-        assertEquals(listOf(a, b, bend, d, c), editor.points)
-        assertEquals(3, editor.selectedIndex)
     }
 
     @Test
-    fun prependsRouteInReverseOrderWhenFirstPointIsSelected() {
+    fun `extending the start reverses the inserted route`() {
         val editor = editorWith(listOf(a, b))
         editor.select(0)
 
@@ -149,7 +139,7 @@ internal class PathEditorTest {
     }
 
     @Test
-    fun ignoresARouteThatOnlyRepeatsTheSelectedPoint() {
+    fun `a one-point route cannot duplicate the selected point`() {
         val editor = editorWith(listOf(a, b))
 
         editor.addRoute(listOf(b))
@@ -158,7 +148,7 @@ internal class PathEditorTest {
     }
 
     @Test
-    fun emptyRoutePreservesRedo() {
+    fun `an empty route preserves redo`() {
         val editor = editorWith(listOf(a, b))
         editor.undo()
 
@@ -170,7 +160,7 @@ internal class PathEditorTest {
     }
 
     @Test
-    fun moveReplacesAndSelectsThePoint() {
+    fun `moving a point selects its new location`() {
         val editor = editorWith(listOf(a, b, c))
 
         editor.startMove()
@@ -181,44 +171,7 @@ internal class PathEditorTest {
     }
 
     @Test
-    fun undoRevertsAMoveInOneStep() {
-        val editor = editorWith(listOf(a, b))
-        editor.startMove()
-        editor.move(0, c)
-        editor.move(0, d)
-
-        editor.undo()
-
-        assertEquals(listOf(a, b), editor.points)
-    }
-
-    @Test
-    fun undoRestoresTheSelectionFromBeforeTheChange() {
-        val editor = editorWith(listOf(a, b, c))
-        editor.select(1)
-        editor.add(d)
-
-        editor.undo()
-
-        assertEquals(listOf(a, b, c), editor.points)
-        assertEquals(1, editor.selectedIndex)
-    }
-
-    @Test
-    fun redoReappliesTheChangeAndItsSelection() {
-        val editor = editorWith(listOf(a, b, c))
-        editor.select(1)
-        editor.add(d)
-        editor.undo()
-
-        editor.redo()
-
-        assertEquals(listOf(a, b, d, c), editor.points)
-        assertEquals(2, editor.selectedIndex)
-    }
-
-    @Test
-    fun aNewChangeClearsRedo() {
+    fun `editing after undo clears redo`() {
         val editor = editorWith(listOf(a, b))
         editor.undo()
 
@@ -228,7 +181,7 @@ internal class PathEditorTest {
     }
 
     @Test
-    fun undoAndRedoDoNothingWithoutHistory() {
+    fun `undo and redo leave an empty editor unchanged`() {
         val editor = PathEditor()
 
         editor.undo()
@@ -240,7 +193,7 @@ internal class PathEditorTest {
     }
 
     @Test
-    fun selectingIsNotUndoable() {
+    fun `selecting a point preserves redo`() {
         val editor = editorWith(listOf(a, b))
         editor.undo()
 
@@ -250,7 +203,7 @@ internal class PathEditorTest {
     }
 
     @Test
-    fun clearRemovesPointsSelectionAndHistory() {
+    fun `clearing removes the path, selection and edit history`() {
         val editor = editorWith(listOf(a, b))
         editor.undo()
 

@@ -22,12 +22,14 @@ class LineLabelPlacerTest {
         val lines = getWindingLines(latitude, longitude)
         val radius = 0.04
         val start = LineLabelPlacer.getLabels(lines, around(latitude, longitude, radius), 14)
+        assertEquals(lines.size, start.size)
         assertTrue(start.sumOf { it.size } > 5)
 
         for (step in 1..10) {
             val offset = radius * step / 47
             val view = around(latitude + offset, longitude + offset, radius)
             val moved = LineLabelPlacer.getLabels(lines, view, 14)
+            assertEquals(lines.size, moved.size)
             start.zip(moved).forEach { (before, after) ->
                 before.filter { view.contains(it.location) }.forEach { label ->
                     assertTrue(after.any { it.location.distanceTo(label.location) < 1f })

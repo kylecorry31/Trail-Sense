@@ -11,18 +11,19 @@ class PhysicalSoundsTest {
 
     @ParameterizedTest
     @EnumSource(SleepSound::class)
-    fun staysStableAndUnclippedAtCommonSampleRates(sound: SleepSound) {
+    fun `each sound stays audible and within range at common sample rates`(sound: SleepSound) {
         for (sampleRate in listOf(22050, 44100, 48000)) {
             val stream = SleepSoundFactory().getSleepSounds(listOf(sound), listOf(0.5f))
-            val samples = 20 * sampleRate * stream.channelCount
+            val seconds = if (sampleRate == 44100) 60 else 20
+            val samples = seconds * sampleRate * stream.channelCount
             val description = "$sound at $sampleRate Hz"
             var loud = 0
             var heard = false
             repeat(samples) {
                 val sample = stream.next(sampleRate)
-                assertTrue(sample.isFinite(), description)
+                assertTrue(abs(sample) <= 1f, description)
                 if (abs(sample) > 0.95f) loud++
-                if (sample != 0f) heard = true
+                if (abs(sample) > 0.01f) heard = true
             }
             assertTrue(heard, description)
             assertTrue(loud < samples / 1000, "$description clipped $loud samples")
