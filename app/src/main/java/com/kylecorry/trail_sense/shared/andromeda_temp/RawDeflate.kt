@@ -20,7 +20,7 @@ object RawDeflate {
             val buffer = ByteArray(BUFFER_BYTES)
             while (!inflater.finished()) {
                 val read = inflater.inflate(buffer)
-                if (read == 0 && (inflater.needsInput() || inflater.needsDictionary())) {
+                if (read == 0 && !inflater.finished()) {
                     throw DataFormatException("The data is incomplete")
                 }
                 output.write(buffer, 0, read)
