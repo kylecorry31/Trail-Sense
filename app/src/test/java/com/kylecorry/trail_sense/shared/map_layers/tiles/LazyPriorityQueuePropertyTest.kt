@@ -1,10 +1,13 @@
 package com.kylecorry.trail_sense.shared.map_layers.tiles
 
+import com.kylecorry.lynx.anyInt
+import com.kylecorry.lynx.anyOf
+import com.kylecorry.lynx.anyValue
+import com.kylecorry.lynx.anyWeighted
 import com.kylecorry.lynx.checkThat
-import com.kylecorry.lynx.edgeCaseInt
 import com.kylecorry.lynx.system
+import com.kylecorry.lynx.value
 import org.junit.jupiter.api.Test
-import kotlin.random.Random
 
 /**
  * The queue which decides which map tile to load next.
@@ -24,14 +27,12 @@ class LazyPriorityQueuePropertyTest {
     }
 
     // Enqueues are the most common, so the queue has something in it
-    private fun Random.operation(): Operation {
-        return when (nextInt(8)) {
-            0, 1, 2 -> Operation.Enqueue(edgeCaseInt(0..10))
-            3, 4 -> Operation.Dequeue(edgeCaseInt(0..5))
-            5, 6 -> Operation.Reprioritize(edgeCaseInt(0..20), edgeCaseInt(0..10))
-            else -> Operation.Clear
-        }
-    }
+    private fun anyOperation() = anyWeighted(
+        3 to anyValue { Operation.Enqueue(anyInt(0, 10).value) },
+        2 to anyValue { Operation.Dequeue(anyInt(0, 5).value) },
+        2 to anyValue { Operation.Reprioritize(anyInt(0, 20).value, anyInt(0, 10).value) },
+        1 to anyOf(Operation.Clear)
+    )
 
     // The model is a plain list of what should be queued.
     // Items with equal priority may come out in either order, so only priorities are compared.
@@ -39,7 +40,7 @@ class LazyPriorityQueuePropertyTest {
     fun `items are dequeued lowest priority first`() {
         checkThat(system { LazyPriorityQueue<Item>(1, compareBy { it.priority }) })
             .behavesLike { mutableListOf<Item>() }
-            .underRandomOperations { operation() }
+            .underRandomOperations(anyOperation())
             .whenApplying { model, queue, operation ->
                 when (operation) {
                     is Operation.Enqueue -> {

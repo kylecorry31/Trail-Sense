@@ -1,17 +1,23 @@
 package com.kylecorry.trail_sense.tools.navigation.infrastructure
 
+import com.kylecorry.lynx.anyBoolean
+import com.kylecorry.lynx.anyInt
+import com.kylecorry.lynx.anyLong
+import com.kylecorry.lynx.anyOf
+import com.kylecorry.lynx.anyValue
+import com.kylecorry.lynx.anyWeighted
 import com.kylecorry.lynx.checkThat
-import com.kylecorry.lynx.edgeCaseInt
 import com.kylecorry.lynx.system
+import com.kylecorry.lynx.value
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.Distance
 import com.kylecorry.trail_sense.settings.migrations.InMemoryPreferences
 import com.kylecorry.trail_sense.shared.events.IEventEmitter
 import com.kylecorry.trail_sense.shared.events.IEventSubscriber
-import com.kylecorry.trail_sense.tools.navigation.domain.paths.PathFollow
 import com.kylecorry.trail_sense.tools.beacons.domain.Beacon
 import com.kylecorry.trail_sense.tools.beacons.infrastructure.persistence.IBeaconService
 import com.kylecorry.trail_sense.tools.navigation.domain.Destination
+import com.kylecorry.trail_sense.tools.navigation.domain.paths.PathFollow
 import com.kylecorry.trail_sense.tools.navigation.infrastructure.persistence.FakeNavigationBearingDao
 import com.kylecorry.trail_sense.tools.navigation.infrastructure.persistence.NavigationBearingService
 import com.kylecorry.trail_sense.tools.paths.domain.IPathService
@@ -21,6 +27,7 @@ import com.kylecorry.trail_sense.tools.paths.domain.PathMetadata
 import com.kylecorry.trail_sense.tools.paths.domain.PathPoint
 import com.kylecorry.trail_sense.tools.paths.domain.PathStyle
 import com.kylecorry.trail_sense.tools.paths.infrastructure.persistence.IPathPreferences
+import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -28,8 +35,6 @@ import org.junit.jupiter.api.Test
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
-import kotlin.coroutines.CoroutineContext
-import kotlin.random.Random
 
 /**
  * Starting, replacing, cancelling, undoing and restoring navigation.
@@ -58,35 +63,29 @@ class NavigationSequencePropertyTest {
         data object RestartApp : Operation
     }
 
-    private fun Random.target(): Target {
-        return when (nextInt(3)) {
-            0 -> Target.ToBeacon(edgeCaseInt(5..6).toLong())
-            1 -> Target.ToBearing(edgeCaseInt(0..3) * 90f)
-            else -> Target.AlongPath(edgeCaseInt(1..2).toLong())
-        }
-    }
+    private fun anyTarget() = anyWeighted(
+        1 to anyValue { Target.ToBeacon(anyLong(5L, 6L).value) },
+        1 to anyValue { Target.ToBearing(anyInt(0, 3).value * 90f) },
+        1 to anyValue { Target.AlongPath(anyLong(1L, 2L).value) }
+    )
 
     // Only the things a user can do while the undo button is showing
-    private fun Random.duringUndo(): Operation? {
-        return when (nextInt(5)) {
-            0 -> Operation.Navigate(target())
-            1 -> Operation.FinishBuildingRoute
-            2 -> Operation.RestartApp
-            else -> null
-        }
-    }
+    private fun anyActionDuringUndo() = anyWeighted(
+        1 to anyValue { Operation.Navigate(anyTarget().value) },
+        1 to anyOf(Operation.FinishBuildingRoute),
+        1 to anyOf(Operation.RestartApp),
+        2 to anyOf(null)
+    )
 
-    private fun Random.operation(): Operation {
-        return when (nextInt(12)) {
-            0, 1, 2, 3 -> Operation.Navigate(target())
-            4, 5 -> Operation.CancelAll(nextBoolean(), duringUndo())
-            6 -> Operation.CancelBeacon
-            7 -> Operation.ClearBearing
-            8 -> Operation.CancelPath(edgeCaseInt(1..2).toLong())
-            9, 10 -> Operation.FinishBuildingRoute
-            else -> Operation.RestartApp
-        }
-    }
+    private fun anyOperation() = anyWeighted(
+        4 to anyValue { Operation.Navigate(anyTarget().value) },
+        2 to anyValue { Operation.CancelAll(anyBoolean().value, anyActionDuringUndo().value) },
+        1 to anyOf(Operation.CancelBeacon),
+        1 to anyOf(Operation.ClearBearing),
+        1 to anyValue { Operation.CancelPath(anyLong(1L, 2L).value) },
+        2 to anyOf(Operation.FinishBuildingRoute),
+        1 to anyOf(Operation.RestartApp)
+    )
 
     private class Model {
         var target: Target = Target.None
@@ -189,8 +188,8 @@ class NavigationSequencePropertyTest {
 
         fun finishBuildingRoute() = dispatcher.runPending()
 
-        fun visibleTarget(): Target = runBlocking {
-            when (val destination = navigator.destination.first()) {
+        suspend fun visibleTarget(): Target {
+            return when (val destination = navigator.destination.first()) {
                 is Destination.Beacon -> Target.ToBeacon(destination.beacon.id)
                 is Destination.Bearing -> Target.ToBearing(destination.bearing.value)
                 is Destination.Path -> Target.AlongPath(destination.path.id)
@@ -266,12 +265,14 @@ class NavigationSequencePropertyTest {
     }
 
     /** Runs random operations, checking the rule after each one */
-    private fun checkAfterEveryOperation(isValid: (Model, App) -> Boolean) {
+    private fun checkAfterEveryOperation(isValid: suspend (Model, App) -> Boolean) {
         checkThat(system { Scenario() })
-            .underRandomOperations { operation() }
+            .underRandomOperations(anyOperation())
             .satisfies { scenario, operation ->
-                runBlocking { apply(operation, scenario.model, scenario.app) }
-                isValid(scenario.model, scenario.app)
+                runBlocking {
+                    apply(operation, scenario.model, scenario.app)
+                    isValid(scenario.model, scenario.app)
+                }
             }
     }
 

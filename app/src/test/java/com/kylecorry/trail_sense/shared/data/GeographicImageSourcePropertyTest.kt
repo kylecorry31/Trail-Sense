@@ -3,14 +3,15 @@ package com.kylecorry.trail_sense.shared.data
 import android.graphics.Bitmap
 import android.util.Size
 import com.kylecorry.andromeda.bitmaps.FloatBitmap
+import com.kylecorry.lynx.anyBoolean
+import com.kylecorry.lynx.anyDouble
+import com.kylecorry.lynx.anyInt
+import com.kylecorry.lynx.anyValue
 import com.kylecorry.lynx.checkThat
-import com.kylecorry.lynx.edgeCaseDouble
-import com.kylecorry.lynx.edgeCaseInt
-import com.kylecorry.lynx.everySample
+import com.kylecorry.lynx.value
 import com.kylecorry.sol.math.arithmetic.Arithmetic
 import com.kylecorry.sol.science.geology.CoordinateBounds
 import com.kylecorry.sol.units.Coordinate
-import kotlin.random.Random
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.doReturn
@@ -50,27 +51,31 @@ class GeographicImageSourcePropertyTest {
     /** @param interpolationOrder 1 is bilinear, 2 is bicubic */
     private data class Terrain(val slope: Slope, val interpolationOrder: Int)
 
-    private data class Case(val terrain: Terrain, val locations: List<Coordinate>)
+    private data class TerrainSample(val terrain: Terrain, val locations: List<Coordinate>)
 
     /** A latitude or longitude within the block. Half of them are within a pixel of a seam. */
-    private fun Random.degrees(): Double {
-        val isNearSeam = nextBoolean()
-        return if (isNearSeam) {
-            edgeCaseDouble(tileSize - 1.0, tileSize + 1.0)
+    private fun anyDegrees() = anyValue {
+        val isNearSeam = anyBoolean().value
+        if (isNearSeam) {
+            anyDouble(tileSize - 1.0, tileSize + 1.0).value
         } else {
-            edgeCaseDouble(margin, 2 * tileSize - margin)
+            anyDouble(margin, 2 * tileSize - margin).value
         }
     }
 
-    private fun Random.terrain() = Terrain(
-        Slope(edgeCaseInt(-100..100).toFloat(), edgeCaseInt(-100..100).toFloat()),
-        interpolationOrder = edgeCaseInt(1..2)
-    )
+    private fun anyTerrain() = anyValue {
+        Terrain(
+            Slope(anyInt(-100, 100).value.toFloat(), anyInt(-100, 100).value.toFloat()),
+            interpolationOrder = anyInt(1, 2).value
+        )
+    }
 
-    private fun Random.case() = Case(
-        terrain(),
-        locations = List(10) { Coordinate(degrees(), degrees()) }
-    )
+    private fun anyTerrainSample() = anyValue {
+        TerrainSample(
+            anyTerrain().value,
+            locations = List(10) { Coordinate(anyDegrees().value, anyDegrees().value) }
+        )
+    }
 
     /** One tile, where each pixel has the elevation of the terrain at the center of that pixel */
     private fun tile(west: Int, south: Int, terrain: Terrain): GeographicImageSource {
@@ -122,7 +127,7 @@ class GeographicImageSourcePropertyTest {
 
     @Test
     fun `a single location has the elevation of the terrain, even next to a seam`() {
-        checkThat(everySample { case() }).satisfies { case ->
+        checkThat(anyTerrainSample()).satisfies { case ->
             val tiles = tiles(case.terrain)
 
             case.locations.all { location ->
@@ -139,7 +144,7 @@ class GeographicImageSourcePropertyTest {
 
     @Test
     fun `a grid spanning several tiles has the elevation of the terrain at every point`() {
-        checkThat(everySample { case() }).satisfies { case ->
+        checkThat(anyTerrainSample()).satisfies { case ->
             val tiles = tiles(case.terrain)
             val latitudes = case.locations.map { it.latitude }.sorted().toDoubleArray()
             val longitudes = case.locations.map { it.longitude }.sorted().toDoubleArray()

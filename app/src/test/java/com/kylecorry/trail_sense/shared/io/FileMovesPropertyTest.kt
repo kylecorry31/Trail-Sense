@@ -1,12 +1,14 @@
 package com.kylecorry.trail_sense.shared.io
 
+import com.kylecorry.lynx.Sample
+import com.kylecorry.lynx.anyBoolean
+import com.kylecorry.lynx.anyInt
+import com.kylecorry.lynx.anyValue
 import com.kylecorry.lynx.checkThat
-import com.kylecorry.lynx.edgeCaseInt
-import com.kylecorry.lynx.everySample
-import org.junit.jupiter.api.Test
+import com.kylecorry.lynx.value
 import java.io.File
 import java.nio.file.Files
-import kotlin.random.Random
+import org.junit.jupiter.api.Test
 
 /**
  * Moving the files of a backup into the app's folder while restoring, and putting the old files back
@@ -24,26 +26,28 @@ class FileMovesPropertyTest {
      * @param merge false replaces a top level folder instead of merging into it, as is done for settings
      * @param failingMoves which moves fail, counted from 0 and including the moves which undo others
      */
-    private data class Case(val app: Folder, val backup: Folder, val merge: Boolean, val failingMoves: Set<Int>)
+    private data class RestoreScenario(val app: Folder, val backup: Folder, val merge: Boolean, val failingMoves: Set<Int>)
 
     // Only three names, so the app and backup often have the same ones
-    private fun Random.folder(owner: String, depth: Int): Folder {
-        val names = listOf("a", "b", "c").filter { nextBoolean() }
-        return Folder(names.associateWith { node("$owner/$it", depth) })
+    private fun anyFolder(owner: String, depth: Int): Sample<Folder, (Folder) -> Boolean> = anyValue {
+        val names = listOf("a", "b", "c").filter { anyBoolean().value }
+        Folder(names.associateWith { anyNode("$owner/$it", depth).value })
     }
 
     // The contents are the original location, so every file is different
-    private fun Random.node(path: String, depth: Int): Node {
-        return if (depth < 3 && nextBoolean()) folder(path, depth + 1) else TextFile(path)
+    private fun anyNode(path: String, depth: Int) = anyValue<Node> {
+        if (depth < 3 && anyBoolean().value) anyFolder(path, depth + 1).value else TextFile(path)
     }
 
-    private fun Random.case(failures: Int) = Case(
-        folder("app", depth = 1),
-        folder("backup", depth = 1),
-        merge = nextBoolean(),
-        // Few moves are needed, so low numbers are the ones which happen
-        failingMoves = List(failures) { edgeCaseInt(0..8) }.toSet()
-    )
+    private fun anyRestoreScenario(failures: Int) = anyValue {
+        RestoreScenario(
+            anyFolder("app", depth = 1).value,
+            anyFolder("backup", depth = 1).value,
+            merge = anyBoolean().value,
+            // Few moves are needed, so low numbers are the ones which happen
+            failingMoves = List(failures) { anyInt(0, 8).value }.toSet()
+        )
+    }
 
     private fun write(node: Node, file: File) {
         when (node) {
@@ -82,7 +86,7 @@ class FileMovesPropertyTest {
     private class Restore(val isSuccessful: Boolean, val app: Folder, val everythingLeft: Node)
 
     /** Restores the backup on disk the same way the backup service does */
-    private fun restore(case: Case): Restore {
+    private fun restore(case: RestoreScenario): Restore {
         val directory = Files.createTempDirectory("file-moves").toFile()
         try {
             val app = File(directory, "app")
@@ -113,7 +117,7 @@ class FileMovesPropertyTest {
 
     @Test
     fun `a successful restore adds the backup and keeps the files it does not replace`() {
-        checkThat(everySample { case(failures = 0) }).satisfies { case ->
+        checkThat(anyRestoreScenario(failures = 0)).satisfies { case ->
             val restore = restore(case)
             restore.isSuccessful && restore.app == overlay(case.app, case.backup, case.merge)
         }
@@ -122,7 +126,7 @@ class FileMovesPropertyTest {
     // Only one move fails here, so everything can be put back
     @Test
     fun `a failed restore leaves every file as it was`() {
-        checkThat(everySample { case(failures = 1) }).satisfies { case ->
+        checkThat(anyRestoreScenario(failures = 1)).satisfies { case ->
             val restore = restore(case)
             restore.isSuccessful || restore.app == case.app
         }
@@ -131,7 +135,7 @@ class FileMovesPropertyTest {
     // With several failures the old files may not all be back in place, but they must be kept somewhere
     @Test
     fun `a failed restore never deletes a file, even if putting files back also fails`() {
-        checkThat(everySample { case(failures = 4) }).satisfies { case ->
+        checkThat(anyRestoreScenario(failures = 4)).satisfies { case ->
             val restore = restore(case)
             restore.isSuccessful || contentsOfFiles(restore.everythingLeft).containsAll(contentsOfFiles(case.app))
         }

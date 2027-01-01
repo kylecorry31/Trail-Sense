@@ -1,13 +1,17 @@
 package com.kylecorry.trail_sense.shared.canvas
 
 import com.kylecorry.andromeda.core.units.PixelCoordinate
+import com.kylecorry.lynx.Sample
+import com.kylecorry.lynx.anyBoolean
+import com.kylecorry.lynx.anyFloat
+import com.kylecorry.lynx.anyInt
+import com.kylecorry.lynx.anyList
+import com.kylecorry.lynx.anyPair
+import com.kylecorry.lynx.anyValue
 import com.kylecorry.lynx.checkThat
-import com.kylecorry.lynx.edgeCaseFloat
-import com.kylecorry.lynx.edgeCaseInt
-import com.kylecorry.lynx.everySample
+import com.kylecorry.lynx.value
 import com.kylecorry.sol.math.geometry.Rectangle
 import com.kylecorry.trail_sense.test_utils.Approximately
-import kotlin.random.Random
 import org.junit.jupiter.api.Test
 
 /**
@@ -25,23 +29,25 @@ class ClippingPropertyTest {
     private val lineBounds = Rectangle(0f, height, width, 0f)
     private val polygonBounds = Rectangle(0f, 0f, width, height)
 
-    private fun Random.pixel(): PixelCoordinate {
+    private fun anyPixel() = anyValue {
         // WHY: Multiples of the screen size put points on the edges and lines along them
-        return if (nextBoolean()) {
-            PixelCoordinate(edgeCaseInt(-4..8) * width / 4, edgeCaseInt(-4..8) * height / 4)
+        if (anyBoolean().value) {
+            PixelCoordinate(anyInt(-4, 8).value * width / 4, anyInt(-4, 8).value * height / 4)
         } else {
-            PixelCoordinate(edgeCaseFloat(-500f, 600f), edgeCaseFloat(-500f, 600f))
+            PixelCoordinate(anyFloat(-500f, 600f).value, anyFloat(-500f, 600f).value)
         }
     }
 
     // Up to 4 lines of up to 8 points, including empty and single point lines
-    private fun Random.paths() = List(edgeCaseInt(0..4)) { List(edgeCaseInt(0..8)) { pixel() } }
+    private fun anyPaths() = anyList(anyList(anyPixel(), 0..8), 0..4)
 
-    private fun Random.polygon() = List(edgeCaseInt(3..8)) { pixel() }
+    private fun anyPolygon() = anyList(anyPixel(), 3..8)
 
     // Sample points on the screen, used to compare which areas are filled
-    private fun Random.screenPoints() = List(20) {
-        PixelCoordinate(edgeCaseFloat(1f, width - 1), edgeCaseFloat(1f, height - 1))
+    private fun anyScreenPoints() = anyValue {
+        List(20) {
+            PixelCoordinate(anyFloat(1f, width - 1).value, anyFloat(1f, height - 1).value)
+        }
     }
 
     private fun PixelCoordinate.isOnScreen(): Boolean {
@@ -60,7 +66,7 @@ class ClippingPropertyTest {
 
     @Test
     fun `clipped lines stay on screen`() {
-        checkThat(everySample { paths() }).satisfies { paths ->
+        checkThat(anyPaths()).satisfies { paths ->
             val points = LineClipper().clipPaths(paths, lineBounds).toList().chunked(2)
             points.all { (x, y) -> PixelCoordinate(x, y).isOnScreen() }
         }
@@ -68,7 +74,7 @@ class ClippingPropertyTest {
 
     @Test
     fun `clipping paths together matches clipping them one at a time`() {
-        checkThat(everySample { paths() }).satisfies { paths ->
+        checkThat(anyPaths()).satisfies { paths ->
             val together = LineClipper().clipPaths(paths, lineBounds).toList()
             val separate = clipOneAtATime(paths)
             Approximately.equal(together, separate, tolerance = slack)
@@ -77,14 +83,14 @@ class ClippingPropertyTest {
 
     @Test
     fun `clipped polygons stay on screen`() {
-        checkThat(everySample { polygon() }).satisfies { polygon ->
+        checkThat(anyPolygon()).satisfies { polygon ->
             PolygonClipper().clip(polygon, polygonBounds).all { it.isOnScreen() }
         }
     }
 
     @Test
     fun `clipping a polygon keeps the same area of the screen filled`() {
-        checkThat(everySample { polygon() to screenPoints() }).satisfies { (polygon, points) ->
+        checkThat(anyPair(anyPolygon(), anyScreenPoints())).satisfies { polygon, points ->
             val clipped = PolygonClipper().clip(polygon, polygonBounds)
             points
                 // Points on an edge can go either way

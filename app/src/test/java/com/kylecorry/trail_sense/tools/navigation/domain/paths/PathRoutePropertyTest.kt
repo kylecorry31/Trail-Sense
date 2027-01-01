@@ -1,17 +1,21 @@
 package com.kylecorry.trail_sense.tools.navigation.domain.paths
 
+import com.kylecorry.lynx.anyElement
+import com.kylecorry.lynx.anyFloat
+import com.kylecorry.lynx.anyInt
+import com.kylecorry.lynx.anyOf
+import com.kylecorry.lynx.anyOrNull
+import com.kylecorry.lynx.anyValue
+import com.kylecorry.lynx.anyWeighted
 import com.kylecorry.lynx.checkThat
-import com.kylecorry.lynx.edgeCaseFloat
-import com.kylecorry.lynx.edgeCaseInt
-import com.kylecorry.lynx.everySample
-import com.kylecorry.lynx.orNull
+import com.kylecorry.lynx.value
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.Distance
-import com.kylecorry.trail_sense.test_utils.coordinate
-import com.kylecorry.trail_sense.test_utils.coordinateNear
+import com.kylecorry.trail_sense.test_utils.anyCoordinate
+import com.kylecorry.trail_sense.test_utils.anyCoordinateNear
+import com.kylecorry.trail_sense.test_utils.anyTrackStep
 import com.kylecorry.trail_sense.tools.paths.domain.PathPoint
 import org.junit.jupiter.api.Test
-import kotlin.random.Random
 
 /**
  * The guidance shown while following a saved path.
@@ -35,23 +39,25 @@ class PathRoutePropertyTest {
     }
 
     // Neighboring points are a few hundred meters apart at most. A quarter of fixes can be about 5 km off the path.
-    private fun Random.hike(): Hike {
-        var last = coordinate(maxLatitude = 80.0)
-        val path = List(edgeCaseInt(2..20)) {
+    private fun anyHike() = anyValue {
+        var last = anyCoordinate(maxLatitude = 80.0).value
+        val path = List(anyInt(2, 20).value) {
             // Some points repeat, as they do when recording while standing still
-            last = if (nextInt(5) == 0) last else coordinateNear(last, 0.003)
-            PathPoint(it.toLong(), 1, last, orNull { edgeCaseFloat(-100f, 1000f) })
+            last = anyTrackStep(last, 0.003).value
+            PathPoint(it.toLong(), 1, last, anyOrNull(anyFloat(-100f, 1000f)).value)
         }
-        val fixes = List(edgeCaseInt(1..15)) {
-            val spread = if (nextInt(4) == 0) 0.05 else 0.0005
-            Fix(coordinateNear(path.random(this).coordinate, spread), orNull { edgeCaseFloat(0f, 200f) })
+        val fixes = List(anyInt(1, 15).value) {
+            val spread = anyWeighted(1 to anyOf(0.05), 3 to anyOf(0.0005)).value
+            val waypoint = anyElement(path).value
+            val location = anyCoordinateNear(waypoint.coordinate, spread).value
+            Fix(location, anyOrNull(anyFloat(0f, 200f)).value)
         }
-        return Hike(path, fixes)
+        Hike(path, fixes)
     }
 
     // Checks a rule against the guidance after every fix, since guidance depends on the earlier fixes
     private fun checkEveryGuidance(isValid: (Hike, PathGuidance) -> Boolean) {
-        checkThat(everySample { hike() }).satisfies { hike ->
+        checkThat(anyHike()).satisfies { hike ->
             hike.guidance().all { isValid(hike, it) }
         }
     }

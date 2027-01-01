@@ -1,15 +1,17 @@
 package com.kylecorry.trail_sense.tools.battery.domain
 
+import com.kylecorry.lynx.anyBoolean
+import com.kylecorry.lynx.anyFloat
+import com.kylecorry.lynx.anyList
+import com.kylecorry.lynx.anyLong
+import com.kylecorry.lynx.anyOrNull
+import com.kylecorry.lynx.anyPair
+import com.kylecorry.lynx.anyValue
 import com.kylecorry.lynx.checkThat
-import com.kylecorry.lynx.edgeCaseFloat
-import com.kylecorry.lynx.edgeCaseInt
-import com.kylecorry.lynx.edgeCaseLong
-import com.kylecorry.lynx.everySample
-import com.kylecorry.lynx.orNull
-import org.junit.jupiter.api.Test
+import com.kylecorry.lynx.value
 import java.time.Duration
 import java.time.Instant
-import kotlin.random.Random
+import org.junit.jupiter.api.Test
 
 /**
  * Battery estimates from recorded readings.
@@ -19,24 +21,26 @@ class PowerServicePropertyTest {
 
     private val service = PowerService()
 
-    private fun Random.duration() = Duration.ofMillis(edgeCaseLong(0L..1_000_000_000L))
+    private fun anyDuration() = anyValue { Duration.ofMillis(anyLong(0L, 1_000_000_000L).value) }
 
     // Readings can be in any order, and the device clocks reset on reboot
-    private fun Random.reading() = BatteryReading(
-        Instant.ofEpochMilli(edgeCaseLong(0L..1_000_000_000L)),
-        edgeCaseFloat(0f, 100f),
-        edgeCaseFloat(0f, 5000f),
-        nextBoolean(),
-        orNull { duration() },
-        orNull { duration() }
-    )
+    private fun anyReading() = anyValue {
+        BatteryReading(
+            Instant.ofEpochMilli(anyLong(0L, 1_000_000_000L).value),
+            anyFloat(0f, 100f).value,
+            anyFloat(0f, 5000f).value,
+            anyBoolean().value,
+            anyOrNull(anyDuration()).value,
+            anyOrNull(anyDuration()).value
+        )
+    }
 
     // Up to 20 unrelated readings, far messier than a real battery
-    private fun Random.readings() = List(edgeCaseInt(0..20)) { reading() }
+    private fun anyReadings() = anyList(anyReading(), 0..20)
 
     @Test
     fun `deep sleep is between zero and one hundred percent`() {
-        checkThat(everySample { readings() }).satisfies { readings ->
+        checkThat(anyReadings()).satisfies { readings ->
             val sleep = service.getDeepSleep(readings)
             sleep == null || sleep.percent in 0f..100f
         }
@@ -44,7 +48,7 @@ class PowerServicePropertyTest {
 
     @Test
     fun `charge rates are finite`() {
-        checkThat(everySample { readings() to nextBoolean() }).satisfies { (readings, hasCapacity) ->
+        checkThat(anyPair(anyReadings(), anyBoolean())).satisfies { readings, hasCapacity ->
             service.getRates(readings, Duration.ZERO, hasCapacity).all { it.isFinite() }
         }
     }

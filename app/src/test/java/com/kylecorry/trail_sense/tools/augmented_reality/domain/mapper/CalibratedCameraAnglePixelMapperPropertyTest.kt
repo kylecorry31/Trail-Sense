@@ -4,10 +4,12 @@ import android.graphics.Rect
 import android.graphics.RectF
 import com.kylecorry.andromeda.camera.ICamera
 import com.kylecorry.andromeda.camera.ZoomInfo
+import com.kylecorry.lynx.anyFloat
+import com.kylecorry.lynx.anyInt
+import com.kylecorry.lynx.anyOf
+import com.kylecorry.lynx.anyValue
 import com.kylecorry.lynx.checkThat
-import com.kylecorry.lynx.edgeCaseFloat
-import com.kylecorry.lynx.edgeCaseInt
-import com.kylecorry.lynx.everySample
+import com.kylecorry.lynx.value
 import com.kylecorry.sol.math.Range
 import com.kylecorry.sol.math.arithmetic.Arithmetic
 import com.kylecorry.sol.math.geometry.Size
@@ -15,7 +17,6 @@ import org.junit.jupiter.api.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.mock
-import kotlin.random.Random
 
 /**
  * Converting between real world angles and screen pixels using the camera's calibration.
@@ -24,7 +25,7 @@ import kotlin.random.Random
  */
 class CalibratedCameraAnglePixelMapperPropertyTest {
 
-    private data class Case(
+    private data class CameraSetup(
         val rotation: Int,
         // fx, fy, cx, cy
         val calibration: List<Float>,
@@ -41,34 +42,34 @@ class CalibratedCameraAnglePixelMapperPropertyTest {
         val altitude: Float
     )
 
-    private fun Random.case(): Case {
-        val sensorWidth = edgeCaseInt(500..8000)
-        val sensorHeight = edgeCaseInt(500..8000)
-        return Case(
-            rotation = listOf(0, 90, 180, 270).random(this),
+    private fun anyCameraSetup() = anyValue {
+        val sensorWidth = anyInt(500, 8000).value
+        val sensorHeight = anyInt(500, 8000).value
+        CameraSetup(
+            rotation = anyOf(0, 90, 180, 270).value,
             calibration = listOf(
-                edgeCaseFloat(500f, 8000f),
-                edgeCaseFloat(500f, 8000f),
-                edgeCaseFloat(0f, sensorWidth.toFloat()),
-                edgeCaseFloat(0f, sensorHeight.toFloat())
+                anyFloat(500f, 8000f).value,
+                anyFloat(500f, 8000f).value,
+                anyFloat(0f, sensorWidth.toFloat()).value,
+                anyFloat(0f, sensorHeight.toFloat()).value
             ),
-            sensorLeft = edgeCaseInt(0..100),
-            sensorTop = edgeCaseInt(0..100),
+            sensorLeft = anyInt(0, 100).value,
+            sensorTop = anyInt(0, 100).value,
             sensorWidth = sensorWidth,
             sensorHeight = sensorHeight,
-            previewCenterX = edgeCaseFloat(-2000f, 2000f),
-            previewCenterY = edgeCaseFloat(-2000f, 2000f),
-            previewWidth = edgeCaseFloat(100f, 4000f),
-            previewHeight = edgeCaseFloat(100f, 4000f),
-            zoom = edgeCaseFloat(1f, 10f),
+            previewCenterX = anyFloat(-2000f, 2000f).value,
+            previewCenterY = anyFloat(-2000f, 2000f).value,
+            previewWidth = anyFloat(100f, 4000f).value,
+            previewHeight = anyFloat(100f, 4000f).value,
+            zoom = anyFloat(1f, 10f).value,
             // Stops short of 90 degrees, where the pixel goes to infinity
-            bearing = edgeCaseFloat(-80f, 80f),
-            altitude = edgeCaseFloat(-80f, 80f)
+            bearing = anyFloat(-80f, 80f).value,
+            altitude = anyFloat(-80f, 80f).value
         )
     }
 
     // The mocks read from the current case, so that they are only created once
-    private lateinit var current: Case
+    private lateinit var current: CameraSetup
 
     private val sensor = mock<Rect>(stubOnly = true) {
         on { width() } doAnswer { current.sensorWidth }
@@ -91,7 +92,7 @@ class CalibratedCameraAnglePixelMapperPropertyTest {
 
     @Test
     fun `an angle converted to a pixel converts back to the same angle`() {
-        checkThat(everySample { case() }).satisfies { case ->
+        checkThat(anyCameraSetup()).satisfies { case ->
             current = case
             sensor.left = case.sensorLeft
             sensor.top = case.sensorTop
