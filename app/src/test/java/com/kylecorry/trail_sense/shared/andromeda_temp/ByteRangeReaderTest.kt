@@ -24,7 +24,7 @@ class ByteRangeReaderTest {
     }
 
     @Test
-    fun readsRangesOfAFile() = runBlocking {
+    fun `reads ranges of a file`() = runBlocking {
         ByteRangeReader.fromFile(file()).use { reader ->
             assertArrayEquals(bytes.copyOfRange(10, 15), reader.read(10, 5))
             assertArrayEquals(bytes.copyOfRange(0, 100), reader.read(0, 100))
@@ -33,7 +33,7 @@ class ByteRangeReaderTest {
     }
 
     @Test
-    fun throwsPastTheEndOfAFile() {
+    fun `throws past the end of a file`() {
         ByteRangeReader.fromFile(file()).use { reader ->
             assertThrows(EOFException::class.java) { runBlocking { reader.read(98, 5) } }
             assertThrows(EOFException::class.java) { runBlocking { reader.read(-1, 5) } }
@@ -41,14 +41,14 @@ class ByteRangeReaderTest {
     }
 
     @Test
-    fun readsRangesOfBytes() {
+    fun `reads ranges of bytes`() {
         val reader = ByteRangeReader.fromBytes(bytes)
         assertArrayEquals(bytes.copyOfRange(90, 100), runBlocking { reader.read(90, 10) })
         assertThrows(EOFException::class.java) { runBlocking { reader.read(95, 10) } }
     }
 
     @Test
-    fun readsAFileThatStartsPartWayThroughTheChannel() {
+    fun `reads a file that starts part way through the channel`() {
         // Like an asset inside an APK, where the file is a piece of a larger one
         val reader = ChannelByteRangeReader {
             val file = RandomAccessFile(file(), "r")
@@ -61,7 +61,7 @@ class ByteRangeReaderTest {
     }
 
     @Test
-    fun keepsTheChannelOpenUntilClosed() = runBlocking {
+    fun `keeps the channel open until closed`() = runBlocking {
         var opens = 0
         var closes = 0
         var lastFile: RandomAccessFile? = null
@@ -95,7 +95,7 @@ class ByteRangeReaderTest {
     }
 
     @Test
-    fun doesNotReopenAfterClosing() = runBlocking {
+    fun `does not reopen after closing`() = runBlocking {
         var opens = 0
         val reader = ChannelByteRangeReader {
             opens++

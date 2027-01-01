@@ -15,7 +15,7 @@ import java.util.stream.Stream
 class GeographicImageSourceTest {
 
     @Test
-    fun respectsVerticalResolutionOverride() {
+    fun `respects vertical resolution override`() {
         val size = mock<Size> {
             on { width } doReturn 576
             on { height } doReturn 361
@@ -37,7 +37,7 @@ class GeographicImageSourceTest {
 
     @ParameterizedTest
     @MethodSource("provideTestData")
-    fun getLocationIsInverseOfGetPixel(latitude: Double, longitude: Double, offset: Float) {
+    fun `converting a pixel to a location reverses the projection`(latitude: Double, longitude: Double, offset: Float) {
         val location = Coordinate(latitude, longitude)
         val size = mock<Size> {
             on { width } doReturn 100

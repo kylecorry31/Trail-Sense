@@ -10,25 +10,25 @@ import java.time.Instant
 internal class StepTrackingPeriodTest {
 
     @Test
-    fun isOpenIsTrueWhenEndTimeIsNull() {
+    fun `a period without an end time is open`() {
         val period = period(endTime = null)
         assertTrue(period.isOpen)
     }
 
     @Test
-    fun isOpenIsFalseWhenEndTimeIsSet() {
+    fun `a period with an end time is closed`() {
         val period = period(endTime = Instant.parse("2026-01-01T12:00:00Z"))
         assertFalse(period.isOpen)
     }
 
     @Test
-    fun stepsIsZeroWhenThereAreNoBuckets() {
+    fun `a period without buckets has zero steps`() {
         val period = period(stepCountBuckets = emptyList())
         assertEquals(0L, period.steps)
     }
 
     @Test
-    fun stepsIsTheSumOfAllBucketSteps() {
+    fun `the step count includes every bucket`() {
         val period = period(
             stepCountBuckets = listOf(
                 bucket(id = 1, steps = 100),
@@ -40,7 +40,7 @@ internal class StepTrackingPeriodTest {
     }
 
     @Test
-    fun elapsedTimeIsTimeBetweenStartAndEnd() {
+    fun `elapsed time runs from the start of the period to its end`() {
         val period = period(
             startTime = Instant.parse("2026-01-01T10:00:00Z"),
             endTime = Instant.parse("2026-01-01T11:30:00Z")
@@ -50,7 +50,7 @@ internal class StepTrackingPeriodTest {
     }
 
     @Test
-    fun activeTimeIsTheSumOfBucketActiveTimes() {
+    fun `active time is the sum of bucket active times`() {
         val period = period(
             endTime = Instant.parse("2026-01-01T01:00:00Z"),
             stepCountBuckets = listOf(
@@ -63,7 +63,7 @@ internal class StepTrackingPeriodTest {
     }
 
     @Test
-    fun activeTimeUsesBucketDurationWhenBucketHasStepsAndNoActiveTime() {
+    fun `active time uses bucket duration when bucket has steps and no active time`() {
         val period = period(
             endTime = Instant.parse("2026-01-01T01:00:00Z"),
             stepCountBuckets = listOf(
@@ -79,7 +79,7 @@ internal class StepTrackingPeriodTest {
     }
 
     @Test
-    fun activeTimeDoesNotUseBucketDurationWhenBucketHasNoSteps() {
+    fun `active time does not use bucket duration when bucket has no steps`() {
         val period = period(
             endTime = Instant.parse("2026-01-01T01:00:00Z"),
             stepCountBuckets = listOf(bucket(steps = 0))
@@ -89,7 +89,7 @@ internal class StepTrackingPeriodTest {
     }
 
     @Test
-    fun activeTimeCapsFallbackBucketEndTimeToCurrentTime() {
+    fun `active time caps fallback bucket end time to current time`() {
         val currentTime = Instant.now()
         val period = period(
             startTime = currentTime.minus(Duration.ofHours(1)),
@@ -108,7 +108,7 @@ internal class StepTrackingPeriodTest {
     }
 
     @Test
-    fun activeTimeIsCappedToElapsedTime() {
+    fun `active time is capped to elapsed time`() {
         val period = period(
             startTime = Instant.parse("2026-01-01T00:15:00Z"),
             endTime = Instant.parse("2026-01-01T00:45:00Z"),

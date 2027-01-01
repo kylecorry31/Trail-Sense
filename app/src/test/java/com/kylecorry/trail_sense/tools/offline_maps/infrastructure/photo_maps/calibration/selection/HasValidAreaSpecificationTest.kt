@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 class HasValidAreaSpecificationTest {
 
     @Test
-    fun isSatisfiedByUsesPercentOfImageArea() {
+    fun `measures the quadrilateral as a percentage of the image area`() {
         val specification = HasValidAreaSpecification(Range(0.2f, 0.3f))
 
         assertTrue(specification.isSatisfiedBy(criteria(rectangle(5f, 5f), 10, 10)))

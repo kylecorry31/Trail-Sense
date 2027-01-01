@@ -28,7 +28,7 @@ internal class NavigationServiceTest {
         Beacon(id, "", coordinate, color = Color.BLACK, visible = true)
 
     @Test
-    fun nearby() {
+    fun `only includes beacons within the search radius`() {
         val beacons = listOf(
             Beacon(
                 0,
@@ -55,7 +55,7 @@ internal class NavigationServiceTest {
     }
 
     @Test
-    fun eta() {
+    fun `climbing to the destination takes longer than descending`() {
         val location = Coordinate(44.2571, -71.2530)
         val speed = 1.5f
         val altitude = 1000f
@@ -165,7 +165,7 @@ internal class NavigationServiceTest {
     }
 
     @Test
-    fun hikingSpeedIsClampedToAReasonableRange() {
+    fun `hiking speed is clamped to a reasonable range`() {
         assertEquals(0.89408f, service.getHikingSpeed(0.5f), 0.00001f)
         assertEquals(1.5f, service.getHikingSpeed(1.5f), 0.00001f)
         assertEquals(1.78816f, service.getHikingSpeed(2f), 0.00001f)

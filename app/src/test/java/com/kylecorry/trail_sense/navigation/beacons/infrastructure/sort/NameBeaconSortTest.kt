@@ -25,7 +25,7 @@ internal class NameBeaconSortTest {
     }
 
     @Test
-    fun sort() = runBlocking {
+    fun `sorts beacons by name`() = runBlocking {
 
         val sort = NameBeaconSort()
 
@@ -45,7 +45,7 @@ internal class NameBeaconSortTest {
     }
 
     @Test
-    fun sortWhenEmpty() = runBlocking {
+    fun `sorting an empty list returns no beacons`() = runBlocking {
         val sort = NameBeaconSort()
 
         val sorted = sort.sort(emptyList())

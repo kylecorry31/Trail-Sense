@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 class AggregateQuadrilateralScoringStrategyTest {
 
     @Test
-    fun scoreReturnsWeightedSum() {
+    fun `combines the scores using their assigned weights`() {
         val quadrilateral = Polygon(
             listOf(
                 Vector2(0f, 0f),

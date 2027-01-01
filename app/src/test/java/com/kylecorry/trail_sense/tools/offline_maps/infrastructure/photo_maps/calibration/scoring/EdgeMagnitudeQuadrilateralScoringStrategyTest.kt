@@ -12,7 +12,7 @@ class EdgeMagnitudeQuadrilateralScoringStrategyTest {
     private val strategy = EdgeMagnitudeQuadrilateralScoringStrategy()
 
     @Test
-    fun scoreReturnsSumOfPerEdgeAverageStrengths() {
+    fun `adds the average edge strength of each side`() {
         val quadrilateral = rectangle(2f, 2f)
         val gradients = gradients(
             arrayOf(
@@ -28,7 +28,7 @@ class EdgeMagnitudeQuadrilateralScoringStrategyTest {
     }
 
     @Test
-    fun scoreClampsSamplesThatFallOutsideTheImage() {
+    fun `clamps samples that fall outside the image`() {
         val quadrilateral = Polygon(
             listOf(
                 Vector2(-1f, -1f),
@@ -50,7 +50,7 @@ class EdgeMagnitudeQuadrilateralScoringStrategyTest {
     }
 
     @Test
-    fun scoreUsesThresholdClampedToOneForNormalization() {
+    fun `uses threshold clamped to one for normalization`() {
         val quadrilateral = rectangle(1f, 1f)
         val gradients = gradients(
             arrayOf(

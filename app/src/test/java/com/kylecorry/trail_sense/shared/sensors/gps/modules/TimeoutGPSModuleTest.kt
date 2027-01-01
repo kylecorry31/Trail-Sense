@@ -45,7 +45,7 @@ class TimeoutGPSModuleTest {
     }
 
     @Test
-    fun startSchedulesTimeoutAndStopIgnoresPendingCallback() = runBlocking<Unit> {
+    fun `start schedules timeout and stop ignores pending callback`() = runBlocking<Unit> {
         module.start(data)
         verify(timer).once(SensorService.GPS_READ_TIMEOUT)
         module.stop(data)
@@ -55,7 +55,7 @@ class TimeoutGPSModuleTest {
     }
 
     @Test
-    fun timeoutLeavesStateChangeToTheCallback() = runBlocking<Unit> {
+    fun `timeout leaves state change to the callback`() = runBlocking<Unit> {
         var accepted = false
         val timeoutModule = TimeoutGPSModule(
             onTimeout = { acceptTimeout -> accepted = acceptTimeout() },
@@ -71,7 +71,7 @@ class TimeoutGPSModuleTest {
     }
 
     @Test
-    fun marksTimedOutBeforeNotifyingWithoutRearming() = runBlocking<Unit> {
+    fun `marks timed out before notifying without rearming`() = runBlocking<Unit> {
         module.start(data)
         fireTimeout()
         assertTrue(data.isTimedOut)
@@ -80,7 +80,7 @@ class TimeoutGPSModuleTest {
     }
 
     @Test
-    fun acceptedUpdateClearsTimeoutAndReschedulesWhileStarted() = runBlocking<Unit> {
+    fun `accepted update clears timeout and reschedules while started`() = runBlocking<Unit> {
         module.start(data)
         fireTimeout()
         assertTrue(accept(ModularGPSData(eventTimeElapsedNanos = 1L)))
@@ -90,14 +90,14 @@ class TimeoutGPSModuleTest {
     }
 
     @Test
-    fun updatesWhileStoppedDoNotScheduleTimer() = runBlocking<Unit> {
+    fun `updates while stopped do not schedule timer`() = runBlocking<Unit> {
         assertTrue(accept(ModularGPSData()))
         assertFalse(data.isTimedOut)
         verify(timer, never()).once(SensorService.GPS_READ_TIMEOUT)
     }
 
     @Test
-    fun secondaryUpdatesDoNotPostponeTimeoutOrClearTimedOutState() = runBlocking<Unit> {
+    fun `secondary updates do not postpone timeout or clear timed out state`() = runBlocking<Unit> {
         module.start(data)
         val duplicate = ModularGPSData(eventTimeElapsedNanos = data.eventTimeElapsedNanos)
         repeat(20) {
@@ -117,7 +117,7 @@ class TimeoutGPSModuleTest {
     }
 
     @Test
-    fun callbacksFromBeforeRestartCannotTimeoutTheNewSession() = runBlocking<Unit> {
+    fun `callbacks from before restart cannot timeout the new session`() = runBlocking<Unit> {
         module.start(data)
         val oldTimeout = fireTimeout
         module.stop(data)
@@ -130,7 +130,7 @@ class TimeoutGPSModuleTest {
     }
 
     @Test
-    fun supersededCallbackCannotExpireANewFix() = runBlocking<Unit> {
+    fun `superseded callback cannot expire a new fix`() = runBlocking<Unit> {
         module.start(data)
         val oldTimeout = fireTimeout
         assertTrue(accept(ModularGPSData(eventTimeElapsedNanos = 1_000_000_000)))
@@ -143,7 +143,7 @@ class TimeoutGPSModuleTest {
     }
 
     @Test
-    fun timeoutCanOnlyBeAcceptedOnce() = runBlocking<Unit> {
+    fun `timeout can only be accepted once`() = runBlocking<Unit> {
         module.start(data)
         repeat(3) { fireTimeout() }
         assertEquals(listOf(true), notifications)
@@ -151,7 +151,7 @@ class TimeoutGPSModuleTest {
     }
 
     @Test
-    fun restartSchedulesTimeoutAgainAndClearsTimedOutState() = runBlocking<Unit> {
+    fun `restart schedules timeout again and clears timed out state`() = runBlocking<Unit> {
         module.start(data)
         fireTimeout()
         module.stop(data)

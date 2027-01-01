@@ -7,13 +7,13 @@ import org.junit.jupiter.api.Test
 class PackListScreenTest {
 
     @Test
-    fun loadingIsNotEmpty() {
+    fun `loading is not empty`() {
         assertEquals(PackListScreen.Loading, PackListScreen.from(null))
         assertEquals(PackListScreen.Ready(emptyList()), PackListScreen.from(emptyList()))
     }
 
     @Test
-    fun showsTheNewestPacksFirst() {
+    fun `shows the newest packs first`() {
         val old = Pack(1, "B")
         val new = Pack(2, "A")
 

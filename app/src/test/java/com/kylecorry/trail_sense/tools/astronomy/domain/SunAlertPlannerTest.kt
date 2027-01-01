@@ -46,7 +46,7 @@ internal class SunAlertPlannerTest {
     }
 
     @Test
-    fun alertsBeforeASunsetThatIsAfterMidnight() {
+    fun `alerts before a sunset that is after midnight`() {
         val plan = plan(time("2027-06-20T23:12:14"), sunsetsAfterMidnight)
 
         assertEquals(time("2027-06-21T00:12:14"), plan.eventToAlert)
@@ -54,7 +54,7 @@ internal class SunAlertPlannerTest {
     }
 
     @Test
-    fun waitsForTheAlertTimeOfASunsetThatIsAfterMidnight() {
+    fun `waits for the alert time of a sunset that is after midnight`() {
         val plan = plan(time("2027-06-20T12:00:00"), sunsetsAfterMidnight)
 
         assertNull(plan.eventToAlert)
@@ -62,7 +62,7 @@ internal class SunAlertPlannerTest {
     }
 
     @Test
-    fun waitsForTheAlertTimeOfTodaysSunset() {
+    fun `waits for the alert time of todays sunset`() {
         val plan = plan(time("2027-03-10T09:00:00"), eveningSunsets)
 
         assertNull(plan.eventToAlert)
@@ -76,7 +76,7 @@ internal class SunAlertPlannerTest {
         "2027-03-10T17:59:59",
         "2027-03-10T18:00:00"
     )
-    fun alertsFromShortlyBeforeTheAlertTimeUntilTheSunset(now: String) {
+    fun `alerts from shortly before the alert time until the sunset`(now: String) {
         val plan = plan(time(now), eveningSunsets)
 
         assertEquals(time("2027-03-10T18:00:00"), plan.eventToAlert)
@@ -84,7 +84,7 @@ internal class SunAlertPlannerTest {
     }
 
     @Test
-    fun skipsASunsetThatJustPassed() {
+    fun `skips a sunset that just passed`() {
         val plan = plan(time("2027-03-10T18:00:01"), eveningSunsets)
 
         assertNull(plan.eventToAlert)
@@ -96,7 +96,7 @@ internal class SunAlertPlannerTest {
         "2027-03-10T06:05:00, true",
         "2027-03-10T06:05:01, false"
     )
-    fun alertsUntilTheEndOfTheWindowAfterTheEvent(now: String, shouldAlert: Boolean) {
+    fun `alerts until the end of the window after the event`(now: String, shouldAlert: Boolean) {
         val sunrises = sunEvents("2027-03-10T06:00:00", "2027-03-11T05:59:00")
         val planner = SunAlertPlanner(Duration.ZERO, Duration.ofMinutes(5))
 
@@ -110,7 +110,7 @@ internal class SunAlertPlannerTest {
     }
 
     @Test
-    fun alertsForASunriseJustBeforeMidnightAfterTheDateChanges() {
+    fun `alerts for a sunrise just before midnight after the date changes`() {
         val sunrises = sunEvents("2027-03-10T23:58:00", "2027-03-11T23:57:00")
         val planner = SunAlertPlanner(Duration.ZERO, Duration.ofMinutes(5))
 
@@ -121,7 +121,7 @@ internal class SunAlertPlannerTest {
     }
 
     @Test
-    fun doesNotAlertTwiceForASunset() {
+    fun `does not alert twice for a sunset`() {
         val plan = plan(
             time("2027-06-20T23:30:00"),
             sunsetsAfterMidnight,
@@ -133,7 +133,7 @@ internal class SunAlertPlannerTest {
     }
 
     @Test
-    fun alertsWhenTheLastAlertWasForTheSunsetEarlierTheSameDay() {
+    fun `alerts when the last alert was for the sunset earlier the same day`() {
         val plan = plan(
             time("2027-06-20T23:12:14"),
             sunsetsAfterMidnight,
@@ -144,7 +144,7 @@ internal class SunAlertPlannerTest {
     }
 
     @Test
-    fun doesNotAlertAgainWhenTheAlertTimeIsIncreased() {
+    fun `does not alert again when the alert time is increased`() {
         val planner = SunAlertPlanner(Duration.ofHours(3))
 
         val plan = planner.plan(
@@ -157,7 +157,7 @@ internal class SunAlertPlannerTest {
     }
 
     @Test
-    fun findsTheNextSunsetWhenADateHasNone() {
+    fun `finds the next sunset when a date has none`() {
         val sunsets = sunEvents("2027-06-15T23:59:52", "2027-06-17T00:01:00")
 
         val plan = plan(time("2027-06-15T23:59:55"), sunsets)
@@ -167,7 +167,7 @@ internal class SunAlertPlannerTest {
     }
 
     @Test
-    fun checksAgainTomorrowWhenTheSunDoesNotSet() {
+    fun `checks again tomorrow when the sun does not set`() {
         val plan = plan(time("2027-06-20T12:00:00"), emptyMap())
 
         assertNull(plan.eventToAlert)
@@ -175,7 +175,7 @@ internal class SunAlertPlannerTest {
     }
 
     @Test
-    fun keepsTheAlertTimeAcrossADaylightSavingChange() {
+    fun `keeps the alert time across a daylight saving change`() {
         val london = ZoneId.of("Europe/London")
         val sunsets = sunEvents("2027-03-27T18:30:00", "2027-03-28T19:32:00", zone = london)
 
@@ -191,7 +191,7 @@ internal class SunAlertPlannerTest {
         "69.6492, 18.9553, Europe/Oslo",
         "42.36, -71.06, America/New_York"
     )
-    fun alertsOnceForEverySunsetOfTheYear(latitude: Double, longitude: Double, zoneId: String) {
+    fun `alerts once for every sunset of the year`(latitude: Double, longitude: Double, zoneId: String) {
         val zone = ZoneId.of(zoneId)
         TimeZone.setDefault(TimeZone.getTimeZone(zone))
         val location = Coordinate(latitude, longitude)

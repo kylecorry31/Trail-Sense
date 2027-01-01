@@ -12,7 +12,7 @@ class TimeoutTrackerTest {
     }
 
     @Test
-    fun startsOnFirstTimeoutCheckByDefault() {
+    fun `starts on first timeout check by default`() {
         val timeProvider = FakeTimeProvider()
         val tracker = TimeoutTracker(timeProvider)
 
@@ -24,7 +24,7 @@ class TimeoutTrackerTest {
     }
 
     @Test
-    fun doesNotStartWhenStartIfNotStartedIsFalse() {
+    fun `the first check can leave the timer stopped`() {
         val timeProvider = FakeTimeProvider()
         val tracker = TimeoutTracker(timeProvider)
 
@@ -38,7 +38,7 @@ class TimeoutTrackerTest {
     }
 
     @Test
-    fun explicitStartUsesTheStartTimeAndRestartsTheTimeout() {
+    fun `explicit start uses the start time and restarts the timeout`() {
         val timeProvider = FakeTimeProvider(1_000L)
         val tracker = TimeoutTracker(timeProvider)
 
@@ -56,7 +56,7 @@ class TimeoutTrackerTest {
     }
 
     @Test
-    fun resetStopsTrackingUntilTheNextCheckStartsItAgain() {
+    fun `reset stops tracking until the next check starts it again`() {
         val timeProvider = FakeTimeProvider()
         val tracker = TimeoutTracker(timeProvider)
 

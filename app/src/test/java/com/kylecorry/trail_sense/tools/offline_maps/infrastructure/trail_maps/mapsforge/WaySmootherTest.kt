@@ -13,21 +13,21 @@ internal class WaySmootherTest {
     private val mapSize = MercatorProjection.getMapSize(14.toByte(), 256)
 
     @Test
-    fun leavesClosedRingsUnchanged() {
+    fun `leaves closed rings unchanged`() {
         val ring = lineOf(0.0 to 0.0, 100.0 to 0.0, 100.0 to 100.0, 0.0 to 0.0)
 
         assertSame(ring, WaySmoother.smooth(ring, mapSize))
     }
 
     @Test
-    fun leavesLinesWithoutAnInteriorPointUnchanged() {
+    fun `leaves lines without an interior point unchanged`() {
         val line = lineOf(0.0 to 0.0, 100.0 to 0.0)
 
         assertSame(line, WaySmoother.smooth(line, mapSize))
     }
 
     @Test
-    fun removesJitterSmallerThanTheTolerance() {
+    fun `removes jitter smaller than the tolerance`() {
         val line = lineOf(0.0 to 0.0, 100.0 to 0.5, 200.0 to -0.5, 300.0 to 0.0)
 
         val smoothed = WaySmoother.smooth(line, mapSize)
@@ -36,7 +36,7 @@ internal class WaySmootherTest {
     }
 
     @Test
-    fun keepsTheEndpointsInPlace() {
+    fun `keeps the endpoints in place`() {
         val line = lineOf(0.0 to 0.0, 100.0 to 0.5, 200.0 to 50.0, 300.0 to 0.0)
 
         val smoothed = WaySmoother.smooth(line, mapSize)
@@ -46,7 +46,7 @@ internal class WaySmootherTest {
     }
 
     @Test
-    fun keepsSharpCorners() {
+    fun `keeps sharp corners`() {
         val line = lineOf(0.0 to 0.0, 100.0 to 0.0, 100.0 to 100.0)
         val corner = line[1]
 
@@ -57,7 +57,7 @@ internal class WaySmootherTest {
     }
 
     @Test
-    fun roundsShallowBends() {
+    fun `rounds shallow bends`() {
         val line = lineOf(0.0 to 0.0, 100.0 to 0.0, 200.0 to 50.0)
         val bend = line[1]
 

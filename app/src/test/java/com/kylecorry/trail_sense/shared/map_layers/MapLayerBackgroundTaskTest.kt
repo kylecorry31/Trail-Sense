@@ -26,7 +26,7 @@ class MapLayerBackgroundTaskTest {
         "44.123456789, -71.012345678, 43.987654321, -71.987654321, same bounds",
         "44.1, -71.1, 44.0, -71.9, inside",
     )
-    fun skipsUpdatesCoveredByTheLastRun(north: Double, east: Double, south: Double, west: Double, name: String) =
+    fun `skips updates covered by the last run`(north: Double, east: Double, south: Double, west: Double, name: String) =
         runBlocking {
             schedule("first", bounds)
             assertNextUpdate("first")
@@ -38,7 +38,7 @@ class MapLayerBackgroundTaskTest {
         }
 
     @Test
-    fun updatesWhenZoomChanges() = runBlocking {
+    fun `updates when zoom changes`() = runBlocking {
         schedule("first", bounds)
         assertNextUpdate("first")
 
@@ -48,7 +48,7 @@ class MapLayerBackgroundTaskTest {
     }
 
     @Test
-    fun updatesWhenInvalid() = runBlocking {
+    fun `updates when invalid`() = runBlocking {
         schedule("first", bounds)
         assertNextUpdate("first")
 
@@ -58,7 +58,7 @@ class MapLayerBackgroundTaskTest {
     }
 
     @Test
-    fun endsWithTheNewestViewDuringRapidChanges() = runBlocking {
+    fun `ends with the newest view during rapid changes`() = runBlocking {
         repeat(200) { round ->
             repeat(10) { schedule("$round-$it", bounds, isInvalid = true) }
             withTimeout(5000) {

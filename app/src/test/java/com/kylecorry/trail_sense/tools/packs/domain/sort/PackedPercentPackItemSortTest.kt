@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test
 internal class PackedPercentPackItemSortTest {
 
     @Test
-    fun sortAsc() {
+    fun `sorts items from least to most packed`() {
         val items = listOf(
             item(0, "Test", ItemCategory.Natural, 0.0, 1.0),
             item(1, "Test 1", ItemCategory.Other, 1.0, 2.0),
@@ -28,7 +28,7 @@ internal class PackedPercentPackItemSortTest {
     }
 
     @Test
-    fun sortDesc() {
+    fun `sorts items from most to least packed`() {
         val items = listOf(
             item(0, "Test", ItemCategory.Natural, 0.0, 1.0),
             item(1, "Test 1", ItemCategory.Other, 1.0, 2.0),

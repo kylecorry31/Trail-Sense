@@ -6,23 +6,23 @@ import org.junit.jupiter.api.Test
 internal class TideLabelPlacementTest {
 
     @Test
-    fun centersLabels() {
+    fun `centers labels`() {
         assertEquals(listOf(20f, 70f), getLefts(listOf(30f, 80f)))
     }
 
     @Test
-    fun keepsLabelsInside() {
+    fun `keeps labels inside`() {
         assertEquals(listOf(0f, 80f), getLefts(listOf(1f, 99f)))
     }
 
     @Test
-    fun separatesOverlappingLabels() {
+    fun `separates overlapping labels`() {
         assertEquals(listOf(0f, 25f), getLefts(listOf(2f, 20f)))
         assertEquals(listOf(55f, 80f), getLefts(listOf(80f, 98f)))
     }
 
     @Test
-    fun handlesNoLabels() {
+    fun `handles no labels`() {
         assertEquals(emptyList<Float>(), getLefts(emptyList()))
     }
 

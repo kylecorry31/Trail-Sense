@@ -14,7 +14,7 @@ class TitleMatchSearchStrategyTest {
         "rain, 0.0",
         "'', 1.0"
     )
-    fun containsMatchStrategy(query: String, expected: Float) {
+    fun `matches titles containing the query`(query: String, expected: Float) {
         val strategy = TitleMatchSearchStrategy(TextMatchStrategy.Contains)
         val item = SearchItem("1", "Weather Forecast")
         assertEquals(expected, strategy.getSearchScore(query, item), 0.001f)
@@ -28,7 +28,7 @@ class TitleMatchSearchStrategyTest {
         "forecast, 0.0",
         "rain, 0.0"
     )
-    fun startsWithMatchStrategy(query: String, expected: Float) {
+    fun `matches titles starting with the query`(query: String, expected: Float) {
         val strategy = TitleMatchSearchStrategy(TextMatchStrategy.StartsWith)
         val item = SearchItem("1", "Weather Forecast")
         assertEquals(expected, strategy.getSearchScore(query, item), 0.001f)
@@ -41,7 +41,7 @@ class TitleMatchSearchStrategyTest {
         "Weather, 0.0",
         "weather forecast extra, 0.0"
     )
-    fun equalsMatchStrategy(query: String, expected: Float) {
+    fun `requires an exact match for titles`(query: String, expected: Float) {
         val strategy = TitleMatchSearchStrategy(TextMatchStrategy.Equals)
         val item = SearchItem("1", "Weather Forecast")
         assertEquals(expected, strategy.getSearchScore(query, item), 0.001f)

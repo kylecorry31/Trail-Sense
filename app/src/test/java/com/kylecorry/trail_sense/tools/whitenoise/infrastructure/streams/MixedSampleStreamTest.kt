@@ -8,7 +8,7 @@ import kotlin.math.abs
 internal class MixedSampleStreamTest {
 
     @Test
-    fun addsMonoSoundsToBothSidesOfAStereoMix() {
+    fun `adds mono sounds to both sides of a stereo mix`() {
         val mix = MixedSampleStream(arrayOf(Mono(0.1f), Stereo(0.2f, -0.3f)), listOf(1f, 1f))
 
         assertEquals(2, mix.channelCount)
@@ -17,7 +17,7 @@ internal class MixedSampleStreamTest {
     }
 
     @Test
-    fun stereoGainsFadeOncePerFrameAcrossBlocks() {
+    fun `stereo gains fade once per frame across blocks`() {
         val mix = MixedSampleStream(arrayOf(Stereo(0.2f, -0.2f), Mono(0.1f)), listOf(1f, 1f))
         repeat(7) { mix.next(SAMPLE_RATE) }
         mix.setGains(listOf(0f, 1f))
@@ -33,7 +33,7 @@ internal class MixedSampleStreamTest {
     }
 
     @Test
-    fun keepsLoudMixesWithinRange() {
+    fun `keeps loud mixes within range`() {
         val mix = MixedSampleStream(arrayOf(Mono(1f), Mono(-1f)), listOf(3f, 0.5f))
 
         val sample = mix.next(SAMPLE_RATE)
@@ -42,7 +42,7 @@ internal class MixedSampleStreamTest {
     }
 
     @Test
-    fun changesGainsGraduallyToAvoidClicks() {
+    fun `changes gains gradually to avoid clicks`() {
         val mix = MixedSampleStream(arrayOf(Mono(0.5f)), listOf(1f))
 
         mix.setGains(listOf(0f))
@@ -53,7 +53,7 @@ internal class MixedSampleStreamTest {
     }
 
     @Test
-    fun mutedLayerStopsSynthesizingAfterFadingAndResumesSmoothly() {
+    fun `muted layer stops synthesizing after fading and resumes smoothly`() {
         val sound = CountingStream()
         val mix = MixedSampleStream(arrayOf(sound, Mono(0.1f)), listOf(1f, 1f))
         assertEquals(0.6f, mix.next(SAMPLE_RATE))
@@ -75,7 +75,7 @@ internal class MixedSampleStreamTest {
     }
 
     @Test
-    fun unmutingBetweenChannelsWaitsForTheNextFrame() {
+    fun `unmuting between channels waits for the next frame`() {
         val mix = MixedSampleStream(arrayOf(Stereo(0.4f, -0.4f)), listOf(0f))
         assertEquals(0f, mix.next(SAMPLE_RATE))
         mix.setGains(listOf(1f))
@@ -86,7 +86,7 @@ internal class MixedSampleStreamTest {
     }
 
     @Test
-    fun aSilentSingleSoundDoesNoSynthesis() {
+    fun `a silent single sound does no synthesis`() {
         val sound = CountingStream()
         val mix = MixedSampleStream(arrayOf(sound), listOf(0f))
         repeat(1024) { assertEquals(0f, mix.next(SAMPLE_RATE)) }

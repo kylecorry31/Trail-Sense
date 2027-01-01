@@ -17,7 +17,7 @@ class HikingServiceTest {
 
 
     @Test
-    fun distancesAreCumulativeAndStartAtZero() {
+    fun `distances are cumulative and start at zero`() {
         val points = listOf(coordinate(0.0), coordinate(0.001), coordinate(0.003))
         val firstLeg = points[0].distanceTo(points[1])
         val secondLeg = points[1].distanceTo(points[2])
@@ -31,7 +31,7 @@ class HikingServiceTest {
     }
 
     @Test
-    fun eachLegIsAtLeastTheMinimumDistance() {
+    fun `each leg is at least the minimum distance`() {
         // Repeated coordinates (ex. a mocked GPS) would otherwise all share a distance of 0
         val points = List(3) { coordinate(0.0) }
 
@@ -41,12 +41,12 @@ class HikingServiceTest {
     }
 
     @Test
-    fun noPointsHaveNoDistances() {
+    fun `no points have no distances`() {
         assertEquals(emptyList<Float>(), HikingService.getDistances(emptyList()))
     }
 
     @Test
-    fun elevationGainSumsTheClimbsAndLossSumsTheDescents() {
+    fun `elevation gain sums the climbs and loss sums the descents`() {
         val path = path(100f, 150f, 120f, 180f)
 
         val (loss, gain) = HikingService.getElevationLossGain(path)
@@ -57,7 +57,7 @@ class HikingServiceTest {
     }
 
     @Test
-    fun pointsWithoutAnElevationAreSkipped() {
+    fun `points without an elevation are skipped`() {
         val path = path(100f, null, 150f)
 
         val (loss, gain) = HikingService.getElevationLossGain(path)
@@ -67,7 +67,7 @@ class HikingServiceTest {
     }
 
     @Test
-    fun anEmptyPathHasNoElevationChange() {
+    fun `an empty path has no elevation change`() {
         val (loss, gain) = HikingService.getElevationLossGain(emptyList())
 
         assertEquals(0f, gain.meters().value, 0.001f)
@@ -75,7 +75,7 @@ class HikingServiceTest {
     }
 
     @Test
-    fun averagePaceSlowsAsTheHikeGetsHarder() {
+    fun `average pace slows as the hike gets harder`() {
         assertEquals(
             1.5f,
             HikingService.getAveragePace(HikingDifficulty.Easy, 1f).value,
@@ -94,7 +94,7 @@ class HikingServiceTest {
     }
 
     @Test
-    fun averagePaceIsScaledByTheFactor() {
+    fun `average pace is scaled by the factor`() {
         val pace = HikingService.getAveragePace(HikingDifficulty.Easy, 2f)
 
         assertEquals(3f, pace.value, 0.001f)
@@ -103,7 +103,7 @@ class HikingServiceTest {
     }
 
     @Test
-    fun flatHikeDurationIsDistanceOverPace() {
+    fun `flat hike duration is distance over pace`() {
         val path = path(0f, 0f, 0f)
         val distance = Geography.getPathDistance(path.map { it.coordinate }).meters().value
 
@@ -113,7 +113,7 @@ class HikingServiceTest {
     }
 
     @Test
-    fun scarfsRuleAddsSevenPointNineTwoMetersOfFlatDistancePerMeterClimbed() {
+    fun `scarfs rule adds seven point nine two meters of flat distance per meter climbed`() {
         val flat = HikingService.getHikingDuration(path(0f, 0f, 0f), oneMeterPerSecond)
         val climbing = HikingService.getHikingDuration(path(0f, 60f, 100f), oneMeterPerSecond)
 
@@ -125,7 +125,7 @@ class HikingServiceTest {
     }
 
     @Test
-    fun durationFromDistanceAndGainConvertsUnitsAndAppliesScarfsRule() {
+    fun `duration from distance and gain converts units and applies scarfs rule`() {
         val speed = Speed.from(3.6f, DistanceUnits.Kilometers, TimeUnits.Hours)
 
         val flat = HikingService.getHikingDuration(Distance.kilometers(3.6f), Distance.meters(0f), speed)
@@ -136,7 +136,7 @@ class HikingServiceTest {
     }
 
     @Test
-    fun descendingDoesNotAddTimeToTheHike() {
+    fun `descending does not add time to the hike`() {
         val flat = HikingService.getHikingDuration(path(0f, 0f, 0f), oneMeterPerSecond)
         val descending = HikingService.getHikingDuration(path(100f, 50f, 0f), oneMeterPerSecond)
 
@@ -144,7 +144,7 @@ class HikingServiceTest {
     }
 
     @Test
-    fun aFasterPaceTakesProportionallyLessTime() {
+    fun `a faster pace takes proportionally less time`() {
         val path = path(0f, 60f, 100f)
 
         val slow = HikingService.getHikingDuration(path, oneMeterPerSecond)
@@ -157,7 +157,7 @@ class HikingServiceTest {
     }
 
     @Test
-    fun theDifficultyDeterminesThePaceUsedForTheDuration() {
+    fun `the difficulty determines the pace used for the duration`() {
         val path = path(0f, 0f, 0f)
 
         val easy = HikingService.getHikingDuration(path, 1f, HikingDifficulty.Easy)
@@ -171,7 +171,7 @@ class HikingServiceTest {
     }
 
     @Test
-    fun slopesAreReturnedBetweenConsecutivePoints() {
+    fun `slopes are returned between consecutive points`() {
         val path = path(0f, 100f, 50f)
         val run = path[0].coordinate.distanceTo(path[1].coordinate)
 
@@ -185,14 +185,14 @@ class HikingServiceTest {
     }
 
     @Test
-    fun slopesNextToAMissingElevationAreFlat() {
+    fun `slopes next to a missing elevation are flat`() {
         val slopes = HikingService.getSlopes(path(100f, null, 100f))
 
         assertEquals(listOf(0f, 0f), slopes.map { it.third })
     }
 
     @Test
-    fun slopeBetweenPointsAtTheSameLocationIsFlat() {
+    fun `slope between points at the same location is flat`() {
         val path = listOf(
             PathPoint(0, 1, coordinate(0.0), 100f),
             PathPoint(1, 1, coordinate(0.0), 110f)
@@ -202,17 +202,17 @@ class HikingServiceTest {
     }
 
     @Test
-    fun aSinglePointHasNoSlopes() {
+    fun `a single point has no slopes`() {
         assertTrue(HikingService.getSlopes(path(0f)).isEmpty())
     }
 
     @Test
-    fun correctingElevationsOfAnEmptyPathReturnsNothing() {
+    fun `correcting elevations of an empty path returns nothing`() {
         assertEquals(emptyList<PathPoint>(), HikingService.correctElevations(emptyList()))
     }
 
     @Test
-    fun correctingElevationsLeavesMissingElevationsAlone() {
+    fun `correcting elevations leaves missing elevations alone`() {
         val path = path(100f, null, 100f, 100f, null, 100f, 100f, 100f, 100f, 100f, 100f, 100f)
 
         val corrected = HikingService.correctElevations(path)
@@ -222,7 +222,7 @@ class HikingServiceTest {
     }
 
     @Test
-    fun correctingElevationsOfAFlatPathChangesNothing() {
+    fun `correcting elevations of a flat path changes nothing`() {
         val path = path(*Array(12) { 100f })
 
         val corrected = HikingService.correctElevations(path)
@@ -233,7 +233,7 @@ class HikingServiceTest {
     }
 
     @Test
-    fun correctingElevationsSmoothsOutAnOutlier() {
+    fun `correcting elevations smooths out an outlier`() {
         val elevations = Array<Float?>(15) { 100f }
         elevations[7] = 200f
 
@@ -247,7 +247,7 @@ class HikingServiceTest {
     }
 
     @Test
-    fun correctingElevationsOfPointsAtTheSameLocationFallsBackToOrder() {
+    fun `correcting elevations of points at the same location falls back to order`() {
         val points = List(20) {
             PathPoint(it.toLong(), 1, coordinate(0.0), if (it == 10) 200f else 100f)
         }
@@ -259,7 +259,7 @@ class HikingServiceTest {
     }
 
     @Test
-    fun correctingElevationsKeepsACleanClimb() {
+    fun `correcting elevations keeps a clean climb`() {
         val elevations = Array<Float?>(40) { 100f + it * 5f }
 
         val corrected = HikingService.correctElevations(path(*elevations))
@@ -270,7 +270,7 @@ class HikingServiceTest {
     }
 
     @Test
-    fun correctingElevationsRemovesNoiseFromAClimb() {
+    fun `correcting elevations removes noise from a climb`() {
         val trend = List(40) { 100f + it * 5f }
         val noisy = Array<Float?>(40) { trend[it] + if (it % 2 == 0) 15f else -15f }
 
@@ -281,21 +281,21 @@ class HikingServiceTest {
     }
 
     @Test
-    fun correctingElevationsWithNoSmoothingChangesNothing() {
+    fun `correcting elevations with no smoothing changes nothing`() {
         val path = path(*Array<Float?>(20) { 100f + (it % 3) * 10f })
 
         assertEquals(path, HikingService.correctElevations(path, 0f))
     }
 
     @Test
-    fun correctingElevationsUsesMediumSmoothingByDefault() {
+    fun `correcting elevations uses medium smoothing by default`() {
         val path = path(*Array<Float?>(40) { 100f + it * 5f + if (it % 2 == 0) 15f else -15f })
 
         assertEquals(HikingService.correctElevations(path, 0.5f), HikingService.correctElevations(path))
     }
 
     @Test
-    fun moreSmoothingRemovesMoreNoise() {
+    fun `more smoothing removes more noise`() {
         val trend = List(40) { 100f + it * 5f }
         val noisy = path(*Array<Float?>(40) { trend[it] + if (it % 2 == 0) 15f else -15f })
 

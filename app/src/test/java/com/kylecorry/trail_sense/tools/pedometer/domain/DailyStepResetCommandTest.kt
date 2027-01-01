@@ -29,7 +29,7 @@ internal class DailyStepResetCommandTest {
     }
 
     @Test
-    fun resetsWhenEnabledAndNoResetToday() = runBlocking {
+    fun `resets the step count when the last reset was before today`() = runBlocking {
         val time = Instant.ofEpochMilli(100)
         whenever(prefs.resetDaily).thenReturn(true)
         whenever(stepTrackerService.getOpenStepTrackingPeriod()).thenReturn(
@@ -48,7 +48,7 @@ internal class DailyStepResetCommandTest {
     }
 
     @Test
-    fun noResetWhenEnabledAndAlreadyResetToday() = runBlocking {
+    fun `does not reset the step count twice on the same day`() = runBlocking {
         val time = Instant.ofEpochMilli(100)
         whenever(prefs.resetDaily).thenReturn(true)
         whenever(stepTrackerService.getOpenStepTrackingPeriod()).thenReturn(
@@ -67,7 +67,7 @@ internal class DailyStepResetCommandTest {
     }
 
     @Test
-    fun noResetWhenDisabled() = runBlocking {
+    fun `keeps the step count when daily resets are disabled`() = runBlocking {
         whenever(prefs.resetDaily).thenReturn(false)
         whenever(isToday.isSatisfiedBy(any())).thenReturn(true)
 
@@ -77,7 +77,7 @@ internal class DailyStepResetCommandTest {
     }
 
     @Test
-    fun resetsWhenEnabledAndNeverReset(): Unit = runBlocking {
+    fun `resets the step count when no previous reset was recorded`(): Unit = runBlocking {
         whenever(prefs.resetDaily).thenReturn(true)
         whenever(stepTrackerService.getOpenStepTrackingPeriod()).thenReturn(null)
 

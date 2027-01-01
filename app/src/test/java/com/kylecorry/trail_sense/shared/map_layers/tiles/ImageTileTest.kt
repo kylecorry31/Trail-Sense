@@ -22,7 +22,7 @@ import java.util.concurrent.TimeUnit
 internal class ImageTileTest {
 
     @Test
-    fun cancellationLeavesTileRetryable() {
+    fun `cancellation leaves tile retryable`() {
         val tile = ImageTile("cancelled", Tile(0, 0, 1)) {
             throw CancellationException()
         }
@@ -33,7 +33,7 @@ internal class ImageTileTest {
     }
 
     @Test
-    fun cancelledLoadDoesNotOverrideItsReplacement() = runBlocking {
+    fun `cancelled load does not override its replacement`() = runBlocking {
         val replacementImage = CompletableDeferred<Bitmap>()
         val tile = ImageTile("replaced", Tile(0, 0, 1)) { CompletableDeferred<Bitmap>().await() }
         val cancelled = launch(start = CoroutineStart.UNDISPATCHED) { tile.load() }
@@ -50,7 +50,7 @@ internal class ImageTileTest {
     }
 
     @Test
-    fun lateLoadDoesNotReplaceTheNewerImage() = runBlocking {
+    fun `late load does not replace the newer image`() = runBlocking {
         val lateImage = CompletableDeferred<Bitmap>()
         val late = mock<Bitmap>()
         val latest = mock<Bitmap>()
@@ -70,7 +70,7 @@ internal class ImageTileTest {
     }
 
     @Test
-    fun neighborImageReadsDoNotDeadlockWhileBothTilesReload() {
+    fun `neighbor image reads do not deadlock while both tiles reload`() {
         val readersReady = CountDownLatch(2)
         val loadersReady = CountDownLatch(2)
         val readNeighbors = CountDownLatch(1)

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 internal class WeightPackItemSortTest {
 
     @Test
-    fun sortAsc() {
+    fun `sorts items from lightest to heaviest`() {
         val items = listOf(
             item(0, "Test", ItemCategory.Natural, 0.0, Weight.from(10f, WeightUnits.Kilograms)),
             item(1, "Test 1", ItemCategory.Other, 1.0, null),
@@ -31,7 +31,7 @@ internal class WeightPackItemSortTest {
     }
 
     @Test
-    fun sortDesc() {
+    fun `sorts items from heaviest to lightest`() {
         val items = listOf(
             item(0, "Test", ItemCategory.Natural, 0.0, Weight.from(10f, WeightUnits.Kilograms)),
             item(1, "Test 1", ItemCategory.Other, 1.0, null),

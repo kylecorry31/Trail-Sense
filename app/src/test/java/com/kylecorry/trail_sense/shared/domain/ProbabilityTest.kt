@@ -10,7 +10,7 @@ internal class ProbabilityTest {
 
     @ParameterizedTest
     @MethodSource("provideProbability")
-    fun probabilityTest(value: Float, expected: Probability) {
+    fun `classifies a numeric probability by likelihood`(value: Float, expected: Probability) {
         assertEquals(expected, probability(value))
     }
 

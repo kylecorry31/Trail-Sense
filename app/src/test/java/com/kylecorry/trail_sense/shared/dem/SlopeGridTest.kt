@@ -21,7 +21,7 @@ class SlopeGridTest {
         "18, true, 7.5",
         "21, false, 7.5"
     )
-    fun measuresSlopeOverTheExpectedDistance(zoomLevel: Int, highResolution: Boolean, expectedArcSeconds: Double) {
+    fun `measures slope over the expected distance`(zoomLevel: Int, highResolution: Boolean, expectedArcSeconds: Double) {
         val grid = SlopeGrid.fromZoomLevel(zoomLevel, highResolution)!!
         assertEquals(expectedArcSeconds, grid.resolution * grid.neighborDistance * 3600, 0.0001)
     }

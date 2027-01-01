@@ -7,7 +7,7 @@ import kotlin.math.sqrt
 internal class PinkNoiseAudioStreamTest {
 
     @Test
-    fun keepsTheLoudnessOfTheOriginalPinkNoise() {
+    fun `keeps the loudness of the original pink noise`() {
         val stream = PinkNoiseAudioStream()
 
         val samples = FloatArray(60 * 44100) { stream.next(44100) }

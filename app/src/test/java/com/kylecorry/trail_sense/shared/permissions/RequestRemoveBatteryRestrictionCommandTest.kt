@@ -32,7 +32,7 @@ internal class RequestRemoveBatteryRestrictionCommandTest {
 
 
     @Test
-    fun doesNotAlertWhenNotRequired() {
+    fun `clears the reminder when battery restrictions no longer need to be removed`() {
         whenever(isRequired.isSatisfiedBy(any())).thenReturn(false)
 
         command.execute()
@@ -42,7 +42,7 @@ internal class RequestRemoveBatteryRestrictionCommandTest {
     }
 
     @Test
-    fun alertsWhenRequired() {
+    fun `prompts the user to remove battery restrictions when needed`() {
         whenever(isRequired.isSatisfiedBy(any())).thenReturn(true)
 
         command.execute()
@@ -52,7 +52,7 @@ internal class RequestRemoveBatteryRestrictionCommandTest {
     }
 
     @Test
-    fun doesNotAlertWhenFlagIsTrue() {
+    fun `does not repeat a battery restriction reminder already shown`() {
         whenever(isRequired.isSatisfiedBy(any())).thenReturn(true)
 
         whenever(flag.get()).thenReturn(true)

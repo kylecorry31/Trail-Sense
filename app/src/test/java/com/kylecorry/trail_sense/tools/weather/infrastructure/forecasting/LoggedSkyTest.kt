@@ -14,7 +14,7 @@ internal class LoggedSkyTest {
 
     @ParameterizedTest
     @MethodSource("provideClouds")
-    fun splitsTheLoggedCloudsByAge(clouds: List<Reading<CloudGenus?>>, expected: LoggedSky) {
+    fun `splits the logged clouds by age`(clouds: List<Reading<CloudGenus?>>, expected: LoggedSky) {
         assertEquals(expected, LoggedSky.fromLoggedClouds(clouds, now))
     }
 

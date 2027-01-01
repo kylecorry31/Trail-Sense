@@ -53,7 +53,7 @@ class BlockCachedDataImageReaderTest {
     }
 
     @Test
-    fun readsEachBlockOnce() = runBlocking<Unit> {
+    fun `reads each block once`() = runBlocking<Unit> {
         val reader = FakeDataImageReader(40, 50)
         val cached = cached(reader)
 
@@ -65,7 +65,7 @@ class BlockCachedDataImageReaderTest {
     }
 
     @Test
-    fun returnsNullWhenTheImageCannotBeRead() = runBlocking<Unit> {
+    fun `returns null when the image cannot be read`() = runBlocking<Unit> {
         val cached = cached(FakeDataImageReader(40, 50, isReadable = false))
 
         assertNull(cached.getRegion(PixelRect(2, 2, 5, 5)))

@@ -19,7 +19,7 @@ class LighterPackIOServiceTest {
 
     @ParameterizedTest
     @ValueSource(strings = ["\n", "\r\n"])
-    fun importSkipsBlankRows(lineEnding: String) = runBlocking<Unit> {
+    fun `import skips blank rows`(lineEnding: String) = runBlocking<Unit> {
         val items = import(lineEnding, "", HEADER, "Tent,1", "", ",", " , ", "Stove,2", "", "")
 
         assertEquals(listOf("Tent", "Stove"), items?.map { it.name })
@@ -28,7 +28,7 @@ class LighterPackIOServiceTest {
 
     @ParameterizedTest
     @ValueSource(strings = ["\n", "\r\n"])
-    fun importKeepsRowsWithoutAName(lineEnding: String) = runBlocking<Unit> {
+    fun `import keeps rows without a name`(lineEnding: String) = runBlocking<Unit> {
         val items = import(lineEnding, HEADER, "Tent,1", ",3")
 
         assertEquals(listOf("Tent", ""), items?.map { it.name })
@@ -37,7 +37,7 @@ class LighterPackIOServiceTest {
 
     @ParameterizedTest
     @ValueSource(strings = ["\n", "\r\n"])
-    fun importReturnsNullWhenAllRowsAreBlank(lineEnding: String) = runBlocking<Unit> {
+    fun `import returns null when all rows are blank`(lineEnding: String) = runBlocking<Unit> {
         assertNull(import(lineEnding, "", ",", ""))
     }
 

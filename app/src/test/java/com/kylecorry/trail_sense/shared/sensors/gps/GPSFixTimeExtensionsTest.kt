@@ -14,14 +14,14 @@ class GPSFixTimeExtensionsTest {
     )
 
     @Test
-    fun durationSinceUsesElapsedRealtime() {
+    fun `measures the time between fixes using the elapsed realtime clock`() {
         assertEquals(Duration.ofSeconds(2), reading(50, 3).durationSince(reading(100, 1)))
         assertEquals(Duration.ofSeconds(-2), reading(100, 1).durationSince(reading(50, 3)))
         assertEquals(Duration.ofSeconds(4), reading(0, 3).durationSince(-1_000_000_000))
     }
 
     @Test
-    fun ageUsesElapsedRealtime() {
+    fun `measures the age of a fix using the elapsed realtime clock`() {
         val timeProvider = object : TimeProvider {
             override fun elapsedRealtime() = 10_000L
             override fun currentTimeMillis() = 500_000L

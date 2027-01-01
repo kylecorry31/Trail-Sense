@@ -9,7 +9,7 @@ internal class BrownNoiseAudioStreamTest {
 
     @ParameterizedTest
     @ValueSource(ints = [22050, 44100, 48000, 96000])
-    fun keepsTheSameLoudnessAtAnySampleRate(sampleRate: Int) {
+    fun `keeps the same loudness at any sample rate`(sampleRate: Int) {
         val stream = BrownNoiseAudioStream()
 
         val samples = FloatArray(30 * sampleRate) { stream.next(sampleRate) }
@@ -20,7 +20,7 @@ internal class BrownNoiseAudioStreamTest {
 
     @ParameterizedTest
     @ValueSource(ints = [22050, 44100, 48000, 96000])
-    fun changesAtTheSameSpeedAtAnySampleRate(sampleRate: Int) {
+    fun `changes at the same speed at any sample rate`(sampleRate: Int) {
         val stream = BrownNoiseAudioStream()
         val samples = FloatArray(30 * sampleRate) { stream.next(sampleRate) }
 

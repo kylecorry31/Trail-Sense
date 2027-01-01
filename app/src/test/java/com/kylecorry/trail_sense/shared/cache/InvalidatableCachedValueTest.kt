@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicInteger
 class InvalidatableCachedValueTest {
 
     @Test
-    fun reusesValueUntilKeyChangesOrInvalidated() = runBlocking {
+    fun `reuses value until key changes or invalidated`() = runBlocking {
         val cache = InvalidatableCachedValue<Int, Int>()
         val loads = AtomicInteger()
 
@@ -25,7 +25,7 @@ class InvalidatableCachedValueTest {
 
     @Test
     @Timeout(5)
-    fun retriesLoadWhenInvalidatedDuringLoad() = runBlocking {
+    fun `retries load when invalidated during load`() = runBlocking {
         val cache = InvalidatableCachedValue<Int, Int>()
         val started = CompletableDeferred<Unit>()
         val release = CompletableDeferred<Unit>()

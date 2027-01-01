@@ -9,7 +9,7 @@ import kotlin.math.sinh
 class TileMathTest {
 
     @Test
-    fun tileLatitudesMatchMercatorAcrossCacheBoundary() {
+    fun `tile latitudes match Mercator across cache boundary`() {
         for (zoom in 0..7) {
             val count = 1 shl zoom
             for (row in 0..count) {
@@ -20,7 +20,7 @@ class TileMathTest {
     }
 
     @Test
-    fun getZoomLevel() {
+    fun `zoom level reflects the ground resolution at the given latitude`() {
         assertEquals(0.0f, TileMath.getZoomLevel(Coordinate.zero, 156543.03f), 0.01f)
         assertEquals(1.0f, TileMath.getZoomLevel(Coordinate.zero, 78271.52f), 0.01f)
         assertEquals(2.0f, TileMath.getZoomLevel(Coordinate.zero, 39135.76f), 0.01f)

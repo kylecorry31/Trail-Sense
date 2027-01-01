@@ -24,19 +24,19 @@ class PluginGeoJsonValidatorTest {
 
     @ParameterizedTest
     @MethodSource("provideCoordinateCounts")
-    fun countsCoordinatesPerGeometryType(atLimit: GeoJsonGeometry, overLimit: GeoJsonGeometry) {
+    fun `counts coordinates per geometry type`(atLimit: GeoJsonGeometry, overLimit: GeoJsonGeometry) {
         assertTrue(PluginGeoJsonValidator.isValid(atLimit))
         assertFalse(PluginGeoJsonValidator.isValid(overLimit))
     }
 
     @ParameterizedTest
     @MethodSource("provideMissingCoordinates")
-    fun treatsMissingCoordinatesAsEmpty(geometry: GeoJsonGeometry) {
+    fun `treats missing coordinates as empty`(geometry: GeoJsonGeometry) {
         assertTrue(PluginGeoJsonValidator.isValid(geometry))
     }
 
     @Test
-    fun countsCoordinatesAcrossFeatures() {
+    fun `counts coordinates across features`() {
         val perFeature = PluginGuard.MAX_GEOJSON_COORDINATES / 10
 
         assertTrue(PluginGeoJsonValidator.isValid(featureCollection(10, perFeature)))
@@ -45,7 +45,7 @@ class PluginGeoJsonValidatorTest {
     }
 
     @Test
-    fun countsCoordinatesAcrossSiblingGeometries() {
+    fun `counts coordinates across sibling geometries`() {
         val perGeometry = PluginGuard.MAX_GEOJSON_COORDINATES / 10
 
         assertTrue(PluginGeoJsonValidator.isValid(geometryCollection(10, perGeometry)))
@@ -53,7 +53,7 @@ class PluginGeoJsonValidatorTest {
     }
 
     @Test
-    fun countsCoordinatesNestedInGeometryCollections() {
+    fun `counts coordinates nested in geometry collections`() {
         val nested = GeoJsonGeometryCollection(
             listOf(
                 GeoJsonGeometryCollection(
@@ -67,7 +67,7 @@ class PluginGeoJsonValidatorTest {
     }
 
     @Test
-    fun rejectsGeometriesNestedTooDeeplyWithinAFeature() {
+    fun `rejects geometries nested too deeply within a feature`() {
         val tooDeep = GeoJsonFeature(
             null,
             nestedCollection(PluginGuard.MAX_GEOJSON_GEOMETRY_DEPTH + 1),
@@ -87,12 +87,12 @@ class PluginGeoJsonValidatorTest {
     }
 
     @Test
-    fun rejectsUnknownGeoJsonObjects() {
+    fun `rejects unknown GeoJSON objects`() {
         assertFalse(PluginGeoJsonValidator.isValid(UnknownGeoJsonObject))
     }
 
     @Test
-    fun sizesUnknownNestedGeometriesAsEmpty() {
+    fun `sizes unknown nested geometries as empty`() {
         assertTrue(
             PluginGeoJsonValidator.isValid(
                 GeoJsonGeometryCollection(listOf(UnknownGeoJsonGeometry))
@@ -101,7 +101,7 @@ class PluginGeoJsonValidatorTest {
     }
 
     @Test
-    fun allowsAnEmptyFeatureCollection() {
+    fun `allows an empty feature collection`() {
         assertTrue(PluginGeoJsonValidator.isValid(GeoJsonFeatureCollection(emptyList())))
     }
 

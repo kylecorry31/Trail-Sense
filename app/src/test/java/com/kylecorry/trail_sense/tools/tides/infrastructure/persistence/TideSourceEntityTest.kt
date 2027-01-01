@@ -15,13 +15,13 @@ internal class TideSourceEntityTest {
 
     @ParameterizedTest
     @MethodSource("rows")
-    fun toTideSource(entity: TideSourceEntity, tides: List<Tide>, expected: TideEstimator) {
+    fun `restores a tide source from its stored fields`(entity: TideSourceEntity, tides: List<Tide>, expected: TideEstimator) {
         assertEquals(expected, entity.toTideSource(tides).estimator)
     }
 
     @ParameterizedTest
     @MethodSource("sources")
-    fun roundTrip(estimator: TideEstimator) {
+    fun `a tide source survives a database round trip`(estimator: TideEstimator) {
         val source = TideSource(1, tides, "Name", isVisible = false, estimator = estimator)
 
         assertEquals(source, TideSourceEntity.from(source).toTideSource(tides))

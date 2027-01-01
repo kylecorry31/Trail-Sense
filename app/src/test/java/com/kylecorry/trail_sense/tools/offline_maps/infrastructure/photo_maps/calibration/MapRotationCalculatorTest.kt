@@ -46,7 +46,7 @@ internal class MapRotationCalculatorTest {
         "0, 0, 0, 1, 200, 200, 0, 199, 180",
         "0, 0, 0, 1, 200, 200, 0, 0, 135",
     )
-    fun calculate(
+    fun `determines map rotation from two calibration points`(
         latitude1: Double,
         longitude1: Double,
         latitude2: Double,

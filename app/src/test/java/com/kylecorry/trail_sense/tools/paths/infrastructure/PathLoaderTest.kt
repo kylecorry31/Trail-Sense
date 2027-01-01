@@ -29,7 +29,7 @@ class PathLoaderTest {
     private val paths = listOf(path(BACKTRACK_ID, 0.0), path(2, 0.0), path(3, 20.0))
 
     @Test
-    fun keepsBacktrackAndPathsInBounds() = runBlocking {
+    fun `keeps backtrack and paths in bounds`() = runBlocking {
         val loader = PathLoader(service)
         loader.update(paths, CoordinateBounds(21.0, 21.0, 19.0, 19.0))
         assertEquals(setOf(BACKTRACK_ID, 3L), loader.points.keys)

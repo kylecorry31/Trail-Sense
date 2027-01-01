@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test
 class SynthUtilsTest {
 
     @Test
-    fun interpolatesBetweenValuesAndFadesToZeroPastTheEnds() {
+    fun `interpolates between values and fades to zero past the ends`() {
         val values = floatArrayOf(2f, 4f, 8f)
 
         assertEquals(2f, values.interpolate(0f))
@@ -18,7 +18,7 @@ class SynthUtilsTest {
     }
 
     @Test
-    fun convertsDecibels() {
+    fun `converts decibels`() {
         assertEquals(10f, decibelsToAmplitude(20f), 0.001f)
         assertEquals(10f, decibelsToPower(10f), 0.001f)
     }

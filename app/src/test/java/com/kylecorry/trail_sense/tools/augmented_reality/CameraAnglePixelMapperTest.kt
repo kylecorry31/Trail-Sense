@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test
 class CameraAnglePixelMapperTest {
 
     @Test
-    fun sphericalAnglesRoundTripAwayFromCameraCenter() {
+    fun `spherical angles round trip away from camera center`() {
         val point = CameraAnglePixelMapper.toCartesian(45f, 30f, 1f)
         val angles = CameraAnglePixelMapper.toSpherical(point)
 

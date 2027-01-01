@@ -13,7 +13,7 @@ internal class WaterServiceTest {
 
     @ParameterizedTest
     @MethodSource("providePurificationTimes")
-    fun getPurificationTime(altitude: Distance?, duration: Duration) {
+    fun `determines how long to boil water for purification`(altitude: Distance?, duration: Duration) {
         val service = WaterService()
         val time = service.getPurificationTime(altitude)
         assertEquals(time, duration)

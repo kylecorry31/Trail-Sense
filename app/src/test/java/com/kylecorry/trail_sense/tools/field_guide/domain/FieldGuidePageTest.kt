@@ -9,21 +9,21 @@ import org.junit.jupiter.api.Test
 internal class FieldGuidePageTest {
 
     @Test
-    fun getSightingCountsByMonthCombinesYears() {
+    fun `monthly sighting counts combine different years`() {
         val page = pageWithSightings("2024-05-10T12:00:00Z", "2025-05-20T12:00:00Z", "2025-07-01T12:00:00Z")
 
         assertEquals(mapOf(Month.MAY to 2, Month.JULY to 1), page.getSightingCountsByMonth(ZoneId.of("UTC")))
     }
 
     @Test
-    fun getSightingCountsByMonthUsesLocalMonth() {
+    fun `monthly sighting counts use local time`() {
         val page = pageWithSightings("2025-06-01T02:00:00Z")
 
         assertEquals(mapOf(Month.MAY to 1), page.getSightingCountsByMonth(ZoneId.of("America/New_York")))
     }
 
     @Test
-    fun getSightingCountsByMonthIgnoresSightingsWithoutTime() {
+    fun `monthly counts exclude sightings without a time`() {
         val page = pageWithSightings(null)
 
         assertEquals(emptyMap<Month, Int>(), page.getSightingCountsByMonth(ZoneId.of("UTC")))

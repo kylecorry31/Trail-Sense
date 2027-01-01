@@ -12,7 +12,7 @@ class DEMExtensionsTest {
 
     @ParameterizedTest
     @ValueSource(ints = [2, 4, 32])
-    fun slopeIsTheSameOnAFinerGrid(scale: Int) {
+    fun `slope is the same on a finer grid`(scale: Int) {
         fun gradient(step: Int): Vector2 {
             val width = 2 * step + 1
             val grid = FloatBitmap(width, width, 1)
@@ -32,7 +32,7 @@ class DEMExtensionsTest {
 
     @ParameterizedTest
     @ValueSource(ints = [1, 2, 4, 32])
-    fun matchesIndividualGradientsWithWaterMask(distance: Int) {
+    fun `matches individual gradients with water mask`(distance: Int) {
         val grid = FloatBitmap(2 * distance + 8, 2 * distance + 5, 2)
         for (i in grid.data.indices) {
             grid.data[i] = (i * 71 % 109 - 50) * 2.3f

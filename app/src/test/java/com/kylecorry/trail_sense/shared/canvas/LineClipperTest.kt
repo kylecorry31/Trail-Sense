@@ -14,7 +14,7 @@ class LineClipperTest {
     private val bounds = Rectangle(0f, 100f, 100f, 0f)
 
     @Test
-    fun reusesSegmentsForSeparateVisiblePaths() {
+    fun `reuses segments for separate visible paths`() {
         val paths = listOf(
             listOf(PixelCoordinate(10f, 12f), PixelCoordinate(50f, 51f)),
             listOf(PixelCoordinate(65f, 20f), PixelCoordinate(95f, 60f))
@@ -26,7 +26,7 @@ class LineClipperTest {
     }
 
     @Test
-    fun pathBatchMatchesClippingAcrossEdgesAndRepeatedPixels() {
+    fun `path batch matches clipping across edges and repeated pixels`() {
         val line = listOf(PixelCoordinate(10f, 10f), PixelCoordinate(10.1f, 10.1f), PixelCoordinate(90f, 85f))
         val crossing = listOf(PixelCoordinate(40f, -20f), PixelCoordinate(40f, 120f))
         val paths = listOf(emptyList(), line, crossing)
@@ -35,20 +35,20 @@ class LineClipperTest {
     }
 
     @Test
-    fun producesNoLinesForFewerThanTwoPoints() {
+    fun `produces no lines for fewer than two points`() {
         assertLines(emptyList(), clip(emptyList()))
         assertLines(emptyList(), clip(listOf(PixelCoordinate(10f, 10f))))
     }
 
     @Test
-    fun keepsLinesThatAreFullyInside() {
+    fun `keeps lines that are fully inside`() {
         val lines = clip(listOf(PixelCoordinate(10f, 10f), PixelCoordinate(50f, 50f)))
 
         assertLines(listOf(10f, 10f, 50f, 50f), lines)
     }
 
     @Test
-    fun emitsOneLinePerSegment() {
+    fun `emits one line per segment`() {
         val lines = clip(
             listOf(
                 PixelCoordinate(10f, 10f),
@@ -61,7 +61,7 @@ class LineClipperTest {
     }
 
     @Test
-    fun offsetsLinesByTheOrigin() {
+    fun `offsets lines by the origin`() {
         val lines = clip(
             listOf(PixelCoordinate(10f, 10f), PixelCoordinate(50f, 50f)),
             origin = PixelCoordinate(5f, 5f)
@@ -71,42 +71,42 @@ class LineClipperTest {
     }
 
     @Test
-    fun removesLinesThatAreFullyOutside() {
+    fun `removes lines that are fully outside`() {
         val lines = clip(listOf(PixelCoordinate(200f, 10f), PixelCoordinate(300f, 50f)))
 
         assertLines(emptyList(), lines)
     }
 
     @Test
-    fun clipsLinesThatLeaveTheBounds() {
+    fun `clips lines that leave the bounds`() {
         val lines = clip(listOf(PixelCoordinate(50f, 50f), PixelCoordinate(150f, 50f)))
 
         assertLines(listOf(50f, 50f, 100f, 50f), lines)
     }
 
     @Test
-    fun clipsLinesThatEnterTheBounds() {
+    fun `clips lines that enter the bounds`() {
         val lines = clip(listOf(PixelCoordinate(150f, 50f), PixelCoordinate(50f, 50f)))
 
         assertLines(listOf(100f, 50f, 50f, 50f), lines)
     }
 
     @Test
-    fun clipsLinesThatPassThroughTheBounds() {
+    fun `clips lines that pass through the bounds`() {
         val lines = clip(listOf(PixelCoordinate(-50f, 50f), PixelCoordinate(150f, 50f)))
 
         assertLines(listOf(0f, 50f, 100f, 50f), lines)
     }
 
     @Test
-    fun preservesDirectionOfLinesThatPassThroughTheBoundsInReverse() {
+    fun `preserves direction of lines that pass through the bounds in reverse`() {
         val lines = clip(listOf(PixelCoordinate(150f, 50f), PixelCoordinate(-50f, 50f)))
 
         assertLines(listOf(100f, 50f, 0f, 50f), lines)
     }
 
     @Test
-    fun clipsNearlyVerticalLinesThatPassThroughTheBounds() {
+    fun `clips nearly vertical lines that pass through the bounds`() {
         val lines = clip(
             listOf(PixelCoordinate(754.07f, -234f), PixelCoordinate(754.071f, 6725f)),
             bounds = Rectangle(0f, 2600f, 1180f, 0f)
@@ -116,7 +116,7 @@ class LineClipperTest {
     }
 
     @Test
-    fun skipsRepeatedPoints() {
+    fun `skips repeated points`() {
         val lines = clip(
             listOf(
                 PixelCoordinate(10f, 10f),
@@ -129,7 +129,7 @@ class LineClipperTest {
     }
 
     @Test
-    fun skipsPointsThatAreNaN() {
+    fun `skips points that are na n`() {
         val lines = clip(
             listOf(
                 PixelCoordinate(10f, 10f),
@@ -142,7 +142,7 @@ class LineClipperTest {
     }
 
     @Test
-    fun removesLinesThatWrapWhenRequested() {
+    fun `removes lines that wrap when requested`() {
         // A line from far off the right of the screen to far off the left is behind the camera
         val points = listOf(PixelCoordinate(300f, 50f), PixelCoordinate(-200f, 50f))
 
@@ -150,14 +150,14 @@ class LineClipperTest {
     }
 
     @Test
-    fun keepsWrappingLinesByDefault() {
+    fun `keeps wrapping lines by default`() {
         val points = listOf(PixelCoordinate(300f, 50f), PixelCoordinate(-200f, 50f))
 
         assertLines(listOf(100f, 50f, 0f, 50f), clip(points))
     }
 
     @Test
-    fun simplifiesLinesWithTheRdpFilter() {
+    fun `simplifies lines with the RDP filter`() {
         val points = listOf(
             PixelCoordinate(10f, 10f),
             PixelCoordinate(30f, 30f),
@@ -171,7 +171,7 @@ class LineClipperTest {
     }
 
     @Test
-    fun interpolatesZValuesForLinesThatAreInside() {
+    fun `interpolates Z values for lines that are inside`() {
         val zOutput = mutableListOf<Float>()
         clip(
             listOf(PixelCoordinate(10f, 10f), PixelCoordinate(50f, 50f)),
@@ -183,7 +183,7 @@ class LineClipperTest {
     }
 
     @Test
-    fun interpolatesZValuesAtTheClippedPoint() {
+    fun `interpolates Z values at the clipped point`() {
         val zOutput = mutableListOf<Float>()
         // Half of this line is inside the bounds, so the clipped end is halfway between the z values
         clip(
@@ -196,7 +196,7 @@ class LineClipperTest {
     }
 
     @Test
-    fun interpolatesZValuesInTravelDirectionWhenBothEndsAreClipped() {
+    fun `interpolates Z values in travel direction when both ends are clipped`() {
         val zOutput = mutableListOf<Float>()
         val lines = clip(
             listOf(PixelCoordinate(150f, 50f), PixelCoordinate(-50f, 50f)),

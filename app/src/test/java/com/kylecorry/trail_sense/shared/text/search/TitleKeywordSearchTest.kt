@@ -26,18 +26,18 @@ class TitleKeywordSearchTest {
         "Tor, flashlight",
         "layers, layers"
     )
-    fun matchesTitlesAndKeywords(query: String, expected: String) {
+    fun `matches titles and keywords`(query: String, expected: String) {
         assertEquals(listOf(expected), search(query))
     }
 
     @Test
-    fun ordersByRelevance() {
+    fun `orders by relevance`() {
         assertEquals(listOf("map", "offline_maps", "beacons"), search("map"))
     }
 
     @ParameterizedTest
     @ValueSource(strings = ["", "   ", "zzzz"])
-    fun returnsNothingWhenThereIsNoMatch(query: String) {
+    fun `returns nothing when there is no match`(query: String) {
         assertEquals(emptyList<String>(), search(query))
     }
 

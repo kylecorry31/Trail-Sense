@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test
 internal class PhotoMapEntityTest {
 
     @Test
-    fun toMapNormalizesCalibrationCoordinates() {
+    fun `to map normalizes calibration coordinates`() {
         val entity = PhotoMapEntity(
             name = "Test",
             filename = "test.webp",

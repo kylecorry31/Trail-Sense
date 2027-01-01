@@ -9,7 +9,7 @@ import org.junit.jupiter.params.provider.ValueSource
 class KalmanFilterTest {
     @ParameterizedTest
     @ValueSource(floats = [1e-20f, 1f, 1e20f])
-    fun gainIsIndependentOfCovarianceScale(scale: Float) {
+    fun `gain is independent of covariance scale`(scale: Float) {
         val filter = KalmanFilter(4, 4, 0).apply {
             F = Matrix.identity(4)
             H = Matrix.identity(4)
@@ -26,7 +26,7 @@ class KalmanFilterTest {
     }
 
     @Test
-    fun solvesCorrelatedMeasurements() {
+    fun `solves correlated measurements`() {
         val filter = KalmanFilter(2, 2, 0).apply {
             F = Matrix.identity(2)
             H = Matrix.identity(2)
@@ -43,7 +43,7 @@ class KalmanFilterTest {
     }
 
     @Test
-    fun supportsChangingObservationSize() {
+    fun `supports changing observation size`() {
         val filter = KalmanFilter(3, 1, 0).apply { F = Matrix.identity(3) }
         for (size in listOf(1, 2, 3, 2, 1, 3)) {
             filter.Xk_k = Matrix.column(0f, 0f, 0f)
@@ -62,7 +62,7 @@ class KalmanFilterTest {
 
     @ParameterizedTest
     @ValueSource(floats = [0f, -1f, Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY])
-    fun failedFactorizationPreservesPosteriorAndAllowsRecovery(invalidVariance: Float) {
+    fun `failed factorization preserves posterior and allows recovery`(invalidVariance: Float) {
         val filter = KalmanFilter(2, 2, 0).apply {
             F = Matrix.identity(2)
             H = Matrix.identity(2)
@@ -89,7 +89,7 @@ class KalmanFilterTest {
     }
 
     @Test
-    fun predictionIncludesControlAndPropagatesCovariance() {
+    fun `prediction includes control and propagates covariance`() {
         val filter = KalmanFilter(2, 1, 1).apply {
             F = Matrix.create(arrayOf(floatArrayOf(1f, 2f), floatArrayOf(0f, 1f)))
             B = Matrix.column(2f, 2f)
@@ -106,7 +106,7 @@ class KalmanFilterTest {
     }
 
     @Test
-    fun correlatedPositionObservationUpdatesVelocity() {
+    fun `correlated position observation updates velocity`() {
         val filter = KalmanFilter(2, 1, 0).apply {
             F = Matrix.identity(2)
             H = Matrix.row(1f, 0f)
@@ -125,7 +125,7 @@ class KalmanFilterTest {
     }
 
     @Test
-    fun indefiniteInnovationWithPositiveDiagonalIsRejected() {
+    fun `indefinite innovation with positive diagonal is rejected`() {
         val filter = KalmanFilter(2, 2, 0).apply {
             F = Matrix.identity(2)
             H = Matrix.identity(2)
@@ -140,7 +140,7 @@ class KalmanFilterTest {
     }
 
     @Test
-    fun repeatedUpdatesConvergeToKnownMeanAndVariance() {
+    fun `repeated updates converge to known mean and variance`() {
         val filter = KalmanFilter(1, 1, 0).apply {
             F = Matrix.identity(1)
             H = Matrix.identity(1)
@@ -158,7 +158,7 @@ class KalmanFilterTest {
     }
 
     @Test
-    fun committedPredictionsAccumulateWithoutMeasurements() {
+    fun `committed predictions accumulate without measurements`() {
         val filter = KalmanFilter(1, 1, 1, updateStateWithPrediction = true).apply {
             F = Matrix.identity(1)
             B = Matrix.identity(1)

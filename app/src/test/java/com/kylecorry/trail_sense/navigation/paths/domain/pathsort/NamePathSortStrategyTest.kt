@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test
 internal class NamePathSortStrategyTest {
 
     @Test
-    fun sort() = runBlocking {
+    fun `sorts paths by name`() = runBlocking {
         val paths = listOf(
             path(1, "bc"),
             path(2, "abc"),

@@ -12,7 +12,7 @@ class DistanceScaleTest {
 
     @ParameterizedTest
     @MethodSource("provideScales")
-    fun getScaleDistance(
+    fun `chooses a scale distance that fits the available width`(
         units: DistanceUnits,
         maxLength: Float,
         metersPerPixel: Float,

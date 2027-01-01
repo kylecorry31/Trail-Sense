@@ -35,7 +35,7 @@ class PathGroupLoaderTest {
         "Closest, 1 10 4 11",
         "Name, 4 1 11 10"
     )
-    fun sortsGroupsByTheirContents(sort: PathSortMethod, expected: String) = runBlocking {
+    fun `sorts groups by their contents`(sort: PathSortMethod, expected: String) = runBlocking {
         val items = listOf(
             PathGroup(11, "C"),
             path(1, "B", 30f, 1.0),
@@ -55,7 +55,7 @@ class PathGroupLoaderTest {
     }
 
     @Test
-    fun sortsSearchResults() = runBlocking {
+    fun `sorts search results`() = runBlocking {
         whenever(service.search("a", 7)).thenReturn(listOf(path(1, "A", 10f, 1.0), path(2, "AB", 20f, 2.0)))
         val loader = PathGroupLoader(service, { PathSortMethod.Longest })
 

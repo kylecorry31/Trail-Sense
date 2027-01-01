@@ -36,14 +36,14 @@ class AccuracyFilterGPSModuleTest {
     )
 
     @Test
-    fun acceptsInaccurateReadingWhenThereIsNoPreviousLocation() = runBlocking<Unit> {
+    fun `accepts inaccurate reading when there is no previous location`() = runBlocking<Unit> {
         val empty = ModularGPSData(eventTimeElapsedNanos = 0L)
         assertTrue(module.update(empty, reading(100f)))
         assertFalse(module.update(previous, reading(100f)))
     }
 
     @Test
-    fun timeoutReturnsASnapshotOfTheMostAccurateFix() = runBlocking<Unit> {
+    fun `timeout returns a snapshot of the most accurate fix`() = runBlocking<Unit> {
         val best = reading(20f).apply {
             location = Coordinate(2.0, 3.0)
             altitude = 123f
@@ -76,7 +76,7 @@ class AccuracyFilterGPSModuleTest {
     }
 
     @Test
-    fun retainsBestFixForFiveSecondsAndDropsOlderCandidates() = runBlocking<Unit> {
+    fun `retains best fix for five seconds and drops older candidates`() = runBlocking<Unit> {
         val best = { reading(20f).apply { location = Coordinate(2.0, 3.0) } }
         val arrival = { seconds: Long ->
             reading(80f).apply {
@@ -102,7 +102,7 @@ class AccuracyFilterGPSModuleTest {
     }
 
     @Test
-    fun awaitingAcceptanceLeavesLaterReadingsAlone() = runBlocking<Unit> {
+    fun `awaiting acceptance leaves later readings alone`() = runBlocking<Unit> {
         assertFalse(module.update(previous, reading(20f).apply { location = Coordinate(2.0, 3.0) }))
 
         val stale = reading(80f).apply {
@@ -124,7 +124,7 @@ class AccuracyFilterGPSModuleTest {
     }
 
     @Test
-    fun includesTheTimeoutArrivalAndPrefersTheLatestEquallyAccurateFix() = runBlocking<Unit> {
+    fun `includes the timeout arrival and prefers the latest equally accurate fix`() = runBlocking<Unit> {
         assertFalse(module.update(previous, reading(100f)))
         nowMillis = 2_000L
         assertFalse(module.update(previous, reading(30f)))
@@ -136,7 +136,7 @@ class AccuracyFilterGPSModuleTest {
     }
 
     @Test
-    fun resetsDiscardTheRetainedCandidate() = runBlocking<Unit> {
+    fun `resets discard the retained candidate`() = runBlocking<Unit> {
         val resets: List<suspend () -> Unit> = listOf(
             { module.stop(previous); module.start(previous) },
             { module.update(previous, reading(5f)) },
@@ -161,7 +161,7 @@ class AccuracyFilterGPSModuleTest {
     }
 
     @Test
-    fun cachedFixesDoNotStartTheAccuracyWait() = runBlocking<Unit> {
+    fun `cached fixes do not start the accuracy wait`() = runBlocking<Unit> {
         previous.eventTimeElapsedNanos = secondsToNanos(10)
         val older = reading(100f).apply { eventTimeElapsedNanos = previous.eventTimeElapsedNanos - secondsToNanos(1) }
         val cached = reading(100f).apply { eventTimeElapsedNanos = previous.eventTimeElapsedNanos }
@@ -180,7 +180,7 @@ class AccuracyFilterGPSModuleTest {
     }
 
     @Test
-    fun fallbackStaysOpenUntilThePipelineAcceptsTheFirstAllowedFixOrNewer() = runBlocking<Unit> {
+    fun `fallback stays open until the pipeline accepts the first allowed fix or newer`() = runBlocking<Unit> {
         previous.eventTimeElapsedNanos = 0L
         val first = reading(100f).apply { eventTimeElapsedNanos = secondsToNanos(1) }
         assertFalse(module.update(previous, first))
@@ -200,7 +200,7 @@ class AccuracyFilterGPSModuleTest {
     }
 
     @Test
-    fun lifecyclePreservesPendingFallbackUntilAccepted() = runBlocking<Unit> {
+    fun `lifecycle preserves pending fallback until accepted`() = runBlocking<Unit> {
         previous.eventTimeElapsedNanos = 0L
         val candidate = reading(100f).apply { eventTimeElapsedNanos = secondsToNanos(1) }
         assertFalse(module.update(previous, candidate))
@@ -217,14 +217,14 @@ class AccuracyFilterGPSModuleTest {
     }
 
     @Test
-    fun acceptsInaccurateReadingsWhileTimedOut() = runBlocking<Unit> {
+    fun `accepts inaccurate readings while timed out`() = runBlocking<Unit> {
         val timedOut = ModularGPSData(eventTimeElapsedNanos = 0L, isTimedOut = true)
         assertTrue(module.update(timedOut, reading(100f)))
         assertFalse(module.update(previous, reading(100f)))
     }
 
     @Test
-    fun acceptsEveryReadingWhenNoAccuracyIsRequired() = runBlocking<Unit> {
+    fun `accepts every reading when no accuracy is required`() = runBlocking<Unit> {
         whenever(prefs.accuracyFilter).thenReturn(GPSAccuracyFilter.None)
         repeat(10) {
             assertTrue(module.update(previous, reading(1000f)))
@@ -232,20 +232,20 @@ class AccuracyFilterGPSModuleTest {
     }
 
     @Test
-    fun acceptsReadingsMeetingTheRequirement() = runBlocking<Unit> {
+    fun `accepts readings meeting the requirement`() = runBlocking<Unit> {
         assertTrue(module.update(previous, reading(16f)))
         assertTrue(module.update(previous, reading(1f)))
     }
 
     @Test
-    fun acceptsReadingsWithAnUnusableAccuracy() = runBlocking<Unit> {
+    fun `accepts readings with an unusable accuracy`() = runBlocking<Unit> {
         assertTrue(module.update(previous, reading(null)))
         assertTrue(module.update(previous, reading(0f)))
         assertTrue(module.update(previous, reading(-1f)))
     }
 
     @Test
-    fun acceptsAfterItsWaitRegardlessOfCallbackCount() = runBlocking<Unit> {
+    fun `accepts after its wait regardless of callback count`() = runBlocking<Unit> {
         val candidate = reading(17f)
         assertFalse(module.update(previous, candidate))
         nowMillis = accuracyWait - 1
@@ -265,7 +265,7 @@ class AccuracyFilterGPSModuleTest {
     }
 
     @Test
-    fun accurateReadingResetsTheWait() = runBlocking<Unit> {
+    fun `accurate reading resets the wait`() = runBlocking<Unit> {
         val resetAt = accuracyWait / 2
         assertFalse(module.update(previous, reading(17f)))
         nowMillis = resetAt
@@ -279,7 +279,7 @@ class AccuracyFilterGPSModuleTest {
     }
 
     @Test
-    fun stoppedTimeDoesNotCountTowardTheWait() = runBlocking<Unit> {
+    fun `stopped time does not count toward the wait`() = runBlocking<Unit> {
         module.start(previous)
         assertFalse(module.update(previous, reading(100f)))
         nowMillis = accuracyWait / 2
@@ -294,7 +294,7 @@ class AccuracyFilterGPSModuleTest {
     }
 
     @Test
-    fun singleReadingSessionsAccumulateActiveRejectionTime() = runBlocking<Unit> {
+    fun `single reading sessions accumulate active rejection time`() = runBlocking<Unit> {
         val sessionWait = accuracyWait / 2
         repeat(2) {
             module.start(previous)
@@ -322,7 +322,7 @@ class AccuracyFilterGPSModuleTest {
     }
 
     @Test
-    fun unknownAccuracyResetsTheWait() = runBlocking<Unit> {
+    fun `unknown accuracy resets the wait`() = runBlocking<Unit> {
         val resetAt = accuracyWait / 2
         assertFalse(module.update(previous, reading(100f)))
         nowMillis = resetAt
@@ -335,7 +335,7 @@ class AccuracyFilterGPSModuleTest {
     }
 
     @Test
-    fun disablingAccuracyFilterResetsTheWait() = runBlocking<Unit> {
+    fun `disabling accuracy filter resets the wait`() = runBlocking<Unit> {
         val resetAt = accuracyWait / 2
         assertFalse(module.update(previous, reading(100f)))
         nowMillis = resetAt
@@ -350,7 +350,7 @@ class AccuracyFilterGPSModuleTest {
     }
 
     @Test
-    fun doesNotModifyEitherReading() = runBlocking<Unit> {
+    fun `does not modify either reading`() = runBlocking<Unit> {
         val candidate = reading(17f)
         assertFalse(module.update(previous, candidate))
         assertTrue(previous.horizontalAccuracy == null)
