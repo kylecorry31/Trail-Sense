@@ -1,23 +1,23 @@
 package com.kylecorry.trail_sense.shared.sensors.gps.modules
 
+import com.kylecorry.lynx.anyFloat
+import com.kylecorry.lynx.anyInt
+import com.kylecorry.lynx.anyLong
+import com.kylecorry.lynx.anyOrNull
+import com.kylecorry.lynx.anyValue
 import com.kylecorry.lynx.checkThat
-import com.kylecorry.lynx.edgeCaseFloat
-import com.kylecorry.lynx.edgeCaseInt
-import com.kylecorry.lynx.edgeCaseLong
-import com.kylecorry.lynx.everySample
-import com.kylecorry.lynx.orNull
+import com.kylecorry.lynx.value
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.settings.infrastructure.IGPSPreferences
 import com.kylecorry.trail_sense.shared.sensors.gps.ModularGPSData
 import com.kylecorry.trail_sense.shared.sensors.gps.SpeedSource
-import com.kylecorry.trail_sense.test_utils.coordinate
-import com.kylecorry.trail_sense.test_utils.coordinateNear
+import com.kylecorry.trail_sense.test_utils.anyCoordinate
+import com.kylecorry.trail_sense.test_utils.anyCoordinateNear
+import java.time.Instant
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
-import java.time.Instant
-import kotlin.random.Random
 
 /**
  * The Kalman filter which smooths GPS positions.
@@ -39,15 +39,15 @@ class GPSModulePropertyTest {
     private data class Track(val smoothing: Int, val fixes: List<Fix>)
 
     // Fixes scattered up to about 1 km around one place
-    private fun Random.track(): Track {
-        val start = coordinate(maxLatitude = 80.0)
+    private fun anyTrack() = anyValue {
+        val start = anyCoordinate(maxLatitude = 80.0).value
         var seconds = 1L
-        val fixes = List(edgeCaseInt(1..30)) {
+        val fixes = List(anyInt(1, 30).value) {
             // Includes repeated times and long gaps
-            seconds += edgeCaseLong(0L..600L)
-            Fix(seconds, coordinateNear(start, 0.01), orNull { edgeCaseFloat(0f, 1000f) })
+            seconds += anyLong(0L, 600L).value
+            Fix(seconds, anyCoordinateNear(start, 0.01).value, anyOrNull(anyFloat(0f, 1000f)).value)
         }
-        return Track(edgeCaseInt(0..100), fixes)
+        Track(anyInt(0, 100).value, fixes)
     }
 
     // One for each smoothing setting
@@ -76,7 +76,7 @@ class GPSModulePropertyTest {
     // A real location has no NaN or Infinity
     @Test
     fun `smoothing always gives a real location`() {
-        checkThat(everySample { track() }).satisfies { track ->
+        checkThat(anyTrack()).satisfies { track ->
             smooth(track).all { it.location.latitude.isFinite() && it.location.longitude.isFinite() }
         }
     }

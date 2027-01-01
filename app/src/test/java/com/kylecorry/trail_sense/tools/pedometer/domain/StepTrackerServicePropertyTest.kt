@@ -1,9 +1,10 @@
 package com.kylecorry.trail_sense.tools.pedometer.domain
 
+import com.kylecorry.lynx.anyInt
+import com.kylecorry.lynx.anyLong
+import com.kylecorry.lynx.anyValue
 import com.kylecorry.lynx.checkThat
-import com.kylecorry.lynx.edgeCaseInt
-import com.kylecorry.lynx.edgeCaseLong
-import com.kylecorry.lynx.everySample
+import com.kylecorry.lynx.value
 import com.kylecorry.sol.math.arithmetic.Arithmetic
 import com.kylecorry.trail_sense.tools.pedometer.domain.abstractions.IStepTrackerRepository
 import com.kylecorry.trail_sense.tools.pedometer.infrastructure.IPedometerPreferences
@@ -11,7 +12,6 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import kotlin.random.Random
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.mock
@@ -28,10 +28,10 @@ class StepTrackerServicePropertyTest {
     private data class Walk(val time: Instant, val steps: Long)
 
     // Steps taken at various times of one day, which may arrive out of order
-    private fun Random.walks(): List<Walk> {
+    private fun anyWalks() = anyValue {
         val midnight = date.atStartOfDay(zone).toInstant()
-        return List(edgeCaseInt(1..20)) {
-            Walk(midnight.plusSeconds(edgeCaseLong(0L..86_399L)), edgeCaseLong(1L..10_000L))
+        List(anyInt(1, 20).value) {
+            Walk(midnight.plusSeconds(anyLong(0L, 86_399L).value), anyLong(1L, 10_000L).value)
         }
     }
 
@@ -76,7 +76,7 @@ class StepTrackerServicePropertyTest {
 
     @Test
     fun `no steps are lost or counted twice`() {
-        checkThat(everySample { walks() }).satisfies { walks ->
+        checkThat(anyWalks()).satisfies { walks ->
             val period = runBlocking { record(walks).getOpenStepTrackingPeriod() }
             period?.steps == walks.sumOf { it.steps }
         }
@@ -85,7 +85,7 @@ class StepTrackerServicePropertyTest {
     // Splitting by hour rounds, so it may differ by one step
     @Test
     fun `the hourly counts add up to the daily total`() {
-        checkThat(everySample { walks() }).satisfies { walks ->
+        checkThat(anyWalks()).satisfies { walks ->
             val hours = runBlocking { record(walks).getHourlyStepCounts(date, zone) }
             val hourlySteps = hours.sumOf { it.steps }.toDouble()
             val walkedSteps = walks.sumOf { it.steps }.toDouble()

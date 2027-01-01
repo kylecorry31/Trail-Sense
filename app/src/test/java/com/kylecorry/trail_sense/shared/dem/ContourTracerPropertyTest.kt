@@ -1,12 +1,13 @@
 package com.kylecorry.trail_sense.shared.dem
 
 import com.kylecorry.andromeda.bitmaps.FloatBitmap
+import com.kylecorry.lynx.anyBoolean
+import com.kylecorry.lynx.anyInt
+import com.kylecorry.lynx.anyValue
 import com.kylecorry.lynx.checkThat
-import com.kylecorry.lynx.edgeCaseInt
-import com.kylecorry.lynx.everySample
+import com.kylecorry.lynx.value
 import com.kylecorry.sol.math.arithmetic.Arithmetic
 import kotlin.math.floor
-import kotlin.random.Random
 import org.junit.jupiter.api.Test
 
 /**
@@ -36,11 +37,11 @@ class ContourTracerPropertyTest {
         override fun toString() = "Terrain(width=$width, elevations=$elevations, threshold=$threshold)"
     }
 
-    private fun Random.terrain(): Terrain {
-        val width = edgeCaseInt(2..8)
-        val height = edgeCaseInt(2..8)
-        val elevations = List(width * height) { edgeCaseInt(0..4) }
-        return Terrain(width, height, elevations, edgeCaseInt(0..4) + if (nextBoolean()) 0.5f else 0f)
+    private fun anyTerrain() = anyValue {
+        val width = anyInt(2, 8).value
+        val height = anyInt(2, 8).value
+        val elevations = List(width * height) { anyInt(0, 4).value }
+        Terrain(width, height, elevations, anyInt(0, 4).value + if (anyBoolean().value) 0.5f else 0f)
     }
 
     /**
@@ -66,7 +67,7 @@ class ContourTracerPropertyTest {
 
     @Test
     fun `every contour point is at the contour elevation`() {
-        checkThat(everySample { terrain() }).satisfies { terrain ->
+        checkThat(anyTerrain()).satisfies { terrain ->
             terrain.contours().flatten().all {
                 Arithmetic.isApproximatelyEqual(terrain.interpolate(it), terrain.threshold, tolerance = 0.001f)
             }
@@ -75,7 +76,7 @@ class ContourTracerPropertyTest {
 
     @Test
     fun `contours either form a loop or run from one border to another`() {
-        checkThat(everySample { terrain() }).satisfies { terrain ->
+        checkThat(anyTerrain()).satisfies { terrain ->
             terrain.contours().all { line ->
                 val isLoop = line.first() == line.last()
                 isLoop || terrain.isOnBorder(line.first()) && terrain.isOnBorder(line.last())

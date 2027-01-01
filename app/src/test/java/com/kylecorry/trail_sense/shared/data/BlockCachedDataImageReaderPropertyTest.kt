@@ -1,13 +1,14 @@
 package com.kylecorry.trail_sense.shared.data
 
-import com.kylecorry.lynx.checkThat
-import com.kylecorry.lynx.edgeCaseInt
-import com.kylecorry.lynx.everySample
 import com.kylecorry.luna.cache.MemoryLRUCache
+import com.kylecorry.lynx.anyInt
+import com.kylecorry.lynx.anyList
+import com.kylecorry.lynx.anyValue
+import com.kylecorry.lynx.checkThat
+import com.kylecorry.lynx.value
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import org.junit.jupiter.api.Test
-import kotlin.random.Random
 
 /**
  * Reading parts of an elevation image through a cache of square blocks.
@@ -16,7 +17,7 @@ import kotlin.random.Random
  */
 class BlockCachedDataImageReaderPropertyTest {
 
-    private data class Case(
+    private data class ImageRead(
         val width: Int,
         val height: Int,
         val channels: Int,
@@ -26,28 +27,28 @@ class BlockCachedDataImageReaderPropertyTest {
     )
 
     /** A region inside the image, at least one pixel wide and tall */
-    private fun Random.region(width: Int, height: Int): PixelRect {
-        val left = edgeCaseInt(0 until width)
-        val top = edgeCaseInt(0 until height)
-        return PixelRect(left, top, edgeCaseInt(left + 1..width), edgeCaseInt(top + 1..height))
+    private fun anyRegion(width: Int, height: Int) = anyValue {
+        val left = anyInt(0, width - 1).value
+        val top = anyInt(0, height - 1).value
+        PixelRect(left, top, anyInt(left + 1, width).value, anyInt(top + 1, height).value)
     }
 
-    private fun Random.case(): Case {
-        val width = edgeCaseInt(1..40)
-        val height = edgeCaseInt(1..40)
-        return Case(
+    private fun anyImageRead() = anyValue {
+        val width = anyInt(1, 40).value
+        val height = anyInt(1, 40).value
+        ImageRead(
             width,
             height,
-            channels = edgeCaseInt(1..4),
-            blockSize = edgeCaseInt(1..16),
-            cachedBlocks = edgeCaseInt(1..8),
-            regions = List(edgeCaseInt(1..6)) { region(width, height) }
+            channels = anyInt(1, 4).value,
+            blockSize = anyInt(1, 16).value,
+            cachedBlocks = anyInt(1, 8).value,
+            regions = anyList(anyRegion(width, height), 1..6).value
         )
     }
 
     @Test
     fun `reading through the cache gives the same values as reading the image directly`() {
-        checkThat(everySample { case() }).satisfies { case ->
+        checkThat(anyImageRead()).satisfies { case ->
             val image = FakeDataImageReader(case.width, case.height, case.channels)
             val cached = BlockCachedDataImageReader(
                 image,

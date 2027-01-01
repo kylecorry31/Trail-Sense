@@ -2,10 +2,15 @@ package com.kylecorry.trail_sense.tools.paths.infrastructure.persistence
 
 import androidx.lifecycle.LiveData
 import com.kylecorry.andromeda.core.time.IZonedDateTimeProvider
+import com.kylecorry.lynx.anyBoolean
+import com.kylecorry.lynx.anyInt
+import com.kylecorry.lynx.anyLong
+import com.kylecorry.lynx.anyOf
+import com.kylecorry.lynx.anyValue
+import com.kylecorry.lynx.anyWeighted
 import com.kylecorry.lynx.checkThat
-import com.kylecorry.lynx.edgeCaseInt
-import com.kylecorry.lynx.edgeCaseLong
 import com.kylecorry.lynx.system
+import com.kylecorry.lynx.value
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.settings.migrations.InMemoryPreferences
 import com.kylecorry.trail_sense.tools.paths.domain.Path
@@ -14,15 +19,14 @@ import com.kylecorry.trail_sense.tools.paths.domain.PathOwner
 import com.kylecorry.trail_sense.tools.paths.domain.PathPoint
 import com.kylecorry.trail_sense.tools.paths.domain.PathStyle
 import com.kylecorry.trail_sense.tools.paths.domain.PathSummary
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.runBlocking
-import org.junit.jupiter.api.Test
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlin.math.roundToInt
-import kotlin.random.Random
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Test
 
 /**
  * Recording a backtrack path, which is how a hiker finds their way back.
@@ -44,16 +48,14 @@ class BacktrackPropertyTest {
     }
 
     // Recording is the most common, so there are paths to work with
-    private fun Random.operation(): Operation {
-        return when (nextInt(10)) {
-            0, 1, 2, 3 -> Operation.Record(nextBoolean())
-            4 -> Operation.Stop
-            5 -> Operation.Delete(edgeCaseInt(0..5))
-            6 -> Operation.Merge(edgeCaseInt(0..5), edgeCaseInt(0..5))
-            7, 8 -> Operation.Wait(edgeCaseLong(1L..90L))
-            else -> Operation.ExpireOldPoints
-        }
-    }
+    private fun anyOperation() = anyWeighted(
+        4 to anyValue { Operation.Record(anyBoolean().value) },
+        1 to anyOf(Operation.Stop),
+        1 to anyValue { Operation.Delete(anyInt(0, 5).value) },
+        1 to anyValue { Operation.Merge(anyInt(0, 5).value, anyInt(0, 5).value) },
+        2 to anyValue { Operation.Wait(anyLong(1L, 90L).value) },
+        1 to anyOf(Operation.ExpireOldPoints)
+    )
 
     /** A recorded point, identified by the order it was recorded in */
     private data class Point(val number: Int, val time: Instant)
@@ -178,7 +180,7 @@ class BacktrackPropertyTest {
         }
     }
 
-    private fun apply(operation: Operation, model: Model, app: App) = runBlocking {
+    private suspend fun apply(operation: Operation, model: Model, app: App) {
         when (operation) {
             is Operation.Record -> {
                 val point = Point(model.nextNumber++, model.now)
@@ -198,7 +200,7 @@ class BacktrackPropertyTest {
 
             Operation.Stop -> {
                 app.service.endBacktrackPath()
-                val current = model.current ?: return@runBlocking
+                val current = model.current ?: return
                 val keep =
                     if (current.owner == PathOwner.AutomatedBacktrack) model.keepAutomatic else model.keepManual
                 if (keep) model.replace(current, current.copy(isTemporary = false))
@@ -206,16 +208,16 @@ class BacktrackPropertyTest {
             }
 
             is Operation.Delete -> {
-                val path = model.paths.getOrNull(operation.path) ?: return@runBlocking
+                val path = model.paths.getOrNull(operation.path) ?: return
                 val id = app.idOf(path)
                 app.service.deletePath(app.paths.paths.getValue(id))
                 model.replace(path, null)
             }
 
             is Operation.Merge -> {
-                val first = model.paths.getOrNull(operation.first) ?: return@runBlocking
-                val second = model.paths.getOrNull(operation.second) ?: return@runBlocking
-                if (first === second) return@runBlocking
+                val first = model.paths.getOrNull(operation.first) ?: return
+                val second = model.paths.getOrNull(operation.second) ?: return
+                if (first === second) return
                 app.service.mergePaths(app.idOf(first), app.idOf(second))
                 val active = listOf(first, second).firstOrNull { it === model.current }
                 val merged =
@@ -246,10 +248,12 @@ class BacktrackPropertyTest {
         for (keepManual in listOf(false, true)) {
             for (keepAutomatic in listOf(false, true)) {
                 checkThat(system { scenario(keepManual, keepAutomatic) })
-                    .underRandomOperations { operation() }
+                    .underRandomOperations(anyOperation())
                     .satisfies { scenario, operation ->
-                        apply(operation, scenario.model, scenario.app)
-                        runBlocking { isValid(scenario.model, scenario.app) }
+                        runBlocking {
+                            apply(operation, scenario.model, scenario.app)
+                            isValid(scenario.model, scenario.app)
+                        }
                     }
             }
         }
