@@ -12,19 +12,19 @@ internal class WhiteNoiseServiceTest {
 
     @ParameterizedTest
     @ValueSource(strings = ["", "99", "not a sound"])
-    fun playsPinkNoiseWhenNoKnownSoundIsSelected(stored: String) {
+    fun `plays pink noise when no known sound is selected`(stored: String) {
         prefs.putString("cache_sleep_sound_ids", stored)
 
         assertEquals(listOf(SleepSound.PinkNoise), WhiteNoiseService.getSelectedSounds(prefs))
     }
 
     @Test
-    fun startsAtFullOverallVolume() {
+    fun `starts at full overall volume`() {
         assertEquals(1f, WhiteNoiseService.getOverallVolume(prefs))
     }
 
     @Test
-    fun remembersTheSelectedSounds() {
+    fun `remembers the selected sounds`() {
         val sounds = listOf(SleepSound.Rain, SleepSound.Thunder)
 
         WhiteNoiseService.setSelectedSounds(prefs, sounds)

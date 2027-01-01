@@ -77,6 +77,7 @@
 
     <!--Permissions-->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
@@ -257,6 +258,10 @@
             android:exported="false" />
         <receiver
             android:name="com.kylecorry.trail_sense.tools.flashlight.widgets.FlashlightWidgetReceiver"
+            android:enabled="true"
+            android:exported="false" />
+        <receiver
+            android:name=".tools.navigation.infrastructure.background.BackgroundNavigationDismissedReceiver"
             android:enabled="true"
             android:exported="false" />
         <receiver

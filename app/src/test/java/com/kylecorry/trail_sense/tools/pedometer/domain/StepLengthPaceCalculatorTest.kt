@@ -15,7 +15,7 @@ internal class StepLengthPaceCalculatorTest {
 
     @ParameterizedTest
     @MethodSource("provideDistance")
-    fun distance(stride: Float, steps: Long, expected: Float, units: DistanceUnits) {
+    fun `estimates distance from step count and step length`(stride: Float, steps: Long, expected: Float, units: DistanceUnits) {
         val calculator = StepLengthPaceCalculator(Distance.from(stride, units))
         val actual = calculator.distance(steps)
         assertEquals(Distance.from(expected, units), actual)
@@ -23,7 +23,7 @@ internal class StepLengthPaceCalculatorTest {
 
     @ParameterizedTest
     @MethodSource("provideSpeed")
-    fun speed(stride: Float, steps: Long, time: Duration, expected: Float, units: DistanceUnits) {
+    fun `estimates speed from steps and elapsed time`(stride: Float, steps: Long, time: Duration, expected: Float, units: DistanceUnits) {
         val calculator = StepLengthPaceCalculator(Distance.from(stride, units))
         val actual = calculator.speed(steps, time)
         assertEquals(Speed.from(expected, units, TimeUnits.Seconds), actual)

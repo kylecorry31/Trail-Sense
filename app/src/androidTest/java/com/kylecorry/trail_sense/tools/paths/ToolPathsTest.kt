@@ -8,6 +8,8 @@ import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.tools.paths.infrastructure.BacktrackAutomations
 import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.shared.UserPreferences
+import com.kylecorry.trail_sense.shared.sensors.speedometer.BacktrackSpeedometer
+import java.util.concurrent.atomic.AtomicReference
 import com.kylecorry.trail_sense.shared.automations.AutomationRepo
 import com.kylecorry.trail_sense.shared.io.GpxIOService
 import com.kylecorry.trail_sense.shared.io.UriPicker
@@ -71,6 +73,7 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.time.Instant
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
@@ -83,6 +86,47 @@ import org.junit.Assume.assumeFalse
 import org.junit.Test
 
 class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
+
+    @Test
+    fun speedometerFollowsNewSessionAndPublishesExpiry() = runBlocking {
+        val context = TestUtils.context
+        val service = PathService.getInstance(context)
+        val sensor = BacktrackSpeedometer(context)
+        val speed = AtomicReference<Float>()
+        sensor.start {
+            speed.set(sensor.speed.value)
+            true
+        }
+        try {
+            waitFor { assertEquals(0f, speed.get()) }
+            val interval = UserPreferences(context).paths.backtrackRecordFrequency
+            val last = Instant.now().minus(interval.multipliedBy(2)).minusSeconds(27)
+            service.addBacktrackPoint(PathPoint(0, 0, Coordinate(42.0, -71.0), time = last.minusSeconds(60)))
+            service.addBacktrackPoint(PathPoint(0, 0, Coordinate(42.01, -71.0), time = last))
+            waitFor { assertTrue(speed.get() > 0f) }
+            waitFor(6000) { assertEquals(0f, speed.get()) }
+        } finally {
+            sensor.stop(null)
+            service.endBacktrackPath()
+        }
+    }
+
+    @Test
+    fun activeMergeRetainsConcurrentPointAndFollowsSession() = runBlocking {
+        val service = PathService.getInstance(TestUtils.context)
+        val other = TestData.addPath("Other", emptyList())
+        val first = PathPoint(0, 0, Coordinate(42.0, -71.0), time = Instant.now())
+        val second = first.copy(coordinate = Coordinate(42.01, -71.0), time = first.time?.plusSeconds(10))
+        service.addBacktrackPoint(first)
+        val active = requireNotNull(service.getBacktrackPathId())
+        val merge = async { service.mergePaths(other, active) }
+        service.addBacktrackPoint(second)
+        val merged = merge.await()
+        assertEquals(merged, service.getBacktrackPathId())
+        assertEquals(listOf(first.coordinate, second.coordinate), service.getWaypoints(merged).map { it.coordinate })
+        service.endBacktrackPath()
+        assertNull(service.getBacktrackPathId())
+    }
 
     @Test
     fun navigationStartsAndStopsBacktrack() = runBlocking {
@@ -102,23 +146,23 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
         assertEquals(existing + start + stop, rules.getAll().first())
 
         navigator.navigateToBearing(90f)
-        hasText(R.id.play_bar_title, "On - 1m")
+        hasText(R.id.play_bar_title, "On - 1min")
         assertTrue(paths.backtrackStartedAutomatically)
         isVisible(ListItem.title, waitForTime = GPS_WAIT_FOR_TIMEOUT)
         val recorded = requireNotNull(paths.getBacktrackPathId())
         assertEquals(PathOwner.AutomatedBacktrack, paths.getPath(recorded)?.owner)
         navigator.cancelAllNavigation { true }
-        hasText(R.id.play_bar_title, "On - 1m")
+        hasText(R.id.play_bar_title, "On - 1min")
         assertEquals(recorded, paths.getBacktrackPathId())
         navigator.cancelAllNavigation()
-        hasText(R.id.play_bar_title, "Off - 1m")
+        hasText(R.id.play_bar_title, "Off - 1min")
         assertFalse(paths.backtrackStartedAutomatically)
         assertEquals(PathOwner.AutomatedBacktrack, paths.getPath(recorded)?.owner)
         assertEquals(true, paths.getPath(recorded)?.temporary)
 
         prefs.putBoolean(string(R.string.pref_backtrack_keep_automated), true)
         navigator.navigateToBearing(120f)
-        hasText(R.id.play_bar_title, "On - 1m")
+        hasText(R.id.play_bar_title, "On - 1min")
         val kept = requireNotNull(withTimeoutOrNull(GPS_WAIT_FOR_TIMEOUT) {
             var id = paths.getBacktrackPathId()
             while (id == null) {
@@ -128,7 +172,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
             id
         })
         navigator.cancelAllNavigation()
-        hasText(R.id.play_bar_title, "Off - 1m")
+        hasText(R.id.play_bar_title, "Off - 1min")
         assertEquals(false, paths.getPath(kept)?.temporary)
 
         rules.setEnabled(start, false)
@@ -138,11 +182,11 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
             while (!paths.backtrackStartedAutomatically) delay(25)
             true
         })
-        hasText(R.id.play_bar_title, "Off - 1m")
+        hasText(R.id.play_bar_title, "Off - 1min")
         navigator.cancelAllNavigation()
 
         click(R.id.play_btn)
-        hasText(R.id.play_bar_title, "On - 1m")
+        hasText(R.id.play_bar_title, "On - 1min")
         val service = Tools.getService(context, PathsToolRegistration.SERVICE_BACKTRACK) as BacktrackToolService
         service.enable(automatic = true)
         assertFalse(paths.backtrackStartedAutomatically)
@@ -152,7 +196,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
         prefs.putBoolean(string(R.string.pref_backtrack_stop_automatic_only), false)
         navigator.navigateToBearing(180f)
         navigator.cancelAllNavigation()
-        hasText(R.id.play_bar_title, "Off - 1m")
+        hasText(R.id.play_bar_title, "Off - 1min")
         rules.setEnabled(stop, false)
         assertEquals(existing, rules.getAll().first())
     }
@@ -161,7 +205,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
     fun canRecordAPathWithBacktrack() {
         hasText(R.id.paths_title, string(R.string.paths))
 
-        hasText(R.id.play_bar_title, "Off - 1m")
+        hasText(R.id.play_bar_title, "Off - 1min")
 
         click(R.id.play_btn)
 
@@ -176,7 +220,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
             doesNotHaveText(string(R.string.battery_settings_limit_accuracy))
         }
 
-        hasText(R.id.play_bar_title, "On - 1m")
+        hasText(R.id.play_bar_title, "On - 1min")
 
         isVisible(ListItem.title, waitForTime = GPS_WAIT_FOR_TIMEOUT)
 
@@ -210,12 +254,12 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
 
         hasText(string(R.string.temporary), waitForTime = GPS_WAIT_FOR_TIMEOUT)
         TestUtils.closeQuickActions()
-        hasText(R.id.play_bar_title, "On - 1m")
+        hasText(R.id.play_bar_title, "On - 1min")
 
         TestUtils.openQuickActions()
         clickQuickAction(Tools.QUICK_ACTION_BACKTRACK)
         TestUtils.closeQuickActions()
-        hasText(R.id.play_bar_title, "Off - 1m")
+        hasText(R.id.play_bar_title, "Off - 1min")
 
         if (AutomationLibrary.packageName == null) {
             not { notification(BacktrackAlerter.NOTIFICATION_ID) }
@@ -292,9 +336,9 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
         waitFor { assertEquals("Test Path", runBlocking { service.getPath(id) }!!.name) }
         assertFalse(runBlocking { service.getPath(id) }!!.temporary)
 
-        click(ListItem.trailingIconButton)
+        clickListItemMenu("Test Path", string(R.string.hide))
         waitFor { assertFalse(runBlocking { service.getPath(id) }!!.style.visible) }
-        click(ListItem.trailingIconButton)
+        clickListItemMenu("Test Path", string(R.string.show))
         waitFor { assertTrue(runBlocking { service.getPath(id) }!!.style.visible) }
     }
 
@@ -426,7 +470,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
         hasText(R.id.path_title, "Test Path")
 
         // A path with one point has no length or climb
-        hasDataPoint("0m", string(R.string.duration))
+        hasDataPoint("0min", string(R.string.duration))
         hasDataPoint("0 ft", string(R.string.distance))
         scrollUntil(R.id.path_scroll) {
             hasDataPoint("1", string(R.string.points))
@@ -586,7 +630,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
             hasText(string(R.string.battery_settings_limit_accuracy))
             doesNotHaveText(string(R.string.battery_settings_limit_accuracy))
         }
-        hasText(R.id.play_bar_title, "On - 1m")
+        hasText(R.id.play_bar_title, "On - 1min")
 
         isVisible(ListItem.title, waitForTime = GPS_WAIT_FOR_TIMEOUT)
 
@@ -597,7 +641,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
         not { isVisible(R.id.stop_recording_btn) }
 
         back()
-        hasText(R.id.play_bar_title, "Off - 1m")
+        hasText(R.id.play_bar_title, "Off - 1min")
     }
 
     @Test
@@ -629,7 +673,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
         hasText(R.id.path_title, "Durfee Short")
 
         // Recorded from 17:20:52 to 17:36:23
-        hasDataPoint("15m", string(R.string.duration))
+        hasDataPoint("15min", string(R.string.duration))
         // 0.498 miles between the 39 recorded points
         hasDataPoint("0.5 mi", string(R.string.distance))
         scrollUntil(R.id.path_scroll) {
@@ -658,7 +702,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
         hasText(R.id.path_title, "Sprague")
         hasDataPoint("3.71 mi", string(R.string.distance))
         // The recording has no meaningful timestamps, so the duration is estimated from the pace
-        hasDataPoint(Regex("1h \\d+m"), string(R.string.duration))
+        hasDataPoint(Regex("1h \\d+min"), string(R.string.duration))
         scrollUntil(R.id.path_scroll) {
             hasDataPoint("90", string(R.string.points))
         }
@@ -690,7 +734,7 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
         isVisible(R.id.navigation_progress)
         // The route's distance is covered by PathRouteBuilderTest
         hasText(R.id.navigation_primary_stat, Regex("\\d+(\\.\\d+)? mi"), childId = R.id.stat_value)
-        hasText(R.id.navigation_secondary_stat, Regex("(\\d+h)?\\s?(\\d+m)?\\s?(\\d+s)?"), childId = R.id.stat_value)
+        hasText(R.id.navigation_secondary_stat, Regex("(\\d+h)?\\s?(\\d+min)?\\s?(\\d+s)?"), childId = R.id.stat_value)
 
         // Following a different direction replaces the route
         backUntil { isVisible(R.id.path_scroll) }
@@ -751,6 +795,33 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
         doesNotHaveText("Durfee Short")
         hasText("Mansfield")
         hasText("Sprague")
+    }
+
+    @Test
+    @ManualLaunch
+    fun groupsIncludeNestedPathsInCountsAndSortOrder() {
+        assumeFalse(isStagingBuild)
+        relaunchTool {
+            val group = TestData.addPathGroup("Trips")
+            val nested = TestData.addPathGroup("Day Hikes", group)
+            TestData.addPathFromGpx("Durfee Short", "paths/durfee short.gpx", nested)
+            TestData.addPathFromGpx("Sprague", "paths/sprague.gpx")
+            TestData.addPathFromGpx("Mansfield", "paths/mount mansfield.gpx", group)
+            TestData.addPathGroup("Empty")
+        }
+
+        hasTitlesInOrder("Trips", "Sprague", "Empty")
+        hasText("2 paths")
+
+        sortBy(string(R.string.most_recent), string(R.string.longest))
+        hasTitlesInOrder("Trips", "Sprague", "Empty")
+
+        sortBy(string(R.string.longest), string(R.string.shortest))
+        hasTitlesInOrder("Trips", "Sprague", "Empty")
+
+        click("Trips")
+        hasTitlesInOrder("Day Hikes", "Mansfield")
+        hasText("1 path")
     }
 
     private fun sortBy(current: String, new: String) {
@@ -963,7 +1034,13 @@ class ToolPathsTest : ToolTestBase(Tools.PATHS, Coordinate(42.03, -71.97)) {
             return true
         }
 
-        override suspend fun outputStream(uri: Uri): OutputStream = ByteArrayOutputStream()
+        override suspend fun outputStream(uri: Uri): OutputStream {
+            return object : ByteArrayOutputStream() {
+                override fun close() {
+                    text = toString()
+                }
+            }
+        }
 
         override suspend fun read(uri: Uri): String? = text
 

@@ -14,14 +14,14 @@ internal class ConnectedWayClusterFinderTest {
     }
 
     @Test
-    fun emptyListReturnsSingleEmptyCluster() {
+    fun `empty list returns single empty cluster`() {
         val clusters = ConnectedWayClusterFinder.findClusters(emptyList())
         assertEquals(1, clusters.size)
         assertEquals(0, clusters[0].size)
     }
 
     @Test
-    fun singleWayReturnsSingleCluster() {
+    fun `single way returns single cluster`() {
         val w = way(0.0 to 0.0, 0.0 to 1.0, 1.0 to 1.0, 1.0 to 0.0)
         val clusters = ConnectedWayClusterFinder.findClusters(listOf(w))
         assertEquals(1, clusters.size)
@@ -29,7 +29,7 @@ internal class ConnectedWayClusterFinderTest {
     }
 
     @Test
-    fun nonOverlappingWaysFormSeparateClusters() {
+    fun `non overlapping ways form separate clusters`() {
         val w1 = way(0.0 to 0.0, 0.0 to 1.0, 1.0 to 1.0, 1.0 to 0.0)
         val w2 = way(10.0 to 10.0, 10.0 to 11.0, 11.0 to 11.0, 11.0 to 10.0)
         val clusters = ConnectedWayClusterFinder.findClusters(listOf(w1, w2))
@@ -39,7 +39,7 @@ internal class ConnectedWayClusterFinderTest {
     }
 
     @Test
-    fun overlappingWaysFormOneCluster() {
+    fun `overlapping ways form one cluster`() {
         val w1 = way(0.0 to 0.0, 0.0 to 2.0, 2.0 to 2.0, 2.0 to 0.0)
         val w2 = way(1.0 to 1.0, 1.0 to 3.0, 3.0 to 3.0, 3.0 to 1.0)
         val clusters = ConnectedWayClusterFinder.findClusters(listOf(w1, w2))
@@ -48,7 +48,7 @@ internal class ConnectedWayClusterFinderTest {
     }
 
     @Test
-    fun transitivelyConnectedWaysFormOneCluster() {
+    fun `transitively connected ways form one cluster`() {
         // w1 overlaps w2, w2 overlaps w3, but w1 does not overlap w3
         val w1 = way(0.0 to 0.0, 0.0 to 2.0, 2.0 to 2.0, 2.0 to 0.0)
         val w2 = way(1.0 to 1.0, 1.0 to 4.0, 4.0 to 4.0, 4.0 to 1.0)
@@ -59,7 +59,7 @@ internal class ConnectedWayClusterFinderTest {
     }
 
     @Test
-    fun mixedOverlapProducesTwoClusters() {
+    fun `mixed overlap produces two clusters`() {
         val w1 = way(0.0 to 0.0, 0.0 to 2.0, 2.0 to 2.0, 2.0 to 0.0)
         val w2 = way(1.0 to 1.0, 1.0 to 3.0, 3.0 to 3.0, 3.0 to 1.0)
         val w3 = way(10.0 to 10.0, 10.0 to 12.0, 12.0 to 12.0, 12.0 to 10.0)
@@ -70,7 +70,7 @@ internal class ConnectedWayClusterFinderTest {
     }
 
     @Test
-    fun touchingBoundsAreConsideredIntersecting() {
+    fun `touching bounds are considered intersecting`() {
         // w1 ends at lat=2, w2 starts at lat=2 — bounds touch
         val w1 = way(0.0 to 0.0, 0.0 to 1.0, 2.0 to 1.0, 2.0 to 0.0)
         val w2 = way(2.0 to 0.0, 2.0 to 1.0, 4.0 to 1.0, 4.0 to 0.0)

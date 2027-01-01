@@ -1,20 +1,21 @@
 package com.kylecorry.trail_sense.tools.field_guide.ui
 
+import com.google.android.material.color.MaterialColors
 import com.kylecorry.andromeda.core.system.Resources
-import com.kylecorry.andromeda.core.ui.Colors.withAlpha
 import com.kylecorry.andromeda.views.chart.Chart
 import com.kylecorry.sol.math.Vector2
 import com.kylecorry.trail_sense.shared.CustomUiUtils.getPrimaryColor
 import com.kylecorry.trail_sense.shared.views.chart.MonthChartAxis
 import com.kylecorry.trail_sense.shared.views.chart.data.BarChartLayer
 import java.time.Month
+import com.google.android.material.R as MaterialR
 
 class MonthlySightingsChart(private val chart: Chart) {
 
     private val bars = BarChartLayer(
         emptyList(),
         valueColor = Resources.getPrimaryColor(chart.context),
-        placeholderColor = Resources.androidTextColorPrimary(chart.context).withAlpha(50)
+        placeholderColor = MaterialColors.getColor(chart, MaterialR.attr.colorOutlineVariant)
     )
 
     init {

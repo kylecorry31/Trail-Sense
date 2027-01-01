@@ -277,7 +277,7 @@ class WeatherFragment : TrailSenseReactiveFragment(R.layout.activity_weather) {
     }
 
     /**
-     * @param selectedTime null to select the latest reading
+     * @param selectedTime null to select nothing
      */
     private fun showHistory(
         view: StatChartView,
@@ -287,20 +287,20 @@ class WeatherFragment : TrailSenseReactiveFragment(R.layout.activity_weather) {
         formatService: FormatService
     ) {
         val canPlot = reading.history.size >= 2
-        view.selectionLabel.isInvisible = !canPlot
+        view.selectionLabel.isInvisible = !canPlot || selectedTime == null
         if (!canPlot) {
             chart.clear()
             return
         }
-        val selected = if (selectedTime == null) {
-            reading.history.last()
-        } else {
-            reading.history.minBy { Duration.between(it.time, selectedTime).abs() }
+        val selected = selectedTime?.let { time ->
+            reading.history.minBy { Duration.between(it.time, time).abs() }
         }
-        view.selectionLabel.show(
-            getString(R.string.time_ago, formatAge(selected.time, formatService)),
-            reading.format(selected.value)
-        )
+        selected?.let {
+            view.selectionLabel.show(
+                getString(R.string.time_ago, formatAge(it.time, formatService)),
+                reading.format(it.value)
+            )
+        }
         chart.plot(reading.history, selected, reading.chartRange, reading.formatAxisLabel, reading.temperatureUnits)
     }
 

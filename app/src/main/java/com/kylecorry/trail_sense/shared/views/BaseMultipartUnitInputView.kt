@@ -10,7 +10,7 @@ abstract class BaseMultipartUnitInputView<T, Units : Enum<*>>(
 ) : FrameLayout(context, attrs) {
 
     protected abstract fun createDisplayUnit(units: Units): MultipartUnitInputView.DisplayUnit<Units>
-    protected abstract fun map(amount: Number, secondaryAmount: Number?, unit: Units): T
+    protected abstract fun map(amount: Number, secondaryAmount: Number?, unit: Units): T?
     protected abstract fun getAmount(value: T): Number
     protected abstract fun getSecondaryAmount(value: T): Number?
     protected abstract fun getUnit(value: T): Units
@@ -71,19 +71,19 @@ abstract class BaseMultipartUnitInputView<T, Units : Enum<*>>(
     var value: T?
         get() {
             val amount = unitInput.amount
-            val secondaryAmount = unitInput.secondaryAmount
-            val unit = unitInput.unit
-            if (amount == null || unit == null) {
+            val secondaryAmount = unitInput.secondaryAmount.takeIf { showSecondaryAmount }
+            val unit = unitInput.unit ?: return null
+            if (amount == null && secondaryAmount == null) {
                 return null
             }
-            return map(amount, secondaryAmount, unit)
+            return map(amount ?: 0, secondaryAmount, unit)
         }
         set(value) {
-            unitInput.amount = if (value == null) null else getAmount(value)
-            unitInput.secondaryAmount = if (value == null) null else getSecondaryAmount(value)
             if (value != null) {
                 unitInput.unit = getUnit(value)
             }
+            unitInput.amount = if (value == null) null else getAmount(value)
+            unitInput.secondaryAmount = if (value == null) null else getSecondaryAmount(value)
         }
 
     private var changeListener: ((value: T?) -> Unit)? = null

@@ -24,7 +24,7 @@ class SpeedGPSModuleTest {
     )
 
     @Test
-    fun duplicateFixPreservesSpeedAfterHistoryEviction() = runBlocking<Unit> {
+    fun `duplicate fix preserves speed after history eviction`() = runBlocking<Unit> {
         val pipeline = GPSPipeline(listOf(SameFixGPSModule(), module))
         pipeline.update(reading(1000))
         for (second in 2L..10L) {
@@ -44,7 +44,7 @@ class SpeedGPSModuleTest {
     }
 
     @Test
-    fun restartDoesNotEstimateSpeedFromPreviousSession() = runBlocking<Unit> {
+    fun `restart does not estimate speed from previous session`() = runBlocking<Unit> {
         val pipeline = GPSPipeline(listOf(SameFixGPSModule(), module))
         pipeline.start()
         pipeline.update(reading(1000))
@@ -62,14 +62,14 @@ class SpeedGPSModuleTest {
     }
 
     @Test
-    fun keepsFirstReadingSpeedWithoutHistory() = runBlocking<Unit> {
+    fun `keeps first reading speed without history`() = runBlocking<Unit> {
         val candidate = reading(0)
         assertTrue(module.update(previous, candidate))
         assertEquals(0f, candidate.speed.value)
     }
 
     @Test
-    fun preservesReportedNonzeroSpeed() = runBlocking<Unit> {
+    fun `preserves reported nonzero speed`() = runBlocking<Unit> {
         module.update(previous, reading(0))
         val candidate = reading(1000, 1.001, 3f).apply {
             speedSource = SpeedSource.Provider
@@ -82,7 +82,7 @@ class SpeedGPSModuleTest {
     }
 
     @Test
-    fun estimatesMissingSpeedFromMovementAndElapsedTime() = runBlocking<Unit> {
+    fun `estimates missing speed from movement and elapsed time`() = runBlocking<Unit> {
         module.update(previous, reading(0))
         val candidate = reading(10000, 1.001).apply {
             speedSource = SpeedSource.Provider
@@ -97,7 +97,7 @@ class SpeedGPSModuleTest {
     }
 
     @Test
-    fun estimatesZeroSpeedWithoutSpeedAccuracyFromMovement() = runBlocking<Unit> {
+    fun `estimates zero speed without speed accuracy from movement`() = runBlocking<Unit> {
         module.update(previous, reading(0))
         val candidate = reading(10000, 1.001).apply {
             speedSource = SpeedSource.Provider
@@ -112,7 +112,7 @@ class SpeedGPSModuleTest {
     }
 
     @Test
-    fun estimatesSpeedFromElapsedTime() = runBlocking<Unit> {
+    fun `estimates speed from elapsed time`() = runBlocking<Unit> {
         module.update(previous, reading(0))
         // The fix time says 10 seconds passed, but only 5 seconds have elapsed
         val candidate = reading(5000, 1.001).apply {
@@ -124,7 +124,7 @@ class SpeedGPSModuleTest {
     }
 
     @Test
-    fun keepsSpeedZeroWhenMovementIsWithinAccuracy() = runBlocking<Unit> {
+    fun `keeps speed zero when movement is within accuracy`() = runBlocking<Unit> {
         module.update(previous, reading(0))
         val candidate = reading(1000, 1.000001)
         module.update(previous, candidate)
@@ -132,7 +132,7 @@ class SpeedGPSModuleTest {
     }
 
     @Test
-    fun frequentUpdatesDoNotEvictHistoryBeforeOneSecond() = runBlocking<Unit> {
+    fun `frequent updates do not evict history before one second`() = runBlocking<Unit> {
         module.update(previous, reading(0))
         for (millis in 1L..20L) {
             module.update(previous, reading(millis, 1.001, 1f))

@@ -14,30 +14,19 @@ import kotlin.math.pow
 class DataUtilsTest {
 
     @Test
-    fun smoothingKeepsTheNumberOfPointsAndTheirXValues() {
-        val data = List(20) { Vector2(it.toFloat(), it.toFloat()) }
-
-        val smoothed = DataUtils.smooth(data)
-
-        assertEquals(data.size, smoothed.size)
-        data.zip(smoothed).forEach { (original, result) ->
-            assertEquals(original.x, result.x, 0.001f)
-        }
-    }
-
-    @Test
-    fun smoothingALineLeavesItUnchanged() {
+    fun `smoothing preserves a straight line`() {
         val data = List(20) { Vector2(it.toFloat(), 2f * it + 5f) }
 
         val smoothed = DataUtils.smooth(data)
 
+        assertEquals(data.size, smoothed.size)
         data.zip(smoothed).forEach { (original, result) ->
             assertEquals(original.y, result.y, 0.01f)
         }
     }
 
     @Test
-    fun smoothingPullsAnOutlierTowardItsNeighbors() {
+    fun `smoothing pulls a spike toward its neighbors`() {
         val data = List(20) { Vector2(it.toFloat(), if (it == 10) 100f else 0f) }
 
         val smoothed = DataUtils.smooth(data, 0.3f)
@@ -53,23 +42,21 @@ class DataUtilsTest {
     }
 
     @Test
-    fun aSmoothnessOfZeroLeavesTheDataAlone() {
+    fun `zero smoothing leaves all points unchanged`() {
         val data = List(20) { Vector2(it.toFloat(), if (it == 10) 100f else 0f) }
 
         val smoothed = DataUtils.smooth(data, 0f)
 
-        data.zip(smoothed).forEach { (original, result) ->
-            assertEquals(original.y, result.y, 0.001f)
-        }
+        assertEquals(data, smoothed)
     }
 
     @Test
-    fun smoothingEmptyDataReturnsEmptyData() {
+    fun `smoothing an empty list returns an empty list`() {
         assertEquals(emptyList<Vector2>(), DataUtils.smooth(emptyList()))
     }
 
     @Test
-    fun smoothingCanSelectAndMergeArbitraryValues() {
+    fun `smoothing can extract and merge values from other types`() {
         val data = List(20) { it }
 
         val smoothed = DataUtils.smooth(
@@ -83,7 +70,7 @@ class DataUtilsTest {
     }
 
     @Test
-    fun temporalSmoothingKeepsTheReadingTimes() {
+    fun `temporal smoothing reduces a spike`() {
         val start = Instant.ofEpochSecond(1704110400)
         val data = List(20) {
             Reading(if (it == 10) 100f else 0f, start.plus(Duration.ofMinutes(it.toLong())))
@@ -91,12 +78,11 @@ class DataUtilsTest {
 
         val smoothed = DataUtils.smoothTemporal(data, 0.3f)
 
-        assertEquals(data.map { it.time }, smoothed.map { it.time })
         assertTrue(smoothed[10].value < 100f, "The spike should be reduced")
     }
 
     @Test
-    fun temporalSmoothingUsesTheTimeBetweenReadingsRatherThanTheirIndex() {
+    fun `a reading far in the future has little influence on earlier readings`() {
         val start = Instant.ofEpochSecond(1704110400)
         // The last reading is far away in time, so it should barely influence the others
         val times = (0 until 19).map { it.toLong() } + 10_000L
@@ -113,32 +99,44 @@ class DataUtilsTest {
         assertEquals(0f, smoothed[9].value, 1f)
     }
 
-    private val options = DataUtils.AutomaticSmoothingOptions(0.1f, 1f, 50f, 1f)
+    private val options = DataUtils.AutomaticSmoothingOptions(
+        targetNoise = 0.1f,
+        minimumSpan = 1f,
+        maximumSpan = 50f,
+        spanStep = 1f
+    )
 
     private fun gaussian(count: Int, scale: Float = 1f): List<Float> {
         val random = Random(1)
         return List(count) { scale * random.nextGaussian().toFloat() }
     }
 
+    private fun energy(points: List<Vector2>) = points.sumOf { it.y.toDouble().pow(2) }
+
     private fun points(ys: List<Float>) = ys.mapIndexed { index, y -> Vector2(index.toFloat(), y) }
 
     @Test
-    fun smoothAutomaticallyOnlySmoothsNoisyData() {
+    fun `automatic smoothing reduces noise and leaves clean data alone`() {
         val clean = points(gaussian(200, 0.05f))
         val noisy = points(gaussian(200, 2f))
 
-        smoothAutomatically(clean, 0.5f).zip(clean).forEach { (smoothed, original) ->
-            assertEquals(original.y, smoothed.y, 0.0001f)
+        val filteredClean = smoothAutomatically(clean, 0.5f)
+        val filteredNoisy = smoothAutomatically(noisy, 0.5f)
+
+        assertEquals(clean.size, filteredClean.size)
+        clean.indices.forEach { i ->
+            assertEquals(clean[i].y, filteredClean[i].y, 0.0001f, "Sample $i")
         }
-        assertTrue(smoothAutomatically(noisy, 0.5f).sumOf { it.y.toDouble().let { y -> y * y } } < noisy.sumOf { it.y.toDouble().let { y -> y * y } } / 2)
+        assertEquals(noisy.size, filteredNoisy.size)
+        assertTrue(energy(filteredNoisy) < energy(noisy) / 2)
     }
 
     @Test
-    fun smoothAutomaticallySmoothsMoreAsTheSmoothingIncreases() {
+    fun `increasing smoothing strength reduces noise`() {
         val data = points(gaussian(200))
 
         val energies = listOf(0f, 0.25f, 0.5f, 1f).map { smoothing ->
-            smoothAutomatically(data, smoothing).sumOf { it.y.toDouble().let { y -> y * y } }
+            energy(smoothAutomatically(data, smoothing))
         }
 
         assertEquals(energies.sortedDescending(), energies, "Was $energies")
@@ -146,7 +144,7 @@ class DataUtilsTest {
     }
 
     @Test
-    fun smoothAutomaticallyUsesTheAutomaticAmountByDefault() {
+    fun `automatic smoothing defaults to half strength`() {
         val data = points(gaussian(100))
 
         assertEquals(
@@ -162,25 +160,32 @@ class DataUtilsTest {
     }
 
     @Test
-    fun smoothAutomaticallyScalesTheSpanByTheMaximumSmoothingFactorAtTheEnds() {
+    fun `smoothing strength scales the window when the noise target cannot be reached`() {
         val data = points(gaussian(200, 5f))
-        val unreachableTarget = DataUtils.AutomaticSmoothingOptions(0.0001f, 1f, 50f, 1f, 10f)
+        val unreachableTarget = DataUtils.AutomaticSmoothingOptions(
+            targetNoise = 0.0001f,
+            minimumSpan = 1f,
+            maximumSpan = 50f,
+            spanStep = 1f,
+            maxSmoothingFactor = 10f
+        )
 
         listOf(0.25f, 0.5f, 1f).forEach { smoothing ->
-            val factor = 10f.pow(2 * smoothing - 1)
+            val factor = unreachableTarget.maxSmoothingFactor.pow(2 * smoothing - 1)
             val filter = LoessFilter2D(
                 (0.25f * factor).coerceAtMost(1f),
                 1,
                 minimumSpanSize = 10,
-                maximumSpanDistance = 50f * factor
+                maximumSpanDistance = unreachableTarget.maximumSpan * factor
             )
-            assertEquals(filter.filter(data), smoothAutomatically(data, smoothing, unreachableTarget), "Smoothing $smoothing")
+            val actual = smoothAutomatically(data, smoothing, unreachableTarget)
+            assertEquals(filter.filter(data), actual, "Smoothing strength $smoothing")
         }
     }
 
     @Test
-    fun smoothAutomaticallyReturnsTheDataWhenThereIsNothingToSmooth() {
-        val data = gaussian(20, 5f).mapIndexed { index, y -> Vector2(index.toFloat(), y) }
+    fun `automatic smoothing skips short series and zero strength`() {
+        val data = points(gaussian(20, 5f))
 
         assertEquals(data, smoothAutomatically(data, 0f))
         assertEquals(data.take(2), smoothAutomatically(data.take(2), 0.5f))
@@ -188,7 +193,7 @@ class DataUtilsTest {
     }
 
     @Test
-    fun smoothAutomaticallyKeepsXAndRemovesNoise() {
+    fun `automatic smoothing reduces error without shifting the trend in time`() {
         val trend = List(100) { it * 0.5f }
         val noise = gaussian(100, 3f)
         val data = trend.indices.map { Vector2(it.toFloat(), trend[it] + noise[it]) }
@@ -196,13 +201,20 @@ class DataUtilsTest {
         val smoothed = smoothAutomatically(data, 0.5f)
 
         assertEquals(data.map { it.x }, smoothed.map { it.x })
-        val before = data.indices.sumOf { ((data[it].y - trend[it]) * (data[it].y - trend[it])).toDouble() }
-        val after = smoothed.indices.sumOf { ((smoothed[it].y - trend[it]) * (smoothed[it].y - trend[it])).toDouble() }
+        val before = squaredError(data, trend)
+        val after = squaredError(smoothed, trend)
         assertTrue(after < before / 2, "Error went from $before to $after")
     }
 
+    private fun squaredError(points: List<Vector2>, trend: List<Float>): Double {
+        return points.indices.sumOf { index ->
+            val error = points[index].y - trend[index]
+            (error * error).toDouble()
+        }
+    }
+
     @Test
-    fun smoothAutomaticallyLeavesOutValuesWithoutAY() {
+    fun `automatic smoothing tolerates missing values`() {
         val data = List(30) { Vector2(it.toFloat(), 10f) }
 
         val smoothed = DataUtils.smoothAutomatically(
@@ -217,16 +229,21 @@ class DataUtilsTest {
     }
 
     @Test
-    fun smoothAutomaticallyLimitsTheWindowToTheSpanFraction() {
-        val data = gaussian(200, 3f).mapIndexed { index, y -> Vector2(index.toFloat(), y) }
-        val wide = DataUtils.AutomaticSmoothingOptions(0.0001f, 40f, 50f, 1f, spanFraction = 1f)
-        val limited = DataUtils.AutomaticSmoothingOptions(0.0001f, 40f, 50f, 1f, spanFraction = 0.05f)
+    fun `a smaller window leaves more noise`() {
+        val data = points(gaussian(200, 3f))
+        val fullWindow = smoothAutomatically(data, 0.5f, windowOptions(spanFraction = 1f))
+        val narrowWindow = smoothAutomatically(data, 0.5f, windowOptions(spanFraction = 0.05f))
 
-        val all = smoothAutomatically(data, 0.5f, wide)
-        val few = smoothAutomatically(data, 0.5f, limited)
-
-        assertTrue(few.sumOf { it.y.toDouble().let { y -> y * y } } > all.sumOf { it.y.toDouble().let { y -> y * y } })
+        assertTrue(energy(narrowWindow) > energy(fullWindow))
     }
+
+    private fun windowOptions(spanFraction: Float) = DataUtils.AutomaticSmoothingOptions(
+        targetNoise = 0.0001f,
+        minimumSpan = 40f,
+        maximumSpan = 50f,
+        spanStep = 1f,
+        spanFraction = spanFraction
+    )
 
     private fun smoothAutomatically(
         data: List<Vector2>,

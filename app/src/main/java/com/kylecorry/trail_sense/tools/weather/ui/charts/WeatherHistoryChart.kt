@@ -33,7 +33,7 @@ class WeatherHistoryChart(private val chart: Chart, private val marker: MarkerCh
      */
     fun plot(
         readings: List<Reading<Float>>,
-        selected: Reading<Float>,
+        selected: Reading<Float>?,
         yRange: Range<Float>,
         formatYLabel: (value: Float) -> String,
         temperatureUnits: TemperatureUnits? = null
@@ -48,7 +48,7 @@ class WeatherHistoryChart(private val chart: Chart, private val marker: MarkerCh
         )
         yAxis.configure(yRange, formatYLabel)
         line.data = Chart.getDataFromReadings(readings, startTime) { it }
-        highlight.data = listOf(Vector2(startTime.hoursUntil(selected.time), selected.value))
+        highlight.data = listOfNotNull(selected?.let { Vector2(startTime.hoursUntil(it.time), it.value) })
         marker.data = highlight.data
         val belowFreezing = temperatureUnits?.let { BelowFreezingChartLayer(chart.context, it) }
         belowFreezing?.data = line.data

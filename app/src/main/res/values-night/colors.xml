@@ -32,7 +32,6 @@
     <color name="md_theme_onSurfaceVariant">#e2cbc1</color>
     <color name="md_theme_outline">#A98A7C</color>
     <color name="md_theme_outlineVariant">#594136</color>
-    <color name="md_theme_scrim">#000000</color>
     <color name="md_theme_inverseSurface">#F7DDD2</color>
     <color name="md_theme_inverseOnSurface">#3D2D26</color>
     <color name="md_theme_inversePrimary">#9F4200</color>

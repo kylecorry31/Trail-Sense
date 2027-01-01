@@ -1,5 +1,10 @@
 package com.kylecorry.trail_sense.shared.dem
 
+import android.net.Uri
+import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+import org.junit.Assert.assertThrows
 import androidx.test.platform.app.InstrumentationRegistry
 import com.kylecorry.andromeda.core.cache.DependencyRegistry
 import com.kylecorry.andromeda.files.AssetFileSystem
@@ -20,6 +25,26 @@ import kotlin.math.abs
 import kotlin.math.max
 
 class DEMTest {
+
+    @Test
+    fun nestedIndexKeepsInstalledModel() {
+        val directory = DependencyRegistry.get<FileSubsystem>().getDirectory("dem", create = true)
+        val tile = File.createTempFile("tile", ".webp", directory)
+        val archive = File.createTempFile("model", ".zip", context.cacheDir)
+        try {
+            ZipOutputStream(archive.outputStream()).use {
+                it.putNextEntry(ZipEntry("nested/index.json"))
+                it.write("{}".toByteArray())
+            }
+            assertThrows(IllegalArgumentException::class.java) {
+                runBlocking { DigitalElevationModelLoader().load(Uri.fromFile(archive)).collect() }
+            }
+            assertTrue(tile.exists())
+        } finally {
+            tile.delete()
+            archive.delete()
+        }
+    }
 
     private data class Model(
         val path: String?,

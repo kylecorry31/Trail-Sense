@@ -44,9 +44,7 @@
     <string name="pref_monitor_weather_summary">در پس زمینه</string>
     <string name="pref_monitor_weather_title">نظارت بر هوا</string>
     <string name="pref_ruler_calibration_title">مقیاس خطکش</string>
-    <string name="pref_ruler_calibration_summary">پروتوکل کالیبراسیون:
-\nروی 1 تنظیم کنید.
-\nسپس در برابر یک خط کش واقعی اندازه بگیرید و آن مقدار را در اینجا وارد کنید.</string>
+    <string name="pref_ruler_calibration_summary">پروتوکل کالیبراسیون: \nروی 1 تنظیم کنید. \nسپس در برابر یک خط کش واقعی اندازه بگیرید و آن مقدار را در اینجا وارد کنید.</string>
     <string name="pref_num_visible_beacons_title">بیکن های نزدیک</string>
     <string name="pref_display_multi_beacons_summary">نزدیکترین مکان را روی قطب نما نشان دهید</string>
     <string name="sun_does_not_set">غروب نمی کند</string>

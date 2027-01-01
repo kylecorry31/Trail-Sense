@@ -43,7 +43,7 @@ class MeteorShowerAlertCommand(private val context: Context) : Command<Coordinat
             context,
             AstronomyAlertCommand.NOTIFICATION_CHANNEL,
             context.getString(R.string.meteor_shower),
-            getShowerDescription(context, shower),
+            getShowerDescription(context, shower, astronomyService.getMeteorShowerRate(shower, value)),
             R.drawable.ic_astronomy,
             group = AstronomyAlertCommand.NOTIFICATION_GROUP_ASTRONOMY_ALERTS,
             intent = NavigationUtils.pendingIntent(context, R.id.action_astronomy),
@@ -53,12 +53,12 @@ class MeteorShowerAlertCommand(private val context: Context) : Command<Coordinat
         DependencyRegistry.get<NotificationSubsystem>().send(732094, notification)
     }
 
-    private fun getShowerDescription(context: Context, shower: MeteorShowerPeak): String {
+    private fun getShowerDescription(context: Context, shower: MeteorShowerPeak, hourlyRate: Int): String {
         val formatService = FormatService.getInstance(context)
 
         val peak = formatService.formatRelativeDateTime(shower.peak, includeSeconds = false)
 
-        val rate = context.getString(R.string.meteors_per_hour, shower.shower.rate)
+        val rate = context.getString(R.string.meteors_per_hour, hourlyRate)
 
         return "$peak\n$rate"
     }

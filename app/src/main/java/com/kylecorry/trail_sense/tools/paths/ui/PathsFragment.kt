@@ -30,11 +30,6 @@ import com.kylecorry.trail_sense.tools.paths.PathsToolRegistration
 import com.kylecorry.trail_sense.tools.paths.domain.IPath
 import com.kylecorry.trail_sense.tools.paths.domain.Path
 import com.kylecorry.trail_sense.tools.paths.domain.PathGroup
-import com.kylecorry.trail_sense.tools.paths.domain.pathsort.ClosestPathSortStrategy
-import com.kylecorry.trail_sense.tools.paths.domain.pathsort.LongestPathSortStrategy
-import com.kylecorry.trail_sense.tools.paths.domain.pathsort.MostRecentPathSortStrategy
-import com.kylecorry.trail_sense.tools.paths.domain.pathsort.NamePathSortStrategy
-import com.kylecorry.trail_sense.tools.paths.domain.pathsort.ShortestPathSortStrategy
 import com.kylecorry.trail_sense.tools.paths.infrastructure.PathGroupLoader
 import com.kylecorry.trail_sense.tools.paths.infrastructure.persistence.PathService
 import com.kylecorry.trail_sense.tools.paths.ui.commands.ChangeBacktrackFrequencyCommand
@@ -85,7 +80,7 @@ class PathsFragment : BoundFragment<FragmentToolPathsBinding>() {
         )
     }
 
-    private val pathLoader by lazy { PathGroupLoader(pathService) }
+    private val pathLoader by lazy { PathGroupLoader(pathService, { sort }, sensors::lastKnownLocation) }
     private lateinit var manager: GroupListManager<IPath>
 
     private var lastRoot: IPath? = null
@@ -97,8 +92,7 @@ class PathsFragment : BoundFragment<FragmentToolPathsBinding>() {
         manager = GroupListManager(
             lifecycleScope,
             pathLoader,
-            lastRoot,
-            this::sortPaths
+            lastRoot
         )
 
         manager.bind(binding.searchbox)
@@ -283,17 +277,6 @@ class PathsFragment : BoundFragment<FragmentToolPathsBinding>() {
     private fun simplifyPath(path: Path) {
         val command = SimplifyPathCommand(requireContext(), this, pathService)
         command.execute(path)
-    }
-
-    private suspend fun sortPaths(paths: List<IPath>): List<IPath> {
-        val strategy = when (sort) {
-            PathSortMethod.MostRecent -> MostRecentPathSortStrategy(pathService)
-            PathSortMethod.Longest -> LongestPathSortStrategy(pathService)
-            PathSortMethod.Shortest -> ShortestPathSortStrategy(pathService)
-            PathSortMethod.Closest -> ClosestPathSortStrategy(sensors.lastKnownLocation, pathService)
-            PathSortMethod.Name -> NamePathSortStrategy()
-        }
-        return strategy.sort(paths)
     }
 
     private fun togglePathVisibility(path: Path) {

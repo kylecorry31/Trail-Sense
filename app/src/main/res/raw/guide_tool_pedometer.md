@@ -42,7 +42,7 @@ By default, the pedometer starts a new session when you first record steps on a 
 ## View the history
 The History section shows your total steps and distance for the selected day and a chart of the steps for each hour. You can do the following:
 
-- To see the steps and distance for an hour, tap its bar on the chart.
+- To see the steps and distance for an hour, tap its bar on the chart, or slide along the chart.
 - To view another day, use the arrows or the calendar button.
 
 By default, Trail Sense keeps the step history for 30 days. To change this, set **Settings > Pedometer > Step history**. The longest history you can keep is 10 years (3650 days).
@@ -63,7 +63,7 @@ To remove the alert, tap the alert icon again, and confirm.
 
 The alert uses the total distance. For example, if you already traveled 4 km and want an alert after another 1 km, set the alert to 5 km. Or you can reset the pedometer and set the alert to 1 km.
 
-To play the alert on the alarm audio channel, which sounds even if media and notifications are muted, enable **Settings > Pedometer > Use alarm for distance alert**.
+To play the alert on the alarm audio channel, which sounds even if media and notifications are muted, set **Settings > Pedometer > Distance alert** to **Sound alarm**.
 
 ## Quick action
 To use the Pedometer quick action, add it to a tab, as described in the Tools guide. Tap the quick action button to turn the pedometer on or off.

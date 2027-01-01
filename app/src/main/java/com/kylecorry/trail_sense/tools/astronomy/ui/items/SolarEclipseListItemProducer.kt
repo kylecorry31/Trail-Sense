@@ -26,7 +26,10 @@ class SolarEclipseListItemProducer(context: Context) : BaseAstroListItemProducer
             sun.azimuth,
             declination
         )
-        val moon = astronomyService.getMoonPosition(location, eclipse.peak)
+
+        // WHY: Near the horizon, refraction moves the sun and moon closer together but the picture does not flatten them
+        val sunWithoutRefraction = astronomyService.getSunPosition(location, eclipse.peak, withRefraction = false)
+        val moonWithoutRefraction = astronomyService.getMoonPosition(location, eclipse.peak, withRefraction = false)
 
         val times = times(eclipse.start, eclipse.peak, eclipse.end, date)
 
@@ -36,8 +39,8 @@ class SolarEclipseListItemProducer(context: Context) : BaseAstroListItemProducer
             EclipseFormatter.type(context, eclipse),
             DrawableListIcon(
                 SolarEclipseImageMapper(context).getEclipseImage(
-                    sun,
-                    moon,
+                    sunWithoutRefraction,
+                    moonWithoutRefraction,
                     eclipse.isTotal,
                     imageSize,
                     imageSize

@@ -11,7 +11,7 @@ import org.mockito.kotlin.whenever
 internal class GroupMapperTest {
 
     @Test
-    fun mapGroup() = runBlocking {
+    fun `maps a group with its children`() = runBlocking {
         val loader = mock<IGroupLoader<Groupable>>()
         val mapper = MockMapper(loader)
 
@@ -30,7 +30,7 @@ internal class GroupMapperTest {
     }
 
     @Test
-    fun mapItem() = runBlocking {
+    fun `maps an individual item`() = runBlocking {
         val loader = mock<IGroupLoader<Groupable>>()
         val mapper = MockMapper(loader)
 

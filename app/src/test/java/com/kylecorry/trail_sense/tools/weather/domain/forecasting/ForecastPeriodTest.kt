@@ -12,7 +12,7 @@ internal class ForecastPeriodTest {
 
     @ParameterizedTest
     @MethodSource("providePrimaryConditions")
-    fun showsTheConditionPeopleNeedToKnowAboutFirst(
+    fun `shows the condition people need to know about first`(
         conditions: List<ForecastCondition>,
         precipitationChance: Float,
         expected: WeatherCondition?
@@ -23,14 +23,14 @@ internal class ForecastPeriodTest {
     }
 
     @Test
-    fun detailsHaveTheSkyThenTheEventsByChance() {
+    fun `details have the sky then the events by chance`() {
         val period = period(listOf(cloudy, wind(0.2f), rain(0.4f), thunder(0.3f)), rain(0.4f))
 
         assertEquals(listOf(cloudy, rain(0.4f), thunder(0.3f), wind(0.2f)), period.details)
     }
 
     @Test
-    fun detailsHaveAPrecipitationChanceWhichIsTooLowToBePredicted() {
+    fun `details have a precipitation chance which is too low to be predicted`() {
         val snow = ForecastCondition(WeatherCondition.Snow, 0.1f)
 
         val period = period(listOf(cloudy, wind(0.3f)), snow)

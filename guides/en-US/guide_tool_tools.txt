@@ -49,7 +49,7 @@ To customize the quick actions at the top of the Tools tab, do the following:
 
 1. Open **Settings > Tools > Quick actions**.
 2. Use the checkboxes to add or remove quick actions. New quick actions appear at the end of the **Selected** list.
-3. Under **Selected**, tap the up or down arrow on the left side of a quick action to move it.
+3. Under **Selected**, drag the handle on the left side of a quick action up or down.
 4. Tap **OK**.
 
 The quick actions appear in the same order when you long-press the bottom navigation.

@@ -90,7 +90,7 @@ class WhiteNoiseService : AndromedaService() {
         )
         mix = stream
         mixedSounds = sounds
-        return SampleStreamSoundPlayer(stream, ::onPlaybackFailed)
+        return SampleStreamSoundPlayer(stream, ::onPlaybackFailed) { isLowLatency }
     }
 
     override fun getForegroundInfo(): ForegroundInfo {
@@ -142,6 +142,9 @@ class WhiteNoiseService : AndromedaService() {
 
         var isRunning = false
             private set
+
+        @Volatile
+        var isLowLatency = false
 
         private const val CACHE_KEY_VOLUME_PREFIX = "cache_sleep_sound_volume_"
         const val DEFAULT_VOLUME = 0.5f

@@ -12,7 +12,7 @@ class GroupLoaderTest {
 
     @ParameterizedTest
     @MethodSource("provideLoad")
-    fun load(root: Long?, depth: Int?, expected: List<Groupable>) = runBlocking {
+    fun `loads descendants up to the requested depth`(root: Long?, depth: Int?, expected: List<Groupable>) = runBlocking {
         val groups = mapOf(
             0L to group(0),
             1L to group(1),

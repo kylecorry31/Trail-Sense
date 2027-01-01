@@ -50,6 +50,7 @@ Nearby paths are displayed below your feet. Because of GPS inaccuracy, paths mig
 Path settings:
 
 - **Settings > Augmented Reality > Paths > View distance**: Changes the distance at which paths are shown.
+- **Settings > Augmented Reality > Paths > Snap to path**: Moves nearby paths so the closest one is below your feet, which hides GPS inaccuracy (the default). If your GPS is accurate, disable this to show paths at their recorded location.
 - **Settings > Augmented Reality > Use path elevation**: Adjusts paths using their recorded elevation, which can make them line up better with hills and valleys. The result depends on the accuracy of the elevation data.
 - **Settings > Augmented Reality > Paths > Appearance**: Switches between semi-transparent ribbons on the ground (the default) and lines with markers. You can also change this from the layers panel.
 
@@ -65,7 +66,7 @@ To locate an astronomy object, tap the search icon, and select **Astronomy**. Yo
 If you opened this tool with the **View in 3D** button in the Astronomy tool, you are prompted to select an astronomy target.
 
 ## View stars, planets, and meteor showers
-Bright stars, planets, constellations, and meteor showers are shown at night. Center a star in the reticle to see its name and the constellations it belongs to. Star names are IAU proper names or Bayer designations, and constellations are from the IAU.
+Bright stars, planets, constellations, and meteor showers are shown at night. Twilight and moonlight can hide dimmer stars and planets, especially near the horizon. Center a star in the reticle to see its name and the constellations it belongs to. Star names are IAU proper names or Bayer designations, and constellations are from the IAU.
 
 Settings for stars and planets:
 

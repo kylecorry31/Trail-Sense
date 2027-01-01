@@ -1,20 +1,28 @@
 package com.kylecorry.trail_sense.shared.dem
 
+import android.content.Context
+import android.graphics.BitmapFactory
 import android.net.Uri
+import androidx.room.withTransaction
 import com.kylecorry.andromeda.core.cache.DependencyRegistry
 import com.kylecorry.andromeda.files.ZipUtils
-import com.kylecorry.andromeda.files.ZipUtils.unzip
 import com.kylecorry.andromeda.json.JsonConvert
 import com.kylecorry.luna.concurrency.onIO
 import com.kylecorry.trail_sense.main.persistence.AppDatabase
 import com.kylecorry.trail_sense.shared.ProguardIgnore
 import com.kylecorry.trail_sense.shared.UserPreferences
+import com.kylecorry.trail_sense.shared.io.FileMoves
 import com.kylecorry.trail_sense.shared.io.FileSubsystem
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.IOException
+
 
 class DigitalElevationModelFile(
     val filename: String,
@@ -72,52 +80,91 @@ class DigitalElevationModelLoader {
 
     fun load(source: Uri): Flow<Float> = flow {
         val files = DependencyRegistry.get<FileSubsystem>()
-        val database = DependencyRegistry.get<AppDatabase>().digitalElevationModelDao()
+        val database = DependencyRegistry.get<AppDatabase>()
+        val dao = database.digitalElevationModelDao()
         val prefs = DependencyRegistry.get<UserPreferences>()
         val fileCount = files.stream(source)?.use {
-            val files = ZipUtils.list(it, MAX_ZIP_FILE_COUNT)
-            if (!files.any { it.file.name == "index.json" }) {
-                throw IllegalArgumentException("The provided zip file does not contain a valid DEM index.json file.")
-            }
-            files.size
-        } ?: 0
+            ZipUtils.list(it, MAX_ZIP_FILE_COUNT).size
+        } ?: throw IOException("Could not open elevation model")
 
-        DEMRepo.lock.withLock {
-            files.getDirectory("dem", create = true).deleteRecursively()
-
+        val installed = files.getDirectory("dem")
+        val workspace = getImportWorkspace().apply { deleteRecursively() }
+        val staged = File(workspace, "staged")
+        if (!staged.mkdirs()) throw IOException("Cannot stage elevation model")
+        val previous = File(workspace, "previous")
+        FileMoves(workspace).use { moves ->
             var count = 0
-            files.stream(source)?.use {
-                ZipUtils.unzip(it, files.getDirectory("dem", create = true), MAX_ZIP_FILE_COUNT) {
+            val stream = files.stream(source) ?: throw IOException("Could not open elevation model")
+            stream.use {
+                ZipUtils.unzip(it, staged, MAX_ZIP_FILE_COUNT) {
                     count++
-                    emit(count / fileCount.coerceAtLeast(1).toFloat())
+                    emit(0.9f * (count / fileCount.coerceAtLeast(1).toFloat()).coerceAtMost(1f))
                 }
-            } ?: return@flow
+            }
 
-            val indexFile = files.get("dem/index.json")
+            val indexFile = File(staged, "index.json")
+            require(indexFile.isFile) { "The elevation model must contain a root index.json." }
+            val tiles = getTilesFromIndex(indexFile.readText())
+            require(tiles.isNotEmpty()) { "The elevation model contains no tiles." }
+            tiles.forEach { validateTile(staged, it) }
 
-            database.deleteAll()
-            database.upsert(getTilesFromIndex(files.get("dem/index.json").readText()))
+            File(staged, "version.txt").writeText(tiles.first().version)
+            if (!indexFile.delete()) throw IOException("Could not remove the staged DEM index")
 
-            files.get("dem/version.txt", create = true).writeText(database.getVersion() ?: "")
+            DEMRepo.lock.withLock {
+                withContext(NonCancellable) {
+                    moves.commit {
+                        if (installed.exists()) moves.move(installed, previous)
+                        moves.move(staged, installed)
+                        database.withTransaction {
+                            dao.deleteAll()
+                            dao.upsert(tiles)
+                        }
+                    }
 
-            indexFile.delete()
+                    prefs.altimeter.isDigitalElevationModelLoaded = true
+                    DEM.invalidateCache()
+                }
+            }
 
-            prefs.altimeter.isDigitalElevationModelLoaded = true
         }
 
-        DEM.invalidateCache()
         emit(1f)
     }.flowOn(Dispatchers.IO)
+
+    private fun getImportWorkspace(): File {
+        return File(DependencyRegistry.get<Context>().cacheDir, "dem-import")
+    }
+
+    private fun validateTile(staged: File, tile: DigitalElevationModelEntity) {
+        val file = File(staged, tile.filename.removePrefix("dem/")).canonicalFile
+        require(file.path.startsWith(staged.canonicalPath + File.separator) && file.isFile) {
+            "Missing elevation tile ${tile.filename}"
+        }
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.path, bounds)
+        require(tile.width > 0 && tile.height > 0 &&
+                tile.width == bounds.outWidth && tile.height == bounds.outHeight &&
+                tile.resolution > 0 && tile.a.isFinite() && tile.b.isFinite() &&
+                tile.north in -90.0..90.0 && tile.south in -90.0..90.0 &&
+                tile.east in -180.0..180.0 && tile.west in -180.0..180.0
+        ) {
+            "Invalid elevation tile ${tile.filename}"
+        }
+    }
 
     suspend fun clear() = onIO {
         val prefs = DependencyRegistry.get<UserPreferences>()
         val files = DependencyRegistry.get<FileSubsystem>()
         val database = DependencyRegistry.get<AppDatabase>().digitalElevationModelDao()
 
-        files.getDirectory("dem", create = true).deleteRecursively()
-        database.deleteAll()
-        prefs.altimeter.isDigitalElevationModelLoaded = false
-        DEM.invalidateCache()
+        DEMRepo.lock.withLock {
+            files.getDirectory("dem", create = true).deleteRecursively()
+            getImportWorkspace().deleteRecursively()
+            database.deleteAll()
+            prefs.altimeter.isDigitalElevationModelLoaded = false
+            DEM.invalidateCache()
+        }
     }
 
     companion object {

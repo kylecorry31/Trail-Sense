@@ -15,7 +15,7 @@ internal class LazyPriorityQueueTest {
     }
 
     @Test
-    fun startsEmpty() {
+    fun `starts empty`() {
         val queue = queue()
 
         assertEquals(0, queue.count())
@@ -23,7 +23,7 @@ internal class LazyPriorityQueueTest {
     }
 
     @Test
-    fun enqueuedItemsAreCounted() {
+    fun `enqueued items are counted`() {
         val queue = queue()
 
         queue.enqueue(Item("a", 1))
@@ -33,7 +33,7 @@ internal class LazyPriorityQueueTest {
     }
 
     @Test
-    fun dequeueReturnsHighestPriorityFirst() {
+    fun `dequeue returns highest priority first`() {
         val queue = queue()
         queue.enqueue(Item("low", 3))
         queue.enqueue(Item("high", 1))
@@ -44,7 +44,7 @@ internal class LazyPriorityQueueTest {
     }
 
     @Test
-    fun dequeueReturnsRequestedCount() {
+    fun `dequeue returns requested count`() {
         val queue = queue()
         queue.enqueue(Item("a", 1))
         queue.enqueue(Item("b", 2))
@@ -57,7 +57,7 @@ internal class LazyPriorityQueueTest {
     }
 
     @Test
-    fun itemsEnqueuedAfterADequeueAreStillPrioritized() {
+    fun `items enqueued after a dequeue are still prioritized`() {
         val queue = queue()
         queue.enqueue(Item("b", 2))
         queue.enqueue(Item("c", 3))
@@ -69,7 +69,7 @@ internal class LazyPriorityQueueTest {
     }
 
     @Test
-    fun priorityChangesAreIgnoredUntilRecalculated() {
+    fun `priority changes are ignored until recalculated`() {
         val queue = queue()
         queue.enqueue(Item("a", 0))
         val demoted = Item("demoted", 1)
@@ -85,7 +85,7 @@ internal class LazyPriorityQueueTest {
     }
 
     @Test
-    fun recalculatePrioritiesReordersExistingItems() {
+    fun `recalculate priorities reorders existing items`() {
         val queue = queue()
         queue.enqueue(Item("a", 0))
         val demoted = Item("demoted", 1)
@@ -101,7 +101,7 @@ internal class LazyPriorityQueueTest {
     }
 
     @Test
-    fun recalculatePrioritiesOnlyAppliesToTheNextDequeue() {
+    fun `recalculate priorities only applies to the next dequeue`() {
         val queue = queue()
         queue.enqueue(Item("a", 0))
         val promoted = Item("promoted", 1)
@@ -121,7 +121,7 @@ internal class LazyPriorityQueueTest {
     }
 
     @Test
-    fun clearRemovesStagedAndPrioritizedItems() {
+    fun `clear removes staged and prioritized items`() {
         val queue = queue()
         queue.enqueue(Item("a", 1))
         queue.enqueue(Item("b", 2))
@@ -135,7 +135,7 @@ internal class LazyPriorityQueueTest {
     }
 
     @Test
-    fun concurrentEnqueuesAreAllDequeued() {
+    fun `concurrent enqueues are all dequeued`() {
         val queue = queue()
         val threads = 8
         val perThread = 200

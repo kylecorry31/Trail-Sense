@@ -13,6 +13,13 @@ To stop Backtrack, do one of the following:
 
 To open the path being recorded, tap the notification. The path shows a recording banner under the map with a stop button.
 
+### Automate Backtrack
+In **Settings > Paths**, under **Backtrack automation**, set **Start** to **Navigation started** to record your path when you start navigation. If you're already recording, Backtrack continues the same recording.
+
+Set **Stop** to **Navigation stopped** to stop recording when you end navigation. By default, this only stops recordings that started automatically. To also stop recordings you started manually, disable **Only if started automatically**.
+
+Both settings default to **Manual**. You can always start and stop Backtrack manually.
+
 ### Change the recording frequency
 To change how often Backtrack records a point, do the following:
 
@@ -35,11 +42,13 @@ Backtrack can record the cell signal strength at each point. To turn this on, en
 If **Settings > Paths > Last signal beacon** is also enabled, Trail Sense creates a beacon at the last known location where you had a cell signal.
 
 ### Keep or delete Backtrack paths
-When you stop Backtrack, the path is kept forever. To make Backtrack paths temporary instead, disable **Settings > Paths > Keep path when stopped**.
+When you stop Backtrack, a path you started manually is kept forever. To make these paths temporary instead, disable **Settings > Paths > Keep path when stopped**.
+
+A path that **Backtrack automation** started is temporary. To keep these paths forever, enable **Settings > Paths > Keep automatic paths**.
 
 Temporary paths, and the points of a path that is still being recorded, are deleted after the number of days set in **Settings > Paths > Backtrack history**. The default is 7 days.
 
-To keep a temporary path forever, tap the menu button on the Backtrack path's row, and select **Keep forever**.
+To keep a temporary path forever, tap the menu button on the Backtrack path's row, and select **Keep forever**. Renaming a temporary path or moving it to a group also keeps it forever.
 
 ## Create a path
 To create a path manually, do the following:
@@ -87,7 +96,7 @@ To open the path details page, tap the path in the list. The page shows the foll
 - **Descent**: The total elevation loss of the path.
 - **Lowest point**: The lowest elevation of the path. Tap it to select it on the map.
 - **Highest point**: The highest elevation of the path. Tap it to select it on the map.
-- **Elevation chart**: A chart of the path's elevation over distance. Tap a point on the chart to select it.
+- **Elevation chart**: A chart of the path's elevation over distance. Tap the chart, or slide along it, to select a point.
 
 The start of the path is a solid circle, and the end of the path is a flag in a circle.
 

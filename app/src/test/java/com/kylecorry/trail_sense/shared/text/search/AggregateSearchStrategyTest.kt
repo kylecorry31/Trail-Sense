@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test
 class AggregateSearchStrategyTest {
 
     @Test
-    fun returnsWeightedMeanOfStrategies() {
+    fun `returns weighted mean of strategies`() {
         val always1 = SearchStrategy { _, _ -> 1f }
         val always0 = SearchStrategy { _, _ -> 0f }
         val strategy = AggregateSearchStrategy(always1 to 1f, always0 to 1f)
@@ -15,7 +15,7 @@ class AggregateSearchStrategyTest {
     }
 
     @Test
-    fun respectsWeights() {
+    fun `respects weights`() {
         val always1 = SearchStrategy { _, _ -> 1f }
         val always0 = SearchStrategy { _, _ -> 0f }
         val strategy = AggregateSearchStrategy(always1 to 3f, always0 to 1f)
@@ -24,7 +24,7 @@ class AggregateSearchStrategyTest {
     }
 
     @Test
-    fun singleStrategyReturnsItsScore() {
+    fun `single strategy returns its score`() {
         val always0_8 = SearchStrategy { _, _ -> 0.8f }
         val strategy = AggregateSearchStrategy(always0_8 to 1f)
         val item = SearchItem("1", "title")

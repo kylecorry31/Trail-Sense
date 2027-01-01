@@ -12,19 +12,19 @@ class WaterPurificationScreenTest {
     private val boilTime = Loaded.Ready(Duration.ofMinutes(3))
 
     @Test
-    fun showsLoadingUntilTheBoilTimeIsKnown() {
+    fun `shows loading until the boil time is known`() {
         assertEquals(WaterPurificationScreen.Loading, WaterPurificationScreen.from(now, null, Loaded.Loading))
     }
 
     @Test
-    fun showsLoadingWhileTheBoilTimeIsOutdated() {
+    fun `shows loading while the boil time is outdated`() {
         val outdated = boilTime.copy(isOutdated = true)
 
         assertEquals(WaterPurificationScreen.Loading, WaterPurificationScreen.from(now, null, outdated))
     }
 
     @Test
-    fun isReadyWhenTheTimerIsNotRunning() {
+    fun `is ready when the timer is not running`() {
         val expected = WaterPurificationScreen.Ready(Duration.ofMinutes(3))
 
         assertEquals(expected, WaterPurificationScreen.from(now, null, boilTime))
@@ -33,7 +33,7 @@ class WaterPurificationScreenTest {
     }
 
     @Test
-    fun showsTheTimeLeftEvenIfTheBoilTimeIsLoading() {
+    fun `shows the time left even if the boil time is loading`() {
         val end = now.plusMillis(59_500)
 
         assertEquals(WaterPurificationScreen.Running(59), WaterPurificationScreen.from(now, end, boilTime))

@@ -12,7 +12,7 @@ class PowerServiceTest {
     private val start = Instant.ofEpochMilli(1000000)
 
     @Test
-    fun deepSleepIsTheElapsedTimeNotSpentAwake() {
+    fun `deep sleep is the elapsed time not spent awake`() {
         val readings = listOf(
             reading(Duration.ZERO, uptime = Duration.ofMinutes(30), elapsed = Duration.ofMinutes(30)),
             reading(Duration.ofHours(1), uptime = Duration.ofMinutes(45), elapsed = Duration.ofMinutes(90))
@@ -24,7 +24,7 @@ class PowerServiceTest {
     }
 
     @Test
-    fun deepSleepIsAveragedOverAllIntervals() {
+    fun `deep sleep is averaged over all intervals`() {
         val readings = listOf(
             reading(Duration.ZERO, uptime = Duration.ZERO, elapsed = Duration.ZERO),
             // Fully awake for an hour
@@ -39,7 +39,18 @@ class PowerServiceTest {
     }
 
     @Test
-    fun deepSleepIgnoresIntervalsWhereTheClocksReset() {
+    fun `deep sleep is never over one hundred percent`() {
+        val elapsed = Duration.ofMillis(671091)
+        val readings = listOf(
+            reading(Duration.ZERO, uptime = Duration.ZERO, elapsed = Duration.ZERO),
+            reading(elapsed, uptime = Duration.ZERO, elapsed = elapsed)
+        )
+
+        assertEquals(100f, service.getDeepSleep(readings)!!.percent, 0f)
+    }
+
+    @Test
+    fun `deep sleep ignores intervals where the clocks reset`() {
         val readings = listOf(
             reading(Duration.ZERO, uptime = Duration.ofHours(10), elapsed = Duration.ofHours(20)),
             // Reboot - the clocks restart, so this interval can't be used
@@ -54,7 +65,7 @@ class PowerServiceTest {
     }
 
     @Test
-    fun deepSleepIsNullWithoutAComparableInterval() {
+    fun `deep sleep is null without a comparable interval`() {
         assertNull(service.getDeepSleep(emptyList()))
         assertNull(
             service.getDeepSleep(

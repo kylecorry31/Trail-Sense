@@ -6,12 +6,14 @@ import com.kylecorry.andromeda.core.system.AppData
 import com.kylecorry.andromeda.core.system.Package
 import com.kylecorry.andromeda.files.CacheFileSystem
 import com.kylecorry.andromeda.files.ZipFile
+import com.kylecorry.andromeda.files.ZipLimits
 import com.kylecorry.andromeda.files.ZipUtils
 import com.kylecorry.luna.concurrency.onIO
 import com.kylecorry.trail_sense.main.getAppService
 import com.kylecorry.trail_sense.main.persistence.AppDatabase
 import com.kylecorry.trail_sense.receivers.TrailSenseServiceUtils
 import com.kylecorry.trail_sense.shared.UserPreferences
+import com.kylecorry.trail_sense.shared.io.FileMoves
 import com.kylecorry.trail_sense.shared.io.FileSubsystem
 import com.kylecorry.trail_sense.shared.map_layers.tiles.infrastructure.persistance.CachedTileRepo
 import kotlinx.coroutines.sync.Mutex
@@ -21,7 +23,8 @@ import java.io.IOException
 
 class BackupService(
     private val context: Context,
-    private val fileSubsystem: FileSubsystem = FileSubsystem.getInstance(context)
+    private val fileSubsystem: FileSubsystem = FileSubsystem.getInstance(context),
+    private val availableBytes: () -> Long = { context.filesDir.usableSpace }
 ) {
 
     /**
@@ -42,7 +45,7 @@ class BackupService(
         val appVersionFile =
             File(context.filesDir, "app-version-${Package.getVersionCode(context)}.txt")
         appVersionFile.createNewFile()
-        filesToBackup.add(appVersionFile)
+        filesToBackup.add(0, appVersionFile)
 
         try {
             // WHY: Checkpoint the DB so recent writes are not lost from the backup
@@ -73,33 +76,69 @@ class BackupService(
      * @param source the source file - must be a zip file
      */
     suspend fun restore(source: Uri, onProgress: ((Float) -> Unit)? = null): Unit = onIO {
-        val backup = verifyBackupFile(source)
+        backupLock.withLock { restoreBackup(source, onProgress) }
+    }
 
-        val stream = fileSubsystem.stream(source) ?: return@onIO
+    private suspend fun restoreBackup(source: Uri, onProgress: ((Float) -> Unit)?) {
+        val available = availableBytes()
+        val limits = ZipLimits(maxBytes = available - available / 10)
+        val backup = verifyBackupFile(source, limits)
 
         val root = AppData.getDataDirectory(context)
-
-        // WHY: Services must be stopped while restoring to prevent DB corruption
-        TrailSenseServiceUtils.stopServices(context)
-
-        AppDatabase.close()
-
-        // WHY: Remove old shared prefs to support switching between build variants
-        AppData.getSharedPrefsDirectory(context).deleteRecursively()
-
-        var count = 0
-        stream.use {
-            ZipUtils.unzip(it, root, MAX_ZIP_FILE_COUNT) {
-                count++
-                onProgress?.invoke(count / backup.fileCount.coerceAtLeast(1).toFloat())
+        val workspace = File(context.cacheDir, "restore-${java.util.UUID.randomUUID()}")
+        val staged = File(workspace, "staged")
+        val previous = File(workspace, "previous")
+        try {
+            FileMoves(workspace).use { moves ->
+                if (!staged.mkdirs() || !previous.mkdir()) throw IOException("Cannot stage backup")
+                val entries = extractBackup(source, staged, limits, backup, onProgress)
+                TrailSenseServiceUtils.stopServices(context)
+                AppDatabase.close()
+                moves.commit {
+                    for (entry in entries) {
+                        moves.install(entry, File(root, entry.name), previous, merge = entry.name != "shared_prefs")
+                    }
+                }
             }
+        } catch (e: IOException) {
+            throw InvalidBackupException(e)
         }
-
-        renameSharedPrefsFile(backup.sharedPrefsFileName)
 
         deleteVersionFiles()
         CacheFileSystem(context).delete(CachedTileRepo.TILES_FOLDER, true)
         onProgress?.invoke(1f)
+    }
+
+    private suspend fun extractBackup(
+        source: Uri,
+        staged: File,
+        limits: ZipLimits,
+        backup: BackupMetadata,
+        onProgress: ((Float) -> Unit)?
+    ): Array<File> {
+        val stream = fileSubsystem.stream(source) ?: throw InvalidBackupException()
+        var count = 0
+        stream.use {
+            ZipUtils.unzip(it, staged, limits) {
+                count++
+                onProgress?.invoke(0.9f * count / backup.fileCount.coerceAtLeast(1))
+            }
+        }
+        renameSharedPrefsFile(File(staged, "shared_prefs"), backup.sharedPrefsFileName)
+        return validatedEntries(staged, backup)
+    }
+
+    private fun validatedEntries(staged: File, backup: BackupMetadata): Array<File> {
+        val entries = staged.listFiles().orEmpty()
+            .filterNot { it.isFile && it.name.startsWith("app-version-") }
+            .toTypedArray()
+        val allowed = setOf("files", "databases", "shared_prefs")
+        if (entries.any { !it.isDirectory || it.name !in allowed }) throw InvalidBackupException()
+        val hasDatabase = File(staged, "databases").listFiles().orEmpty().any {
+            it.isFile && it.name.startsWith("trail_sense")
+        }
+        if (backup.sharedPrefsFileName == null && !hasDatabase) throw InvalidBackupException()
+        return entries
     }
 
     private fun deleteVersionFiles() {
@@ -108,35 +147,19 @@ class BackupService(
             .forEach { it.delete() }
     }
 
-    private suspend fun renameSharedPrefsFile(name: String?): Unit = onIO {
-        if (name == null) {
-            return@onIO
+    private fun renameSharedPrefsFile(directory: File, name: String?) {
+        if (name == null) return
+        val source = File(directory, name)
+        val target = File(directory, "${context.packageName}_preferences.xml")
+        if (!source.isFile || (source != target && !source.renameTo(target))) {
+            throw InvalidBackupException()
         }
-
-        val sharedPrefsDir = AppData.getSharedPrefsDirectory(context)
-
-        val prefsFile = File(sharedPrefsDir, name)
-        if (!prefsFile.exists()) {
-            return@onIO
-        }
-
-        // WHY: Shared prefs are renamed to the current package name to support switching between build variants
-        val target = File(sharedPrefsDir, "${context.packageName}_preferences.xml")
-        if (prefsFile.absolutePath == target.absolutePath) {
-            return@onIO
-        }
-
-        if (target.exists()) {
-            target.delete()
-        }
-
-        prefsFile.renameTo(target)
     }
 
-    private suspend fun verifyBackupFile(backupUri: Uri): BackupMetadata = onIO {
+    private suspend fun verifyBackupFile(backupUri: Uri, limits: ZipLimits): BackupMetadata = onIO {
         val files = try {
             fileSubsystem.stream(backupUri)?.use {
-                ZipUtils.list(it, MAX_ZIP_FILE_COUNT)
+                ZipUtils.list(it, limits)
             }
         } catch (e: IOException) {
             throw InvalidBackupException(e)
@@ -145,7 +168,10 @@ class BackupService(
         val appVersionFile =
             files.firstOrNull { (file, _) -> file.path.contains("app-version") }
         val version = appVersionFile?.let { extractVersionCode(it.file.path) }
-        if (version == null || version > Package.getVersionCode(context)) {
+        if (version == null) {
+            throw InvalidBackupException()
+        }
+        if (version > Package.getVersionCode(context)) {
             throw NewerBackupException()
         }
 
@@ -175,7 +201,7 @@ class BackupService(
             "trail_sense"
         )
         val sharedPrefsDir = AppData.getSharedPrefsDirectory(context)
-        return listOfNotNull(files, database, sharedPrefsDir)
+        return listOfNotNull(database, sharedPrefsDir, files)
     }
 
     private fun extractVersionCode(path: String): Long? {
@@ -194,7 +220,6 @@ class BackupService(
 
     companion object {
         private val backupLock = Mutex()
-        private const val MAX_ZIP_FILE_COUNT = 1000
         private const val OFFLINE_MAPS_DIRECTORY = "offline_maps"
         private val SHARED_PREFS_REGEX =
             Regex("shared_prefs/com\\.kylecorry\\.trail_sense.*_preferences.xml")

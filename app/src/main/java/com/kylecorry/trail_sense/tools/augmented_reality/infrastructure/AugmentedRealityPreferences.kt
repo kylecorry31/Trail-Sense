@@ -45,6 +45,12 @@ class AugmentedRealityPreferences(context: Context) : PreferenceRepo(context) {
         false
     )
 
+    val snapToPath by BooleanPreference(
+        cache,
+        context.getString(R.string.pref_ar_snap_to_path),
+        true
+    )
+
     var showBeaconLayer by BooleanPreference(
         cache,
         context.getString(R.string.pref_show_ar_beacon_layer),

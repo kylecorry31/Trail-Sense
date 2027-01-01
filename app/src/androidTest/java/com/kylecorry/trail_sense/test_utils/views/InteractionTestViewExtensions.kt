@@ -1,7 +1,11 @@
 package com.kylecorry.trail_sense.test_utils.views
 
 import android.graphics.Point
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
 import android.view.accessibility.AccessibilityEvent
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.EventCondition
 import com.kylecorry.trail_sense.test_utils.TestUtils.device
@@ -38,6 +42,35 @@ fun TestView.click(
     }
 
     return this
+}
+
+fun TestView.dragTo(target: TestView, beforeDrop: (() -> Unit)? = null) {
+    val start = uiObject.visibleCenter
+    val end = target.uiObject.visibleCenter
+    if (beforeDrop == null) {
+        device.swipe(start.x, start.y, end.x, end.y, 40)
+        return
+    }
+    val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+    val downTime = SystemClock.uptimeMillis()
+    fun send(action: Int, point: Point) {
+        val event = MotionEvent.obtain(
+            downTime, SystemClock.uptimeMillis(), action, point.x.toFloat(), point.y.toFloat(), 0
+        )
+        event.source = InputDevice.SOURCE_TOUCHSCREEN
+        try {
+            check(automation.injectInputEvent(event, true))
+        } finally {
+            event.recycle()
+        }
+    }
+    send(MotionEvent.ACTION_DOWN, start)
+    try {
+        send(MotionEvent.ACTION_MOVE, end)
+        beforeDrop()
+    } finally {
+        send(MotionEvent.ACTION_UP, end)
+    }
 }
 
 fun TestView.longClick(): TestView {

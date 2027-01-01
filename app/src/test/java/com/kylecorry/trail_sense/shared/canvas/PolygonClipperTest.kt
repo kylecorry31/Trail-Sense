@@ -14,12 +14,12 @@ class PolygonClipperTest {
     private val bounds = Rectangle(0f, 0f, 100f, 100f)
 
     @Test
-    fun returnsEmptyForAnEmptyPolygon() {
+    fun `returns empty for an empty polygon`() {
         assertEquals(emptyList<PixelCoordinate>(), clipper.clip(emptyList(), bounds))
     }
 
     @Test
-    fun keepsPolygonsThatAreFullyInside() {
+    fun `keeps polygons that are fully inside`() {
         val polygon = listOf(
             PixelCoordinate(10f, 10f),
             PixelCoordinate(90f, 10f),
@@ -31,7 +31,7 @@ class PolygonClipperTest {
     }
 
     @Test
-    fun removesPolygonsThatAreFullyOutside() {
+    fun `removes polygons that are fully outside`() {
         val polygon = listOf(
             PixelCoordinate(200f, 200f),
             PixelCoordinate(300f, 200f),
@@ -43,7 +43,7 @@ class PolygonClipperTest {
     }
 
     @Test
-    fun clipsPolygonsThatCrossAnEdge() {
+    fun `clips polygons that cross an edge`() {
         val polygon = listOf(
             PixelCoordinate(50f, 10f),
             PixelCoordinate(150f, 10f),
@@ -63,7 +63,7 @@ class PolygonClipperTest {
     }
 
     @Test
-    fun clipsPolygonsThatSurroundTheBounds() {
+    fun `clips polygons that surround the bounds`() {
         val polygon = listOf(
             PixelCoordinate(-50f, -50f),
             PixelCoordinate(150f, -50f),
@@ -87,7 +87,7 @@ class PolygonClipperTest {
      * happens to have the same x and y value.
      */
     @Test
-    fun clipsHorizontalEdgesWhenTheVertexHasEqualCoordinates() {
+    fun `clips horizontal edges when the vertex has equal coordinates`() {
         // Wider to the left than it is tall, so a vertex above the top edge can still be within
         // the left and right edges while having x == y
         val bounds = Rectangle(-200f, -100f, 100f, 100f)
@@ -109,7 +109,7 @@ class PolygonClipperTest {
     }
 
     @Test
-    fun clippedVerticesStayWithinTheBounds() {
+    fun `clipped vertices stay within the bounds`() {
         val polygon = listOf(
             PixelCoordinate(-500f, 50f),
             PixelCoordinate(50f, -500f),

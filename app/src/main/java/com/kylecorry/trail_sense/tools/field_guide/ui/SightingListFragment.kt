@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.widget.TextView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.kylecorry.andromeda.alerts.Alerts
+import com.kylecorry.andromeda.alerts.toast
 import com.kylecorry.andromeda.core.system.GeoUri
 import com.kylecorry.andromeda.core.system.Resources
 import com.kylecorry.andromeda.core.ui.useCallback
@@ -20,6 +21,7 @@ import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.extensions.TrailSenseReactiveFragment
+import com.kylecorry.trail_sense.shared.extensions.launchAction
 import com.kylecorry.trail_sense.shared.extensions.useNavController
 import com.kylecorry.trail_sense.shared.extensions.useToolEventListener
 import com.kylecorry.trail_sense.shared.extensions.useTrigger
@@ -30,6 +32,7 @@ import com.kylecorry.trail_sense.tools.beacons.domain.BeaconOwner
 import com.kylecorry.trail_sense.tools.field_guide.FieldGuideToolRegistration
 import com.kylecorry.trail_sense.tools.field_guide.domain.Sighting
 import com.kylecorry.trail_sense.tools.field_guide.infrastructure.FieldGuideRepo
+import com.kylecorry.trail_sense.tools.field_guide.infrastructure.FieldGuideUtils
 import com.kylecorry.trail_sense.tools.navigation.infrastructure.Navigator
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
 
@@ -91,6 +94,18 @@ class SightingListFragment : TrailSenseReactiveFragment(R.layout.fragment_sighti
             )
         }
 
+        val moveSighting = useCallback(repo, fieldGuideFormatter) { sighting: Sighting ->
+            FieldGuideUtils.showPageList(this, getString(R.string.move_to)) { newPage ->
+                if (newPage.id != sighting.fieldGuidePageId) {
+                    launchAction {
+                        repo.addSighting(sighting.copy(fieldGuidePageId = newPage.id))
+                        triggerRefresh()
+                        toast(getString(R.string.moved_to, fieldGuideFormatter.formatName(newPage)))
+                    }
+                }
+            }
+        }
+
         val navigateToSighting =
             useCallback(navigator, navController, page, fieldGuideFormatter) { sighting: Sighting ->
                 inBackground {
@@ -122,6 +137,7 @@ class SightingListFragment : TrailSenseReactiveFragment(R.layout.fragment_sighti
             sightings,
             deleteSighting,
             editSighting,
+            moveSighting,
             navigateToSighting,
             createBeacon
         ) {
@@ -152,6 +168,9 @@ class SightingListFragment : TrailSenseReactiveFragment(R.layout.fragment_sighti
                         } else null,
                         ListMenuItem(getString(R.string.edit)) {
                             editSighting(it)
+                        },
+                        ListMenuItem(getString(R.string.move_to)) {
+                            moveSighting(it)
                         },
                         ListMenuItem(getString(R.string.delete)) {
                             deleteSighting(it)

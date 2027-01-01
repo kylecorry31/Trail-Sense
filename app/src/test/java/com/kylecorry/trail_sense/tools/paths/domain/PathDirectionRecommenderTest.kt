@@ -11,28 +11,28 @@ class PathDirectionRecommenderTest {
     private val end = Coordinate(0.0, 1.0)
 
     @Test
-    fun recommendsToEndWhenNearerTheStart() {
+    fun `recommends to end when nearer the start`() {
         val direction = recommend(location = Coordinate(0.0, 0.1))
 
         assertEquals(PathDirection.ToEnd, direction)
     }
 
     @Test
-    fun recommendsToStartWhenNearerTheEnd() {
+    fun `recommends to start when nearer the end`() {
         val direction = recommend(location = Coordinate(0.0, 0.9))
 
         assertEquals(PathDirection.ToStart, direction)
     }
 
     @Test
-    fun recommendsToStartWhileRecordingEvenIfNearerTheStart() {
+    fun `recommends to start while recording even if nearer the start`() {
         val direction = recommend(location = Coordinate(0.0, 0.1), isRecording = true)
 
         assertEquals(PathDirection.ToStart, direction)
     }
 
     @Test
-    fun recommendsToEndWhenTheStartAndEndAreNearEachOther() {
+    fun `recommends to end when the start and end are near each other`() {
         val nearbyEnd = Coordinate(0.0, 0.0001)
 
         assertEquals(PathDirection.ToEnd, recommend(end = nearbyEnd, location = nearbyEnd))
@@ -40,14 +40,14 @@ class PathDirectionRecommenderTest {
     }
 
     @Test
-    fun recommendsToStartWhileRecordingEvenIfTheStartAndEndAreNearEachOther() {
+    fun `recommends to start while recording even if the start and end are near each other`() {
         val direction = recommend(end = Coordinate(0.0, 0.0001), location = start, isRecording = true)
 
         assertEquals(PathDirection.ToStart, direction)
     }
 
     @Test
-    fun hasNoRecommendationWhenEquidistant() {
+    fun `has no recommendation when equidistant`() {
         assertNull(recommend(location = Coordinate(0.0, 0.5)))
     }
 

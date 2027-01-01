@@ -18,7 +18,6 @@ import com.kylecorry.andromeda.fragments.BoundFragment
 import com.kylecorry.andromeda.fragments.inBackground
 import com.kylecorry.andromeda.fragments.onBackPressed
 import com.kylecorry.andromeda.pickers.Pickers
-import com.kylecorry.luna.concurrency.onDefault
 import com.kylecorry.luna.concurrency.onMain
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.databinding.FragmentOfflineMapListBinding
@@ -41,10 +40,7 @@ import com.kylecorry.trail_sense.tools.offline_maps.domain.OfflineMapState
 import com.kylecorry.trail_sense.tools.offline_maps.domain.groups.MapGroup
 import com.kylecorry.trail_sense.tools.offline_maps.domain.groups.MapGroupLoader
 import com.kylecorry.trail_sense.tools.offline_maps.domain.photo_maps.PhotoMap
-import com.kylecorry.trail_sense.tools.offline_maps.domain.sort.ClosestMapSortStrategy
 import com.kylecorry.trail_sense.tools.offline_maps.domain.sort.MapSortMethod
-import com.kylecorry.trail_sense.tools.offline_maps.domain.sort.MostRecentMapSortStrategy
-import com.kylecorry.trail_sense.tools.offline_maps.domain.sort.NameMapSortStrategy
 import com.kylecorry.trail_sense.tools.offline_maps.domain.trail_maps.TrailMap
 import com.kylecorry.trail_sense.tools.offline_maps.infrastructure.photo_maps.commands.PrintMapCommand
 import com.kylecorry.trail_sense.tools.offline_maps.ui.commands.CreateMapGroupCommand
@@ -70,7 +66,7 @@ class OfflineMapListFragment : BoundFragment<FragmentOfflineMapListBinding>() {
     private val sensors by lazy { getAppService<SensorSubsystem>() }
     private val prefs by lazy { UserPreferences(requireContext()) }
     private val mapService by lazy { getAppService<OfflineMapService>() }
-    private val mapLoader by lazy { MapGroupLoader(mapService.loader) }
+    private val mapLoader by lazy { MapGroupLoader(mapService, { sort }, sensors::lastKnownLocation) }
     private lateinit var manager: GroupListManager<OfflineMapCatalogItem>
     private lateinit var mapper: IMapMapper
 
@@ -101,8 +97,7 @@ class OfflineMapListFragment : BoundFragment<FragmentOfflineMapListBinding>() {
         manager = GroupListManager(
             lifecycleScope,
             mapLoader,
-            lastRoot,
-            this::sortMaps
+            lastRoot
         )
 
         mapper = IMapMapper(
@@ -207,16 +202,6 @@ class OfflineMapListFragment : BoundFragment<FragmentOfflineMapListBinding>() {
 
     private fun onSortChanged() {
         manager.refresh(true)
-    }
-
-    private suspend fun sortMaps(maps: List<OfflineMapCatalogItem>): List<OfflineMapCatalogItem> = onDefault {
-        val strategy = when (sort) {
-            MapSortMethod.Closest -> ClosestMapSortStrategy(sensors.lastKnownLocation, mapService.loader)
-            MapSortMethod.MostRecent -> MostRecentMapSortStrategy(mapService.loader)
-            MapSortMethod.Name -> NameMapSortStrategy()
-        }
-
-        strategy.sort(maps)
     }
 
     private fun onMapGroupAction(group: MapGroup, action: MapGroupAction) {

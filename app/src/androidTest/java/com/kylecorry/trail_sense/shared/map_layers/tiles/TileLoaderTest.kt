@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Bundle
 import androidx.test.platform.app.InstrumentationRegistry
+import com.kylecorry.sol.science.geology.CoordinateBounds
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.tiles.TileSource
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -13,6 +14,20 @@ import org.junit.Test
 import java.time.Instant
 
 class TileLoaderTest {
+    @Test
+    fun polarTilesAcrossTheDateLineStayInTheLastRow() {
+        val tiles = TileMath.getTiles(CoordinateBounds(-88.0, -179.0, -90.0, 179.0), 4)
+        assertEquals(setOf(Tile(15, 15, 4), Tile(0, 15, 4)), tiles.toSet())
+    }
+
+    @Test
+    fun worldEdgesStayWithinTheTileGrid() {
+        assertEquals(Tile(0, 0, 20), TileMath.getTile(90.0, -180.0, 20))
+        val last = (1 shl 20) - 1
+        assertEquals(Tile(last, last, 20), TileMath.getTile(-90.0, 180.0, 20))
+        val wrapped = CoordinateBounds(1.0, -179.0, -1.0, 179.0)
+        assertEquals(listOf(Tile(0, 0, 0)), TileMath.getTiles(wrapped, 0))
+    }
 
     @Test
     fun updatesBothSidesAndCornersAndReloadsAfterInvalidation() = runBlocking {

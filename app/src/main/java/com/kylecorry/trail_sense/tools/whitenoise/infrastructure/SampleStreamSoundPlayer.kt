@@ -20,13 +20,19 @@ private const val BUFFER_FRAMES = SAMPLE_RATE
 // WHY: AudioTrack already buffers a full second, so the writer only needs space for the next half second
 private const val WRITE_FRAMES = SAMPLE_RATE / 2
 
+// WHY: Everything already queued plays before a volume change is heard
+private const val LOW_LATENCY_BUFFER_FRAMES = SAMPLE_RATE / 5
+private const val LOW_LATENCY_WRITE_FRAMES = SAMPLE_RATE / 20
+
 /**
  * @param onFailure called on the main thread if playback ends without being turned off
+ * @param isLowLatency whether changes to the stream should be heard quickly, at the cost of battery
  */
 class SampleStreamSoundPlayer(
     private val stream: SampleStream,
     private val onFailure: () -> Unit = {},
-    private val track: AudioTrack = createTrack(stream.channelCount)
+    private val track: AudioTrack = createTrack(stream.channelCount),
+    private val isLowLatency: () -> Boolean = { false }
 ) : SoundPlayer(track) {
 
     private val scope = CoroutineScope(Dispatchers.IO)
@@ -62,14 +68,18 @@ class SampleStreamSoundPlayer(
         isStopped = false
         scope.launch {
             tryOrLog {
-                val frames = minOf(track.bufferSizeInFrames, WRITE_FRAMES)
-                val buffer = ShortArray(frames * stream.channelCount)
+                val capacity = track.bufferSizeInFrames
+                val buffer = ShortArray(minOf(capacity, WRITE_FRAMES) * stream.channelCount)
                 while (track.playState == AudioTrack.PLAYSTATE_PLAYING) {
-                    for (i in buffer.indices) {
+                    val isQuick = isLowLatency()
+                    track.setBufferSizeInFrames(if (isQuick) LOW_LATENCY_BUFFER_FRAMES else capacity)
+                    val frames = if (isQuick) LOW_LATENCY_WRITE_FRAMES else WRITE_FRAMES
+                    val size = minOf(frames * stream.channelCount, buffer.size)
+                    for (i in 0 until size) {
                         val sample = stream.next(SAMPLE_RATE).coerceIn(-1f, 1f)
                         buffer[i] = (sample * Short.MAX_VALUE).toInt().toShort()
                     }
-                    if (track.write(buffer, 0, buffer.size) < 0) {
+                    if (track.write(buffer, 0, size) < 0) {
                         break
                     }
                 }

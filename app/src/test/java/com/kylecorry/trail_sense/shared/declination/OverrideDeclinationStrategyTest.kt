@@ -9,7 +9,7 @@ import org.mockito.kotlin.whenever
 internal class OverrideDeclinationStrategyTest {
 
     @Test
-    fun getDeclination() {
+    fun `returns the configured declination`() {
         val prefs = mock<IDeclinationPreferences>()
         whenever(prefs.declinationOverride).thenReturn(1.0f)
 

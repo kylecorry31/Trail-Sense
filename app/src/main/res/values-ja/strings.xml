@@ -42,10 +42,7 @@
     <string name="yesterday">昨日</string>
     <string name="pressure_4_hours">四時間</string>
     <string name="tools">ツール</string>
-    <string name="pref_ruler_calibration_summary">調整方法:
-\n- この値を 1 に設定する。
-\n- Trail Sense のものさしの長さを実際のものさしで測る。
-\n- ここに計測された長さを入力する。</string>
+    <string name="pref_ruler_calibration_summary">調整方法: \n- この値を 1 に設定する。 \n- Trail Sense のものさしの長さを実際のものさしで測る。 \n- ここに計測された長さを入力する。</string>
     <string name="degree_format">%.0f°</string>
     <string name="pref_email_title">Email developer</string>
     <string name="pref_github_title">GitHub</string>

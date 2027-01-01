@@ -11,17 +11,17 @@ import kotlin.math.sin
 internal class HillshadeMapTileSourceTest {
 
     @Test
-    fun singleLightComesFromTheAzimuth() {
+    fun `single light comes from the azimuth`() {
         assertEquals(listOf(315f), getLightAzimuths(315f, 1, 45f))
     }
 
     @Test
-    fun multipleLightsAreCenteredOnTheAzimuth() {
+    fun `multiple lights are centered on the azimuth`() {
         assertEquals(listOf(225f, 270f, 315f, 360f, 405f), getLightAzimuths(315f, 5, 45f))
     }
 
     @Test
-    fun matchesSlopeAndAspectShading() {
+    fun `matches slope and aspect shading`() {
         val zenith = 0.78f
         for (samples in listOf(1, 5)) {
             val angles = getLightAzimuths(135f, samples, 45f).map { Math.toRadians(it.toDouble()).toFloat() }

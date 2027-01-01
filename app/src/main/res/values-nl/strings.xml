@@ -23,7 +23,7 @@
     <string name="pref_show_sun_moon_compass_title">Zon/maan op kompas weergeven</string>
     <string name="pref_show_linear_compass_title">Lineair kompas weergeven</string>
     <string name="pref_show_linear_compass_summary">Als de telefoon verticaal staat</string>
-    <string name="feet_miles">Voet / Mijl</string>
+    <string name="feet_miles">Voet/mijl</string>
     <string name="units_hpa">hPa</string>
     <string name="units_inhg">inHg</string>
     <string name="units_mbar">mbar</string>
@@ -60,13 +60,7 @@
     <string name="compass_declination_override">Geef de afwijking handmatig op</string>
     <string name="override_from_gps">Waarde van GPS gebruiken</string>
     <string name="pref_compass_sensor_title">Kompas</string>
-    <string name="pref_ruler_calibration_summary">Kalibratieprotocol:
-\n
-\n- Zet deze waarde op 1.
-\n
-\n- Meet de Trail Sense-meetlatwaarde die overeenkomt met één eenheid van een echte meetlat.
-\n
-\n- Geef de gemeten waarde hier op.</string>
+    <string name="pref_ruler_calibration_summary">Om de liniaal te kalibreren:\n\n- Zet deze waarde op 1.\n\n- Gebruik een echte liniaal om de lengte van 1 cm of 1 inch op de Trail Sense-liniaal te meten.\n\n- Geef hier de werkelijke gemeten waarde op, in dezelfde eenheid.</string>
     <string name="pref_ruler_calibration_title">Schaal meetlat</string>
     <string name="sensors">Sensoren</string>
     <string name="temperature">Temperatuur</string>
@@ -115,7 +109,7 @@
     <string name="storm_alerts">Stormwaarschuwingen</string>
     <string name="alerts">Waarschuwingen</string>
     <string name="pressure_format">%1$s %2$s</string>
-    <string name="pressure_tendency_format_2">%s / 3u</string>
+    <string name="pressure_tendency_format_2">%s/3u</string>
     <string name="units_inhg_short">in</string>
     <string name="beacon_comment">Notities (Optioneel)</string>
     <string name="maps">Kaarten</string>
@@ -149,7 +143,7 @@
     <string name="direction_east">O</string>
     <string name="direction_south">Z</string>
     <string name="direction_north">N</string>
-    <string name="duration_minute_format">%dm</string>
+    <string name="duration_minute_format">%dmin</string>
     <string name="duration_hour_format">%du</string>
     <string name="miles_per_hour_format">%s mph</string>
     <string name="kilometers_per_hour_format">%s km/u</string>
@@ -196,7 +190,7 @@
     <string name="time_ago">%s geleden</string>
     <string name="quality_good">Goed</string>
     <string name="quality_poor">Slecht</string>
-    <string name="unavailable">Onbeschikbaar</string>
+    <string name="unavailable">Niet beschikbaar</string>
     <string name="gps_searching">Zoekend</string>
     <string name="gps_user">Gebruiker</string>
     <string name="import_btn">Importeren</string>
@@ -371,7 +365,7 @@
     <string name="pref_monitor_weather_summary">Op de achtergrond</string>
     <string name="pref_max_beacon_distance_title">Nabijgelegen bakenafstand</string>
     <string name="pref_num_visible_beacons_title">Bakens in de buurt</string>
-    <string name="app_disclaimer_message_title">Disclaimer / servicevoorwaarden</string>
+    <string name="app_disclaimer_message_title">Disclaimer/servicevoorwaarden</string>
     <string name="disclaimer_message_title">Vrijwaring</string>
     <string name="pref_adjust_for_temperature_title">Temperatuur meenemen</string>
     <string name="pref_adjust_for_temperature_summary">Temperatuur gebruiken in zeeniveau druk-conversies</string>
@@ -443,7 +437,7 @@
     <string name="time">Tijd</string>
     <string name="days_format">%s d</string>
     <string name="hours_format">%s h</string>
-    <string name="minutes_format">%s m</string>
+    <string name="minutes_format">%s min</string>
     <string name="seconds_format">%s s</string>
     <string name="milliseconds_format">%s ms</string>
     <string name="days">Dagen</string>
@@ -532,7 +526,7 @@
     <string name="actual_frequency_disclaimer">De werkelijke frequentie kan variëren, omdat sommige apparaten achtergrondlimieten hebben.</string>
     <string name="search">Zoeken</string>
     <string name="pref_odometer_reset_daily_title">Dagelijks opnieuw instellen</string>
-    <string name="sleep_timer">Slaaptimer</string>
+    <string name="sleep_timer">Slaapwekker</string>
     <string name="importing_map">Kaart Importeren</string>
     <string name="import_gpx">GPX Importeren</string>
     <string name="map_auto_calibrated">Kaart automatisch gekalibreerd, controleer de nauwkeurigheid ervan</string>
@@ -544,7 +538,7 @@
     <string name="no_maps">Geen kaarten</string>
     <string name="rename">Hernoemen</string>
     <string name="pref_meteor_showers_title">Meteorenzwermen</string>
-    <string name="meteors_per_hour">Max %d meteoren / h</string>
+    <string name="meteors_per_hour">%d meteoren/h</string>
     <string name="meteor_shower">Meteorenzwerm</string>
     <string name="no_tides">Geen getijden</string>
     <string name="pref_step_length_title">Paslengte</string>
@@ -841,7 +835,7 @@
     <string name="sort_by">Sorteren: %s</string>
     <string name="shortest">Kortste</string>
     <string name="up_to_amount">Tot %s</string>
-    <string name="kwh_per_meter_squared_format">%s kWh /m²</string>
+    <string name="kwh_per_meter_squared_format">%s kWh/m²</string>
     <string name="line_style">Lijnenstijl</string>
     <string name="map_projection_mercator">Mercatorprojectie</string>
     <string name="error">Fout</string>
@@ -878,7 +872,7 @@
     <string name="sensor_summary">Kompas, GPS, hoogtemeter, barometer, enz.</string>
     <string name="historic">Historisch</string>
     <string name="samples">Monsters</string>
-    <string name="temperature_high_low">Hoog / Laag</string>
+    <string name="temperature_high_low">Hoog/Laag</string>
     <string name="altimeter_cache">Hoogtemetercache</string>
     <string name="cloud_stratus_forecast">Kan duiden op mooi weer voor de komende %d uren als het mistig is, anders kan het duiden op neerslag binnenkort.</string>
     <string name="then_weather">dan %s</string>
@@ -1057,7 +1051,7 @@
     <string name="pref_tiles_battery_log">Batterijlogboek</string>
     <string name="pref_dialog_battery_log_summary">Het batterijlogboek is uitgeschakeld, geschiedenis en tijd tot ontlading zijn mogelijk niet beschikbaar. Deze functie kan opnieuw worden ingeschakeld in de instellingen</string>
     <string name="pref_tiles_enabled_battery_log_summary">Registreert elk uur het batterijpercentage om de tijd totdat de batterij leeg is te schatten</string>
-    <string name="feature_unavailable">%s onbeschikbaar</string>
+    <string name="feature_unavailable">%s niet beschikbaar</string>
     <string name="audio_error_messsage">Er is een fout opgetreden tijdens het afspelen van audio.</string>
     <string name="ar_calibration_instructions_hint">Om het Aangevulde Realiteit-hulpmiddel te kalibreren, klik op het pictogram in de linkerbovenhoek van het scherm en volg de instructies die verschijnen.</string>
     <string name="projection_estimated_intrinsics">Geschat binnenmatrix</string>
@@ -1704,4 +1698,73 @@
     <string name="notification_storm_alert_text_details">Er is mogelijk een storm op komst (%1$s kans, %2$s)</string>
     <string name="weather_no_forecast">Geen verwachting</string>
     <string name="weather_forecast_disclaimer">Deze voorspelling is gebaseerd op een schatting via de sensoren van je apparaat. Het is geen officiële voorspelling en kan onnauwkeurig zijn.</string>
+    <string name="start_navigation">Navigatie gestart</string>
+    <string name="stop_navigation">Navigatie gestopt</string>
+    <string name="backtrack_stop_automatic_only">Mits automatisch gestart</string>
+    <string name="backtrack_automation">Automatische terugweg</string>
+    <string name="backtrack_automation_prompt_message">Automatisch je route opnemen terwijl je navigeert?</string>
+    <string name="no_thanks">Nee bedankt</string>
+    <string name="nearby">Nabij</string>
+    <string name="navigation_show_hidden_nearby">Verborgen bakens en paden weergeven</string>
+    <string name="navigation_show_hidden_nearby_description">In de lijst Nabij</string>
+    <string name="on_path">Op pad</string>
+    <string name="distance_to_path_start">%s tot begin</string>
+    <string name="distance_to_path_end">%s tot eind</string>
+    <string name="path_length_description">%s lang</string>
+    <string name="nothing_nearby">Niets in de buurt</string>
+    <string name="navigation_menu">Navigatiemenu weergeven</string>
+    <string name="navigation_menu_description">Anderszins opent de navigatieknop Bakens</string>
+    <string name="pref_backtrack_keep_automated_title">Automatische paden bewaren</string>
+    <string name="background_navigation">Achtergrondnavigatie</string>
+    <string name="navigation_arrived">Aangekomen</string>
+    <string name="navigation_arrival_distance">Aankomstafstand</string>
+    <string name="navigation_arrival_distance_description">Hoe dicht je bij de bestemming moet zijn om aan te komen</string>
+    <string name="navigation_off_track">Van pad af</string>
+    <string name="navigation_off_track_distance">Van pad afstand</string>
+    <string name="navigation_off_track_distance_description">Hoe ver je van een pad of vastgelegde peiling kunt dwalen</string>
+    <string name="navigation_options">Navigatieopties</string>
+    <string name="navigation_options_backtrack_description">Neem je route automatisch op wanneer je navigeert</string>
+    <string name="background_navigation_description">Toon routebeschrijvingen in een melding terwijl je navigeert. Verbruikt meer batterij.</string>
+    <string name="background_navigation_no_permission">Achtergrondnavigatie vereist het locatierecht om te werken</string>
+    <string name="pref_background_navigation_interval_title">Bijwerkinterval</string>
+    <string name="pref_low_power_mode_background_navigation_title">Pauzeren in batterijbesparingsmodus</string>
+    <string name="navigation_alerts_background_description">Schakel achtergrondnavigatie in om meldingen te krijgen als Trail Sense niet open is</string>
+    <string name="alert_mode_notification">Melding sturen</string>
+    <string name="waiting_for_location">Wachten op locatie</string>
+    <string name="manual_location">Handmatige locatie</string>
+    <string name="updated_time_format">Bijgewerkt %s</string>
+    <string name="map_snap_to_trail_map">Vastklikken op wandelkaart</string>
+    <string name="retrace_your_steps">Loop je stappen na</string>
+    <string name="follow_backtrack_path">Terugwegpad volgen</string>
+    <string name="recorded_time_ago">%s geleden opgenomen</string>
+    <string name="recent_sightings">Recente waarnemingen</string>
+    <string name="categories">Categorieën</string>
+    <string name="pref_backtrack_keep_automated_summary">Anderzins worden automatisch gestarte paden na de terugweggeschiedenis verwijderd</string>
+    <string name="gps_elevation_unavailable">GPS-hoogte niet beschikbaar</string>
+    <string name="point_not_added_no_gps_signal">Punt niet toegevoegd, geen GPS-signaal</string>
+    <string name="weather_alert_chance">%1$s, %2$s kans</string>
+    <string name="weather_rain_chance">%s regen</string>
+    <string name="weather_snow_chance">%s sneeuw</string>
+    <string name="climate_monthly_total">%s maandelijks totaal</string>
+    <string name="freezing">IJskoud</string>
+    <string name="sleep_sounds_choose">Geluiden kiezen</string>
+    <string name="sleep_sounds_all">Alle geluiden</string>
+    <string name="play">Afspelen</string>
+    <string name="sleep_sounds_playing">Aan het afspelen</string>
+    <string name="sleep_sounds_playing_until">Aan het afspelen, stopt om %s</string>
+    <string name="sleep_timer_change">Slaapwekker aanpassen</string>
+    <string name="previous_day">Vorige dag</string>
+    <string name="next_day">Volgende dag</string>
+    <string name="below_freezing">Onder het vriespunt</string>
+    <string name="match_background_to_line_style">Achtergrond overeenstemmen met lijnstijl</string>
+    <string name="back_to_now">Terug naar nu</string>
+    <string name="close">Sluiten</string>
+    <string name="retry">Opnieuw proberen</string>
+    <string name="no_gps_signal_using_last_location">Geen GPS-signaal, laatst bekende locatie gebruiken</string>
+    <string name="alert_mode_alarm">Wekker luiden</string>
+    <string name="hidden">Verborgen</string>
+    <string name="astronomy_rise_set_direction">Opkomst-/ondergangsrichting</string>
+    <string name="climate_temperature_amount">Temperatuur: %s</string>
+    <string name="climate_precipitation_amount">Neerslag: %s maandelijks totaal</string>
+    <string name="snap_to_path">Vastklikken op pad</string>
 </resources>

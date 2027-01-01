@@ -10,13 +10,13 @@ import java.time.Instant
 class PathTimingStatsTest {
 
     @Test
-    fun hasNoSummaryWithoutTwoTimes() {
+    fun `has no summary without two times`() {
         assertNull(PathTimingStats.getSummary(emptyList()))
         assertNull(PathTimingStats.getSummary(listOf(point(0), point(null))))
     }
 
     @Test
-    fun summarizesTheMinutesBetweenPoints() {
+    fun `summarizes the minutes between points`() {
         val summary = PathTimingStats.getSummary(listOf(point(240), point(0), point(60)))!!
 
         assertTrue(summary.contains("Mean: 2.0"))

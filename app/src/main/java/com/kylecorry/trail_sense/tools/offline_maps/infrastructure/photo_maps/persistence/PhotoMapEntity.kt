@@ -14,6 +14,10 @@ import com.kylecorry.trail_sense.tools.offline_maps.domain.photo_maps.calibratio
 import com.kylecorry.trail_sense.tools.offline_maps.domain.photo_maps.projections.MapProjectionType
 import java.time.Instant
 
+/**
+ * @param imageWidth the width of the image in pixels, or null if it hasn't been read since the map was last saved
+ * @param imageHeight the height of the image in pixels, or null if it hasn't been read since the map was last saved
+ */
 @Entity(tableName = "maps", indices = [Index(value = ["parent"])])
 data class PhotoMapEntity(
     @ColumnInfo(name = "name") val name: String,
@@ -35,6 +39,8 @@ data class PhotoMapEntity(
     @ColumnInfo(name = "pdfHeight") val pdfHeight: Int? = null,
     @ColumnInfo(name = "visible") val visible: Boolean = true,
     @ColumnInfo(name = "created_on") val createdOn: Long? = null,
+    @ColumnInfo(name = "image_width") val imageWidth: Int? = null,
+    @ColumnInfo(name = "image_height") val imageHeight: Int? = null,
 ) {
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "_id")
@@ -109,6 +115,7 @@ data class PhotoMapEntity(
                 metadata.unscaledPdfSize?.height?.toInt(),
                 map.visible,
                 map.createdOn?.toEpochMilli()
+                // WHY: The image size is intentionally not written back, the image may have changed so it must be read again
             ).also {
                 it.id = map.id
             }

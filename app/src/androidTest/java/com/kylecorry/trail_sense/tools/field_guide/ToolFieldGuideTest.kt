@@ -20,6 +20,7 @@ import com.kylecorry.trail_sense.test_utils.AutomationLibrary.isVisible
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollToEnd
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollToStart
 import com.kylecorry.trail_sense.test_utils.AutomationLibrary.scrollUntil
+import com.kylecorry.trail_sense.test_utils.AutomationLibrary.string
 import com.kylecorry.trail_sense.test_utils.ManualLaunch
 import com.kylecorry.trail_sense.test_utils.TestData
 import com.kylecorry.trail_sense.test_utils.TestUtils
@@ -415,6 +416,56 @@ class ToolFieldGuideTest : ToolTestBase(Tools.FIELD_GUIDE) {
         hasText("No sightings")
         back()
         hasText("Sightings (0)")
+    }
+
+    @Test
+    @ManualLaunch
+    fun canMoveASighting() {
+        assumeFalse(isStagingBuild)
+        val time = LocalDateTime.of(2025, 1, 1, 6, 0).atZone(ZoneId.systemDefault()).toInstant()
+        var sightingId = 0L
+        relaunchTool {
+            val antId = TestData.addFieldGuidePage("Ant", listOf(FieldGuidePageTag.Insect))
+            TestData.addFieldGuidePage("Bee", listOf(FieldGuidePageTag.Insect))
+            sightingId = TestData.addFieldGuideSighting(
+                antId,
+                time = time,
+                location = Coordinate(42.0, 72.0),
+                altitudeMeters = 30.48f,
+                harvested = true,
+                notes = "Move me",
+                showOnMap = false
+            )
+            TestData.addFieldGuideSighting(antId, notes = "Keep me")
+        }
+        clickOk()
+
+        click("Animal")
+        click("Ant")
+        click("Sightings (2)")
+
+        clickListItemMenu("January 1, 2025 6:00 AM", string(R.string.move_to))
+        hasText("Recent sightings")
+        hasText(string(R.string.move_to))
+        doesNotHaveText("Record sighting", waitForTime = 0)
+        input(R.id.search, "Bee")
+        click("Bee", exact = true, index = 1)
+
+        doesNotHaveText("Move me")
+        hasText("Keep me")
+        back()
+        hasText("Sightings (1)")
+
+        val pages = TestData.getFieldGuidePages().associateBy { it.name }
+        assertEquals(listOf("Keep me"), pages.getValue("Ant").sightings.map { it.notes })
+        val moved = pages.getValue("Bee").sightings.single()
+        assertEquals(sightingId, moved.id)
+        assertEquals(time, moved.time)
+        assertEquals(Coordinate(42.0, 72.0), moved.location)
+        assertEquals(30.48f, moved.altitude)
+        assertEquals(true, moved.harvested)
+        assertEquals("Move me", moved.notes)
+        assertEquals(false, moved.showOnMap)
     }
 
     companion object {

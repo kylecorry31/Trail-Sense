@@ -11,9 +11,11 @@ object FieldGuideUtils {
 
     fun showPageList(
         fragment: Fragment,
+        title: String? = null,
         onPageSelected: ((FieldGuidePage) -> Unit)? = null
     ): BottomSheetDialogFragment {
         val sheet = FieldGuidePageListBottomSheetFragment()
+        sheet.titleText = title
         sheet.onPageSelected = {
             onPageSelected?.invoke(it)
             sheet.dismiss()

@@ -1,0 +1,17 @@
+android.permission.ACCESS_BACKGROUND_LOCATION
+android.permission.ACCESS_COARSE_LOCATION
+android.permission.ACCESS_FINE_LOCATION
+android.permission.ACTIVITY_RECOGNITION
+android.permission.CAMERA
+android.permission.FLASHLIGHT
+android.permission.FOREGROUND_SERVICE
+android.permission.FOREGROUND_SERVICE_HEALTH
+android.permission.FOREGROUND_SERVICE_LOCATION
+android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK
+android.permission.FOREGROUND_SERVICE_SPECIAL_USE
+android.permission.POST_NOTIFICATIONS
+android.permission.POST_PROMOTED_NOTIFICATIONS
+android.permission.RECEIVE_BOOT_COMPLETED
+android.permission.SCHEDULE_EXACT_ALARM
+android.permission.VIBRATE
+android.permission.WAKE_LOCK

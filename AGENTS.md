@@ -2,12 +2,18 @@
 
 Use `.agents/skills/verify-trail-sense/scripts/tsctl` to build, test, lint, and run the app (see the `verify-trail-sense` skill and `tsctl --help`):
 - `tsctl build [variant...]`: build APKs (default `debug`)
-- `tsctl test unit [test-filter]`: run unit tests. The optional filter is forwarded to Gradle with `--tests`.
-- `tsctl test android [test-class-or-method-filter] [--timeout seconds]`: run connected Android tests on the emulator, with a timeout defaulting to 1800 seconds. Most individual integration tests should finish in 60 to 180 seconds; use the timeout for focused runs when practical.
+- `tsctl test unit [test-filter ...]`: run unit tests. Each filter is forwarded to Gradle with `--tests`.
+- `tsctl test android [test-class-or-method-filter ...] [--timeout seconds]`: run connected Android tests on the emulator, with a timeout defaulting to 1800 seconds including compilation. Most individual integration tests should finish in 60 to 180 seconds; use the timeout for focused runs when practical.
 - `tsctl lint`: run Detekt linting
 - `tsctl emu start`, `tsctl app install`, `tsctl app seed`, `tsctl open <tool>`, `tsctl ui ...`: start the emulator and drive the app to verify changes
 
-Use the test filters whenever possible.
+Batch related test filters in one invocation whenever possible. For long commands, use completion notifications or wait on the running process instead of sleeping before checking its output. Do independent work while it runs.
+
+On the emulator, batch known sequences like `tsctl ui batch 'tap desc=Tools' 'tap desc=Navigation'` when no intermediate inspection is needed. Check the screen after a failure because earlier steps remain applied.
+
+For UI verification, use `tsctl ui find "first" "second"` to search one layout for multiple terms. Use `ui tap --wait 5000` or `ui type --wait 5000` for a target that may take time to appear, and `ui wait` for a visible result.
+
+Gradle runs queue automatically across worktrees. For multi-command emulator verification, prepare the build first, reserve the emulator with `tsctl resources acquire emulator --minutes 10`, and always run `tsctl resources release emulator` when finished. Renew before expiry if needed. Agents sharing one checkout must each set a distinct, stable `TSCTL_SESSION` for all commands. Use `tsctl resources status` to inspect ownership, the queue and recent Gradle measurements.
 
 tsctl defaults to the emulator. It needs explicit user approval for any action on a physical device, unless the user gave full control of that package on that device.
 
@@ -16,6 +22,24 @@ If performing a code review, ignore the non en-US translations (strings, guides,
 The `guides/en-US/*.txt` files are the source of truth for the user guides. All other guides (other locales, and the copies in the site and app) are only updated by the translation or weekly update process (`scripts/weekly-update.sh`, run manually by the user), so never edit them.
 
 Always use the android CLI and associated skills when applicable.
+
+## Property tests
+
+Property tests use lynx, live beside the unit tests in `app/src/test`, and are named `*PropertyTest`. `gradle.properties` sets the seed to 1, so do not pass one in a test. Use a modest number of iterations so the unit suite stays fast.
+
+Only write one where generated inputs can find something examples can't: a large space of inputs or operation sequences, such as round trips, parsers, geometry, and stateful structures. Do not write one for behavior the unit tests already cover, for simple field mappings, or for guards and state tables that a few examples can list in full.
+
+Keep generators and checks deterministic and repeatable: lynx runs them again to simplify a failure.
+
+Do not stub a mock in each iteration: a stubbed mock is never freed, so the nightly run runs out of memory. Use a fake, or create each stubbed mock once and reuse it. Create mocks with `stubOnly = true`.
+
+The reader must be able to confirm the check is correct, so keep them very clean:
+- The test name is the invariant: a backtick string stating what must always be true. Test one invariant per test
+- Make the generated states and the invariant easy to see, using named generators and checks instead of long chains of conditions
+- The test name states the invariant, so do not repeat it in a comment. Only comment a test for what the name cannot say, such as a tolerance, an unchecked case or a known bug
+- Comment them well. The comment rules below do not apply to `*PropertyTest.kt` or `test_utils/PropertyGenerators.kt`. Say on the class what is under test and what is generated, and on generators and checks what they produce, including any bias, tolerance, or excluded input and the reason for it.
+
+When one fails, decide whether the app or the test is wrong before changing either.
 
 ## UI
 

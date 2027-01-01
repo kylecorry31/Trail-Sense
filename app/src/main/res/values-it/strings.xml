@@ -160,10 +160,7 @@
     <string name="compass_auto_declination">Auto aggiustamento della declinazione</string>
     <string name="compass_declination_override">Override della declinazione</string>
     <string name="override_from_gps">Impostare gli override del GPS</string>
-    <string name="pref_ruler_calibration_summary">"Protocollo di calibrazione:
-\n-  Impostare questo valore a 1.
-\n- Misurare il valore del righello di Trail Sense corrispondente a una unità del righello fisico.
-\n- Riportare qui il valore misurato."</string>
+    <string name="pref_ruler_calibration_summary">"Protocollo di calibrazione:\n\n-  Impostare questo valore a 1.\n\n- Misurare il valore del righello di Trail Sense corrispondente a una unità del righello fisico.\n\n- Riportare qui il valore misurato."</string>
     <string name="notification_monitoring_weather">Controllo del meteo in sfondo</string>
     <string name="celsius">Celsius</string>
     <string name="fahrenheit">Fahrenheit</string>

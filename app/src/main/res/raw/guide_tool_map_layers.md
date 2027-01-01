@@ -124,11 +124,12 @@ Settings:
 Shows nearby cell towers. A circle under each tower shows the accuracy of the tower's location. The tower locations are approximate and come from OpenCelliD, Mozilla Location Service, and FCC Antenna Registrations. To navigate to a cell tower, tap it.
 
 ## Paths
-Shows the visible paths. To add paths, use the Paths tool.
+Shows the visible paths. To add paths, use the Paths tool. To see the name, distance, and duration of a path or to open it, tap it.
 
 Settings:
 
 - **Background color**: The background color drawn behind paths to make them easier to see.
+- **Match background to line style**: Outlines each dash, dot, or arrow with the background color instead of drawing a solid line behind the path.
 
 ## Beacons
 Shows the visible beacons. To add beacons, use the Beacons tool. To navigate to a beacon, tap it.
@@ -140,6 +141,7 @@ Settings:
 
 - **Show start and end points**: Shows the start and end points of the navigation path on the map. The start is a solid circle, and the end is a flag in a circle.
 - **Background color**: The background color drawn behind the navigation path to make it easier to see.
+- **Match background to line style**: Outlines each dash, dot, or arrow with the background color instead of drawing a solid line behind the path.
 
 ## Tides
 Shows the visible tides (time dependent). To add tides, use the Tides tool.

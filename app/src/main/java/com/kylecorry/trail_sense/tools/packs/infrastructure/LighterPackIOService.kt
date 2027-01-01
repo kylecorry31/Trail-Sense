@@ -1,5 +1,6 @@
 package com.kylecorry.trail_sense.tools.packs.infrastructure
 
+import android.net.Uri
 import com.kylecorry.andromeda.fragments.AndromedaFragment
 import com.kylecorry.luna.text.toDoubleCompat
 import com.kylecorry.sol.units.Weight
@@ -25,7 +26,16 @@ class LighterPackIOService(uriPicker: UriPicker, uriService: UriService) :
     }
 
     override suspend fun import(): List<PackItem>? {
-        val data = csvService.import() ?: return null
+        val uri = pickFile() ?: return null
+        return import(uri)
+    }
+
+    suspend fun pickFile(): Uri? {
+        return csvService.pickFile()
+    }
+
+    suspend fun import(uri: Uri): List<PackItem>? {
+        val data = csvService.import(uri) ?: return null
         return fromCsv(data)
     }
 

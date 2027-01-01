@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test
 internal class EventDataTest {
 
     @Test
-    fun storesAndRetrievesStrings() {
+    fun `stores and retrieves strings`() {
         val data = EventData()
 
         data.putString("key", "value")
@@ -16,7 +16,7 @@ internal class EventDataTest {
     }
 
     @Test
-    fun storesAndRetrievesNullStrings() {
+    fun `stores and retrieves null strings`() {
         val data = EventData()
 
         data.putString("key", null)
@@ -25,7 +25,7 @@ internal class EventDataTest {
     }
 
     @Test
-    fun storesAndRetrievesInts() {
+    fun `stores and retrieves integers`() {
         val data = EventData()
 
         data.putInt("key", 12)
@@ -34,7 +34,7 @@ internal class EventDataTest {
     }
 
     @Test
-    fun storesAndRetrievesLongs() {
+    fun `stores and retrieves long integers`() {
         val data = EventData()
 
         data.putLong("key", 12L)
@@ -43,7 +43,7 @@ internal class EventDataTest {
     }
 
     @Test
-    fun storesAndRetrievesFloats() {
+    fun `stores and retrieves floats`() {
         val data = EventData()
 
         data.putFloat("key", 12.5f)
@@ -52,7 +52,7 @@ internal class EventDataTest {
     }
 
     @Test
-    fun returnsNullWhenKeyIsMissing() {
+    fun `returns null when key is missing`() {
         val data = EventData()
 
         assertNull(data.getString("key"))
@@ -62,7 +62,7 @@ internal class EventDataTest {
     }
 
     @Test
-    fun returnsNullWhenTypeDoesNotMatch() {
+    fun `returns null when type does not match`() {
         val data = EventData()
 
         data.putLong("key", 12L)
@@ -73,7 +73,7 @@ internal class EventDataTest {
     }
 
     @Test
-    fun replacesExistingValue() {
+    fun `replaces existing value`() {
         val data = EventData()
 
         data.putInt("key", 12)
@@ -84,7 +84,7 @@ internal class EventDataTest {
     }
 
     @Test
-    fun iteratesOverValues() {
+    fun `iterates over values`() {
         val data = EventData().apply {
             putString("string", "value")
             putInt("int", 12)

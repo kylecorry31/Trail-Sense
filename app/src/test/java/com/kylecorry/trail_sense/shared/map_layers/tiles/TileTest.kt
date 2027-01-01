@@ -16,7 +16,7 @@ import org.mockito.kotlin.mock
 internal class TileTest {
 
     @Test
-    fun xyz() {
+    fun `preserves the tile column row and zoom level`() {
         val tile = Tile(1, 2, 3)
         assertEquals(1, tile.x)
         assertEquals(2, tile.y)
@@ -24,7 +24,7 @@ internal class TileTest {
     }
 
     @Test
-    fun getCenter() {
+    fun `the world tile is centered at zero latitude and longitude`() {
         val tile = Tile(0, 0, 0)
         val center = tile.getCenter()
         assertEquals(0.0, center.latitude, 0.001)
@@ -32,7 +32,7 @@ internal class TileTest {
     }
 
     @Test
-    fun getBounds() {
+    fun `finds the geographic bounds of a tile`() {
         val tile0 = Tile(0, 0, 0)
         val bounds0 = tile0.getBounds()
         assertEquals(85.0511287798066, bounds0.north, 0.001)
@@ -52,7 +52,7 @@ internal class TileTest {
 
     @ParameterizedTest
     @MethodSource("neighborTestCases")
-    fun getNeighbor(dx: Int, dy: Int, expectedX: Int, expectedY: Int, description: String) {
+    fun `finds the adjacent tile in each direction`(dx: Int, dy: Int, expectedX: Int, expectedY: Int, description: String) {
         val tile = Tile(0, 0, 1)
         val neighbor = tile.getNeighbor(dx, dy)
         assertEquals(expectedX, neighbor.x, description)
@@ -61,7 +61,7 @@ internal class TileTest {
     }
 
     @Test
-    fun getParentAndChildren() {
+    fun `a tile belongs to the children of its parent`() {
         val tile = Tile(2, 3, 2)
         val parent = tile.getParent()
         assertNotNull(parent)
@@ -76,7 +76,7 @@ internal class TileTest {
     }
 
     @Test
-    fun getChildren() {
+    fun `finds the tiles at the next zoom level`() {
         val tile = Tile(2, 3, 2)
         val children = tile.getChildren()
         assertEquals(4, children.size)
@@ -84,7 +84,7 @@ internal class TileTest {
     }
 
     @Test
-    fun getResolution() {
+    fun `calculates ground resolution for a tile`() {
         val mockSize = mock<Size> {
             on { width } doReturn 256
             on { height } doReturn 256

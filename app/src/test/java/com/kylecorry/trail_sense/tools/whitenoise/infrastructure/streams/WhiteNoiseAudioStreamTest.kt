@@ -7,7 +7,7 @@ import kotlin.math.sqrt
 internal class WhiteNoiseAudioStreamTest {
 
     @Test
-    fun keepsWhiteNoiseCenteredAndAtUnitRms() {
+    fun `keeps white noise centered and at unit RMS`() {
         val stream = WhiteNoiseAudioStream(42)
         var sum = 0.0
         var power = 0.0

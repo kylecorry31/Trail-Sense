@@ -9,7 +9,7 @@ import kotlin.random.Random
 class CricketChirpTest {
 
     @Test
-    fun fourWingStrokesRingDownBeforeTheNextChirp() {
+    fun `four wing strokes ring down before the next chirp`() {
         val chirp = CricketChirp(Random(13))
         var strokes = 0
         var closing = false
@@ -23,7 +23,7 @@ class CricketChirpTest {
     }
 
     @Test
-    fun theWingDropsInPitchUnderLoadAndRingsAfterContact() {
+    fun `the wing drops in pitch under load and rings after contact`() {
         val chirp = CricketChirp(Random(13))
         var previous = 0f
         var freeCycles = 0

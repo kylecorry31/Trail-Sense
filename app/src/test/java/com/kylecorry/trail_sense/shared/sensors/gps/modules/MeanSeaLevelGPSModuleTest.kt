@@ -8,6 +8,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Timeout
 
 class MeanSeaLevelGPSModuleTest {
     private val lookups = mutableListOf<Coordinate>()
@@ -34,7 +35,8 @@ class MeanSeaLevelGPSModuleTest {
     )
 
     @Test
-    fun awaitsGeoidForNewCellBeforeApplyingAltitude() = runBlocking<Unit> {
+    @Timeout(5)
+    fun `awaits geoid for new cell before applying altitude`() = runBlocking<Unit> {
         val requested = kotlinx.coroutines.CompletableDeferred<Unit>()
         val offset = kotlinx.coroutines.CompletableDeferred<Float>()
         val module = MeanSeaLevelGPSModule(object : GeoidService {
@@ -61,7 +63,7 @@ class MeanSeaLevelGPSModuleTest {
     }
 
     @Test
-    fun correctsAltitudeUsingGeoidWithoutChangingPreviousReading() = runBlocking<Unit> {
+    fun `corrects altitude using geoid without changing previous reading`() = runBlocking<Unit> {
         val candidate = reading()
         assertTrue(module.update(previous, candidate))
         assertEquals(75f, candidate.altitude)
@@ -70,7 +72,7 @@ class MeanSeaLevelGPSModuleTest {
     }
 
     @Test
-    fun reusesGeoidWithinSameCell() = runBlocking<Unit> {
+    fun `reuses geoid within same cell`() = runBlocking<Unit> {
         module.update(previous, reading())
         val candidate = reading().apply { location = Coordinate(42.00001, -72.0) }
         module.update(previous, candidate)
@@ -79,7 +81,7 @@ class MeanSeaLevelGPSModuleTest {
     }
 
     @Test
-    fun doesNotCorrectTheAltitudeOfARepeatedFix() = runBlocking<Unit> {
+    fun `does not correct the altitude of a repeated fix`() = runBlocking<Unit> {
         val candidate = reading().apply { eventTimeElapsedNanos = previous.eventTimeElapsedNanos }
         assertTrue(module.update(previous, candidate))
         assertEquals(100f, candidate.altitude)
@@ -87,7 +89,7 @@ class MeanSeaLevelGPSModuleTest {
     }
 
     @Test
-    fun doesNotCorrectAMissingAltitude() = runBlocking<Unit> {
+    fun `does not correct a missing altitude`() = runBlocking<Unit> {
         val candidate = reading().apply {
             altitude = 0f
             hasAltitude = false

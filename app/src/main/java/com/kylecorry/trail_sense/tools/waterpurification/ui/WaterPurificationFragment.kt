@@ -87,7 +87,7 @@ class WaterPurificationFragment :
     private fun startTimer(boilTime: Duration) {
         stopTimer()
         getAppService<UserPreferences>().waterBoilTimer.timerEnd = Instant.now().plus(boilTime)
-        WaterPurificationTimerService.start(requireContext(), boilTime.seconds)
+        WaterPurificationTimerService.start(requireContext())
     }
 
     private fun stopTimer() {

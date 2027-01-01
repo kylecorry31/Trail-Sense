@@ -10,7 +10,7 @@ import kotlin.math.tan
 
 class SlopeMapTileSourceTest {
     @Test
-    fun preservesColorBandsAtThresholds() {
+    fun `preserves color bands at thresholds`() {
         val thresholds = listOf(10, 20, 30, 45)
         for (angle in listOf(1, 5) + thresholds) {
             val limit = SlopeThreshold(angle.toFloat())

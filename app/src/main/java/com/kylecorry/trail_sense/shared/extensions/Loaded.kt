@@ -15,6 +15,10 @@ sealed interface Loaded<out T> {
     data class Ready<T>(val value: T, val isOutdated: Boolean = false) : Loaded<T>
 }
 
+fun <T> Loaded<T>.freshValueOrNull(): T? {
+    return (this as? Loaded.Ready)?.takeUnless { it.isOutdated }?.value
+}
+
 fun <T> ReactiveComponent.useLoaded(
     vararg values: Any?,
     load: suspend CoroutineScope.() -> T

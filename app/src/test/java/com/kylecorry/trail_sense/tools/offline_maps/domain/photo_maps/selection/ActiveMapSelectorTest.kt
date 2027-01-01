@@ -23,7 +23,7 @@ class ActiveMapSelectorTest {
         "0.2, 0.1, 1",
         "2.0, 0.1,",
     )
-    fun canGetActiveMap(latitude: Double, longitude: Double, expected: Long?) {
+    fun `selects the active map for the current location`(latitude: Double, longitude: Double, expected: Long?) {
         val selector = ActiveMapSelector()
         val maps = listOf(
             map(1, Size(100f, 100f), CoordinateBounds(0.0, 0.0, 1.0, 1.0)),
@@ -42,7 +42,7 @@ class ActiveMapSelectorTest {
         "0.05, 0.05, 0.1, 0.1, 3",
         "0.0, 0.0, 0.1, 0.11, 1"
     )
-    fun canGetActiveMapWithDestination(
+    fun `selects the active map when navigating to a destination`(
         latitude: Double,
         longitude: Double,
         destinationLatitude: Double,

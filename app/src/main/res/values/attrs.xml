@@ -2,6 +2,7 @@
 <resources>
 
     <attr name="quickActionButtonStyle" format="reference" />
+    <attr name="windowOverlay" format="reference" />
 
     <declare-styleable name="Toolbar">
         <attr name="leftButtonIcon" format="reference" />

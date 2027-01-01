@@ -82,7 +82,8 @@ class ScanQRFragment : BoundFragment<FragmentScanTextBinding>() {
                 itemBinding.qrText.text = text.ifEmpty { null }
                 itemBinding.qrWeb.isVisible = type == ScanType.Url
                 itemBinding.qrLocation.isVisible = type == ScanType.Geo
-                itemBinding.qrBeacon.isVisible = type == ScanType.Geo
+                itemBinding.qrBeacon.isVisible =
+                    type == ScanType.Geo && beaconQREncoder.decode(text) != null
                 itemBinding.qrSaveNote.isVisible = type == ScanType.Text
                 itemBinding.qrCopy.isVisible = true
                 itemBinding.qrDelete.isVisible = true

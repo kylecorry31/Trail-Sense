@@ -40,7 +40,7 @@ class ToolAstronomyTest : ToolTestBase(Tools.ASTRONOMY, location) {
             valid.contains(it)
         }
 
-        hasText(R.id.astronomy_title, Regex("([0-9]+h)? ?([0-9]+m)?"))
+        hasText(R.id.astronomy_title, Regex("([0-9]+h)? ?([0-9]+min)?"))
 
         hasText(R.id.display_date, string(R.string.today))
 
@@ -154,6 +154,15 @@ class ToolAstronomyTest : ToolTestBase(Tools.ASTRONOMY, location) {
         findNext("New Moon")
         // New moon: March 29, 2025 10:58 UTC
         hasText(R.id.date_btn, Regex("\\w{3}, Mar (28|29|30), 2025"), waitForTime = SEARCH_TIMEOUT)
+    }
+
+    @Test
+    fun showsLocalPerseidRate() {
+        goToDate(2023, 8, 13)
+        scrollUntil {
+            hasText(string(R.string.meteor_shower))
+            hasText(Regex("[1-9][0-9]? meteors / h"))
+        }
     }
 
     @Test

@@ -230,8 +230,8 @@ class ToolBeaconsTest : ToolTestBase(Tools.BEACONS, Coordinate(42.03, -71.97)) {
         }
 
         click("Test group")
-        click(ListItem.trailingIconButton)
-        click(ListItem.trailingIconButton)
+        clickListItemMenu("Test beacon 2", string(R.string.hide))
+        clickListItemMenu("Test beacon 2", string(R.string.show))
         backIfPossible()
 
         clickListItemMenu("Rename")
@@ -347,6 +347,26 @@ class ToolBeaconsTest : ToolTestBase(Tools.BEACONS, Coordinate(42.03, -71.97)) {
             ListItem.description,
             listOf("0.69 mi", "1 beacon", "14.86 mi", "40.41 mi")
         )
+    }
+
+    @Test
+    @ManualLaunch
+    fun groupsIncludeNestedBeaconsInCountsAndDistanceOrder() {
+        assumeFalse(isStagingBuild)
+        relaunchTool {
+            val group = TestData.addBeaconGroup("Trailheads")
+            val nested = TestData.addBeaconGroup("Parking", group)
+            TestData.addBeacon("Near", Coordinate(42.04, -71.97), groupId = nested)
+            TestData.addBeacon("Far", Coordinate(42.5, -71.5), groupId = group)
+            TestData.addBeacon("Camp", Coordinate(42.1, -71.97))
+            TestData.addBeaconGroup("Empty")
+        }
+
+        hasTextsInOrder(ListItem.title, listOf("Trailheads", "Camp", "Empty"))
+        hasText("2 beacons")
+        click("Trailheads")
+        hasTextsInOrder(ListItem.title, listOf("Parking", "Far"))
+        hasText("1 beacon")
     }
 
     @Test

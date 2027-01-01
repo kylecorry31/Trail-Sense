@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test
 class TextUtilsTest {
 
     @Test
-    fun getKeywords() {
+    fun `extracts keywords from text`() {
         val text = """
             This is a test of the keyword tokenizer. It should return a list of keywords.
             Here's an example of contractions: don't, can't, won't, shouldn't, wouldn't.
@@ -47,7 +47,7 @@ class TextUtilsTest {
     }
 
     @Test
-    fun getPercentMatch() {
+    fun `scores how much of the query matches`() {
         val text = """
             This is a test of the keyword tokenizer. It should return a list of keywords.
             Here's an example of contractions: don't, can't, won't, shouldn't, wouldn't.
@@ -64,7 +64,7 @@ class TextUtilsTest {
     }
 
     @Test
-    fun getSections() {
+    fun `splits text into sections by heading`() {
         val text = """
             Start
             # Section 1
@@ -91,7 +91,7 @@ class TextUtilsTest {
     }
 
     @Test
-    fun groupSectionsLevel1() {
+    fun `groups sections under first level headings`() {
         val sections = listOf(
             TextUtils.TextSection(null, null, "Start"),
             TextUtils.TextSection("Section 1", 1, "This is section 1"),
@@ -124,7 +124,7 @@ class TextUtilsTest {
     }
 
     @Test
-    fun groupSectionsLevel2() {
+    fun `groups sections under second level headings`() {
         val sections = listOf(
             TextUtils.TextSection(null, null, "Start"),
             TextUtils.TextSection("Section 1", 1, "This is section 1"),
@@ -161,7 +161,7 @@ class TextUtilsTest {
     }
 
     @Test
-    fun groupSectionsAnyLevel() {
+    fun `groups sections at any heading level`() {
         val sections = listOf(
             TextUtils.TextSection(null, null, "Start"),
             TextUtils.TextSection("Section 1", 1, "This is section 1"),
@@ -194,7 +194,7 @@ class TextUtilsTest {
     }
 
     @Test
-    fun toMarkdown() {
+    fun `converts formatted text to Markdown`() {
         assertEquals("Test", TextUtils.TextSection(null, null, "Test").toMarkdown())
         assertEquals("# Test\nText", TextUtils.TextSection("Test", 1, "Text").toMarkdown())
         assertEquals("## Test\nText", TextUtils.TextSection("Test", 2, "Text").toMarkdown())
@@ -204,4 +204,9 @@ class TextUtilsTest {
         )
     }
 
+    @Test
+    fun `a query without keywords matches nothing`() {
+        assertEquals(0f, TextUtils.getQueryMatchPercent("the", "This is a test"), 0f)
+        assertEquals(0f, TextUtils.getQueryMatchPercent("?!", "This is a test"), 0f)
+    }
 }

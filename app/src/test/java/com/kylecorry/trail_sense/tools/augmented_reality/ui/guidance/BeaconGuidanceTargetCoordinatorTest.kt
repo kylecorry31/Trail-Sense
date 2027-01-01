@@ -19,7 +19,7 @@ class BeaconGuidanceTargetCoordinatorTest {
     private val beacon = Beacon(1, "Target", Coordinate(42.0, -72.0))
 
     @Test
-    fun nonBeaconTargetsDoNotChangeNavigation(): Unit = runBlocking {
+    fun `non beacon targets do not change navigation`(): Unit = runBlocking {
         coordinator.onTargetChanged(null)
         coordinator.onTargetChanged(mock<ARGuidanceTarget>())
         coordinator.onTargetChanged(null)
@@ -27,7 +27,7 @@ class BeaconGuidanceTargetCoordinatorTest {
     }
 
     @Test
-    fun equivalentBeaconTargetsOnlyNavigateOnce(): Unit = runBlocking {
+    fun `equivalent beacon targets only navigate once`(): Unit = runBlocking {
         coordinator.onTargetChanged(BeaconGuidanceTarget(beacon))
         coordinator.onTargetChanged(BeaconGuidanceTarget(beacon.copy()))
         verify(navigator).navigateTo(beacon)
@@ -35,7 +35,7 @@ class BeaconGuidanceTargetCoordinatorTest {
     }
 
     @Test
-    fun switchingBeaconsReplacesNavigation(): Unit = runBlocking {
+    fun `switching beacons replaces navigation`(): Unit = runBlocking {
         val second = beacon.copy(id = 2)
         coordinator.onTargetChanged(BeaconGuidanceTarget(beacon))
         coordinator.onTargetChanged(BeaconGuidanceTarget(second))
@@ -47,7 +47,7 @@ class BeaconGuidanceTargetCoordinatorTest {
     }
 
     @Test
-    fun updatingSameBeaconDoesNotCancelNavigation(): Unit = runBlocking {
+    fun `updating the same beacon keeps navigation active`(): Unit = runBlocking {
         val updated = beacon.copy(name = "Renamed")
         coordinator.onTargetChanged(BeaconGuidanceTarget(beacon))
         coordinator.onTargetChanged(BeaconGuidanceTarget(updated))
@@ -57,7 +57,7 @@ class BeaconGuidanceTargetCoordinatorTest {
     }
 
     @Test
-    fun clearingBeaconPreservesNavigationAndAllowsReselection(): Unit = runBlocking {
+    fun `clearing a beacon keeps navigation active and allows reselection`(): Unit = runBlocking {
         coordinator.onTargetChanged(BeaconGuidanceTarget(beacon))
         coordinator.onTargetChanged(null)
         coordinator.onTargetChanged(null)
@@ -70,7 +70,7 @@ class BeaconGuidanceTargetCoordinatorTest {
     }
 
     @Test
-    fun switchingToNonBeaconTargetPreservesBeaconNavigation(): Unit = runBlocking {
+    fun `switching to another type of target keeps beacon navigation active`(): Unit = runBlocking {
         coordinator.onTargetChanged(BeaconGuidanceTarget(beacon))
         coordinator.onTargetChanged(mock<ARGuidanceTarget>())
         coordinator.onTargetChanged(null)

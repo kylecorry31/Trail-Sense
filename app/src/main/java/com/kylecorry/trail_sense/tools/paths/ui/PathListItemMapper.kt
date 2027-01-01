@@ -3,7 +3,6 @@ package com.kylecorry.trail_sense.tools.paths.ui
 import android.content.Context
 import androidx.core.text.bold
 import androidx.core.text.buildSpannedString
-import com.kylecorry.andromeda.core.system.Resources
 import com.kylecorry.andromeda.views.list.ListItem
 import com.kylecorry.andromeda.views.list.ListItemMapper
 import com.kylecorry.andromeda.views.list.ListMenuItem
@@ -13,6 +12,7 @@ import com.kylecorry.trail_sense.shared.DistanceUtils.toRelativeDistance
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.Units
 import com.kylecorry.trail_sense.shared.UserPreferences
+import com.kylecorry.trail_sense.shared.text.appendHiddenIndicator
 import com.kylecorry.trail_sense.tools.paths.domain.LineStyle
 import com.kylecorry.trail_sense.tools.paths.domain.Path
 
@@ -33,10 +33,12 @@ class PathListItemMapper(
         val nameFactory = PathNameFactory(context)
         val distance =
             metadata.distance.convertTo(prefs.baseDistanceUnits).toRelativeDistance()
-        val icon = if (style.visible) getLineStyleIcon(style.line) else R.drawable.ic_not_visible
 
         val menu = listOfNotNull(
             ListMenuItem(context.getString(R.string.rename)) { action(PathAction.Rename) },
+            ListMenuItem(context.getString(if (style.visible) R.string.hide else R.string.show)) {
+                action(PathAction.ToggleVisibility)
+            },
             if (temporary) ListMenuItem(context.getString(R.string.keep_forever)) {
                 action(PathAction.Keep)
             } else null,
@@ -57,21 +59,13 @@ class PathListItemMapper(
             id,
             nameFactory.getName(this),
             icon = ResourceListIcon(
-                icon,
+                getLineStyleIcon(style.line),
                 style.color
             ),
-            trailingIcon = ResourceListIcon(
-                if (style.visible) {
-                    R.drawable.ic_visible
-                } else {
-                    R.drawable.ic_not_visible
-                },
-                Resources.androidTextColorSecondary(context),
-                onClick = {
-                    action(PathAction.ToggleVisibility)
-                }
-            ),
             subtitle = buildSpannedString {
+                if (!style.visible) {
+                    appendHiddenIndicator(context)
+                }
                 if (temporary) {
                     bold { append(context.getString(R.string.temporary)) }
                     append("    ")

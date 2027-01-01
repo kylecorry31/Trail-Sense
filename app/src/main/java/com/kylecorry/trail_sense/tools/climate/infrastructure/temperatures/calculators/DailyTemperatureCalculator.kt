@@ -1,17 +1,17 @@
 package com.kylecorry.trail_sense.tools.climate.infrastructure.temperatures.calculators
 
 import com.kylecorry.sol.math.Range
+import com.kylecorry.sol.science.astronomy.Astronomy
 import com.kylecorry.sol.science.astronomy.SunTimesMode
-import com.kylecorry.sol.time.Time.getClosestFutureTime
-import com.kylecorry.sol.time.Time.getClosestPastTime
-import com.kylecorry.sol.time.Time.toZonedDateTime
+import com.kylecorry.sol.time.Time
 import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.sol.units.Reading
 import com.kylecorry.sol.units.Temperature
-import com.kylecorry.trail_sense.tools.astronomy.domain.AstronomyService
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneOffset
 import java.time.ZonedDateTime
 
 internal class DailyTemperatureCalculator(
@@ -19,136 +19,48 @@ internal class DailyTemperatureCalculator(
     private val dailyTemperatureRangeProvider: suspend (location: Coordinate, date: LocalDate) -> Range<Temperature>
 ) : ITemperatureCalculator {
 
-    private val calculators = mutableListOf<Pair<Range<ZonedDateTime>, ITemperatureCalculator>>()
+    // WHY: Days in the device's time zone can have no solar noon or two of them when it doesn't match the location
+    private val solarZone = ZoneOffset.ofTotalSeconds(Time.getSolarTimeOffset(location.longitude).seconds.toInt())
     private val offset = Duration.ofHours(3)
-    private val astronomy = AstronomyService()
+    private val maxLowBeforeNoon = Duration.ofHours(12)
+    private val turningPoints = mutableMapOf<LocalDate, List<TurningPoint>>()
+    private val ranges = mutableMapOf<LocalDate, Range<Temperature>>()
 
     override suspend fun calculate(time: ZonedDateTime): Temperature {
-        val existing = calculators.firstOrNull { it.first.contains(time) }
-        val calculator = if (existing == null) {
-            val newCalculator = createCalculator(time)
-            calculators.add(newCalculator)
-            newCalculator.second
+        val instant = time.toInstant()
+        val date = instant.atZone(solarZone).toLocalDate()
+        val nearby = (-1L..1L).flatMap { getTurningPoints(date.plusDays(it)) }
+        val (previous, next) = nearby.zipWithNext().first { instant < it.second.time }
+
+        val calculator = if (next.isHigh) {
+            SineTemperatureCalculator(getReading(previous), getReading(next))
         } else {
-            existing.second
+            QuadraticTemperatureCalculator(getReading(next), getReading(previous))
         }
+
         return calculator.calculate(time)
     }
 
-    private suspend fun createCalculator(time: ZonedDateTime): Pair<Range<ZonedDateTime>, ITemperatureCalculator> {
-        val range = dailyTemperatureRangeProvider.invoke(location, time.toLocalDate())
-        val nextHigh = getNextHighTime(time)
-        val nextLow = getNextLowTime(time)
-        val previousHigh = getPreviousHighTime(time)
-        val previousLow = getPreviousLowTime(time)
+    private fun getTurningPoints(date: LocalDate): List<TurningPoint> {
+        return turningPoints.getOrPut(date) {
+            val sun = Astronomy.getSunEvents(date.atStartOfDay(solarZone), location, SunTimesMode.Actual)
+            val noon = sun.transit?.toInstant() ?: date.atTime(LocalTime.NOON).toInstant(solarZone)
+            val earliestLow = noon.minus(maxLowBeforeNoon)
+            val sunrise = sun.rise?.toInstant()?.takeIf { it >= earliestLow && it < noon }
 
-        if (nextLow.isBefore(nextHigh)) {
-
-            val start = if (nextLow.toLocalDate() != time.toLocalDate()) {
-                dailyTemperatureRangeProvider.invoke(location, nextLow.toLocalDate()).start
-            } else {
-                range.start
-            }
-
-            val end = if (previousHigh.toLocalDate() != time.toLocalDate()) {
-                dailyTemperatureRangeProvider.invoke(location, previousHigh.toLocalDate()).end
-            } else {
-                range.end
-            }
-
-            return Range(previousHigh, nextLow) to QuadraticTemperatureCalculator(
-                Reading(start, nextLow.toInstant()),
-                Reading(end, previousHigh.toInstant())
+            listOf(
+                TurningPoint(sunrise ?: earliestLow, date, isHigh = false),
+                TurningPoint(noon.plus(offset), date, isHigh = true)
             )
         }
+    }
 
-        val start = if (previousLow.toLocalDate() != time.toLocalDate()) {
-            dailyTemperatureRangeProvider.invoke(location, previousLow.toLocalDate()).start
-        } else {
-            range.start
+    private suspend fun getReading(point: TurningPoint): Reading<Temperature> {
+        val range = ranges.getOrPut(point.date) {
+            dailyTemperatureRangeProvider.invoke(location, point.date)
         }
-
-        val end = if (nextHigh.toLocalDate() != time.toLocalDate()) {
-            dailyTemperatureRangeProvider.invoke(location, nextHigh.toLocalDate()).end
-        } else {
-            range.end
-        }
-
-        return Range(previousLow, nextHigh) to SineTemperatureCalculator(
-            Reading(start, previousLow.toInstant()),
-            Reading(end, nextHigh.toInstant())
-        )
+        return Reading(if (point.isHigh) range.end else range.start, point.time)
     }
 
-
-    private fun getNextHighTime(time: ZonedDateTime): ZonedDateTime {
-        val today = astronomy.getSunTimes(location, SunTimesMode.Actual, time.toLocalDate())
-        val tomorrow =
-            astronomy.getSunTimes(location, SunTimesMode.Actual, time.toLocalDate().plusDays(1))
-        return getClosestFutureTime(
-            time,
-            listOf(today.transit?.plus(offset), tomorrow.transit?.plus(offset))
-        ) ?: getClosestFutureTime(
-            time,
-            listOf(
-                ZonedDateTime.of(time.toLocalDate(), LocalTime.NOON.plus(offset), time.zone),
-                ZonedDateTime.of(
-                    time.toLocalDate().plusDays(1),
-                    LocalTime.NOON.plus(offset),
-                    time.zone
-                )
-            )
-        )!!
-    }
-
-    private fun getNextLowTime(time: ZonedDateTime): ZonedDateTime {
-        return astronomy.getNextSunrise(location, SunTimesMode.Actual, time)?.toZonedDateTime()
-            ?: getClosestFutureTime(
-                time,
-                listOf(
-                    ZonedDateTime.of(time.toLocalDate(), LocalTime.MIN, time.zone),
-                    ZonedDateTime.of(time.toLocalDate().plusDays(1), LocalTime.MIN, time.zone)
-                )
-            )!!
-    }
-
-    private fun getPreviousHighTime(time: ZonedDateTime): ZonedDateTime {
-        val today = astronomy.getSunTimes(location, SunTimesMode.Actual, time.toLocalDate())
-        val yesterday =
-            astronomy.getSunTimes(location, SunTimesMode.Actual, time.toLocalDate().minusDays(1))
-        return getClosestPastTime(
-            time,
-            listOf(today.transit?.plus(offset), yesterday.transit?.plus(offset))
-        ) ?: getClosestPastTime(
-            time,
-            listOf(
-                ZonedDateTime.of(time.toLocalDate(), LocalTime.NOON.plus(offset), time.zone),
-                ZonedDateTime.of(
-                    time.toLocalDate().minusDays(1),
-                    LocalTime.NOON.plus(offset),
-                    time.zone
-                )
-            )
-        )!!
-    }
-
-    private fun getPreviousLowTime(time: ZonedDateTime): ZonedDateTime {
-        val today = astronomy.getSunTimes(location, SunTimesMode.Actual, time.toLocalDate())
-        val yesterday =
-            astronomy.getSunTimes(location, SunTimesMode.Actual, time.toLocalDate().minusDays(1))
-        return getClosestPastTime(
-            time,
-            listOf(today.rise, yesterday.rise)
-        ) ?: getClosestPastTime(
-            time,
-            listOf(
-                ZonedDateTime.of(time.toLocalDate(), LocalTime.MIN, time.zone),
-                ZonedDateTime.of(
-                    time.toLocalDate().minusDays(1),
-                    LocalTime.MIN,
-                    time.zone
-                )
-            )
-        )!!
-    }
+    private class TurningPoint(val time: Instant, val date: LocalDate, val isHigh: Boolean)
 }

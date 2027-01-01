@@ -21,7 +21,8 @@ $T <group> <cmd> --help   # flags for one command
 | Purpose | Commands |
 | --- | --- |
 | Readiness and targets | `doctor`, `devices`, `grants add\|remove\|list`, `emu start\|stop\|status\|list` |
-| Build and test | `build`, `lint`, `test unit\|android`, `gradle-stop` |
+| Shared resources | `resources status [--last N]`, `resources acquire emulator [--minutes N]`, `resources release emulator` |
+| Build and test | `build`, `lint`, `check`, `test unit\|android`, `gradle-stop` |
 | The app | `app install\|seed\|launch\|kill\|idle\|clear\|restore...`, `open`, `tools`, `perm grant\|revoke\|reset\|list`, `widget` |
 | App state | `pref`, `db` |
 | Fake the world (emulator only) | `env geo`, `env sensor set\|get\|status`, `env display`, `env doze`; `env torch` reads the torch on any device |
@@ -53,9 +54,30 @@ Every command declares a risk level, and tsctl enforces it in one place before t
 - **Dry runs on a phone:** `--dry-run` of `app install`, `app uninstall`, `app clear`, `test android`, and `adb --` only prints the steps, so it needs no approval. Run it first and show the user the output before asking. Dry runs of `pref`, `db`, and `app seed` read app-private files, so they need approval too. A command with no dry-run mode rejects `--dry-run` with exit 2 rather than acting for real.
 - **`com.kylecorry.trail_sense.nightly_release` is never touched on a physical device**, even with approval or a grant. tsctl refuses the `nightlyRelease` variant, `adb --` arguments that mention it, and UI input while it is in front. It can't be granted. Don't try to work around this.
 - **The debug variant has the same package as the user's F-Droid, Play, and GitHub install.** If an install fails with a signature mismatch, report it. Never uninstall to "fix" it.
-- **Emulator settings:** tsctl starts emulators with `--gpu swiftshader_indirect -cores 2 -memory 2048 -no-snapshot-save` and won't start a second one. With swiftshader, host memory grows ~125 MB per UI session. When `doctor` or `emu status` reports memory above 4500 MB, restart the emulator (`emu stop`, `emu start`). Ask the user before a long unattended instrumented run.
+- **Emulator settings:** tsctl starts emulators with `--gpu swiftshader_indirect -cores 2 -memory 2048 -no-snapshot-save` and won't start a second one. `-memory` is the emulated phone's RAM, so on Linux tsctl also runs the emulator in a systemd scope capped at 8 GB of host memory, and the kernel kills it if it goes over. With swiftshader, host memory grows ~125 MB per UI session. When `doctor` or `emu status` reports memory above 4500 MB, restart the emulator (`emu stop`, `emu start`). Ask the user before a long unattended instrumented run.
 - **Don't use `--gpu host` by default:** on the user's machine (Iris Xe through Mesa, emulator 37.2.12), it crashed twice on 2026-11-21 with a segfault in `libgfxstream_backend.so`, right after app relaunches. If the emulator ever vanishes from `adb devices`, check `coredumpctl list qemu-system-x86_64`.
 - **Isolation:** there is one emulator and one app data directory, so don't run two verification sessions at once. tsctl only stops an emulator that tsctl started. If the user's own emulator is running, it is reused and left running.
+
+## Shared resources
+
+Every live Gradle command waits for a single Gradle slot across worktrees using the same user cache. Emulator commands also wait for exclusive access, independently of Gradle. Waiters run in arrival order within each resource, except that the reservation holder goes first. Use `--resource-timeout SECONDS` to change the default 600-second wait per resource. This is separate from a test timeout.
+
+For a multi-command emulator session, prepare the build first, then reserve the emulator. Use the same worktree for every step. If several agents share one checkout, set a distinct, stable `TSCTL_SESSION` environment variable for each agent on every invocation.
+
+```bash
+$T resources status
+$T resources acquire emulator --minutes 10
+$T emu start
+$T app install --no-build
+# Run verification and check crash logs before releasing.
+$T resources release emulator
+```
+
+Always release when done. Repeat acquire before expiry to renew. Expiry never interrupts an active command. If tsctl is killed during a build, the Gradle client retains the Gradle slot until it exits. An abandoned emulator reservation expires at the requested time. Only cooperating tsctl commands share these locks.
+
+`resources status` shows the reservation, active and waiting commands, available host memory, and the last five Gradle invocations (`--last 100` for all retained records). Times are Unix seconds, durations are seconds and memory is MiB. Linux CPU percentage measures the entire host during each invocation, including unrelated processes. Gradle samples Linux host memory and, for emulator tests, host emulator RSS at startup and every ten seconds. Warnings below 4096 MiB available or above 4500 MiB emulator RSS go to stderr. Finish the current batch and check `emu status` before continuing. Monitoring never kills a running test or restarts an emulator.
+
+Gradle commands and `emu start` need 10 GB of available memory. Below that, tsctl runs `gradlew --stop`, which also stops idle daemons used by an IDE, and refuses to start if memory is still short. `emu start` leaves the daemons alone while a tsctl build is running.
 
 ## Launch
 
@@ -123,7 +145,10 @@ $T ui tap 'text=/^Beacons$/,id=title'
 - A comma inside a value breaks the selector (`desc=Widget, 1 wide` fails with "missing '='"). Match a fragment without the comma, or use `id=`.
 
 ```bash
+$T ui batch 'tap desc=Tools' 'tap desc=Navigation'  # emulator only
 $T ui find "Verify"                 # one JSON line per element (text/desc/id contains); exit 1 if none
+$T ui find "Verify" "Cancel"        # one layout, any matching term, each node once
+$T ui tap --wait 5000 "text=Verify" # wait up to 5000 ms and tap in one call
 $T ui wait "Verify Camp" --timeout 10
 $T ui tap id=create_btn
 $T ui tap 'text=/^Beacon$/'         # "Beacon" alone would also match "Beacons"
@@ -135,6 +160,8 @@ $T ui dragxy 291 687 291 450     # drag, e.g. a widget's resize handle after a l
 $T ui tapxy 540 900                 # last resort; prefer selectors
 $T ui layout [--full] [--out f.json]
 ```
+
+Use `ui batch` on the emulator for known sequences that need no intermediate inspection. Quote each step as `'tap text=Verify Camp'`, `'tap desc=Tools'`, `'tap id=action_navigation'`, `'tap class=...'` or `'key back'`. Each tap accepts one selector and waits up to 5000 ms by default (override with `--wait MS`). The native Android CLI actions command stops at the first failure and leaves earlier actions applied. Check the screen before retrying. If the installed CLI lacks input actions, use individual commands. Physical devices require individual commands so each input gets a fresh foreground check.
 
 Screens that refresh continuously (Sensors) never go idle, so `ui layout`, `ui find` and `ui snap` retry with `--no-idle` automatically. Many tools show a first-open dialog (see features/tools.md) that blocks taps until you tap `id=button1` (OK).
 
@@ -196,6 +223,7 @@ $T db pull /some/dir
 ```bash
 $T env display size 720x1280 ; $T env display density 480 ; $T env display font-scale 1.3
 $T env display dark on ; $T env display rotation 1
+$T env display animations on             # `emu start` turns them off; turn them off again before `test android`
 $T env display status ; $T env display reset    # always reset when done
 ```
 
@@ -215,8 +243,11 @@ $T env display status ; $T env display reset    # always reset when done
 
 - `$T build [variant...]`
 - `$T lint`: detekt, Android lint with `--android`, or regenerate `app/detekt-baseline.xml` with `--baseline`.
+- `$T check`: everything the Android CI workflow runs (debug build, unit tests, detekt and the permission check).
 - `$T gradle-stop`: stop the Gradle daemons (and with them their Kotlin daemons) to free their memory.
+- Batch related filters in one call, for example `$T test unit '*PackItemListScreenTest' '*WaterPurificationScreenTest'`. Android tests also accept multiple space-separated classes or class#method filters. One connected Gradle task builds and runs them, so include build time in `--timeout`. Wait on the running command or use completion notifications instead of sleeping and checking logs.
 - `$T test unit 'com.kylecorry.trail_sense.tools.beacons*'`. Use the package-qualified name or a `*` wildcard: a bare class name like `Flashlight` finds no tests and Gradle fails.
+- `$T test unit '*PropertyTest' --seed random --multiplier 100`: what the nightly property test workflow runs. A failure reports its seed. Replay it with `--seed <seed>` and the same `--multiplier`.
 - `$T test android com.kylecorry.trail_sense.tools.beacons.ToolBeaconsTest [--timeout 600] [--shard 0/4]`. It pins `ANDROID_SERIAL` to the target, and reports go to `app/build/reports/androidTests/connected`. It first stops the android CLI's UI helper (`com.android.cli.interact.instrumentation`), which `ui` commands leave running; while it runs, every test fails with `UiAutomation not connected`.
 
 **Escape hatch:** `$T adb -- shell <anything>` runs on the resolved target, gated like a destructive action.

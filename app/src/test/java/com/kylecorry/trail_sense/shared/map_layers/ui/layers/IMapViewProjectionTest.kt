@@ -20,7 +20,7 @@ class IMapViewProjectionTest {
         "-71, 378, -180, 180",
         "0, 790, -180, 180",
     )
-    fun getBounds(centerLongitude: Double, widthDegrees: Float, west: Double, east: Double) {
+    fun `finds the geographic bounds of the visible map`(centerLongitude: Double, widthDegrees: Float, west: Double, east: Double) {
         val halfWidth = widthDegrees / 2
         val corners = listOf(
             PixelCoordinate(-halfWidth, 40f),

@@ -20,7 +20,7 @@ I will consider all requests, and if I choose not to implement your suggestion I
 - Requires a lot of effort to use (external data from a website, many steps, external tools, etc.)
 - Dangerous (to the user or their device)
 - Requires Internet (may be better as a plugin)
-- Significantly increases APK size (definition of significant varies by feature usefulness - APK should be under 10 MB)
+- Significantly increases APK size (definition of significant varies by feature usefulness)
 - Clutters the UI
 - High maintenance burden or likely to cause confusion
 - Not technically feasible or will be inaccurate
@@ -44,7 +44,8 @@ See the [Architectural Decision Record](docs/adr) for key decisions I've made fo
 ### Pull Request Policy
 - By submitting a pull request, you confirm that you have reviewed this contributing policy and your own changes, and that the pull request is ready for review by a maintainer.
 - You must understand the code you are submitting for review and be able to answer questions about the code.
-- All sections of the pull request description template must be filled out before it will be reviewed.
+- All sections of the pull request description template must be filled out before it will be reviewed. The contributor feedback section can be left blank, but don't delete it.
+- You must check the human verification box yourself. AI assistants and agents must not check it for you.
 - Use the PR description to describe what this change does and why (not how).
 - If your pull request contains a portion of the issue, explicitly call out what was changed and what is remaining (in the PR description).
 - If your change involves modifications to the app code (ex. not just tests/docs/etc), a screenshot is required.
@@ -55,6 +56,7 @@ See the [Architectural Decision Record](docs/adr) for key decisions I've made fo
 - Don't include in code comments that describe what you changed. You can mention things via comments in the GitHub pull request interface or in the PR description.
 - You must attempt to follow the coding style of this project.
 - If your feature involves a change to how the app is used, document it in the user guide. If you are unsure, comment on the issue. If you would like a maintainer to write this, please note that in your PR description.
+- Whenever possible, test your changes on a physical device in a real-world scenario. For example, if you're changing how Trail Sense records paths, try recording a path on a hike or walk. This can reveal issues that are difficult to reproduce in an emulator, such as poor GPS reception, sensor inaccuracies, or background processing restrictions.
 - Most features that have a user guide change will also need an automated test change. See `.agents/skills/trail-sense-android-tests` for more info. If you are unsure, comment on the issue.
 - Unit tests are not required for UI or infrastructure changes, but should be added if you are writing domain logic. If you are unsure, comment on the issue.
 - I don't care about commit messages, I squash merge with my own message when I complete your PR.

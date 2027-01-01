@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test
 class ContourTracerTest {
 
     @Test
-    fun tracesAnOpenLineAcrossTheGrid() {
+    fun `traces an open line across the grid`() {
         val lines = trace(
             5f,
             floatArrayOf(0f, 10f, 20f),
@@ -22,7 +22,7 @@ class ContourTracerTest {
     }
 
     @Test
-    fun closesALineAroundASummit() {
+    fun `closes a line around a summit`() {
         val lines = trace(
             5f,
             floatArrayOf(0f, 0f, 0f),
@@ -40,7 +40,7 @@ class ContourTracerTest {
     }
 
     @Test
-    fun separatesTheLowCornersOfASaddle() {
+    fun `separates the low corners of a saddle`() {
         val lines = trace(
             5f,
             floatArrayOf(10f, 0f),
@@ -57,7 +57,7 @@ class ContourTracerTest {
     }
 
     @Test
-    fun canTraceSeveralElevations() {
+    fun `can trace several elevations`() {
         val tracer = ContourTracer(
             toBitmap(
                 floatArrayOf(0f, 10f, 20f),

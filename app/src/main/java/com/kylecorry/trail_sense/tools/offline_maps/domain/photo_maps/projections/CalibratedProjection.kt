@@ -67,7 +67,7 @@ class CalibratedProjection(
             return Vector2(0f, 0f)
         }
 
-        val coords = if (longitude < 0 && bounds.west > 0) {
+        val coords = if (longitude < 0 && bounds.east > 180) {
             projection.toPixels(latitude, longitude + 360)
         } else {
             projection.toPixels(latitude, longitude)

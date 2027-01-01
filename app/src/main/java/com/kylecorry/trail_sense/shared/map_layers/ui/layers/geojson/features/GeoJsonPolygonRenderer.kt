@@ -67,10 +67,11 @@ class GeoJsonPolygonRenderer : FeatureRenderer() {
                 ).value.absoluteValue
             }
 
-        val projectedNW = projection.toPixels(bounds.northWest)
-        val projectedNE = projection.toPixels(bounds.northEast)
-        val projectedSE = projection.toPixels(bounds.southEast)
-        val projectedSW = projection.toPixels(bounds.southWest)
+        val referenceBounds = bounds.renderReferenceBounds(projection.center.longitude)
+        val projectedNW = projection.toPixels(referenceBounds.northWest)
+        val projectedNE = projection.toPixels(referenceBounds.northEast)
+        val projectedSE = projection.toPixels(referenceBounds.southEast)
+        val projectedSW = projection.toPixels(referenceBounds.southWest)
 
         val projectedCorners = floatArrayOf(
             projectedNW.x, projectedNW.y,
@@ -111,7 +112,7 @@ class GeoJsonPolygonRenderer : FeatureRenderer() {
                 feature.getStrokeWeight() ?: 0f,
                 feature.getOpacity(),
                 path,
-                bounds,
+                referenceBounds,
                 projectedCorners
             )
         }

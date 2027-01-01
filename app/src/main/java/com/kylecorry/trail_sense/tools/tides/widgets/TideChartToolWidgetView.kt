@@ -33,29 +33,29 @@ class TideChartToolWidgetView : ChartToolWidgetViewBase() {
 
         val views = getView(context, prefs)
         onMain {
-            val chart = Chart(context)
-            val tideChart = TideChart(chart)
-            if (tide != null) {
-                tideChart.plot(
-                    tide.today.waterLevels,
-                    tide.today.waterLevelRange,
-                    TideListEntry.from(tide.today.tides, tide.source).map { it.tide }
-                )
+            renderChart(context, prefs, views) { themedContext ->
+                val chart = Chart(themedContext)
+                val tideChart = TideChart(chart)
+                if (tide != null) {
+                    tideChart.plot(
+                        tide.today.waterLevels,
+                        tide.today.waterLevelRange,
+                        TideListEntry.from(tide.today.tides, tide.source).map { it.tide }
+                    )
 
-                currentWaterLevel?.let {
-                    tideChart.highlight(it, tide.today.waterLevelRange)
+                    currentWaterLevel?.let {
+                        tideChart.highlight(it, tide.today.waterLevelRange)
+                    }
                 }
+
+                val text = Views.text(
+                    themedContext,
+                    if (tide == null) themedContext.getString(R.string.no_tides) else tide.source.name
+                ) as TextView
+                text.setTextColor(Resources.androidTextColorPrimary(themedContext))
+                text.textAlignment = View.TEXT_ALIGNMENT_CENTER
+                Views.linear(listOf(text, chart))
             }
-
-            val text = Views.text(
-                context,
-                if (tide == null) context.getString(R.string.no_tides) else tide.source.name
-            ) as TextView
-            text.setTextColor(Resources.androidTextColorPrimary(context))
-            text.textAlignment = View.TEXT_ALIGNMENT_CENTER
-            val layout = Views.linear(listOf(text, chart))
-
-            renderChart(context, views, layout)
         }
 
         views.setViewVisibility(TITLE_TEXTVIEW, View.GONE)

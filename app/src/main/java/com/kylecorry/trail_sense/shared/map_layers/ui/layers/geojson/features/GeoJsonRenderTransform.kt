@@ -2,6 +2,7 @@ package com.kylecorry.trail_sense.shared.map_layers.ui.layers.geojson.features
 
 import android.graphics.Matrix
 import com.kylecorry.sol.science.geology.CoordinateBounds
+import com.kylecorry.sol.units.Coordinate
 import com.kylecorry.trail_sense.shared.map_layers.ui.layers.IMapViewProjection
 import kotlin.math.sqrt
 
@@ -41,4 +42,10 @@ internal class GeoJsonRenderTransform {
         lastBounds = bounds
         lastCorners = corners
     }
+}
+
+// WHY: Widely separated corners can wrap to opposite sides of the map during a pan.
+internal fun CoordinateBounds.renderReferenceBounds(longitude: Double): CoordinateBounds {
+    if (widthDegrees() <= 90.0) return this
+    return copy(west = Coordinate.toLongitude(longitude - 45.0), east = Coordinate.toLongitude(longitude + 45.0))
 }

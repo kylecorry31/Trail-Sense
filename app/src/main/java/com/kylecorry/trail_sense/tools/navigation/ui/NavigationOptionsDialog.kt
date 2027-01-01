@@ -77,14 +77,15 @@ class NavigationOptionsDialog : DialogFragment() {
         private fun Fragment.enableOptions(background: Boolean, backtrack: Boolean) {
             val onPermissionResult = { granted: Boolean ->
                 if (granted) {
-                    inBackground {
-                        if (background) {
-                            getAppService<UserPreferences>().navigation.isBackgroundNavigationEnabled = true
+                    requestNotifications {
+                        inBackground {
+                            if (background) {
+                                getAppService<UserPreferences>().navigation.isBackgroundNavigationEnabled = true
+                            }
+                            if (backtrack) {
+                                enableBacktrack(requireContext())
+                            }
                         }
-                        if (backtrack) {
-                            enableBacktrack(requireContext())
-                        }
-                        requestNotifications()
                     }
                 }
             }

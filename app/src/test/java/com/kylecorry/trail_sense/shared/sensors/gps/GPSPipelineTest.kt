@@ -53,7 +53,7 @@ class GPSPipelineTest {
     }
 
     @Test
-    fun lazilyInitializesBeforeUpdateAndOnlyReinitializesWhenRequested() = runBlocking<Unit> {
+    fun `initializes on the first update and only restarts on request`() = runBlocking<Unit> {
         val events = mutableListOf<String>()
         val pipeline = GPSPipeline(listOf(object : GPSModule {
             override suspend fun initialize(data: ModularGPSData): Boolean {
@@ -89,7 +89,7 @@ class GPSPipelineTest {
     }
 
     @Test
-    fun rejectedZeroLocationDoesNotOverwriteTheLastFix() = runBlocking<Unit> {
+    fun `rejecting a zero location preserves the last fix`() = runBlocking<Unit> {
         val pipeline = GPSPipeline(listOf(BadReadingFilterGPSModule(mock(), timeProvider)))
         assertEquals(GPSUpdateResult.NewFixAccepted, pipeline.update(reading(1)))
         val zeroed = reading(2).also { it.location = Coordinate.zero }
@@ -101,7 +101,7 @@ class GPSPipelineTest {
     }
 
     @Test
-    fun rejectedCandidateFieldsDoNotLeakIntoTheNextFix() = runBlocking<Unit> {
+    fun `fields from a rejected reading do not leak into the next fix`() = runBlocking<Unit> {
         val pipeline = GPSPipeline(listOf(module { _, next ->
             if (next.eventTime == reading(1).eventTime) {
                 next.altitude = 123f
@@ -121,7 +121,7 @@ class GPSPipelineTest {
     }
 
     @Test
-    fun processesModulesInOrderAndCachesFinalReadingWithoutChangingSource() = runBlocking<Unit> {
+    fun `runs modules in order and caches the result without changing the source`() = runBlocking<Unit> {
         val pipeline = pipeline(
             module { _, next -> next.altitude += 10f; true },
             module { previous, next ->
@@ -138,7 +138,7 @@ class GPSPipelineTest {
     }
 
     @Test
-    fun rejectionPreservesAcceptedReadingAndCacheAndSkipsLaterModules() = runBlocking<Unit> {
+    fun `rejecting a reading skips later modules and preserves the last fix and cache`() = runBlocking<Unit> {
         var reject = false
         var laterCalls = 0
         val pipeline = pipeline(
@@ -158,7 +158,7 @@ class GPSPipelineTest {
     }
 
     @Test
-    fun moduleExceptionIsLoggedAndLaterModulesStillRun() = runBlocking<Unit> {
+    fun `logs a module failure and continues with the remaining modules`() = runBlocking<Unit> {
         val logger = mock<Logger>()
         val failure = IllegalStateException("module failed")
         var laterCalls = 0
@@ -183,7 +183,7 @@ class GPSPipelineTest {
     }
 
     @Test
-    fun moduleCancellationIsPropagated() = runBlocking<Unit> {
+    fun `propagates cancellation from a module`() = runBlocking<Unit> {
         val cancellation = CancellationException("cancelled")
         val pipeline = GPSPipeline(listOf(module { _, _ -> throw cancellation }))
 
@@ -193,7 +193,7 @@ class GPSPipelineTest {
     }
 
     @Test
-    fun sameFixUpdatesSecondaryFieldsAndHasAnExplicitResult() = runBlocking<Unit> {
+    fun `a repeated fix updates secondary fields and is reported as a duplicate`() = runBlocking<Unit> {
         val pipeline = pipeline()
         pipeline.update(reading(1))
         val duplicate = reading(1).apply {
@@ -206,7 +206,7 @@ class GPSPipelineTest {
     }
 
     @Test
-    fun sameFixRestoresAcceptedFieldsWhenRepeatingFixes() = runBlocking<Unit> {
+    fun `repeating a fix restores the previously accepted fields`() = runBlocking<Unit> {
         val pipeline = pipeline(SameFixGPSModule())
         pipeline.update(reading(1))
         val duplicate = reading(1, 2.0).apply { altitude = 20f }
@@ -216,7 +216,7 @@ class GPSPipelineTest {
     }
 
     @Test
-    fun restoresNewerCacheAndResynchronizesKalmanAcrossRestarts() = runBlocking<Unit> {
+    fun `restoring a newer cached fix also updates the Kalman filter`() = runBlocking<Unit> {
         val first = pipeline(KalmanGPSModule(prefs, mock()))
         first.start()
         first.update(reading(1))
@@ -244,7 +244,7 @@ class GPSPipelineTest {
     }
 
     @Test
-    fun recreatingPipelineForEveryFixMatchesContinuousFiltering() = runBlocking<Unit> {
+    fun `restarting the pipeline between fixes gives the same result as continuous filtering`() = runBlocking<Unit> {
         val continuous = GPSPipeline(listOf(KalmanGPSModule(prefs, mock())))
         var seconds = 1L
         for ((index, interval) in listOf(1L, 1L, 1L, 15L, 1L, 900L, 1800L, 1L).withIndex()) {
@@ -264,7 +264,7 @@ class GPSPipelineTest {
     }
 
     @Test
-    fun timeoutStateSurvivesDuplicateAndRejectedReadingsAndClearsOnNewFix() = runBlocking<Unit> {
+    fun `only a new accepted fix clears the timeout`() = runBlocking<Unit> {
         lateinit var pipeline: GPSPipeline
         lateinit var fireTimeout: suspend () -> Unit
         var source = reading(1)
@@ -302,7 +302,7 @@ class GPSPipelineTest {
     }
 
     @Test
-    fun rejectedReadingDoesNotChangeSmoothingOrCache() = runBlocking<Unit> {
+    fun `rejecting a reading preserves smoothing and the cache`() = runBlocking<Unit> {
         val pipeline = pipeline(
             BadReadingFilterGPSModule(mock(), timeProvider),
             KalmanGPSModule(prefs, mock())
@@ -316,7 +316,7 @@ class GPSPipelineTest {
     }
 
     @Test
-    fun initializesFromCacheAndReportsOnlyNewerReadingsAsChanges() = runBlocking<Unit> {
+    fun `only readings newer than the restored fix count as changes`() = runBlocking<Unit> {
         val writer = pipeline()
         writer.update(reading(1))
         val reader = pipeline()
@@ -331,7 +331,7 @@ class GPSPipelineTest {
     }
 
     @Test
-    fun emptyCacheDoesNotChangeEmptyReading() = runBlocking<Unit> {
+    fun `an empty cache leaves the initial reading empty`() = runBlocking<Unit> {
         val pipeline = pipeline()
         assertEquals(Instant.EPOCH, pipeline.reading.eventTime)
         assertEquals(Coordinate.zero, pipeline.reading.location)
@@ -339,7 +339,7 @@ class GPSPipelineTest {
     }
 
     @Test
-    fun initializationRunsEveryModuleEvenAfterAChange() = runBlocking<Unit> {
+    fun `initialization runs every module even after a change`() = runBlocking<Unit> {
         val calls = mutableListOf<Int>()
         fun initializer(id: Int) = object : GPSModule {
             override suspend fun update(previousData: ModularGPSData, newData: ModularGPSData) = true
@@ -356,7 +356,7 @@ class GPSPipelineTest {
     }
 
     @Test
-    fun forwardsLifecycleWithAcceptedReading() = runBlocking<Unit> {
+    fun `passes the accepted reading to module lifecycle callbacks`() = runBlocking<Unit> {
         val events = mutableListOf<String>()
         val pipeline = pipeline(object : GPSModule {
             override suspend fun update(previousData: ModularGPSData, newData: ModularGPSData) = true

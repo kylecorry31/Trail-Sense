@@ -20,7 +20,7 @@ import java.time.ZoneId
 internal class PedometerPreferenceMigrationTest {
 
     @Test
-    fun migrateDistributesStepsAcrossHourBuckets() = runBlocking {
+    fun `distributes steps across hour buckets`() = runBlocking {
         val start = Instant.parse("2026-06-14T10:15:00Z")
         val end = Instant.parse("2026-06-14T12:30:00Z")
         val prefs = getPrefs(start, 10)
@@ -49,7 +49,7 @@ internal class PedometerPreferenceMigrationTest {
     }
 
     @Test
-    fun migrateDistributesStepsAcrossEveryOverlappedHourBucket() = runBlocking {
+    fun `distributes steps across every overlapped hour bucket`() = runBlocking {
         val start = Instant.parse("2026-06-14T01:50:00Z")
         val end = Instant.parse("2026-06-14T03:30:00Z")
         val prefs = getPrefs(start, 90)
@@ -78,7 +78,7 @@ internal class PedometerPreferenceMigrationTest {
     }
 
     @Test
-    fun migrateAddsStepsWhenOpenPeriodExists() = runBlocking {
+    fun `adds steps to the existing open period`() = runBlocking {
         val start = Instant.parse("2026-06-14T01:50:00Z")
         val end = Instant.parse("2026-06-14T03:30:00Z")
         val prefs = getPrefs(start, 90)
@@ -112,7 +112,7 @@ internal class PedometerPreferenceMigrationTest {
     }
 
     @Test
-    fun migrateCreatesOneAdditionWhenEndIsBeforeStart() = runBlocking {
+    fun `records a single addition when the end precedes the start`() = runBlocking {
         val start = Instant.parse("2026-06-14T10:15:00Z")
         val end = Instant.parse("2026-06-14T10:00:00Z")
         val prefs = getPrefs(start, 7)
@@ -129,7 +129,7 @@ internal class PedometerPreferenceMigrationTest {
     }
 
     @Test
-    fun migrateCapsActiveTimeToBucketElapsedTime() = runBlocking {
+    fun `limits active time to the elapsed time in each bucket`() = runBlocking {
         val start = Instant.parse("2026-06-14T10:00:00Z")
         val end = Instant.parse("2026-06-14T10:01:00Z")
         val prefs = getPrefs(start, 100)
@@ -144,7 +144,7 @@ internal class PedometerPreferenceMigrationTest {
     }
 
     @Test
-    fun migrateCheckpointsCompletedAdditionsForRetry() {
+    fun `retrying a migration skips additions that already succeeded`() {
         val start = Instant.parse("2026-06-14T10:15:00Z")
         val end = Instant.parse("2026-06-14T12:30:00Z")
         val prefs = getPrefs(start, 10)

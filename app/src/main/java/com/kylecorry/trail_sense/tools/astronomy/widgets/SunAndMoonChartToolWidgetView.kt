@@ -39,21 +39,22 @@ class SunAndMoonChartToolWidgetView : ChartToolWidgetViewBase() {
 
         val views = getView(context, prefs)
         onMain {
-            val chart = Chart(context)
-            val userPrefs = UserPreferences(context)
-            val astroChart = AstroChart(chart) {}
-            astroChart.setBands(userPrefs.astronomy.showAstronomyBands)
-            astroChart.plot(sunAltitudes, moonAltitudes)
+            renderChart(context, prefs, views) { themedContext ->
+                val chart = Chart(themedContext)
+                val userPrefs = UserPreferences(themedContext)
+                val astroChart = AstroChart(chart) {}
+                astroChart.setBands(userPrefs.astronomy.showAstronomyBands)
+                astroChart.plot(sunAltitudes, moonAltitudes)
 
-            val size = Resources.dp(context, 24f).toInt()
-            val moonImage =
-                MoonPhaseImageMapper(context).getPhaseImage(moon.phaseAngle, size, size, moon.tilt)
+                val size = Resources.dp(themedContext, 24f).toInt()
+                val moonImage =
+                    MoonPhaseImageMapper(themedContext).getPhaseImage(moon.phaseAngle, size, size, moon.tilt)
 
-            astroChart.setMoonImage(moonImage)
-            astroChart.moveSun(currentSun)
-            astroChart.moveMoon(currentMoon)
-
-            renderChart(context, views, chart)
+                astroChart.setMoonImage(moonImage)
+                astroChart.moveSun(currentSun)
+                astroChart.moveMoon(currentMoon)
+                chart
+            }
         }
 
         views.setViewVisibility(TITLE_TEXTVIEW, View.GONE)

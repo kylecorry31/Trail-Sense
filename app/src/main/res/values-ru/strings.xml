@@ -130,13 +130,7 @@
     <string name="override_from_gps">Задать смещение из GPS</string>
     <string name="compass_declination_override">Задать смещение компаса</string>
     <string name="compass_auto_declination">Автоматически направлять компас на географический север</string>
-    <string name="pref_ruler_calibration_summary">Порядок калибровки:
-\n
-\n- Установите значение 1.
-\n
-\n- Измерьте значение одной единицы виртуальной линейки.
-\n
-\n- Введите это значение сюда.</string>
+    <string name="pref_ruler_calibration_summary">Порядок калибровки: \n \n- Установите значение 1. \n \n- Измерьте значение одной единицы виртуальной линейки. \n \n- Введите это значение сюда.</string>
     <string name="pref_ruler_calibration_title">Настройка линейки</string>
     <string name="coordinate_format_degrees_minutes_seconds">Градусы, минуты и секунды</string>
     <string name="coordinate_format_degrees_decimal_minutes">Градусы и минуты с дробью</string>

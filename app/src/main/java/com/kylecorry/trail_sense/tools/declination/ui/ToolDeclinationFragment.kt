@@ -5,7 +5,6 @@ import com.kylecorry.andromeda.core.ui.useService
 import com.kylecorry.andromeda.fragments.useBackgroundMemo
 import com.kylecorry.trail_sense.shared.views.Toolbar
 import com.kylecorry.sol.math.arithmetic.Arithmetic
-import com.kylecorry.sol.science.geology.Geology
 import com.kylecorry.sol.science.geophysics.Geophysics
 import com.kylecorry.sol.units.CompassDirection
 import com.kylecorry.sol.units.Coordinate
@@ -17,6 +16,7 @@ import com.kylecorry.trail_sense.shared.extensions.TrailSenseReactiveFragment
 import com.kylecorry.trail_sense.shared.extensions.useCoordinateInputView
 import com.kylecorry.trail_sense.shared.extensions.useLoadingIndicator
 import com.kylecorry.trail_sense.shared.extensions.useLocation
+import com.kylecorry.trail_sense.shared.extensions.useLocationErrorBanner
 
 class ToolDeclinationFragment : TrailSenseReactiveFragment(R.layout.fragment_tool_declination) {
     override fun update() {
@@ -24,10 +24,12 @@ class ToolDeclinationFragment : TrailSenseReactiveFragment(R.layout.fragment_too
         val titleView = useView<Toolbar>(R.id.title)
         val loadingView = useView<View>(R.id.loading)
         val declinationArrowView = useView<DeclinationView>(R.id.declination)
-        val (initialLocation, isLocationUpToDate) = useLocation()
+        val resumed = lifecycleHookTrigger.onResume()
+        val current = useLocation(resumed)
         val formatter = useService<FormatService>()
         val (enteredLocation, setEnteredLocation) = useState<Coordinate?>(null)
-        val location = enteredLocation ?: initialLocation
+        val location = enteredLocation ?: current.location
+        useLocationErrorBanner(current.takeIf { enteredLocation == null }, resumed)
         val declination = useBackgroundMemo(location) {
             Geophysics.getGeomagneticDeclination(location)
         }
@@ -40,21 +42,13 @@ class ToolDeclinationFragment : TrailSenseReactiveFragment(R.layout.fragment_too
             )
         }
 
-        useLoadingIndicator(!isLocationUpToDate, loadingIndicator)
+        useLoadingIndicator(enteredLocation == null && !current.isUpToDate, loadingIndicator)
 
-        // WHY: initialLocation is deliberately left out of this hook's keys
-        useEffect(locationView) {
-            locationView.coordinate = initialLocation
-            locationView.setOnCoordinateChangeListener {
-                if (it != null) {
-                    setEnteredLocation(it)
-                }
-            }
-        }
-
-        useEffect(locationView, isLocationUpToDate) {
-            if (isLocationUpToDate) {
+        useEffect(locationView, current.location) {
+            if (enteredLocation == null || locationView.coordinate == null) {
+                locationView.setOnCoordinateChangeListener(null)
                 locationView.coordinate = location
+                locationView.setOnCoordinateChangeListener { it?.let(setEnteredLocation) }
             }
         }
 

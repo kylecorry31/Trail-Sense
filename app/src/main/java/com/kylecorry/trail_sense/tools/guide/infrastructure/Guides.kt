@@ -23,7 +23,8 @@ object Guides {
                 UserGuide(
                     tool.name,
                     tool.description,
-                    tool.guideId
+                    tool.guideId,
+                    tool.id
                 )
             } + listOfNotNull(
                 if (category.categoryName == locationCategoryName) {

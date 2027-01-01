@@ -44,7 +44,7 @@
     <string name="kilometers_per_hour_format">%s km/h</string>
     <string name="miles_per_hour_format">%s mph</string>
     <string name="duration_hour_format">%dh</string>
-    <string name="duration_minute_format">%dm</string>
+    <string name="duration_minute_format">%dmin</string>
     <string name="duration_second_format">%ds</string>
     <string name="direction_north">N</string>
     <string name="direction_south">S</string>
@@ -216,10 +216,10 @@
     <string name="sensors">Sensors</string>
     <!--Settings - Sensors - Ruler-->
     <string name="pref_ruler_calibration_title">Ruler scale</string>
-    <string name="pref_ruler_calibration_summary">"Calibration protocol:
-\n-  Set this value to 1.
-\n- Measure the Trail Sense ruler value corresponding to one unit of a physical ruler.
-\n- Report the measured value here."</string>
+    <string name="pref_ruler_calibration_summary">"To calibrate the ruler:
+\n- Set this value to 1.
+\n- Use a physical ruler to measure the length of 1 cm or 1 inch on the Trail Sense ruler.
+\n- Enter the physical measurement here in the same unit."</string>
     <string name="pref_ruler_flip_direction_title">Reverse ruler direction</string>
     <!--Settings - Sensors - Compass-->
     <string name="pref_compass_sensor_title">Compass</string>
@@ -540,10 +540,13 @@
     <string name="pref_backtrack_stop_trigger" translatable="false">pref_backtrack_stop_trigger</string>
     <string name="stop_navigation">Navigation stopped</string>
     <string name="pref_backtrack_stop_automatic_only" translatable="false">pref_backtrack_stop_automatic_only</string>
+    <!--A switch under the Backtrack stop setting: Backtrack is only stopped if it was started automatically-->
     <string name="backtrack_stop_automatic_only">Only if started automatically</string>
     <string name="backtrack_automation">Backtrack automation</string>
     <string name="pref_backtrack_keep_automated" translatable="false">pref_backtrack_keep_automated</string>
+    <!--Paths are routes recorded by Backtrack, not file paths-->
     <string name="pref_backtrack_keep_automated_title">Keep automatic paths</string>
+    <!--Backtrack history is how long paths are kept before they are deleted-->
     <string name="pref_backtrack_keep_automated_summary">Otherwise, paths started automatically are deleted after the Backtrack history</string>
     <string name="pref_backtrack_enabled_summary">Record location history</string>
     <string name="pref_backtrack_frequency" translatable="false">pref_backtrack_frequency_seconds</string>
@@ -722,7 +725,7 @@
     <string name="pref_view_distance_beacons_holder" translatable="false">pref_view_distance_beacons_holder</string>
     <string name="no_tides">No tides</string>
     <string name="meteor_shower">Meteor shower</string>
-    <string name="meteors_per_hour" tools:ignore="PluralsCandidate">Max %d meteors / h</string>
+    <string name="meteors_per_hour" tools:ignore="PluralsCandidate">%d meteors / h</string>
     <string name="pref_meteor_showers_title">Meteor showers</string>
     <string name="rename">Rename</string>
     <string name="no_maps">No maps</string>
@@ -738,6 +741,7 @@
     <string name="importing_map">Importing map</string>
     <string name="scanning_image">Scanning image</string>
     <string name="import_gpx">Import GPX</string>
+    <!--A countdown that stops the sounds when it ends, not an alarm clock-->
     <string name="sleep_timer">Sleep timer</string>
     <string name="pref_odometer_reset_daily_title">Reset daily</string>
     <string name="pref_odometer_reset_daily" translatable="false">pref_odometer_reset_daily</string>
@@ -828,6 +832,7 @@
     <string name="navigation_alerts_background_description">To get alerts when Trail Sense isn\'t open, turn on background navigation</string>
     <!--Options for what an alert does. The other option is Off.-->
     <string name="alert_mode_notification">Send notification</string>
+    <!--An alert type which plays a loud alarm sound. It does not set an alarm clock.-->
     <string name="alert_mode_alarm">Sound alarm</string>
     <string name="waiting_for_location">Waiting for location</string>
     <string name="manual_location">Manual location</string>
@@ -946,14 +951,14 @@
     <string name="days">Days</string>
     <string name="milliseconds_format">%s ms</string>
     <string name="seconds_format">%s s</string>
-    <string name="minutes_format">%s m</string>
+    <string name="minutes_format">%s min</string>
     <string name="hours_format">%s h</string>
     <string name="days_format">%s d</string>
     <string name="time">Time</string>
     <string name="packed_amount">Packed amount</string>
     <string name="desired_amount">Desired amount</string>
     <string name="clear_amounts">Clear amounts</string>
-    <!--Amounts are the number of items packed in a packing list.-->
+    <!--Shown after the number of items packed is reset to zero for every item in a packing list-->
     <string name="packed_amounts_cleared">Packed amounts cleared</string>
     <string name="electronics">Electronics</string>
     <string name="documents">Documents</string>
@@ -1095,6 +1100,7 @@
     <string name="path">Path</string>
     <string name="keep_forever">Keep forever</string>
     <string name="hide">Hide</string>
+    <string name="hidden">Hidden</string>
     <string name="show">Show</string>
     <string name="point_style">Point style</string>
     <string name="line_style">Line style</string>
@@ -1422,6 +1428,7 @@
     <string name="astronomy_set">Set</string>
     <!--    as in sun / moon rise-->
     <string name="astronomy_rise">Rise</string>
+    <!--The compass direction of sunrise and sunset (or moonrise and moonset). Set means going below the horizon.-->
     <string name="astronomy_rise_set_direction">Rise / set direction</string>
     <string name="horizon">Horizon</string>
     <string name="offline_maps_summary">Use photos, PDFs, and map files offline</string>
@@ -1450,7 +1457,7 @@
     <string name="notifications_channel">Notifications (%s)</string>
     <string name="pref_weather_monitor_notification_link" translatable="false">pref_weather_monitor_notification_link</string>
     <string name="pref_pedometer_notification_link" translatable="false">pref_pedometer_notification_link</string>
-    <!--    %s will be the formatted time, ex. 30m or 1h-->
+    <!--    %s will be the formatted time, ex. 30min or 1h-->
     <string name="sunset_alert_scheduled">Alert scheduled for %s before sunset</string>
     <string name="sunrise_alert_scheduled">Alert scheduled for %s before sunrise</string>
     <string name="reset_calibration">Reset calibration</string>
@@ -1647,7 +1654,7 @@
     <string name="tool_magnifier_title">Magnifier</string>
     <string name="tool_turn_back">Turn Back</string>
     <string name="return_time">Return time</string>
-    <!--    First %s is the time to turn back (10:24), the second is the countdown to turn back (1h 10m), the third is the time of return (14:24)-->
+    <!--    First %s is the time to turn back (10:24), the second is the countdown to turn back (1h 10min), the third is the time of return (14:24)-->
     <string name="turn_back_instructions">Turn around by %1$s (%2$s) to return at %3$s</string>
     <string name="turn_back_alerts">Turn back alerts</string>
     <string name="turn_back_notification_title">It\'s time to turn back</string>
@@ -1695,6 +1702,7 @@
     <string name="overview">Overview</string>
     <string name="references">References</string>
     <string name="crafting">Crafting</string>
+    <!--"Do not delay seeking help to consult this guide" means: get help first, do not spend time reading this guide-->
     <string name="survival_guide_disclaimer">This guide provides general educational information only. It is not professional training, medical advice, diagnosis, or treatment, and it does not replace emergency services, qualified healthcare providers, local guidance, or product/manufacturer instructions. In an emergency, contact emergency services as soon as possible, follow their instructions, and do not delay seeking help to consult this guide. Do not rely on this guide, Trail Sense, or your phone as your only safety plan or means of communication. Conditions, risks, laws, and recommended practices vary by location and situation; verify information before acting and use your own judgment.</string>
     <string name="required_field_label" translatable="false">%s*</string>
     <string name="reduce_photo_resolution">Reduce photo resolution</string>
@@ -1733,16 +1741,21 @@
     <string name="navigation_show_hidden_nearby">Show hidden beacons and paths</string>
     <string name="navigation_show_hidden_nearby_description">In the Nearby list</string>
     <string name="pref_navigation_show_hidden_nearby" translatable="false">pref_navigation_show_hidden_nearby</string>
+    <!--The user is currently standing on the path-->
     <string name="on_path">On path</string>
+    <!--%s is the remaining distance to the start of the path-->
     <string name="distance_to_path_start">%s to start</string>
+    <!--%s is the remaining distance to the end of the path-->
     <string name="distance_to_path_end">%s to end</string>
     <string name="path_length_description">%s long</string>
     <string name="nothing_nearby">Nothing nearby</string>
+    <!--A switch which makes the measured path follow the trails on the map. It does not mean take a photo.-->
     <string name="map_snap_to_trail_map">Snap to trail map</string>
     <string name="retrace_your_steps">Retrace your steps</string>
     <string name="follow_backtrack_path">Follow Backtrack path</string>
     <string name="recorded_time_ago">Recorded %s ago</string>
     <string name="navigation_menu">Show Navigate menu</string>
+    <!--Describes what the navigate button does when the Navigate menu is turned off-->
     <string name="navigation_menu_description">Otherwise, the navigate button opens Beacons</string>
     <string name="pref_navigation_show_menu" translatable="false">pref_navigation_show_menu</string>
     <string name="nearby_beacons">Nearby beacons</string>
@@ -1870,10 +1883,8 @@
     <string name="feet_per_second">Feet per second</string>
     <string name="meters_per_second">Meters per second</string>
     <string name="speed">Speed</string>
-    <!-- %s is an amount of precipitation (ex. 3.7 in) -->
-    <string name="climate_monthly_total">%s monthly total</string>
-    <!-- %1$s is a wind speed (ex. 5 mph), %2$s is the direction it comes from (ex. NW) -->
-    <string name="climate_wind_value" translatable="false">%1$s %2$s</string>
+    <string name="climate_temperature_amount">Temperature: %s</string>
+    <string name="climate_precipitation_amount">Precipitation: %s monthly total</string>
     <!-- Labels the part of a temperature chart that is below freezing -->
     <string name="below_freezing">Below freezing</string>
     <string name="source_era5">Source: ERA5</string>
@@ -1997,10 +2008,13 @@
     <string name="sleep_sound_campfire">Campfire</string>
     <string name="sleep_sound_rain">Rain</string>
     <string name="sleep_sound_thunder">Thunder</string>
+    <!--The sound of low-pitched insects. Low refers to pitch, not the number of insects.-->
     <string name="sleep_sound_low_insects">Low insects</string>
+    <!--The sound of high-pitched insects. High refers to pitch, not the number of insects.-->
     <string name="sleep_sound_high_insects">High insects</string>
     <string name="sleep_sound_katydids">Katydids</string>
     <string name="sleep_sound_wind">Wind</string>
+    <!--A small river (brook), not media streaming-->
     <string name="sleep_sound_stream">Stream</string>
     <string name="sleep_sounds_choose">Choose sounds</string>
     <!-- The volume of every sleep sound together -->
@@ -2017,6 +2031,7 @@
     <string name="sleep_mix_new">New mix</string>
     <string name="sleep_mix_options">Mix options</string>
     <string name="sleep_mix_save_as_new">Save as new</string>
+    <!--A button which saves changes to a mix. %s is the name of the mix.-->
     <string name="sleep_mix_update">Update %s</string>
     <string name="sleep_mix_delete">Delete mix</string>
     <string name="sleep_mix_thunderstorm">Thunderstorm</string>
@@ -2201,4 +2216,12 @@
     <string name="navigation_remaining_loss">Remaining loss</string>
     <!-- %s is the time of arrival (ex. 5:00 PM) -->
     <string name="navigation_arrive_format">Arrive %s</string>
+    <string name="back_to_now">Back to now</string>
+    <string name="close">Close</string>
+    <string name="retry">Retry</string>
+    <string name="no_gps_signal_using_last_location">No GPS signal, using your last known location</string>
+    <string name="do_not_show_again">Do not show again</string>
+    <string name="pref_ar_snap_to_path" translatable="false">pref_ar_snap_to_path</string>
+    <!-- Whether to move nearby paths so the closest one is at the user's location on the augmented reality tool -->
+    <string name="snap_to_path">Snap to path</string>
 </resources>

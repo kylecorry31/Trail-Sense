@@ -15,7 +15,7 @@ class KeywordMatchSearchStrategyTest {
         "snow, 0.0",
         "'', 1.0"
     )
-    fun containsMatchStrategy(query: String, expected: Float) {
+    fun `matches keywords containing the query`(query: String, expected: Float) {
         val strategy = KeywordMatchSearchStrategy(TextMatchStrategy.Contains)
         val item = SearchItem("1", "title", keywords = setOf("rain", "wind"))
         assertEquals(expected, strategy.getSearchScore(query, item), 0.001f)
@@ -29,7 +29,7 @@ class KeywordMatchSearchStrategyTest {
         "ain, 0.0",
         "snow, 0.0"
     )
-    fun startsWithMatchStrategy(query: String, expected: Float) {
+    fun `matches keywords starting with the query`(query: String, expected: Float) {
         val strategy = KeywordMatchSearchStrategy(TextMatchStrategy.StartsWith)
         val item = SearchItem("1", "title", keywords = setOf("rain", "wind"))
         assertEquals(expected, strategy.getSearchScore(query, item), 0.001f)
@@ -42,14 +42,14 @@ class KeywordMatchSearchStrategyTest {
         "ai, 0.0",
         "snow, 0.0"
     )
-    fun equalsMatchStrategy(query: String, expected: Float) {
+    fun `requires an exact match for keywords`(query: String, expected: Float) {
         val strategy = KeywordMatchSearchStrategy(TextMatchStrategy.Equals)
         val item = SearchItem("1", "title", keywords = setOf("rain", "wind"))
         assertEquals(expected, strategy.getSearchScore(query, item), 0.001f)
     }
 
     @Test
-    fun noKeywordsReturnsZero() {
+    fun `no keywords returns zero`() {
         val strategy = KeywordMatchSearchStrategy()
         val item = SearchItem("1", "title", keywords = emptySet())
         assertEquals(0f, strategy.getSearchScore("rain", item), 0.001f)

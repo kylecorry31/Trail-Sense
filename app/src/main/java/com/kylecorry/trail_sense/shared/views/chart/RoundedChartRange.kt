@@ -36,6 +36,13 @@ object RoundedChartRange {
         return Range(0f, roundUp(maximum / 2, STEPS_FROM_ZERO) * 2)
     }
 
+    /**
+     * @param minimum the least space between labels, must be greater than 0
+     */
+    fun getLabelSpacing(minimum: Float): Float {
+        return roundUp(minimum, ROUNDINGS)
+    }
+
     private fun roundUp(value: Float, multiples: List<Float>): Float {
         val magnitude = 10f.pow(floor(log10(value)))
         return multiples.map { it * magnitude }.firstOrNull { it >= value } ?: (10 * magnitude)

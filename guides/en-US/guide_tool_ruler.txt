@@ -40,11 +40,11 @@ To calibrate the ruler, do the following:
 
 1. Open **Settings > Ruler > Ruler scale**.
 2. Set the value to 1, and tap **OK**.
-3. Open the Ruler tool, and measure 1 inch or 1 centimeter on a physical ruler.
+3. Open the Ruler tool. Use a physical ruler to measure the length of 1 inch or 1 centimeter on the screen.
 4. Open **Settings > Ruler > Ruler scale**.
-5. Enter the value Trail Sense measured for 1 inch or 1 centimeter, and tap **OK**.
+5. Enter the measurement from the physical ruler in the same unit, and tap **OK**.
 
-For example, if Trail Sense reports 1.5 cm when you measure 1 cm on the physical ruler, enter 1.5 as the ruler scale.
+For example, if 1 cm on the screen measures 1.5 cm on the physical ruler, enter 1.5 as the ruler scale.
 
 ## Quick action
 To use the Ruler quick action, add it to a tab, as described in the Tools guide. Tap the quick action button to display or hide the ruler. While the ruler is displayed, you can also tap it to hide it.

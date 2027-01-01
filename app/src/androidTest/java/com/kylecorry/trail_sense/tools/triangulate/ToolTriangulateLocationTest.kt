@@ -24,6 +24,15 @@ import org.junit.Test
 
 class ToolTriangulateLocationTest : ToolTestBase(Tools.TRIANGULATE_LOCATION) {
 
+    @Test
+    fun triangulatesNearbyLocations() {
+        enterLocation("41.9998, -72", "0", trueNorth = true)
+        switchLocation(1, 2)
+        enterLocation("42, -72.0002", "90", trueNorth = true)
+        scrollToTop()
+        hasText(R.id.triangulate_title, "42.000000°,  -72.000000°")
+    }
+
     // Two true bearings are used for the destination: a sight line due north along the 72 W
     // meridian from 41.99 N, and one due east from 42 N, 72.01 W. They cross at 42 N, 72 W (the
     // great circle from the second point drops by only 0.0000004 degrees over that distance).

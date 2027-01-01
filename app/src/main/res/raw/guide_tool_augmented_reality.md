@@ -65,7 +65,7 @@ To locate an astronomy object, tap the search icon, and select **Astronomy**. Yo
 If you opened this tool with the **View in 3D** button in the Astronomy tool, you are prompted to select an astronomy target.
 
 ## View stars, planets, and meteor showers
-Bright stars, planets, constellations, and meteor showers are shown at night. Center a star in the reticle to see its name and the constellations it belongs to. Star names are IAU proper names or Bayer designations, and constellations are from the IAU.
+Bright stars, planets, constellations, and meteor showers are shown at night. Twilight and moonlight can hide dimmer stars and planets, especially near the horizon. Center a star in the reticle to see its name and the constellations it belongs to. Star names are IAU proper names or Bayer designations, and constellations are from the IAU.
 
 Settings for stars and planets:
 

@@ -13,11 +13,13 @@ import com.kylecorry.sol.science.geography.Geography
 import com.kylecorry.sol.units.Distance
 import com.kylecorry.sol.units.Reading
 import com.kylecorry.trail_sense.shared.grouping.count.GroupCounter
+import com.kylecorry.trail_sense.shared.grouping.lists.GroupedList
 import com.kylecorry.trail_sense.shared.grouping.persistence.GroupDeleter
 import com.kylecorry.trail_sense.shared.grouping.persistence.GroupLoader
 import com.kylecorry.trail_sense.shared.grouping.persistence.IGroupLoader
 import com.kylecorry.trail_sense.shared.preferences.SessionStateSubsystem
 import com.kylecorry.trail_sense.shared.preferences.PreferencesSubsystem
+import com.kylecorry.trail_sense.tools.paths.domain.PathSummary
 import com.kylecorry.trail_sense.tools.paths.infrastructure.PathsPreferences
 import com.kylecorry.trail_sense.tools.paths.domain.IPath
 import com.kylecorry.trail_sense.tools.paths.domain.IPathService
@@ -30,18 +32,25 @@ import com.kylecorry.trail_sense.tools.paths.domain.PathPoint
 import com.kylecorry.trail_sense.tools.paths.domain.PathSimplificationQuality
 import com.kylecorry.trail_sense.tools.paths.domain.PathSimplifier
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Instant
 
 class PathService(
-    private val pathRepo: PathRepo,
+    private val pathRepo: IPathRepo,
     private val waypointRepo: IWaypointRepo,
     private val pathPreferences: IPathPreferences,
     private val cache: IPreferences,
     private val session: IPreferences,
-    private val time: IZonedDateTimeProvider = SystemZonedDateTimeProvider()
+    private val time: IZonedDateTimeProvider = SystemZonedDateTimeProvider(),
+    private val cancelPathNavigation: (pathId: Long) -> Unit = {
+        DependencyRegistry.get<Navigator>().cancelPathNavigation(it)
+    }
 ) : IPathService {
+
+    private val activePathId by lazy { MutableStateFlow(cache.getLong(BACKTRACK_PATH_KEY)) }
+    val backtrackPathIds: Flow<Long?> get() = activePathId
 
     private val backtrackLock = Mutex()
     private val waypointLock = Mutex()
@@ -74,6 +83,7 @@ class PathService(
             val backtrackId = if (id == null || getPath(id) == null) {
                 val newId = createBacktrackPath()
                 cache.putLong(BACKTRACK_PATH_KEY, newId)
+                activePathId.value = newId
                 newId
             } else {
                 id
@@ -90,6 +100,7 @@ class PathService(
                 addPath(path.copy(temporary = false))
             }
             cache.remove(BACKTRACK_PATH_KEY)
+            activePathId.value = null
         }
     }
 
@@ -109,6 +120,20 @@ class PathService(
 
     override fun loader(): IGroupLoader<IPath> {
         return loader
+    }
+
+    override suspend fun getPathList(groupId: Long?): GroupedList<IPath, PathSummary> {
+        val children = getChildrenWithoutCounts(groupId)
+        val summaries = if (children.any { it.isGroup }) pathRepo.getChildGroupSummaries(groupId) else emptyMap()
+        val items = children.map {
+            if (it is PathGroup) it.copy(count = summaries[it.id].orEmpty().size) else it
+        }
+        return GroupedList(items, summaries) { PathSummary.from(it as Path) }
+    }
+
+    override suspend fun search(nameFilter: String, groupFilter: Long?): List<Path> {
+        return pathRepo.getNestedPaths(groupFilter)
+            .filter { it.name?.contains(nameFilter, ignoreCase = true) == true }
     }
 
     override fun getPaths(): Flow<List<Path>> {
@@ -161,11 +186,12 @@ class PathService(
     private fun stopBacktrackingTo(pathId: Long) {
         if (cache.getLong(BACKTRACK_PATH_KEY) == pathId) {
             cache.remove(BACKTRACK_PATH_KEY)
+            activePathId.value = null
         }
     }
 
     private suspend fun deletePathContents(path: Path) {
-        DependencyRegistry.get<Navigator>().cancelPathNavigation(path.id)
+        cancelPathNavigation(path.id)
         waypointRepo.deleteInPath(path.id)
         pathRepo.delete(path)
     }
@@ -174,10 +200,10 @@ class PathService(
         deleter.delete(group)
     }
 
-    override suspend fun mergePaths(startPathId: Long, endPathId: Long): Long {
+    override suspend fun mergePaths(startPathId: Long, endPathId: Long): Long = backtrackLock.withLock {
         val start = getPath(startPathId) ?: return 0L
         val end = getPath(endPathId) ?: return 0L
-        val backtrackId = getBacktrackPathId()
+        val backtrackId = cache.getLong(BACKTRACK_PATH_KEY)
         val activePath = listOf(start, end).firstOrNull { it.id == backtrackId }
         val owner = activePath?.owner ?: PathOwner.User
         val style = start.style
@@ -195,14 +221,13 @@ class PathService(
         addWaypointsToPath(allPoints, newPathId)
 
         if (activePath != null) {
-            backtrackLock.withLock {
-                cache.putLong(BACKTRACK_PATH_KEY, newPathId)
-            }
+            cache.putLong(BACKTRACK_PATH_KEY, newPathId)
+            activePathId.value = newPathId
         }
 
-        deletePath(start)
-        deletePath(end)
-        return newPathId
+        deletePathContents(start)
+        deletePathContents(end)
+        newPathId
     }
 
     override suspend fun simplifyPath(path: Long, quality: PathSimplificationQuality): Int {

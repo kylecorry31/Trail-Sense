@@ -19,7 +19,7 @@ class BallisticsCalculatorTest {
         "308 Winchester, 2700, 0.475, 0.2, -0.96, -3.62",
         "JSB 18.13 Pellet, 900, 0.035, -14.57, -52.2, -123"
     )
-    fun calculateTrajectory(
+    fun `predicts the trajectory of a projectile`(
         name: String,
         muzzleVelocity: Float,
         bc: Float,

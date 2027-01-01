@@ -10,7 +10,7 @@ internal class SpectralSampleStreamTest {
 
     @ParameterizedTest
     @CsvSource("5, 2048", "37, 2048", "500, 2048", "1023, 2048", "5, 64", "31, 64")
-    fun playsATonePerFrequencyBin(bin: Int, size: Int) {
+    fun `plays a tone per frequency bin`(bin: Int, size: Int) {
         val stream = SingleBinStream(bin, size)
         val left = FloatArray(SAMPLE_RATE * 2)
         val right = FloatArray(SAMPLE_RATE * 2)
@@ -25,7 +25,7 @@ internal class SpectralSampleStreamTest {
     }
 
     @Test
-    fun anEmptyBlockPlaysThePreviousTailOnce() {
+    fun `an empty block plays the previous tail once`() {
         val stream = object : SpectralSampleStream(1, 64) {
             private var block = 0
 

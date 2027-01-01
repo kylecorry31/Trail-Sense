@@ -27,7 +27,7 @@ class MeteorShowerListItemProducer(context: Context) : BaseAstroListItemProducer
         )
 
         val times = times(shower.start, shower.peak, shower.end, date)
-        val rate = context.getString(R.string.meteors_per_hour, shower.shower.rate)
+        val rate = context.getString(R.string.meteors_per_hour, astronomyService.getMeteorShowerRate(shower, location))
 
         list(
             3,

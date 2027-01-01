@@ -30,13 +30,13 @@ class PathOverviewScreenTest {
     private val stats = PathStats.from(points, 0f)
 
     @Test
-    fun hasNoScreenUntilThePathIsLoaded() {
+    fun `has no screen until the path is loaded`() {
         assertNull(PathOverviewScreen.from(null, stats, DistanceUnits.Meters))
         assertNull(PathSelection.from(null, 1))
     }
 
     @Test
-    fun showsThePathWhileThePointsAreLoading() {
+    fun `shows the path while the points are loading`() {
         val screen = getScreen(stats = PathStats.empty)
 
         assertNull(screen.elevationRange)
@@ -45,19 +45,19 @@ class PathOverviewScreenTest {
     }
 
     @Test
-    fun cannotFollowAPathWithoutADistance() {
+    fun `cannot follow a path without a distance`() {
         assertFalse(getScreen(path(distance = 0f)).canFollow)
     }
 
     @Test
-    fun usesTheRecordedDurationWhenItIsLongEnough() {
+    fun `uses the recorded duration when it is long enough`() {
         assertEquals(Duration.ofSeconds(61), getScreen(path(recorded = Duration.ofSeconds(61))).duration)
         assertEquals(stats.hikingDuration, getScreen(path(recorded = Duration.ofMinutes(1))).duration)
         assertEquals(stats.hikingDuration, getScreen(path(recorded = null)).duration)
     }
 
     @Test
-    fun convertsDistancesToTheUserUnits() {
+    fun `converts distances to the user units`() {
         val screen = getScreen(units = DistanceUnits.Feet)
 
         assertEquals(DistanceUnits.Feet, screen.elevationGain.units)
@@ -67,14 +67,14 @@ class PathOverviewScreenTest {
     }
 
     @Test
-    fun ordersPointsFromNewestToOldest() {
+    fun `orders points from newest to oldest`() {
         assertEquals(listOf(3L, 2L, 1L), stats.points.map { it.id })
         assertEquals(3L, stats.lowestPoint?.id)
         assertEquals(2L, stats.highestPoint?.id)
     }
 
     @Test
-    fun calculatesSlopesWithoutChangingTheOriginalPoints() {
+    fun `calculates slopes without changing the original points`() {
         val (newest, middle, oldest) = stats.points
 
         assertTrue(oldest.slope > 0f)
@@ -84,13 +84,13 @@ class PathOverviewScreenTest {
     }
 
     @Test
-    fun handlesPathsWithFewPoints() {
+    fun `handles paths with few points`() {
         assertEquals(PathStats.empty.points, PathStats.from(emptyList(), 0.5f).points)
         assertEquals(points.take(1), PathStats.from(points.take(1), 0.5f).points)
     }
 
     @Test
-    fun clearsTheSelectionWhenThePointIsDeleted() {
+    fun `clears the selection when the point is deleted`() {
         val screen = getScreen()
 
         assertEquals(2L, PathSelection.from(screen, 2)?.point?.id)
@@ -99,7 +99,7 @@ class PathOverviewScreenTest {
     }
 
     @Test
-    fun recommendsADirectionOnlyWhenTheLocationIsKnown() {
+    fun `recommends a direction only when the location is known`() {
         val nearEnd = Coordinate(0.0, 0.019)
 
         assertNull(stats.getRecommendedDirection(null, false))

@@ -19,7 +19,7 @@ internal class WeatherAlertGeneratorTest {
 
     @ParameterizedTest
     @MethodSource("provideAlerts")
-    fun returnsTheAlertTypes(
+    fun `returns the alert types`(
         stormProbability: Float?,
         low: Float,
         high: Float,
@@ -31,7 +31,7 @@ internal class WeatherAlertGeneratorTest {
     }
 
     @Test
-    fun aStormAlertLastsThreeHoursFromTheForecastWithItsProbability() {
+    fun `a storm alert lasts three hours from the forecast with its probability`() {
         val issuedAt = now.minusMinutes(20).toInstant()
 
         val alerts = WeatherAlertGenerator().getAlerts(now, issuedAt, null, 0.6f)
@@ -43,7 +43,7 @@ internal class WeatherAlertGeneratorTest {
     }
 
     @Test
-    fun aTemperatureAlertLastsTheDay() {
+    fun `a temperature alert lasts the day`() {
         val range = Range(Temperature.celsius(COLD), Temperature.celsius(10f))
 
         val alerts = WeatherAlertGenerator().getAlerts(now, now.toInstant(), range, null)
@@ -56,7 +56,7 @@ internal class WeatherAlertGeneratorTest {
     }
 
     @Test
-    fun noTemperatureAlertsWithoutATemperatureRange() {
+    fun `no temperature alerts without a temperature range`() {
         assertEquals(emptyList<WeatherAlert>(), WeatherAlertGenerator().getAlerts(now, now.toInstant(), null, null))
     }
 

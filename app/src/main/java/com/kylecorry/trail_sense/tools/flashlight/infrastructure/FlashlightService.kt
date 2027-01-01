@@ -105,6 +105,11 @@ class FlashlightService : AndromedaService() {
 
     private fun switchStrategy(newStrategy: IFlashlightStrategy?) {
         strategy?.stop()
+        if (newStrategy is SosFlashlightStrategy || newStrategy is StrobeFlashlightStrategy) {
+            acquireWakelock()
+        } else {
+            releaseWakelock()
+        }
         strategy = newStrategy
         strategy?.start()
     }

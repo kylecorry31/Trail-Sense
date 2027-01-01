@@ -39,7 +39,7 @@ internal class StormAlertCommandTest {
     }
 
     @Test
-    fun doesNotAlertIfNoStorm() {
+    fun `skips the alert when no storm is forecast`() {
         command.execute(weather(false))
         verify(flag, times(1)).set(false)
         verify(alerter, never()).alert(any())
@@ -47,7 +47,7 @@ internal class StormAlertCommandTest {
     }
 
     @Test
-    fun doesNotAlertIfAlreadySent() {
+    fun `does not send the same storm alert twice`() {
         whenever(flag.get()).thenReturn(true)
         command.execute(weather(true))
         verify(flag, never()).set(any())
@@ -56,7 +56,7 @@ internal class StormAlertCommandTest {
     }
 
     @Test
-    fun doesNotAlertIfAlertsOff() {
+    fun `skips the alert when storm alerts are disabled`() {
         whenever(prefs.sendStormAlerts).thenReturn(false)
         command.execute(weather(true))
         verify(flag, never()).set(any())
@@ -65,7 +65,7 @@ internal class StormAlertCommandTest {
     }
 
     @Test
-    fun doesNotAlertIfMonitorOff() {
+    fun `skips the storm alert when weather monitoring is off`() {
         whenever(prefs.shouldMonitorWeather).thenReturn(false)
         command.execute(weather(true))
         verify(flag, never()).set(any())
@@ -74,7 +74,7 @@ internal class StormAlertCommandTest {
     }
 
     @Test
-    fun alertsIfStorm() {
+    fun `sends an alert when a storm is forecast`() {
         val forecast = weather(true)
         command.execute(forecast)
         verify(flag, times(1)).set(true)

@@ -182,7 +182,7 @@ To rename a map, do the following:
 To rename a photo map from inside the map, open the map, tap the menu button in the top-right corner, and select **Rename**.
 
 ## Show or hide maps
-To choose which maps are visible on the map layers, tap the eye icon on the right side of the map's row.
+To choose which maps are visible on the map layers, tap the menu button on the map's row, and select **Show** or **Hide**. Hidden maps have a crossed-out eye icon.
 
 To show or hide all maps in a group, tap the menu button on the group's row, and select **Show all** or **Hide all**.
 

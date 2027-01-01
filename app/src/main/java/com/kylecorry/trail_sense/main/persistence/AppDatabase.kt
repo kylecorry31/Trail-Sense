@@ -1,6 +1,7 @@
 package com.kylecorry.trail_sense.main.persistence
 
 import android.content.Context
+import androidx.annotation.VisibleForTesting
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -102,8 +103,8 @@ import com.kylecorry.trail_sense.tools.whitenoise.infrastructure.persistence.Sle
         SleepSoundMixSoundEntity::class,
         AutomationEntity::class
     ],
-    version = 66,
-    exportSchema = false
+    version = 67,
+    exportSchema = true
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
@@ -136,6 +137,7 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
         private const val TAG = "AppDatabase"
+        private const val DATABASE_NAME = "trail_sense"
 
         @Volatile
         private var instance: AppDatabase? = null
@@ -168,7 +170,8 @@ abstract class AppDatabase : RoomDatabase() {
             }.toTypedArray()
         }
 
-        private fun buildDatabase(context: Context): AppDatabase {
+        @VisibleForTesting
+        internal fun buildDatabase(context: Context, name: String = DATABASE_NAME): AppDatabase {
 
             val MIGRATION_1_2 = object : Migration(1, 2) {
                 override fun migrate(db: SupportSQLiteDatabase) {
@@ -671,7 +674,14 @@ abstract class AppDatabase : RoomDatabase() {
                 }
             }
 
-            return Room.databaseBuilder(context, AppDatabase::class.java, "trail_sense")
+            val MIGRATION_66_67 = object : Migration(66, 67) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE `maps` ADD COLUMN `image_width` INTEGER DEFAULT NULL")
+                    db.execSQL("ALTER TABLE `maps` ADD COLUMN `image_height` INTEGER DEFAULT NULL")
+                }
+            }
+
+            return Room.databaseBuilder(context, AppDatabase::class.java, name)
                 .addMigrations(*withLogging(
                     MIGRATION_1_2,
                     MIGRATION_2_3,
@@ -737,7 +747,8 @@ abstract class AppDatabase : RoomDatabase() {
                     MIGRATION_62_63,
                     MIGRATION_63_64,
                     MIGRATION_64_65,
-                    MIGRATION_65_66
+                    MIGRATION_65_66,
+                    MIGRATION_66_67
                 ))
                 .build()
         }

@@ -10,14 +10,7 @@
     <string name="smoothing_summary">Υψηλές τιμές ίσως μειώσουν τον θόρυβο</string>
     <string name="theme_light">Φωτεινό</string>
     <string name="maps">Χάρτες</string>
-    <string name="pref_ruler_calibration_summary">"Πρωτόκολο βαθμονόμησης:
-\n
-\n-  Ορίστε αυτήν την τιμή σε 1.
-\n
-\n- Συγκρίνετε την τιμή του χάρακα στο Trail Sense ώστε να αντιστοιχεί σε αυτή ενός φυσικού χάρακα.
-\n
-\n
-\n- Σημειώστε την υπολογισμένη τιμή εδώ."</string>
+    <string name="pref_ruler_calibration_summary">"Πρωτόκολο βαθμονόμησης:\n\n\n\n-  Ορίστε αυτήν την τιμή σε 1.\n\n\n\n- Συγκρίνετε την τιμή του χάρακα στο Trail Sense ώστε να αντιστοιχεί σε αυτή ενός φυσικού χάρακα.\n\n\n\n\n\n- Σημειώστε την υπολογισμένη τιμή εδώ."</string>
     <string name="direction_north_east">ΒΑ</string>
     <string name="weather_storm">Καταιγίδα</string>
     <string name="pref_altimeter_calibration_title">Αλτίμετρο</string>

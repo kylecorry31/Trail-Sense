@@ -45,7 +45,7 @@ class PathGeoJsonSource : GeoJsonSource {
             pathsById = paths.associateBy { it.id }
         }
 
-        pathLoader.update(paths, bounds, bounds, !loaded)
+        pathLoader.update(paths, bounds, !loaded)
         loaded = true
 
         val points = pathLoader.getPointsWithBacktrack(context)

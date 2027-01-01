@@ -1,7 +1,6 @@
 package com.kylecorry.trail_sense.shared.data
 
 import android.graphics.Bitmap
-import android.graphics.Rect
 import android.util.Size
 import com.kylecorry.andromeda.bitmaps.FloatBitmap
 import com.kylecorry.sol.science.geology.CoordinateBounds
@@ -47,8 +46,8 @@ class GeographicImageGridTest {
             override val channels = 1
             override fun getSize() = Size(8, 8)
 
-            override suspend fun getRegion(rect: Rect, config: Bitmap.Config): Pair<FloatBitmap, Boolean> {
-                val grid = FloatBitmap(rect.width(), rect.height(), channels)
+            override suspend fun getRegion(rect: PixelRect, config: Bitmap.Config): Pair<FloatBitmap, Boolean> {
+                val grid = FloatBitmap(rect.width, rect.height, channels)
                 for (index in grid.data.indices) {
                     grid.data[index] = west + rect.left + index % grid.width + 0.5f
                 }

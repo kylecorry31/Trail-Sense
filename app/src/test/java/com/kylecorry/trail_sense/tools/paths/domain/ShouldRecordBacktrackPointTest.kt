@@ -12,14 +12,14 @@ class ShouldRecordBacktrackPointTest {
     private val origin = Coordinate(0.0, 0.0)
 
     @Test
-    fun recordsWhenThereIsNoPreviousPoint() {
+    fun `records when there is no previous point`() {
         val specification = ShouldRecordBacktrackPoint(Distance.meters(10f))
 
         assertTrue(specification.isSatisfiedBy(null, point(origin)))
     }
 
     @Test
-    fun recordsWhenTheMinimumIsDisabledOrZero() {
+    fun `records when the minimum is disabled or zero`() {
         assertTrue(ShouldRecordBacktrackPoint(null).isSatisfiedBy(point(origin), point(origin)))
         assertTrue(
             ShouldRecordBacktrackPoint(Distance.meters(0f))
@@ -28,7 +28,7 @@ class ShouldRecordBacktrackPointTest {
     }
 
     @Test
-    fun skipsPointsCloserThanTheMinimum() {
+    fun `skips points closer than the minimum`() {
         val specification = ShouldRecordBacktrackPoint(Distance.meters(10f))
         val nearby = origin.plus(9.9, Bearing.from(0f))
 
@@ -36,7 +36,7 @@ class ShouldRecordBacktrackPointTest {
     }
 
     @Test
-    fun recordsPointsBeyondTheMinimum() {
+    fun `records points beyond the minimum`() {
         val specification = ShouldRecordBacktrackPoint(Distance.meters(10f))
         val farEnough = origin.plus(11.0, Bearing.from(0f))
 

@@ -1,7 +1,6 @@
 package com.kylecorry.trail_sense.shared
 
 import android.os.Bundle
-import android.provider.Settings
 import android.view.View
 import androidx.annotation.IdRes
 import androidx.fragment.app.Fragment
@@ -23,6 +22,7 @@ import com.kylecorry.sol.units.Speed
 import com.kylecorry.sol.units.TimeUnits
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.main.MainActivity
+import com.kylecorry.trail_sense.shared.andromeda_temp.areAnimationsEnabled
 import com.kylecorry.trail_sense.shared.data.Identifiable
 import com.kylecorry.trail_sense.tools.beacons.domain.Beacon
 import com.kylecorry.trail_sense.tools.tools.infrastructure.Tools
@@ -133,12 +133,7 @@ fun NavController.navigateWithAnimation(
     @IdRes resId: Int,
     args: Bundle? = null
 ) {
-    val animationsEnabled = Settings.Global.getFloat(
-        context.contentResolver,
-        Settings.Global.ANIMATOR_DURATION_SCALE,
-        1f
-    ) > 0f
-    if (!animationsEnabled) {
+    if (!context.areAnimationsEnabled()) {
         navigate(resId, args)
         return
     }

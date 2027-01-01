@@ -26,37 +26,22 @@
         android:textColor="?attr/colorPrimary" />
 
     <LinearLayout
+        android:id="@+id/action_row"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <LinearLayout
-            android:id="@+id/arrows"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:orientation="vertical">
-
-            <ImageButton
-                android:id="@+id/move_up"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:padding="6dp"
-                app:srcCompat="@drawable/ic_arrow_up_widget"
-                app:tint="?android:textColorSecondary" />
-
-            <ImageButton
-                android:id="@+id/move_down"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:padding="6dp"
-                app:srcCompat="@drawable/ic_arrow_down_widget"
-                app:tint="?android:textColorSecondary" />
-        </LinearLayout>
+        <ImageButton
+            android:id="@+id/drag_handle"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/move"
+            android:padding="12dp"
+            app:srcCompat="@drawable/ic_drag_handle"
+            app:tint="?android:textColorSecondary" />
 
         <CheckedTextView
             android:id="@+id/action"

@@ -26,6 +26,19 @@ interface PathDao {
     @Query("SELECT * FROM paths WHERE _id = :id LIMIT 1")
     fun getLive(id: Long): LiveData<PathEntity?>
 
+    @Query(
+        """
+        WITH RECURSIVE descendants(id) AS (
+            SELECT _id FROM path_groups WHERE parent IS :parent
+            UNION
+            SELECT g._id FROM path_groups g JOIN descendants d ON g.parent = d.id
+        )
+        SELECT * FROM paths
+        WHERE (parentId IS :parent OR parentId IN (SELECT id FROM descendants))
+        """
+    )
+    suspend fun getAllNested(parent: Long?): List<PathEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(path: PathEntity): Long
 

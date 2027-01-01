@@ -298,7 +298,10 @@ class ViewPhotoMapFragment : BoundFragment<FragmentPhotoMapsViewBinding>() {
         binding.distanceSheet.cancelListener = {
             stopDistanceMeasurement()
         }
-        binding.distanceSheet.createPathListener = {
+        binding.distanceSheet.createPathListener = createPath@{
+            if (layerManager.getDistanceMeasurementPoints().isEmpty()) {
+                return@createPath
+            }
             inBackground {
                 map?.let {
                     val skipElevations = AtomicBoolean(false)
@@ -518,6 +521,7 @@ class ViewPhotoMapFragment : BoundFragment<FragmentPhotoMapsViewBinding>() {
     }
 
     override fun onDestroyView() {
+        layerManager.stopDistanceMeasurement()
         super.onDestroyView()
         activity?.let { screenLock.releaseLock(it) }
     }

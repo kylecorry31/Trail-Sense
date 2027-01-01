@@ -19,7 +19,7 @@ import kotlin.math.sqrt
 internal class PressureCalibrationTest {
 
     @Test
-    fun calibrateWithConsecutiveNoisyPressureReadings() {
+    fun `calibrate with consecutive noisy pressure readings`() {
         val pressures = List(30) { index ->
             if (index in 10..19) {
                 if (index % 2 == 0) 900f else 1100f
@@ -38,7 +38,7 @@ internal class PressureCalibrationTest {
 
     @ParameterizedTest
     @ValueSource(ints = [10, 30, 60])
-    fun reducesNoise(intervalMinutes: Int) {
+    fun `reduces noise`(intervalMinutes: Int) {
         val clean = frontPressure(intervalMinutes)
         val random = Random(3)
         val noisy = clean.map { it + (random.nextGaussian() * 0.3).toFloat() }
@@ -49,7 +49,7 @@ internal class PressureCalibrationTest {
     }
 
     @Test
-    fun keepsCleanPressureClose() {
+    fun `keeps clean pressure close`() {
         val clean = diurnalPressure(30)
 
         val calibrated = calibrate(readings(clean, 30)).map { it.value.value }
@@ -58,7 +58,7 @@ internal class PressureCalibrationTest {
     }
 
     @Test
-    fun moreSmoothingReducesMoreNoise() {
+    fun `more smoothing reduces more noise`() {
         val clean = frontPressure(10)
         val random = Random(3)
         val noisy = readings(clean.map { it + (random.nextGaussian() * 0.8).toFloat() }, 10)
@@ -72,7 +72,7 @@ internal class PressureCalibrationTest {
     }
 
     @Test
-    fun noSmoothingReturnsTheReadings() {
+    fun `no smoothing returns the readings`() {
         val pressures = listOf(1000f, 1003f, 998f, 1001f)
 
         val calibrated = calibrate(readings(pressures, 30), 0f)
@@ -81,7 +81,7 @@ internal class PressureCalibrationTest {
     }
 
     @Test
-    fun tooFewReadingsAreNotSmoothed() {
+    fun `too few readings are not smoothed`() {
         assertEquals(emptyList<Reading<Pressure>>(), calibrate(emptyList()))
         assertEquals(
             listOf(1000f, 1010f),
@@ -90,7 +90,7 @@ internal class PressureCalibrationTest {
     }
 
     @Test
-    fun keepsThePressureUnits() {
+    fun `keeps the pressure units`() {
         val pressures = diurnalPressure(30)
         val inHg = pressures.mapIndexed { index, pressure ->
             Reading(Pressure.hpa(pressure).convertTo(PressureUnits.Inhg), START.plusSeconds(index * 30 * 60L))
@@ -103,7 +103,7 @@ internal class PressureCalibrationTest {
     }
 
     @Test
-    fun convertsToSeaLevelOnlyWhenEnabled() {
+    fun `converts to sea level only when enabled`() {
         val readings = listOf(Reading(RawWeatherObservation(0, 900f, 1000f, 20f), START))
 
         val stationPressure = PressureCalibration.calibrate(readings, useSeaLevel = false, useTemperature = false)
@@ -114,7 +114,7 @@ internal class PressureCalibrationTest {
     }
 
     @Test
-    fun temperatureOnlyChangesTheSeaLevelPressureWhenFactoredIn() {
+    fun `temperature only changes the sea level pressure when factored in`() {
         val readings = listOf(Reading(RawWeatherObservation(0, 900f, 1000f, 20f), START))
 
         val withoutTemperature = PressureCalibration.calibrate(readings, useSeaLevel = true, useTemperature = false)

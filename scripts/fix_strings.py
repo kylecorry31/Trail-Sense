@@ -42,6 +42,9 @@ def get_string_element(tree, name):
     root = tree.getroot()
     return root.find('string[@name="' + name + '"]')
 
+def get_source_element(source_tree, element):
+    return source_tree.getroot().find(element.tag + '[@name="' + element.get('name') + '"]')
+
 def address_issue(tree, element, diagnostic, file):
     diagnostic_name = diagnostic.__class__.__name__
     file_parent_folder = file.split('/')[-2]
@@ -67,7 +70,7 @@ class NonTranslatableTranslated(StringDiagnostic):
     def check(self, source_tree, tree, element) -> bool:
         if tree == source_tree:
             return False
-        source_element = get_string_element(source_tree, element.get('name'))
+        source_element = get_source_element(source_tree, element)
         if source_element is None:
             return False
         return source_element.get('translatable') == 'false'
@@ -204,8 +207,7 @@ class NotInSource(StringDiagnostic):
     def check(self, source_tree, tree, element) -> bool:
         if source_tree == tree:
             return False
-        source_element = get_string_element(source_tree, element.get('name'))
-        return source_element is None
+        return get_source_element(source_tree, element) is None
 
     def fix(self, source_tree, tree, element) -> bool:
         delete_element(tree, element)
@@ -274,6 +276,12 @@ diagnostics = [
     URLMismatch()
 ]
 
+# WHY: The other diagnostics read the element text, but a plural keeps its text in its items
+plural_diagnostics = [
+    NonTranslatableTranslated(),
+    NotInSource()
+]
+
 
 # Run diagnostics on reference file
 for diagnostic in diagnostics:
@@ -297,5 +305,9 @@ for root, dirs, files in os.walk(script_dir + '/../app/src/main/res'):
                 for string_elem in list(root.iter('string')):
                     if diagnostic.check(reference_tree, tree, string_elem):
                         address_issue(tree, string_elem, diagnostic, strings_file_path)
+            for diagnostic in plural_diagnostics:
+                for plural_elem in list(root.iter('plurals')):
+                    if diagnostic.check(reference_tree, tree, plural_elem):
+                        address_issue(tree, plural_elem, diagnostic, strings_file_path)
             if should_fix_issues:
                 write_xml(tree, strings_file_path)

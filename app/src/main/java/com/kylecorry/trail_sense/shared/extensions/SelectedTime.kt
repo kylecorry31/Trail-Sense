@@ -1,11 +1,15 @@
 package com.kylecorry.trail_sense.shared.extensions
 
 import com.kylecorry.andromeda.core.ui.ReactiveComponent
+import com.kylecorry.andromeda.fragments.useBackgroundEffect
 import com.kylecorry.sol.time.Time.toZonedDateTime
 import com.kylecorry.trail_sense.shared.views.DatePickerView
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 
 /**
  * @param isNow whether the time follows the current time
@@ -62,7 +66,14 @@ class TimeSelector(private val onSelect: (time: Instant?) -> Unit) {
 fun ReactiveComponent.useSelectedTime(): SelectedTime {
     val (selected, setSelected) = useState<Instant?>(null)
     val (now, setNow) = useState(Instant.now())
-    useTimer(Duration.ofMinutes(1).toMillis()) { setNow(Instant.now()) }
+    useBackgroundEffect {
+        while (isActive) {
+            val currentTime = Instant.now()
+            setNow(currentTime)
+            val nextMinute = currentTime.truncatedTo(ChronoUnit.MINUTES).plus(1, ChronoUnit.MINUTES)
+            delay(Duration.between(currentTime, nextMinute).toMillis())
+        }
+    }
     val time = selected ?: now
     val selector = useMemo {
         TimeSelector {

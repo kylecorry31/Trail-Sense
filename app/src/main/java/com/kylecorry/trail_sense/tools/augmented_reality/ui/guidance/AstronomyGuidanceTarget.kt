@@ -69,18 +69,12 @@ class AstronomyGuidanceTarget(
             }
 
             is AstronomySelection.PlanetTarget -> {
-                val observation = astronomyService.getVisiblePlanets(
-                    location,
+                val observation = Astronomy.getPlanetPosition(
+                    selection.planet,
                     time,
-                    thresholdElevation = null,
-                    includeDimPlanets = true
-                ).firstOrNull { it.first == selection.planet }?.second
-                    ?: Astronomy.getPlanetPosition(
-                        selection.planet,
-                        time,
-                        location,
-                        withRefraction = true
-                    )
+                    location,
+                    withRefraction = true
+                )
                 ARGuidanceTargetState(
                     ARGuidanceDisplayState(
                         planetMapper.getName(selection.planet),

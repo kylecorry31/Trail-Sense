@@ -152,10 +152,7 @@
     <string name="smoothing_summary">Valors alts poden reduir el soroll</string>
     <string name="pref_compass_sensor_title">Brúixola</string>
     <string name="true_north">Nord veritable</string>
-    <string name="pref_ruler_calibration_summary">Procès de calibració:
-\n- Establiu aquest valor a 1.
-\n- Mesuri el valor del regle virtual corresponent a una unitat del regle físic.
-\n- Informar del valor mesurat aquí.</string>
+    <string name="pref_ruler_calibration_summary">Procès de calibració: \n- Establiu aquest valor a 1. \n- Mesuri el valor del regle virtual corresponent a una unitat del regle físic. \n- Informar del valor mesurat aquí.</string>
     <string name="pref_ruler_calibration_title">Escala del regle</string>
     <string name="sensors">Sensors</string>
     <string name="temperature">Temperatura</string>

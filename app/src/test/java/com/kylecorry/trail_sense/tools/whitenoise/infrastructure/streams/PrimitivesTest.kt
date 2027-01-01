@@ -12,7 +12,7 @@ import kotlin.random.Random
 class PrimitivesTest {
 
     @Test
-    fun countdownFinishesOnce() {
+    fun `countdown finishes once`() {
         val countdown = Countdown(1f)
 
         assertFalse(countdown.advance(0.6f))
@@ -25,7 +25,7 @@ class PrimitivesTest {
     }
 
     @Test
-    fun voicePoolOnlyStartsIdleVoices() {
+    fun `voice pool only starts idle voices`() {
         val pool = VoicePool(Array(2) { TestVoice() })
         var started = 0
 
@@ -43,7 +43,7 @@ class PrimitivesTest {
     }
 
     @Test
-    fun filtersSplitASteadySignal() {
+    fun `filters split a steady signal`() {
         val low = LowPass(1000f, poles = 2)
         val high = HighPass(1000f)
 
@@ -59,7 +59,7 @@ class PrimitivesTest {
     }
 
     @Test
-    fun aResonatorFallsSilentAndCanBeStruckAgain() {
+    fun `a resonator falls silent and can be struck again`() {
         val mode = Resonator(5000f, 7f)
         mode.tune(44100)
         assertTrue(mode.isSilent)
@@ -72,7 +72,7 @@ class PrimitivesTest {
     }
 
     @Test
-    fun decaysToAboutAThirdAfterItsTime() {
+    fun `decays to about a third after its time`() {
         val envelope = DecayEnvelope()
         envelope.start(1f, 0.1f, 1000)
 
@@ -83,7 +83,7 @@ class PrimitivesTest {
     }
 
     @Test
-    fun scalesAmplitudesToAPower() {
+    fun `scales amplitudes to a power`() {
         val amplitudes = floatArrayOf(3f, 4f)
 
         amplitudes.scaleToPower(100f)
@@ -92,7 +92,7 @@ class PrimitivesTest {
     }
 
     @Test
-    fun oscillatorRepeatsEveryCycle() {
+    fun `oscillator repeats every cycle`() {
         val oscillator = SineOscillator(250f)
 
         val samples = FloatArray(6) { oscillator.next(1000) }
@@ -101,7 +101,7 @@ class PrimitivesTest {
     }
 
     @Test
-    fun blendKeepsThePower() {
+    fun `blend keeps the power`() {
         val blend = PowerBlend(sharedPower = 0.36f)
 
         assertEquals(0.6f, blend.mix(1f, 0f), 0.001f)
@@ -109,7 +109,7 @@ class PrimitivesTest {
     }
 
     @Test
-    fun softLimitOnlyRoundsOffPeaks() {
+    fun `soft limit only rounds off peaks`() {
         assertEquals(0.5f, softLimit(0.5f, 0.8f))
         assertEquals(-0.5f, softLimit(-0.5f, 0.8f))
         assertTrue(softLimit(3f, 0.8f) in 0.99f..1f)
@@ -117,7 +117,7 @@ class PrimitivesTest {
     }
 
     @Test
-    fun smootherStartsFromItsInitialValue() {
+    fun `smoother starts from its initial value`() {
         val smoother = Smoother(0.5f, 2f)
 
         assertEquals(3f, smoother.next(4f))
@@ -125,7 +125,7 @@ class PrimitivesTest {
     }
 
     @Test
-    fun toneTailFadesAfterItsInputStops() {
+    fun `tone tail fades after its input stops`() {
         val tail = ToneTail(
             Random(1),
             hertz = 100f,
@@ -145,7 +145,7 @@ class PrimitivesTest {
     }
 
     @Test
-    fun wanderSpreadsAboutOneAroundZero() {
+    fun `wander spreads about one around zero`() {
         val wander = Wander(WhiteNoiseSource(1), 1f)
         val values = List(200000) { wander.next(0.01f) }
         val mean = values.average()
@@ -156,7 +156,7 @@ class PrimitivesTest {
     }
 
     @Test
-    fun slowerWanderChangesMoreSlowly() {
+    fun `slower wander changes more slowly`() {
         fun averageStep(hertz: Float): Float {
             val wander = Wander(WhiteNoiseSource(1), hertz)
             val values = List(10000) { wander.next(0.01f) }

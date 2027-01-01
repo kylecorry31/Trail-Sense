@@ -1,7 +1,6 @@
 package com.kylecorry.trail_sense.shared.data
 
 import android.graphics.Bitmap
-import android.graphics.Rect
 import android.util.Size
 import com.kylecorry.andromeda.bitmaps.FloatBitmap
 import com.kylecorry.luna.cache.Cache
@@ -31,14 +30,14 @@ class BlockCachedDataImageReader(
         return reader.getSize()
     }
 
-    override suspend fun getRegion(rect: Rect, config: Bitmap.Config): Pair<FloatBitmap, Boolean>? {
+    override suspend fun getRegion(rect: PixelRect, config: Bitmap.Config): Pair<FloatBitmap, Boolean>? {
         var output: FloatBitmap? = null
         var hasData = false
         for (blockY in rect.top / blockSize..(rect.bottom - 1) / blockSize) {
             for (blockX in rect.left / blockSize..(rect.right - 1) / blockSize) {
                 val block = getBlock(blockX, blockY, config)
                 val values = block.values ?: return null
-                val region = output ?: FloatBitmap(rect.width(), rect.height(), values.channels).also { output = it }
+                val region = output ?: FloatBitmap(rect.width, rect.height, values.channels).also { output = it }
                 copyBlock(values, blockX * blockSize - rect.left, blockY * blockSize - rect.top, region)
                 hasData = hasData || block.hasData
             }
@@ -49,7 +48,7 @@ class BlockCachedDataImageReader(
     private suspend fun getBlock(x: Int, y: Int, config: Bitmap.Config): Block {
         return cache.getOrPut(BlockKey(id, x, y)) {
             val size = getSize()
-            val bounds = Rect(
+            val bounds = PixelRect(
                 x * blockSize,
                 y * blockSize,
                 minOf((x + 1) * blockSize, size.width),

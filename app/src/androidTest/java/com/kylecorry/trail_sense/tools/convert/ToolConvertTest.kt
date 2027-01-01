@@ -31,7 +31,7 @@ class ToolConvertTest : ToolTestBase(Tools.CONVERT) {
         // 1 kg = 2.204623 lb, 1 lb = 0.453592 kg
         convertsAndBack(R.string.weight, "1", R.string.kilograms, R.string.pounds, "2.2046 lb", "0.4536 kg")
         // 60 min / 60 = 1 h, 60 h * 60 = 3600 min
-        convertsAndBack(R.string.time, "60", R.string.minutes, R.string.hours, "1 h", "3600 m")
+        convertsAndBack(R.string.time, "60", R.string.minutes, R.string.hours, "1 h", "3600 min")
     }
 
     @Test

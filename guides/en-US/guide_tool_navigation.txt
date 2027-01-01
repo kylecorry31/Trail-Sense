@@ -169,6 +169,8 @@ The notification shows the following information:
 - **Progress bar**: How far along the path you are. It is shown only for a path.
 - **Updated**: The time of the location used for the directions. If you set your location manually, it shows **Manual location** instead. It isn't shown for a bearing unless the bearing is locked to your location.
 
+If you swipe the notification away, it stays hidden until you start navigating again. You keep navigating and still get alerts.
+
 The following settings control background navigation:
 
 - **Settings > Navigation > Update interval**: Sets how often your location is updated. The default is 1 minute. The notification also updates when another part of Trail Sense, such as Backtrack, gets a newer location.

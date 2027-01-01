@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test
 internal class CategoryPackItemSortTest {
 
     @Test
-    fun sort() {
+    fun `groups pack items by category`() {
         val items = listOf(
             item(0, "Test", ItemCategory.Natural),
             item(1, "Test 1", ItemCategory.Other),

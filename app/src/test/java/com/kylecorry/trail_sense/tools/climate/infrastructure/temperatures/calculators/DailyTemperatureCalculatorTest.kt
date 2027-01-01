@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicInteger
 internal class DailyTemperatureCalculatorTest {
 
     @Test
-    fun theCoolestPartOfTheDayIsAroundSunrise() = runBlocking {
+    fun `the coolest part of the day is around sunrise`() = runBlocking {
         val sunrise = temperature(date.atTime(6, 30))
         val beforeSunrise = temperature(date.atTime(4, 0))
         val afterSunrise = temperature(date.atTime(9, 0))
@@ -26,7 +26,7 @@ internal class DailyTemperatureCalculatorTest {
     }
 
     @Test
-    fun theWarmestPartOfTheDayIsAFewHoursAfterSolarNoon() = runBlocking {
+    fun `the warmest part of the day is a few hours after solar noon`() = runBlocking {
         val afternoon = temperature(date.atTime(15, 30))
         val noon = temperature(date.atTime(12, 0))
         val evening = temperature(date.atTime(19, 0))
@@ -37,7 +37,7 @@ internal class DailyTemperatureCalculatorTest {
     }
 
     @Test
-    fun temperaturesStayWithinTheDailyRange() = runBlocking {
+    fun `temperatures stay within the daily range`() = runBlocking {
         val calculator = calculator()
 
         for (hour in 0..23) {
@@ -51,7 +51,7 @@ internal class DailyTemperatureCalculatorTest {
     }
 
     @Test
-    fun eachTimeOfDayHasAStableTemperature() = runBlocking {
+    fun `each time of day has a stable temperature`() = runBlocking {
         val calculator = calculator()
         val time = zoned(date.atTime(9, 0))
 
@@ -62,7 +62,7 @@ internal class DailyTemperatureCalculatorTest {
     }
 
     @Test
-    fun theDailyRangeIsLookedUpAtMostOncePerDayPerSegment() = runBlocking {
+    fun `the daily range is looked up at most once per day per segment`() = runBlocking {
         val calls = AtomicInteger()
         val calculator = calculator(calls)
 
@@ -76,7 +76,7 @@ internal class DailyTemperatureCalculatorTest {
     }
 
     @Test
-    fun midnightBelongsToThePreviousAfternoonsCurve() = runBlocking {
+    fun `midnight belongs to the previous afternoons curve`() = runBlocking {
         val calculator = calculator()
 
         val beforeMidnight = calculator.calculate(zoned(date.atTime(23, 55))).celsius().value
@@ -87,23 +87,12 @@ internal class DailyTemperatureCalculatorTest {
     }
 
     @Test
-    fun theTemperatureIsContinuousAcrossTheDay() = runBlocking {
-        val calculator = calculator()
-
-        var previous = calculator.calculate(zoned(date.atTime(0, 0))).celsius().value
-        for (minutes in 15..(24 * 60) step 15) {
-            val time = zoned(date.atStartOfDay().plusMinutes(minutes.toLong()))
-            val temperature = calculator.calculate(time).celsius().value
-            assertTrue(
-                kotlin.math.abs(temperature - previous) < 2f,
-                "Jump of ${temperature - previous} at $time"
-            )
-            previous = temperature
-        }
+    fun `the temperature is continuous across the day`() = runBlocking {
+        assertContinuous(calculator(), zoned(date.atTime(0, 0)))
     }
 
     @Test
-    fun usesTheRangeOfTheDayBeingCalculated() = runBlocking {
+    fun `uses the range of the day being calculated`() = runBlocking {
         val calculator = DailyTemperatureCalculator(location) { _, day ->
             if (day == date) {
                 Range(Temperature.celsius(10f), Temperature.celsius(20f))
@@ -120,7 +109,7 @@ internal class DailyTemperatureCalculatorTest {
     }
 
     @Test
-    fun worksInTheSouthernHemisphere() = runBlocking {
+    fun `works in the southern hemisphere`() = runBlocking {
         val southern = Coordinate(-33.9, 151.2)
         val zone = ZoneId.of("Australia/Sydney")
         val calculator = DailyTemperatureCalculator(southern) { _, _ ->
@@ -139,7 +128,7 @@ internal class DailyTemperatureCalculatorTest {
     }
 
     @Test
-    fun worksAtHighLatitudesWhereTheSunMayNotRise() = runBlocking {
+    fun `works at high latitudes where the sun may not rise`() = runBlocking {
         val arctic = Coordinate(78.2, 15.6)
         val polarNight = LocalDate.of(2024, 12, 21)
         val calculator = DailyTemperatureCalculator(arctic) { _, _ ->
@@ -154,6 +143,53 @@ internal class DailyTemperatureCalculatorTest {
                 temperature in -21f..-9f,
                 "Hour $hour was $temperature, outside of the -20 - -10 range"
             )
+        }
+    }
+
+    @Test
+    fun `the temperature does not depend on what was calculated before`() = runBlocking {
+        val time = utc(2024, 1, 1, 11)
+        val calculator = calculator(nearTheArcticCircle)
+        calculator.calculate(utc(2024, 1, 1, 0))
+
+        val afterAnEarlierTime = calculator.calculate(time).celsius().value
+        val alone = calculator(nearTheArcticCircle).calculate(time).celsius().value
+
+        assertEquals(alone, afterAnEarlierTime, 0.01f)
+    }
+
+    @Test
+    fun `the temperature is continuous when the sun barely rises`() = runBlocking {
+        assertContinuous(calculator(nearTheArcticCircle), utc(2024, 1, 1, 0))
+    }
+
+    @Test
+    fun `the temperature is continuous when the time zone does not match the location`() = runBlocking {
+        val pacific = Coordinate(45.0, -135.0)
+
+        assertContinuous(calculator(pacific), utc(2024, 1, 1, 0))
+    }
+
+    private suspend fun assertContinuous(calculator: DailyTemperatureCalculator, start: ZonedDateTime) {
+        var previous = calculator.calculate(start).celsius().value
+        for (minutes in 15..(24 * 60) step 15) {
+            val time = start.plusMinutes(minutes.toLong())
+            val temperature = calculator.calculate(time).celsius().value
+            assertTrue(
+                kotlin.math.abs(temperature - previous) < 2f,
+                "Jump of ${temperature - previous} at $time"
+            )
+            previous = temperature
+        }
+    }
+
+    private fun utc(year: Int, month: Int, day: Int, hour: Int): ZonedDateTime {
+        return ZonedDateTime.of(year, month, day, hour, 0, 0, 0, ZoneId.of("UTC"))
+    }
+
+    private fun calculator(location: Coordinate): DailyTemperatureCalculator {
+        return DailyTemperatureCalculator(location) { _, _ ->
+            Range(Temperature.celsius(10f), Temperature.celsius(20f))
         }
     }
 
@@ -174,6 +210,7 @@ internal class DailyTemperatureCalculatorTest {
 
     companion object {
         private val location = Coordinate(40.0, -80.0)
+        private val nearTheArcticCircle = Coordinate(67.0, 0.0)
         private val zone = ZoneId.of("America/New_York")
         private val date = LocalDate.of(2024, 6, 21)
     }

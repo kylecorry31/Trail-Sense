@@ -344,10 +344,7 @@
     <string name="two">2</string>
     <string name="one">1</string>
     <string name="tool_ruler_title">Linijar</string>
-    <string name="pref_ruler_calibration_summary">Protokol kalibracije:
-\n- Postavite ovu vrijednost na 1.
-\n- Izmjerite vrijednost linijara Trail Sense-a koja odgovara jednoj jedinici fizičkog linijara.
-\n- Izmjerenu vrijednost prijavite ovdje.</string>
+    <string name="pref_ruler_calibration_summary">Protokol kalibracije: \n- Postavite ovu vrijednost na 1. \n- Izmjerite vrijednost linijara Trail Sense-a koja odgovara jednoj jedinici fizičkog linijara. \n- Izmjerenu vrijednost prijavite ovdje.</string>
     <string name="precise_inches_format">%s in</string>
     <string name="precise_centimeters_format">%s cm</string>
     <string name="tool_lightning_title">Udaljenost Udara Groma</string>

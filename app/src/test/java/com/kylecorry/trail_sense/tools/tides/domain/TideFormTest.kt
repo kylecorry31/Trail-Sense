@@ -16,13 +16,13 @@ internal class TideFormTest {
 
     @ParameterizedTest
     @MethodSource("missingFields")
-    fun getMissingFields(form: TideForm, expected: List<TideFormField>) {
+    fun `identifies missing tide fields`(form: TideForm, expected: List<TideFormField>) {
         assertEquals(expected, form.getMissingFields())
     }
 
     @ParameterizedTest
     @MethodSource("savedSources")
-    fun toTideSource(form: TideForm, expected: TideEstimator) {
+    fun `creates a tide source from the form`(form: TideForm, expected: TideEstimator) {
         val source = form.toTideSource(1, isVisible = false, isModelSemidiurnal = false)
 
         assertEquals(expected, source.estimator)
@@ -30,7 +30,7 @@ internal class TideFormTest {
 
     @ParameterizedTest
     @MethodSource("estimatedTimes")
-    fun estimateTime(form: TideForm, minutesAfter: Long?) {
+    fun `estimates the time of a missing tide`(form: TideForm, minutesAfter: Long?) {
         assertEquals(
             minutesAfter?.let { time.plusMinutes(it) },
             form.estimateTime(form.entries.last(), isModelSemidiurnal = true)
@@ -39,7 +39,7 @@ internal class TideFormTest {
 
     @ParameterizedTest
     @CsvSource("true, 373", "false, 745")
-    fun estimateTimeUsesTheTideModelsFrequency(isModelSemidiurnal: Boolean, minutesAfter: Long) {
+    fun `estimate time uses the tide models frequency`(isModelSemidiurnal: Boolean, minutesAfter: Long) {
         val form = model.copy(entries = listOf(high, untimed.copy(isHigh = false)))
 
         val estimate = form.estimateTime(form.entries.last(), isModelSemidiurnal)
@@ -48,7 +48,7 @@ internal class TideFormTest {
     }
 
     @Test
-    fun toTideSourceSkipsEntriesWithoutATime() {
+    fun `to tide source skips entries without a time`() {
         val form = TideForm(entries = listOf(high, untimed, low))
 
         val source = form.toTideSource(1, isVisible = true, isModelSemidiurnal = true)
@@ -58,7 +58,7 @@ internal class TideFormTest {
 
     @ParameterizedTest
     @MethodSource("loadedSources")
-    fun from(estimator: TideEstimator, method: TideMethod, intervalSource: LunitidalIntervalSource) {
+    fun `fills the form from a tide source`(estimator: TideEstimator, method: TideMethod, intervalSource: LunitidalIntervalSource) {
         val source = TideSource(1, listOf(Tide(time, true, 1f)), estimator = estimator)
 
         val form = TideForm.from(source, DistanceUnits.Meters)

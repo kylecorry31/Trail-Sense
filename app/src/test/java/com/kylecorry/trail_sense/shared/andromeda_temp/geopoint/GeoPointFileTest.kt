@@ -28,7 +28,7 @@ class GeoPointFileTest {
     }
 
     @Test
-    fun readsThePositionAndValuesOfAPoint() = runBlocking {
+    fun `reads the position and values of a point`() = runBlocking {
         val file = open(
             GeoPointFileBuilder(
                 fields = listOf(
@@ -51,7 +51,7 @@ class GeoPointFileTest {
     }
 
     @Test
-    fun supportsOtherPrecisionsAndFieldSizes() = runBlocking {
+    fun `supports other precisions and field sizes`() = runBlocking {
         val file = open(
             GeoPointFileBuilder(
                 cellDegrees = 15,
@@ -68,7 +68,7 @@ class GeoPointFileTest {
     }
 
     @Test
-    fun readsVersionOneFiles() = runBlocking {
+    fun `reads version one files`() = runBlocking {
         val file = open(
             GeoPointFileBuilder(
                 version = 1,
@@ -85,7 +85,7 @@ class GeoPointFileTest {
     }
 
     @Test
-    fun readsDeltaFields() = runBlocking {
+    fun `reads delta fields`() = runBlocking {
         val builder = GeoPointFileBuilder(
             fields = listOf(
                 GeoPointFileBuilder.Field("small", 1, delta = true),
@@ -111,7 +111,7 @@ class GeoPointFileTest {
     }
 
     @Test
-    fun readsPixelCentersExactly() = runBlocking {
+    fun `reads pixel centers exactly`() = runBlocking {
         val file = open(GeoPointFileBuilder(stepsPerDegree = 240, centered = true).add(44.5 / 240 + 44, -71.5 / 240 - 71))
 
         val cell = file.getCells(44.0, 45.0, -72.0, -71.0).single()
@@ -121,14 +121,14 @@ class GeoPointFileTest {
     }
 
     @Test
-    fun supportsFilesWithoutFields() = runBlocking {
+    fun `supports files without fields`() = runBlocking {
         val file = open(GeoPointFileBuilder(fields = emptyList()).add(10.0, 10.0))
 
         assertEquals(1, file.getCells(9.0, 11.0, 9.0, 11.0).single().size)
     }
 
     @Test
-    fun sortsThePointsOfACellByLatitude() = runBlocking {
+    fun `sorts the points of a cell by latitude`() = runBlocking {
         val file = open(GeoPointFileBuilder().add(44.9, -71.0, 3).add(44.1, -71.2, 1).add(44.5, -71.4, 2))
 
         val cell = file.getCells(44.0, 45.0, -72.0, -71.0).single()
@@ -140,7 +140,7 @@ class GeoPointFileTest {
     }
 
     @Test
-    fun returnsOnlyTheCellsWithPointsInTheArea() = runBlocking {
+    fun `returns only the cells with points in the area`() = runBlocking {
         val file = open(GeoPointFileBuilder().add(44.0, -71.0).add(46.0, -71.0).add(10.0, 10.0))
 
         // 45 degrees is the edge between the first two points' cells
@@ -151,7 +151,7 @@ class GeoPointFileTest {
     }
 
     @Test
-    fun wrapsAroundTheAntimeridian() = runBlocking {
+    fun `wraps around the antimeridian`() = runBlocking {
         val file = open(GeoPointFileBuilder().add(10.0, 179.0).add(10.0, -179.0))
 
         assertEquals(2, file.getCells(9.0, 11.0, 178.0, 182.0).size)
@@ -160,7 +160,7 @@ class GeoPointFileTest {
     }
 
     @Test
-    fun readsTheCellsOfABlockWithOneReadAndKeepsThem() = runBlocking {
+    fun `reads the cells of a block with one read and keeps them`() = runBlocking {
         val bytes = GeoPointFileBuilder().add(44.0, -71.0).add(44.0, -66.0).add(44.0, -61.0).add(10.0, 10.0).build()
         var reads = 0
         val file = GeoPointFile.open(countingReader(bytes) { reads++ })!!
@@ -174,7 +174,7 @@ class GeoPointFileTest {
     }
 
     @Test
-    fun readsABlockAgainAfterTheCacheIsCleared() = runBlocking {
+    fun `reads a block again after the cache is cleared`() = runBlocking {
         val bytes = GeoPointFileBuilder().add(44.0, -71.0).build()
         var reads = 0
         val file = GeoPointFile.open(countingReader(bytes) { reads++ })!!
@@ -187,7 +187,7 @@ class GeoPointFileTest {
     }
 
     @Test
-    fun readsOnlyTheBlocksThatAreNeeded() = runBlocking {
+    fun `reads only the blocks that are needed`() = runBlocking {
         val bytes = GeoPointFileBuilder(blockPoints = 1).add(44.0, -71.0).add(44.0, -66.0).add(10.0, 10.0).build()
         var reads = 0
         val file = GeoPointFile.open(countingReader(bytes) { reads++ })!!
@@ -200,7 +200,7 @@ class GeoPointFileTest {
     }
 
     @Test
-    fun hasTheProperties() = runBlocking {
+    fun `reads the properties stored in the file header`() = runBlocking {
         val file = open(GeoPointFileBuilder(properties = mapOf("type" to "peaks", "radius_meters" to 4000)))
 
         assertEquals("peaks", file.getStringProperty("type"))
@@ -210,12 +210,12 @@ class GeoPointFileTest {
     }
 
     @Test
-    fun readsAFileWrittenByTheGenerator() = runBlocking {
+    fun `reads a file written by the generator`() = runBlocking {
         assertGeneratorSample("generator_sample.tsgeo")
     }
 
     @Test
-    fun readsAVersionOneFileWrittenByTheGenerator() = runBlocking {
+    fun `reads a version one file written by the generator`() = runBlocking {
         assertGeneratorSample("generator_sample_v1.tsgeo")
     }
 
@@ -248,7 +248,7 @@ class GeoPointFileTest {
     }
 
     @Test
-    fun ignoresFilesItDoesNotUnderstand() = runBlocking {
+    fun `ignores files it does not understand`() = runBlocking {
         suspend fun open(bytes: ByteArray) = GeoPointFile.open(ByteRangeReader.fromBytes(bytes))
 
         val valid = GeoPointFileBuilder().add(1.0, 1.0).build()
@@ -265,7 +265,7 @@ class GeoPointFileTest {
     }
 
     @Test
-    fun triesABlockAgainIfItFailedToRead() = runBlocking {
+    fun `tries a block again if it failed to read`() = runBlocking {
         val bytes = GeoPointFileBuilder().add(44.0, -71.0).build()
         var failing = false
         val file = GeoPointFile.open(ByteRangeReader { offset, length ->
@@ -280,7 +280,7 @@ class GeoPointFileTest {
     }
 
     @Test
-    fun hasNoPointsWhereTheFileCannotBeRead() = runBlocking {
+    fun `has no points where the file cannot be read`() = runBlocking {
         val bytes = GeoPointFileBuilder(blockPoints = 1).add(10.0, 10.0).add(44.0, -71.0).build()
         val file = GeoPointFile.open(ByteRangeReader.fromBytes(bytes.copyOf(bytes.size - 1)))!!
 
@@ -290,7 +290,7 @@ class GeoPointFileTest {
     }
 
     @Test
-    fun hasNoPointsWhereABlockIsCorrupt() = runBlocking {
+    fun `has no points where a block is corrupt`() = runBlocking {
         val bytes = GeoPointFileBuilder().add(44.0, -71.0).build()
         bytes[bytes.size - 3] = (bytes[bytes.size - 3].toInt() xor 0xFF).toByte()
         val file = GeoPointFile.open(ByteRangeReader.fromBytes(bytes))!!

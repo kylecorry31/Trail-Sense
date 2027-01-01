@@ -1,15 +1,19 @@
 package com.kylecorry.trail_sense.tools.beacons.infrastructure.persistence
 
 import com.kylecorry.sol.science.geology.CoordinateBounds
+import com.kylecorry.trail_sense.shared.grouping.lists.GroupedList
 import com.kylecorry.trail_sense.shared.grouping.persistence.IGroupLoader
 import com.kylecorry.trail_sense.tools.beacons.domain.Beacon
 import com.kylecorry.trail_sense.tools.beacons.domain.BeaconGroup
 import com.kylecorry.trail_sense.tools.beacons.domain.BeaconOwner
+import com.kylecorry.trail_sense.tools.beacons.domain.BeaconSummary
 import com.kylecorry.trail_sense.tools.beacons.domain.IBeacon
 
 interface IBeaconService {
 
     val loader: IGroupLoader<IBeacon>
+
+    suspend fun getBeaconList(groupId: Long?): GroupedList<IBeacon, BeaconSummary>
 
     suspend fun add(beacon: Beacon): Long
     suspend fun add(group: BeaconGroup): Long

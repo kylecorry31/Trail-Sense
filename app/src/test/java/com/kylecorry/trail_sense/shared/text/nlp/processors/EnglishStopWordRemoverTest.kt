@@ -16,18 +16,18 @@ class EnglishStopWordRemoverTest {
             "for", "with", "to", "from", "in", "on", "when", "how", "all", "no", "not",
             "so", "very", "can", "will", "just", "now", "much", "onto"]
     )
-    fun removesStopWords(word: String) {
+    fun `removes stop words`(word: String) {
         assertEquals(emptyList<String>(), remover.clean(listOf(word)))
     }
 
     @ParameterizedTest
     @ValueSource(strings = ["im", "ive", "youre", "dont", "wasnt", "cant", "shouldve", "aint", "hows"])
-    fun removesContractionsWrittenWithoutApostrophes(word: String) {
+    fun `removes contractions written without apostrophes`(word: String) {
         assertEquals(emptyList<String>(), remover.clean(listOf(word)))
     }
 
     @Test
-    fun keepsMeaningfulWords() {
+    fun `keeps meaningful words`() {
         assertEquals(
             listOf("compass", "points", "north"),
             remover.clean(listOf("the", "compass", "points", "to", "the", "north"))
@@ -35,7 +35,7 @@ class EnglishStopWordRemoverTest {
     }
 
     @Test
-    fun preservesOrderAndDuplicates() {
+    fun `preserves order and duplicates`() {
         assertEquals(
             listOf("map", "trail", "map"),
             remover.clean(listOf("map", "and", "trail", "and", "map"))
@@ -43,40 +43,40 @@ class EnglishStopWordRemoverTest {
     }
 
     @Test
-    fun stripsPossessiveSuffix() {
+    fun `strips possessive suffix`() {
         assertEquals(listOf("hiker", "pack"), remover.clean(listOf("hiker's", "pack")))
     }
 
     @Test
-    fun leavesPluralsAlone() {
+    fun `leaves plurals alone`() {
         assertEquals(listOf("trails"), remover.clean(listOf("trails")))
     }
 
     @Test
-    fun isCaseSensitive() {
+    fun `is case sensitive`() {
         // Input is expected to already be lowercase
         assertEquals(listOf("The", "Compass"), remover.clean(listOf("The", "Compass")))
     }
 
     @Test
-    fun additionalStopWordsSupplementTheDefaults() {
+    fun `additional stop words supplement the defaults`() {
         val remover = EnglishStopWordRemover(setOf("compass"))
 
         assertEquals(listOf("north"), remover.clean(listOf("the", "compass", "north")))
     }
 
     @Test
-    fun processDelegatesToClean() {
+    fun `process delegates to clean`() {
         assertEquals(listOf("compass"), remover.process(listOf("the", "compass")))
     }
 
     @Test
-    fun handlesEmptyInput() {
+    fun `handles empty input`() {
         assertEquals(emptyList<String>(), remover.clean(emptyList()))
     }
 
     @Test
-    fun canRemoveEveryWord() {
+    fun `can remove every word`() {
         assertEquals(emptyList<String>(), remover.clean(listOf("the", "and", "of")))
     }
 }

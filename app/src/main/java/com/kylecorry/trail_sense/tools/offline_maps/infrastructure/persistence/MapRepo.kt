@@ -8,11 +8,13 @@ import com.kylecorry.andromeda.core.math.MathUtils
 import com.kylecorry.andromeda.core.tryOrNothing
 import com.kylecorry.luna.concurrency.ParallelCoroutineRunner
 import com.kylecorry.luna.concurrency.onIO
+import com.kylecorry.sol.science.geology.CoordinateBounds
 import com.kylecorry.trail_sense.main.persistence.AppDatabase
 import com.kylecorry.trail_sense.shared.events.EventData
 import com.kylecorry.trail_sense.shared.getUpsertedId
 import com.kylecorry.trail_sense.shared.io.FileSubsystem
 import com.kylecorry.trail_sense.tools.offline_maps.OfflineMapsToolRegistration
+import com.kylecorry.trail_sense.tools.offline_maps.domain.OfflineMap
 import com.kylecorry.trail_sense.tools.offline_maps.domain.OfflineMapFile
 import com.kylecorry.trail_sense.tools.offline_maps.domain.OfflineMapType
 import com.kylecorry.trail_sense.tools.offline_maps.domain.groups.MapGroup
@@ -151,6 +153,32 @@ class MapRepo private constructor(context: Context) {
         mapGroupDao.getAllWithParent(parentId).map { it.toMapGroup() }
     }
 
+    suspend fun searchMaps(nameFilter: String, parentId: Long?): List<OfflineMap> = onIO {
+        val photoMaps = photoMapDao.getAllNested(parentId).filter { it.name.contains(nameFilter, ignoreCase = true) }
+        val trailMaps = offlineMapFileDao.getAllNested(parentId).filter { it.name.contains(nameFilter, ignoreCase = true) }
+        val runner = ParallelCoroutineRunner(MAX_PARALLEL)
+        runner.map(photoMaps, ::convertToMap) + trailMaps.map { convertToMap(it) }
+    }
+
+    /**
+     * @return the creation time (epoch millis), or ID when unknown, of the maps nested in each child group
+     */
+    suspend fun getChildGroupCreationTimes(parentId: Long?): Map<Long, List<Long>> = onIO {
+        mapGroupDao.getAllContents(parentId).groupBy({ it.groupId }, { it.createdOnOrId })
+    }
+
+    /**
+     * @return the bounds, or null when not calibrated, of the maps nested in each child group
+     */
+    suspend fun getChildGroupBounds(parentId: Long?): Map<Long, List<CoordinateBounds?>> = onIO {
+        val runner = ParallelCoroutineRunner(MAX_PARALLEL)
+        val photoMaps = runner.map(photoMapDao.getAllInChildGroups(parentId)) {
+            it.groupId to convertToMap(it.map).bounds
+        }
+        val trailMaps = offlineMapFileDao.getAllInChildGroups(parentId).map { it.groupId to it.toBounds() }
+        (photoMaps + trailMaps).groupBy({ it.first }, { it.second })
+    }
+
     private fun convertToMap(map: TrailMapEntity): TrailMap {
         val newMap = map.toTrailMap()
         return if (newMap.isExternal()) {
@@ -160,9 +188,21 @@ class MapRepo private constructor(context: Context) {
         }
     }
 
-    private fun convertToMap(map: PhotoMapEntity): PhotoMap {
+    private suspend fun getImageSize(map: PhotoMapEntity): Size {
+        if (map.imageWidth != null && map.imageHeight != null) {
+            return Size(map.imageWidth, map.imageHeight)
+        }
+
+        val size = files.imageSize(map.filename)
+        if (size.width > 0 && size.height > 0) {
+            photoMapDao.updateImageSize(map.id, size.width, size.height)
+        }
+        return size
+    }
+
+    private suspend fun convertToMap(map: PhotoMapEntity): PhotoMap {
         val newMap = map.toMap()
-        val size = files.imageSize(newMap.imageFile.path)
+        val size = getImageSize(map)
         val pdfFilename = map.filename.replace(".webp", "") + ".pdf"
         val hasPdf = map.pdfHeight != null && map.pdfWidth != null && files.get(pdfFilename).exists()
 

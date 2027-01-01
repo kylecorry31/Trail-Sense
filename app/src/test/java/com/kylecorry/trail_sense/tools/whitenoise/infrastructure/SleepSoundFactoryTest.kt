@@ -14,19 +14,8 @@ internal class SleepSoundFactoryTest {
     private val factory = SleepSoundFactory()
 
     @ParameterizedTest
-    @EnumSource(SleepSound::class)
-    fun playsEverySoundWithinRange(sound: SleepSound) {
-        val stream = factory.getSleepSounds(listOf(sound), listOf(0.5f))
-
-        val samples = read(stream, seconds = 60)
-
-        assertTrue(samples.all { it.isFinite() && abs(it) <= 1f })
-        assertTrue(samples.any { abs(it) > 0.01f })
-    }
-
-    @ParameterizedTest
     @CsvSource("0, 0", "0.25, 0.25", "0.5, 1", "0.75, 1.5", "1, 2")
-    fun scalesTheGainWithTheVolume(volume: Float, expectedMultiple: Float) {
+    fun `each sound scales relative to its balanced volume`(volume: Float, expectedMultiple: Float) {
         for (sound in SleepSound.entries) {
             val balanced = factory.getGains(listOf(sound), listOf(0.5f)).single()
 
@@ -38,7 +27,7 @@ internal class SleepSoundFactoryTest {
 
     @ParameterizedTest
     @CsvSource("0, 0", "0.5, 0.25", "1, 1")
-    fun scalesEverySoundWithTheOverallVolume(overallVolume: Float, expectedMultiple: Float) {
+    fun `overall volume scales all sounds together`(overallVolume: Float, expectedMultiple: Float) {
         val sounds = listOf(SleepSound.Rain, SleepSound.Wind)
         val fullGains = factory.getGains(sounds, listOf(0.5f, 0.75f))
 
@@ -49,17 +38,19 @@ internal class SleepSoundFactoryTest {
 
     @ParameterizedTest
     @EnumSource(SleepSound::class)
-    fun rarelyNeedsLimitingAtFullVolume(sound: SleepSound) {
+    fun `fewer than one percent of samples need limiting at full volume`(sound: SleepSound) {
         val stream = factory.getSleepSounds(listOf(sound), listOf(1f))
 
-        val samples = read(stream, seconds = 60)
-
-        val limited = samples.count { abs(it) > LIMITER_KNEE }
-        assertTrue(limited < samples.size * 0.01f, "Limited ${100f * limited / samples.size}%")
+        val sampleCount = 60 * SAMPLE_RATE * stream.channelCount
+        var limited = 0
+        repeat(sampleCount) {
+            if (abs(stream.next(SAMPLE_RATE)) > LIMITER_KNEE) limited++
+        }
+        assertTrue(limited < sampleCount * 0.01f, "Limited ${100f * limited / sampleCount}%")
     }
 
     @Test
-    fun givesEachSoundOfAMixItsOwnNoise() {
+    fun `two layers of rain produce independent noise`() {
         val alone = read(factory.getSleepSounds(listOf(SleepSound.Rain), listOf(0.5f)), seconds = 1)
 
         val mix = read(

@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test
 class HasValidEdgeLengthsSpecificationTest {
 
     @Test
-    fun isSatisfiedByUsesSmallestImageDimension() {
+    fun `judges edge lengths relative to the shorter image dimension`() {
         val specification = HasValidEdgeLengthsSpecification(0.3f)
 
         assertTrue(specification.isSatisfiedBy(criteria(rectangle(4f, 5f), 20, 10)))

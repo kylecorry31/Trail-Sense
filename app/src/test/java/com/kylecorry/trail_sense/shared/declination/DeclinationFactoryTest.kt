@@ -10,7 +10,7 @@ import org.mockito.kotlin.whenever
 internal class DeclinationFactoryTest {
 
     @Test
-    fun returnsGPSStrategyWhenAutoDeclination() {
+    fun `automatic declination uses the GPS location`() {
         val prefs = mock(IDeclinationPreferences::class.java)
         val gps = mock(IGPS::class.java)
         whenever(prefs.useAutoDeclination).thenReturn(true)
@@ -23,7 +23,7 @@ internal class DeclinationFactoryTest {
     }
 
     @Test
-    fun returnsOverrideStrategyWhenNotAutoDeclination() {
+    fun `manual declination uses the configured value`() {
         val prefs = mock(IDeclinationPreferences::class.java)
         val gps = mock(IGPS::class.java)
         whenever(prefs.useAutoDeclination).thenReturn(false)
@@ -36,7 +36,7 @@ internal class DeclinationFactoryTest {
     }
 
     @Test
-    fun returnsOverrideStrategyWhenNoGPS() {
+    fun `missing GPS data falls back to the configured declination`() {
         val prefs = mock(IDeclinationPreferences::class.java)
         whenever(prefs.useAutoDeclination).thenReturn(true)
 

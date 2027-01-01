@@ -196,6 +196,7 @@ class BackgroundNavigationService : LocationIntervalService(TAG) {
             config = null
             startTime = null
             scheduler(context).cancel()
+            BackgroundNavigationAlerter(context).resetDismissed()
         }
 
         private fun scheduler(context: Context, input: Bundle? = null): IAlwaysOnTaskScheduler {

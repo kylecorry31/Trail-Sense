@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test
 class HasValidCornerAnglesSpecificationTest {
 
     @Test
-    fun isSatisfiedByRejectsSharpCorners() {
+    fun `rejects sharp corners`() {
         val specification = HasValidCornerAnglesSpecification(30f)
 
         assertTrue(specification.isSatisfiedBy(criteria(rectangle(10f, 5f))))

@@ -7,7 +7,9 @@ import com.kylecorry.trail_sense.shared.map_layers.ui.layers.IMapViewProjection
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
@@ -24,7 +26,7 @@ class MapLayerBackgroundTaskTest {
         "44.123456789, -71.012345678, 43.987654321, -71.987654321, same bounds",
         "44.1, -71.1, 44.0, -71.9, inside",
     )
-    fun skipsUpdatesCoveredByTheLastRun(north: Double, east: Double, south: Double, west: Double, name: String) =
+    fun `skips updates covered by the last run`(north: Double, east: Double, south: Double, west: Double, name: String) =
         runBlocking {
             schedule("first", bounds)
             assertNextUpdate("first")
@@ -36,7 +38,7 @@ class MapLayerBackgroundTaskTest {
         }
 
     @Test
-    fun updatesWhenZoomChanges() = runBlocking {
+    fun `updates when zoom changes`() = runBlocking {
         schedule("first", bounds)
         assertNextUpdate("first")
 
@@ -46,13 +48,26 @@ class MapLayerBackgroundTaskTest {
     }
 
     @Test
-    fun updatesWhenInvalid() = runBlocking {
+    fun `updates when invalid`() = runBlocking {
         schedule("first", bounds)
         assertNextUpdate("first")
 
         schedule("invalid", bounds, isInvalid = true)
 
         assertNextUpdate("invalid")
+    }
+
+    @Test
+    fun `ends with the newest view during rapid changes`() = runBlocking {
+        repeat(200) { round ->
+            repeat(10) { schedule("$round-$it", bounds, isInvalid = true) }
+            withTimeout(5000) {
+                do {
+                    val update = updates.receive()
+                } while (update != "$round-9")
+            }
+            assertNull(withTimeoutOrNull(5) { updates.receive() })
+        }
     }
 
     private fun schedule(name: String, bounds: CoordinateBounds, zoom: Float = 10f, isInvalid: Boolean = false) {

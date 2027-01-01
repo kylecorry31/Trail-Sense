@@ -11,6 +11,7 @@ import com.kylecorry.sol.units.Temperature
 import com.kylecorry.sol.units.TemperatureUnits
 import com.kylecorry.trail_sense.shared.FormatService
 import com.kylecorry.trail_sense.shared.colors.AppColor
+import com.kylecorry.trail_sense.shared.views.chart.ChartSlideListener
 import com.kylecorry.trail_sense.shared.views.chart.ChartStyle
 import com.kylecorry.trail_sense.shared.views.chart.DottedYAxis
 import com.kylecorry.trail_sense.shared.views.chart.MonthChartAxis
@@ -22,8 +23,11 @@ import java.time.LocalDate
 
 class YearlyTemperatureRangeChart(
     private val chart: Chart,
-    private val marker: MarkerChartLayer
+    private val marker: MarkerChartLayer,
+    onDateClick: (LocalDate) -> Unit
 ) {
+
+    private var year: Int = LocalDate.now().year
 
     private val formatter = FormatService.getInstance(chart.context)
 
@@ -43,11 +47,18 @@ class YearlyTemperatureRangeChart(
 
     private val highHighlight = ScatterChartLayer(emptyList(), AppColor.Red.color, ChartStyle.POINT_DIAMETER_DP)
 
+    init {
+        chart.setOnTouchListener(ChartSlideListener(chart) {
+            onDateClick(MonthChartAxis.getDate(it, year))
+        })
+    }
+
     fun plot(
         data: List<Pair<LocalDate, Range<Temperature>>>,
         units: TemperatureUnits,
         selected: LocalDate
     ) {
+        year = selected.year
         val lows = data.map {
             Vector2(MonthChartAxis.getPosition(it.first), it.second.start.convertTo(units).value)
         }

@@ -94,7 +94,7 @@ The chart below the prediction shows the history of the pressure, temperature or
 
 - To choose what the chart shows, tap the pressure, temperature or humidity below it.
 - To change how much of the history the chart shows, tap **Last 24h** and choose **6h**, **12h**, **24h** or **48h**. Your choice also sets the pressure chart widget.
-- To see an earlier reading, slide your finger along the chart.
+- To see a reading, tap the chart or slide your finger along it.
 
 ### Pressure
 The pressure chart shows the following:

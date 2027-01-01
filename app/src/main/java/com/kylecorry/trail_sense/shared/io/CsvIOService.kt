@@ -1,5 +1,6 @@
 package com.kylecorry.trail_sense.shared.io
 
+import android.net.Uri
 import com.kylecorry.andromeda.core.tryOrDefault
 import com.kylecorry.andromeda.csv.CSVConvert
 import com.kylecorry.luna.concurrency.onIO
@@ -14,17 +15,26 @@ class CsvIOService(private val uriPicker: UriPicker, private val uriService: Uri
         return uriService.write(uri, csvString)
     }
 
-    override suspend fun import(): List<List<String>>? = onIO {
+    override suspend fun import(): List<List<String>>? {
+        val uri = pickFile() ?: return null
+        return import(uri)
+    }
+
+    suspend fun pickFile(): Uri? = onIO {
         tryOrDefault(null) {
-            val uri =
-                uriPicker.open(
-                    listOf(
-                        "text/csv",
-                        "application/csv",
-                        "text/comma-separated-values",
-                        "text/plain"
-                    )
-                ).getOrNull() ?: return@onIO null
+            uriPicker.open(
+                listOf(
+                    "text/csv",
+                    "application/csv",
+                    "text/comma-separated-values",
+                    "text/plain"
+                )
+            ).getOrNull()
+        }
+    }
+
+    suspend fun import(uri: Uri): List<List<String>>? = onIO {
+        tryOrDefault(null) {
             val stream = uriService.inputStream(uri) ?: return@onIO null
             CSVConvert.parse(stream.readText())
         }

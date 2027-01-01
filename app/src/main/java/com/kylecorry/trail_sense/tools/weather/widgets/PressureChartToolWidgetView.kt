@@ -42,16 +42,16 @@ class PressureChartToolWidgetView : ChartToolWidgetViewBase() {
 
         val views = getView(context, prefs)
         onMain {
-            val chart = Chart(context)
-            val pressureChart = PressureChart(chart)
-            pressureChart.plot(displayReadings)
+            renderChart(context, prefs, views) { themedContext ->
+                val chart = Chart(themedContext)
+                val pressureChart = PressureChart(chart)
+                pressureChart.plot(displayReadings)
 
-            val text = Views.text(context, context.getString(R.string.pressure)) as TextView
-            text.textAlignment = View.TEXT_ALIGNMENT_CENTER
-            text.setTextColor(Resources.androidTextColorPrimary(context))
-            val layout = Views.linear(listOf(text, chart))
-
-            renderChart(context, views, layout)
+                val text = Views.text(themedContext, themedContext.getString(R.string.pressure)) as TextView
+                text.textAlignment = View.TEXT_ALIGNMENT_CENTER
+                text.setTextColor(Resources.androidTextColorPrimary(themedContext))
+                Views.linear(listOf(text, chart))
+            }
         }
 
         views.setViewVisibility(TITLE_TEXTVIEW, View.GONE)
