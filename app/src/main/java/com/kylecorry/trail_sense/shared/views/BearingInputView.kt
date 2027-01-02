@@ -10,6 +10,7 @@ import android.widget.TextView
 import com.google.android.material.button.MaterialButton
 import androidx.core.view.isVisible
 import androidx.core.widget.addTextChangedListener
+import androidx.lifecycle.findViewTreeLifecycleOwner
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.kylecorry.andromeda.alerts.Alerts
 import com.kylecorry.andromeda.core.math.DecimalFormatter
@@ -64,8 +65,9 @@ class BearingInputView(context: Context, attrs: AttributeSet? = null) :
     private val clearBtn: ImageButton
     private val northReferenceBadge: NorthReferenceBadge
 
-    private var cameraSheet: SightingCompassBottomSheetFragment? = null
-
+    // WHY: A screen can have more than one bearing input
+    private val requestKey: String
+        get() = "bearing_input_$id"
 
     init {
         inflate(context, R.layout.view_bearing_input, this)
@@ -100,15 +102,9 @@ class BearingInputView(context: Context, attrs: AttributeSet? = null) :
 
             fragment.requestCamera { hasPermission ->
                 if (hasPermission) {
-                    if (cameraSheet == null) {
-                        cameraSheet = SightingCompassBottomSheetFragment {
-                            bearing = it
-                            trueNorth = false
-                            northReferenceBadge.useTrueNorth = false
-                        }
-                    }
-
-                    cameraSheet?.show(fragment)
+                    // WHY: Views without an ID are created in code, so they aren't restored
+                    SightingCompassBottomSheetFragment.create(requestKey, isRestorable = id != NO_ID)
+                        .show(fragment)
                 } else {
                     fragment.alertNoCameraPermission()
                 }
@@ -121,12 +117,26 @@ class BearingInputView(context: Context, attrs: AttributeSet? = null) :
         }
     }
 
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        val activity = context as? AndromedaActivity ?: return
+        val lifecycleOwner = findViewTreeLifecycleOwner() ?: return
+        SightingCompassBottomSheetFragment.setOnSelectListener(
+            activity,
+            lifecycleOwner,
+            requestKey
+        ) {
+            bearing = it
+            trueNorth = false
+            northReferenceBadge.useTrueNorth = false
+        }
+    }
+
     fun start() {
         stop()
         compass.start {
             val bearing = compass.rawBearing
             compassText.text = formatter.formatDegrees(bearing, replace360 = true)
-            cameraSheet?.bearing = bearing
             true
         }
     }

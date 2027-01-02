@@ -213,6 +213,28 @@ object TestUtils {
         }
     }
 
+    fun recreateCurrentActivity() {
+        // ActivityScenario.recreate waits for the main thread to be idle, which can take over a
+        // minute while a screen is constantly updating (ex. the sighting compass)
+        val original = checkNotNull(getResumedActivity())
+        onMain { original.recreate() }
+        waitFor {
+            val current = getResumedActivity()
+            check(current != null && current !== original)
+        }
+    }
+
+    private fun getResumedActivity(): MainActivity? {
+        var activity: MainActivity? = null
+        onMain {
+            activity = ActivityLifecycleMonitorRegistry.getInstance()
+                .getActivitiesInStage(Stage.RESUMED)
+                .filterIsInstance<MainActivity>()
+                .firstOrNull()
+        }
+        return activity
+    }
+
     fun launchApp(packageName: String) {
         val packageManager = context.packageManager
         var intent = packageManager.getLaunchIntentForPackage(packageName)

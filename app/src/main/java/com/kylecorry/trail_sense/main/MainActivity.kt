@@ -113,6 +113,8 @@ class MainActivity : AndromedaActivity() {
 
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // WHY: Restored fragments may create a compass before onResume, which needs the rotation
+        updateDeviceSurfaceRotation()
 
         if (cache.getBoolean(getString(R.string.pref_onboarding_completed)) != true) {
             startActivity(Intent(this, OnboardingActivity::class.java))

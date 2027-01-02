@@ -238,7 +238,26 @@ class ToolFieldGuideTest : ToolTestBase(Tools.FIELD_GUIDE) {
         clickRightToolbarButton(R.id.create_field_guide_page_title)
     }
 
+    @Test
+    @ManualLaunch
+    fun canAddAnImageAfterTheActivityIsRecreated() {
+        openWithAPage()
+        openCategoryWithTestPage()
+        clickListItemMenu("Edit")
+        openCamera()
+
+        TestUtils.recreateCurrentActivity()
+
+        click(R.id.capture_button)
+        scrollUntil(R.id.scroll_view) { hasText(R.id.photo_position, "Image 1/1") }
+    }
+
     private fun takePhoto() {
+        openCamera()
+        click(R.id.capture_button)
+    }
+
+    private fun openCamera() {
         scrollUntil(R.id.scroll_view) { click("Take photo") }
         waitFor {
             // The click can land before the list settles, so repeat it until the camera is open
@@ -249,7 +268,6 @@ class ToolFieldGuideTest : ToolTestBase(Tools.FIELD_GUIDE) {
                 throw e
             }
         }
-        click(R.id.capture_button)
     }
 
     @Test

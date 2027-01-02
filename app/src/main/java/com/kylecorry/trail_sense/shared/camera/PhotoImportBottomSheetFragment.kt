@@ -12,12 +12,14 @@ import android.view.ViewGroup
 import androidx.camera.core.ImageCapture
 import androidx.camera.view.PreviewView
 import androidx.core.net.toUri
+import androidx.core.os.BundleCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.exifinterface.media.ExifInterface
+import androidx.fragment.app.Fragment
 import com.kylecorry.andromeda.camera.ImageCaptureSettings
 import com.kylecorry.andromeda.core.tryOrLog
 import com.kylecorry.andromeda.fragments.BoundFullscreenDialogFragment
@@ -30,11 +32,14 @@ import com.kylecorry.trail_sense.databinding.FragmentPhotoImportSheetBinding
 import com.kylecorry.trail_sense.shared.io.FileSubsystem
 import com.kylecorry.trail_sense.shared.sensors.SensorService
 
-class PhotoImportBottomSheetFragment(
-    private val resolution: Size? = null,
-    private val useZeroShutterLag: Boolean = false,
-    private val onCapture: (uri: Uri?) -> Unit
-) : BoundFullscreenDialogFragment<FragmentPhotoImportSheetBinding>() {
+class PhotoImportBottomSheetFragment :
+    BoundFullscreenDialogFragment<FragmentPhotoImportSheetBinding>() {
+
+    private val requestKey by lazy { requireArguments().getString(ARG_REQUEST_KEY, "") }
+    private val resolution by lazy { requireArguments().getSize(ARG_RESOLUTION) }
+    private val useZeroShutterLag by lazy {
+        requireArguments().getBoolean(ARG_USE_ZERO_SHUTTER_LAG)
+    }
 
     private var isCapturing = false
 
@@ -103,6 +108,13 @@ class PhotoImportBottomSheetFragment(
         }
     }
 
+    private fun onCapture(uri: Uri?) {
+        parentFragmentManager.setFragmentResult(
+            requestKey,
+            Bundle().apply { putParcelable(RESULT_URI, uri) }
+        )
+    }
+
     private fun takePhoto() {
         if (isCapturing) {
             return
@@ -161,5 +173,43 @@ class PhotoImportBottomSheetFragment(
         container: ViewGroup?
     ): FragmentPhotoImportSheetBinding {
         return FragmentPhotoImportSheetBinding.inflate(layoutInflater, container, false)
+    }
+
+    companion object {
+        private const val ARG_REQUEST_KEY = "request_key"
+        private const val ARG_RESOLUTION = "resolution"
+        private const val ARG_USE_ZERO_SHUTTER_LAG = "use_zero_shutter_lag"
+        private const val RESULT_URI = "uri"
+
+        fun create(
+            requestKey: String,
+            resolution: Size? = null,
+            useZeroShutterLag: Boolean = false
+        ): PhotoImportBottomSheetFragment {
+            return PhotoImportBottomSheetFragment().apply {
+                arguments = Bundle().apply {
+                    putString(ARG_REQUEST_KEY, requestKey)
+                    putSize(ARG_RESOLUTION, resolution)
+                    putBoolean(ARG_USE_ZERO_SHUTTER_LAG, useZeroShutterLag)
+                }
+            }
+        }
+
+        /**
+         * Call this each time the fragment's view is created, so a photo which is taken after the
+         * activity is recreated is still received
+         */
+        fun setOnCaptureListener(
+            fragment: Fragment,
+            requestKey: String,
+            onCapture: (uri: Uri?) -> Unit
+        ) {
+            fragment.requireActivity().supportFragmentManager.setFragmentResultListener(
+                requestKey,
+                fragment.viewLifecycleOwner
+            ) { _, result ->
+                onCapture(BundleCompat.getParcelable(result, RESULT_URI, Uri::class.java))
+            }
+        }
     }
 }
