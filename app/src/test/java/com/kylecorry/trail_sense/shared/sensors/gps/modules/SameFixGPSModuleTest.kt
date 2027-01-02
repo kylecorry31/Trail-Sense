@@ -61,7 +61,7 @@ class SameFixGPSModuleTest {
     ).apply { speedSource = SpeedSource.Provider }
 
     @Test
-    fun restoresFixFieldsWhenTheFixRepeats() = runBlocking<Unit> {
+    fun `restores fix fields when the fix repeats`() = runBlocking<Unit> {
         val candidate = reading(1).apply {
             eventTimeElapsedNanos = previous.eventTimeElapsedNanos
         }
@@ -85,7 +85,7 @@ class SameFixGPSModuleTest {
     }
 
     @Test
-    fun leavesNewFixesAlone() = runBlocking<Unit> {
+    fun `leaves new fixes alone`() = runBlocking<Unit> {
         val candidate = reading(2)
         assertTrue(module.update(previous, candidate))
         assertEquals(Coordinate(3.0, 4.0), candidate.location)
@@ -94,7 +94,7 @@ class SameFixGPSModuleTest {
     }
 
     @Test
-    fun leavesTheFirstFixAlone() = runBlocking<Unit> {
+    fun `leaves the first fix alone`() = runBlocking<Unit> {
         val previous = ModularGPSData(eventTime = Instant.EPOCH.plusSeconds(1))
         val candidate = reading(1)
         assertTrue(module.update(previous, candidate))

@@ -20,7 +20,7 @@ internal class ShouldLoadPathSpecificationTest {
 
     @ParameterizedTest
     @MethodSource("provideBounds")
-    fun isSatisfiedBy(base: CoordinateBounds, pathBounds: CoordinateBounds, expected: Boolean) {
+    fun `loads paths that overlap the visible area`(base: CoordinateBounds, pathBounds: CoordinateBounds, expected: Boolean) {
         val specification = ShouldLoadPathSpecification(base)
 
         val actual = specification.isSatisfiedBy(path(pathBounds))
@@ -29,7 +29,7 @@ internal class ShouldLoadPathSpecificationTest {
     }
 
     @Test
-    fun isSatisfiedByBacktrack() {
+    fun `loads the backtrack path even outside the visible area`() {
         val base = bounds(1.0, 1.0, 0.0, 0.0)
         val pathBounds = bounds(2.0, 2.0, 1.1, 1.1)
         val backtrackId = 1L

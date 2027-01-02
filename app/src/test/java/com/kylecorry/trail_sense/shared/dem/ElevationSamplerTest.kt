@@ -9,7 +9,7 @@ import kotlin.math.sqrt
 class ElevationSamplerTest {
     @ParameterizedTest
     @ValueSource(ints = [1, 2, 8, 32])
-    fun ruggednessUsesEachNeighborAndSkipsTheWaterMask(distance: Int) {
+    fun `ruggedness uses each neighbor and skips the water mask`(distance: Int) {
         for (channels in 1..2) {
             val grid = FloatBitmap(2 * distance + 4, 2 * distance + 3, channels)
             for (index in grid.data.indices) {

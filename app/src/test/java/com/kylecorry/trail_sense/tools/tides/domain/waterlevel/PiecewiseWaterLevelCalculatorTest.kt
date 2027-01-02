@@ -19,7 +19,7 @@ internal class PiecewiseWaterLevelCalculatorTest {
 
     @ParameterizedTest
     @MethodSource("providePieces")
-    fun calculate(pieces: List<Pair<Range<ZonedDateTime>, IWaterLevelCalculator>>, time: ZonedDateTime, expected: Float) {
+    fun `interpolates the water level between tides`(pieces: List<Pair<Range<ZonedDateTime>, IWaterLevelCalculator>>, time: ZonedDateTime, expected: Float) {
         val calculator = PiecewiseWaterLevelCalculator(pieces)
         val actual = calculator.calculate(time)
         assertEquals(expected, actual, 0.01f)

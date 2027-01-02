@@ -6,12 +6,13 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Timeout
 import java.util.concurrent.atomic.AtomicInteger
 
 class InvalidatableCachedValueTest {
 
     @Test
-    fun reusesValueUntilKeyChangesOrInvalidated() = runBlocking {
+    fun `reuses value until key changes or invalidated`() = runBlocking {
         val cache = InvalidatableCachedValue<Int, Int>()
         val loads = AtomicInteger()
 
@@ -23,7 +24,8 @@ class InvalidatableCachedValueTest {
     }
 
     @Test
-    fun retriesLoadWhenInvalidatedDuringLoad() = runBlocking {
+    @Timeout(5)
+    fun `retries load when invalidated during load`() = runBlocking {
         val cache = InvalidatableCachedValue<Int, Int>()
         val started = CompletableDeferred<Unit>()
         val release = CompletableDeferred<Unit>()

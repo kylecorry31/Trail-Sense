@@ -16,7 +16,7 @@ internal class LabelPlacerTest {
     private val scale = 1.0
 
     @Test
-    fun placesOneLabelOnAShortStraightLine() {
+    fun `places one label on a short straight line`() {
         val line = lineOf(0.0 to 0.0, 100.0 to 0.0)
 
         val segments = LabelPlacer.findLabelSegments(line, textWidth, scale, mapSize)
@@ -25,7 +25,7 @@ internal class LabelPlacerTest {
     }
 
     @Test
-    fun placesNothingWhenTheLineIsShorterThanTheLabel() {
+    fun `places nothing when the line is shorter than the label`() {
         val line = lineOf(0.0 to 0.0, 40.0 to 0.0)
 
         val segments = LabelPlacer.findLabelSegments(line, textWidth, scale, mapSize)
@@ -34,7 +34,7 @@ internal class LabelPlacerTest {
     }
 
     @Test
-    fun canFitLabelOnlyWhenTheLineIsLongEnough() {
+    fun `can fit label only when the line is long enough`() {
         val shortLine = lineOf(0.0 to 0.0, 40.0 to 0.0).toList()
         val windingLine = lineOf(0.0 to 0.0, 40.0 to 0.0, 40.0 to 50.0).toList()
 
@@ -43,7 +43,7 @@ internal class LabelPlacerTest {
     }
 
     @Test
-    fun spacesLabelsOutAlongALongLine() {
+    fun `spaces labels out along a long line`() {
         val line = lineOf(0.0 to 0.0, 1000.0 to 0.0)
 
         val segments = LabelPlacer.findLabelSegments(line, textWidth, scale, mapSize)
@@ -54,7 +54,7 @@ internal class LabelPlacerTest {
     }
 
     @Test
-    fun neverPlacesALabelAcrossASharpCorner() {
+    fun `never places a label across a sharp corner`() {
         val line = lineOf(0.0 to 0.0, 60.0 to 0.0, 60.0 to 60.0)
 
         val segments = LabelPlacer.findLabelSegments(line, textWidth, scale, mapSize)
@@ -63,7 +63,7 @@ internal class LabelPlacerTest {
     }
 
     @Test
-    fun placesStraightLabelsOnBothSidesOfACorner() {
+    fun `places straight labels on both sides of a corner`() {
         val line = lineOf(0.0 to 0.0, 300.0 to 0.0, 300.0 to 300.0)
 
         val segments = LabelPlacer.findLabelSegments(line, textWidth, scale, mapSize)
@@ -76,7 +76,7 @@ internal class LabelPlacerTest {
     }
 
     @Test
-    fun segmentsAreLongerThanTheLabel() {
+    fun `segments are longer than the label`() {
         val line = lineOf(0.0 to 0.0, 500.0 to 0.0)
 
         val segments = LabelPlacer.findLabelSegments(line, textWidth, scale, mapSize)

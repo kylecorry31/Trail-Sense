@@ -24,7 +24,7 @@ internal class CalibratedProjectionTest {
         "2.5, 22.5, 25, 150",
         "7.5, 27.5, 75, 50"
     )
-    fun canProjectWith4Points(
+    fun `can project with 4 points`(
         latitude: Double,
         longitude: Double,
         expectedX: Float,
@@ -49,7 +49,7 @@ internal class CalibratedProjectionTest {
         "2.5, 22.5, 25, 150",
         "7.5, 27.5, 75, 50"
     )
-    fun canProjectWith2Points(
+    fun `can project with 2 points`(
         latitude: Double,
         longitude: Double,
         expectedX: Float,
@@ -65,7 +65,7 @@ internal class CalibratedProjectionTest {
     }
 
     @Test
-    fun returnsZeroesWhenCalibrationIsEmpty() {
+    fun `returns zeroes when calibration is empty`() {
         val projection = CalibratedProjection(emptyList(), LinearProjection)
 
         assertCoordinate(Coordinate.zero, projection.toCoordinate(Vector2(50f, 100f)))
@@ -73,7 +73,7 @@ internal class CalibratedProjectionTest {
     }
 
     @Test
-    fun returnsZeroesWhenCalibrationHasZeroWidth() {
+    fun `returns zeroes when calibration has zero width`() {
         val projection = CalibratedProjection(
             listOf(
                 PixelCoordinate(0f, 0f) to Coordinate(10.0, 20.0),
@@ -87,7 +87,7 @@ internal class CalibratedProjectionTest {
     }
 
     @Test
-    fun returnsZeroesWhenCalibrationHasZeroHeight() {
+    fun `returns zeroes when calibration has zero height`() {
         val projection = CalibratedProjection(
             listOf(
                 PixelCoordinate(0f, 0f) to Coordinate(10.0, 20.0),
@@ -101,7 +101,7 @@ internal class CalibratedProjectionTest {
     }
 
     @Test
-    fun doesNotCollapseCoordinatesWhenProjectedBoundsAreVerySmall() {
+    fun `does not collapse coordinates when projected bounds are very small`() {
         val projection = CalibratedProjection(
             listOf(
                 PixelCoordinate(0f, 0f) to Coordinate(0.0001, 0.0),
@@ -126,7 +126,7 @@ internal class CalibratedProjectionTest {
         "40.0, -90.0, 90, 40",
         "-40.0, 90.0, 270, 120"
     )
-    fun canProjectFullWorldBounds(
+    fun `can project full world bounds`(
         latitude: Double,
         longitude: Double,
         expectedX: Float,
@@ -142,7 +142,7 @@ internal class CalibratedProjectionTest {
     }
 
     @Test
-    fun canProjectFullWorldBoundsAtDateLine() {
+    fun `can project full world bounds at date line`() {
         val projection = CalibratedProjection(fullWorldCalibration, LinearProjection)
 
         assertPixels(Vector2(0f, 0f), projection.toPixels(80.0, -180.0))
@@ -161,7 +161,7 @@ internal class CalibratedProjectionTest {
         "5.0, -175.0, 75, 100",
         "5.0, 175.0, 25, 100"
     )
-    fun canProjectBoundsCrossingAntimeridian(
+    fun `can project bounds crossing antimeridian`(
         latitude: Double,
         longitude: Double,
         expectedX: Float,

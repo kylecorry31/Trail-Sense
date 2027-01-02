@@ -18,7 +18,7 @@ internal class SleepSoundMixRepoTest {
     private val volumes = mapOf(SleepSound.Rain to 0.7f, SleepSound.Fan to 0.2f)
 
     @Test
-    fun startsWithTheStarterMixes() = runBlocking<Unit> {
+    fun `starts with the starter mixes`() = runBlocking<Unit> {
         val mixes = repo.getAll()
 
         assertEquals(
@@ -37,7 +37,7 @@ internal class SleepSoundMixRepoTest {
     }
 
     @Test
-    fun remembersAddedMixesAfterTheStarters() = runBlocking<Unit> {
+    fun `remembers added mixes after the starters`() = runBlocking<Unit> {
         val id = repo.save(SleepSoundMix(0, "Mine", volumes))
 
         val mixes = createRepo().getAll()
@@ -47,7 +47,7 @@ internal class SleepSoundMixRepoTest {
     }
 
     @Test
-    fun savesChangesToAMix() = runBlocking<Unit> {
+    fun `saves changes to a mix`() = runBlocking<Unit> {
         val mix = repo.getAll()[2].copy(name = "Renamed", volumes = volumes)
 
         assertEquals(mix.id, repo.save(mix))
@@ -56,14 +56,14 @@ internal class SleepSoundMixRepoTest {
     }
 
     @Test
-    fun deletedStartersDoNotComeBack() = runBlocking<Unit> {
+    fun `deleted starters do not come back`() = runBlocking<Unit> {
         repo.getAll().forEach { repo.delete(it) }
 
         assertEquals(emptyList<SleepSoundMix>(), createRepo().getAll())
     }
 
     @Test
-    fun forgetsTheSelectedMixWhenItIsDeleted() = runBlocking<Unit> {
+    fun `forgets the selected mix when it is deleted`() = runBlocking<Unit> {
         val mix = repo.getAll().first()
         repo.selectedId = mix.id
         assertEquals(mix.id, createRepo().selectedId)
@@ -74,7 +74,7 @@ internal class SleepSoundMixRepoTest {
     }
 
     @Test
-    fun loadsTheSoundsAndVolumesOfAMix() {
+    fun `loads the sounds and volumes of a mix`() {
         repo.load(SleepSoundMix(7, "Mine", volumes))
 
         assertEquals(7L, repo.selectedId)
@@ -86,7 +86,7 @@ internal class SleepSoundMixRepoTest {
     }
 
     @Test
-    fun startsANewMixWithPinkNoiseAndDefaultVolumes() {
+    fun `starts a new mix with pink noise and default volumes`() {
         repo.load(SleepSoundMix(7, "Mine", volumes))
 
         repo.loadNew()

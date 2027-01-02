@@ -35,7 +35,7 @@ jobs:
               return content.replace(/<!--[\s\S]*?-->/g, '').trim();
             };
 
-            const requiredSections = ['Description', 'Testing', 'Screenshots'];
+            const requiredSections = ['Description', 'Testing', 'Screenshots', 'Human verification'];
 
             const problems = [];
             if (body.trim() === '') {
@@ -51,6 +51,10 @@ jobs:
                 } else if (!content) {
                   problems.push(`The \`## ${section}\` section is empty. Replace the template comment with your own text.`);
                 }
+              }
+
+              if (sectionContent('Contributor feedback') === null) {
+                problems.push('Missing the `## Contributor feedback (optional)` section. It can be left blank, but not deleted.');
               }
             }
 

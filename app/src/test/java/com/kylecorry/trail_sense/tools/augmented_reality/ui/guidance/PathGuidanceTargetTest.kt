@@ -18,7 +18,7 @@ class PathGuidanceTargetTest {
     private val request = ARGuidanceRefreshRequest(mock(), start, ZonedDateTime.now())
 
     @Test
-    fun pathTargetAdvancesWithLocation() = runBlocking {
+    fun `path target advances with location`() = runBlocking {
         val middle = Coordinate(42.001, -72.0)
         val end = Coordinate(42.002, -72.0)
         val path = Path(1, "Trail", PathStyle.default(), mock())

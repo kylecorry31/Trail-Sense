@@ -18,7 +18,7 @@ class UnslugifyTest {
         "'', ''",
         "-, ''"
     )
-    fun unslugify(slug: String, expected: String) {
+    fun `turns a slug into readable words`(slug: String, expected: String) {
         assertEquals(expected, slug.unslugify())
     }
 }

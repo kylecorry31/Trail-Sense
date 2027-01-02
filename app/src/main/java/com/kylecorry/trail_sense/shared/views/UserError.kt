@@ -8,5 +8,6 @@ data class UserError(
     val title: String,
     @DrawableRes val icon: Int,
     val action: String? = null,
+    val subtitle: CharSequence? = null,
     val onAction: () -> Unit = {}
 )

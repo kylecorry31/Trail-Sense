@@ -26,7 +26,7 @@ class PluginGuardTest {
         "/1234567901234567901234567901234567901234567901234567901234567901234567901234567901234567901234567901, false",
         "/, false"
     )
-    fun isValidEndpoint(endpoint: String, isValid: Boolean) {
+    fun `checks which plugin endpoints are allowed`(endpoint: String, isValid: Boolean) {
         assertEquals(isValid, PluginGuard.isValidEndpoint(endpoint))
     }
 
@@ -36,7 +36,7 @@ class PluginGuardTest {
         "1, false",
         ", false"
     )
-    fun isValidRegistrationPayload(sizeOffset: Int?, isValid: Boolean) {
+    fun `checks the size limit for plugin registrations`(sizeOffset: Int?, isValid: Boolean) {
         val payload = sizeOffset?.let { ByteArray(PluginGuard.MAX_REGISTRATION_BYTES + it) }
 
         assertEquals(isValid, PluginGuard.isValidRegistrationPayload(payload))
@@ -47,7 +47,7 @@ class PluginGuardTest {
         "0, true",
         "1, false"
     )
-    fun isValidGeoJsonPayload(sizeOffset: Int, isValid: Boolean) {
+    fun `checks the size limit for GeoJSON payloads`(sizeOffset: Int, isValid: Boolean) {
         val payload = ByteArray(PluginGuard.MAX_GEOJSON_BYTES + sizeOffset)
 
         assertEquals(isValid, PluginGuard.isValidGeoJsonPayload(payload))
@@ -58,7 +58,7 @@ class PluginGuardTest {
         "0, true",
         "1, false"
     )
-    fun isValidTilePayload(sizeOffset: Int, isValid: Boolean) {
+    fun `checks the size limit for tile payloads`(sizeOffset: Int, isValid: Boolean) {
         val payload = ByteArray(PluginGuard.MAX_TILE_BYTES + sizeOffset)
 
         assertEquals(isValid, PluginGuard.isValidTilePayload(payload))
@@ -75,7 +75,7 @@ class PluginGuardTest {
         "1, 1, true",
         "over, over, false"
     )
-    fun isValidTileSize(widthValue: String, heightValue: String, isValid: Boolean) {
+    fun `checks which tile sizes are allowed`(widthValue: String, heightValue: String, isValid: Boolean) {
         val width = tileSize(widthValue)
         val height = tileSize(heightValue)
 
@@ -84,7 +84,7 @@ class PluginGuardTest {
 
     @ParameterizedTest
     @MethodSource("provideGeoJson")
-    fun isValidGeoJson(geojson: GeoJsonObject, isValid: Boolean) {
+    fun `checks whether the plugin supplied valid GeoJSON`(geojson: GeoJsonObject, isValid: Boolean) {
         assertEquals(isValid, PluginGuard.isValidGeoJson(geojson))
     }
 

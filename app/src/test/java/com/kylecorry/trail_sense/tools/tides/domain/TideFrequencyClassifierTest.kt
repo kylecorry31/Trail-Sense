@@ -15,7 +15,7 @@ internal class TideFrequencyClassifierTest {
         "1.5, 0.5, 0.33, 0.34, true",
         "0.0, 0.0, 0.1, 0.1, false"
     )
-    fun isSemidiurnal(m2: Float, s2: Float, k1: Float, o1: Float, expected: Boolean) {
+    fun `distinguishes semidiurnal tides from other patterns`(m2: Float, s2: Float, k1: Float, o1: Float, expected: Boolean) {
         val harmonics = listOf(
             TidalHarmonic(TideConstituent.M2, m2, 0f),
             TidalHarmonic(TideConstituent.S2, s2, 0f),

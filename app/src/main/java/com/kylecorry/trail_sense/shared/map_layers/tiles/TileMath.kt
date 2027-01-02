@@ -6,11 +6,13 @@ import com.kylecorry.sol.math.arithmetic.Arithmetic
 import com.kylecorry.sol.science.geology.CoordinateBounds
 import com.kylecorry.sol.units.Coordinate
 import kotlin.math.PI
+import kotlin.math.atan
 import kotlin.math.cos
 import kotlin.math.ln
 import kotlin.math.log2
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sinh
 import kotlin.math.tan
 
 object TileMath {
@@ -104,6 +106,27 @@ object TileMath {
         val x = ((lon + 180.0) / 360.0 * n).toInt()
         val y = ((1.0 - ln(tan(latRad) + 1 / cos(latRad)) / PI) / 2.0 * n).toInt()
         return Tile(x.coerceIn(0, n - 1), y.coerceIn(0, n - 1), zoom)
+    }
+
+    private const val CACHED_ZOOM = 6
+    private val rowLatitudes = DoubleArray((1 shl CACHED_ZOOM) + 1) {
+        calculateLatitude(it.toDouble(), CACHED_ZOOM)
+    }
+
+    /**
+     * @param y the distance from the top of the world, in tiles
+     */
+    fun getLatitude(y: Double, zoom: Int): Double {
+        if (zoom in 0..CACHED_ZOOM) {
+            val row = y * (1 shl (CACHED_ZOOM - zoom))
+            val index = row.toInt()
+            if (index in rowLatitudes.indices && index.toDouble() == row) return rowLatitudes[index]
+        }
+        return calculateLatitude(y, zoom)
+    }
+
+    private fun calculateLatitude(y: Double, zoom: Int): Double {
+        return Math.toDegrees(atan(sinh(PI * (1 - 2 * y / (1 shl zoom)))))
     }
 
     fun getZoomLevel(coordinate: Coordinate, resolution: Float): Float {

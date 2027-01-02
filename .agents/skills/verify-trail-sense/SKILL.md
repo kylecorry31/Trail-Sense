@@ -54,7 +54,7 @@ Every command declares a risk level, and tsctl enforces it in one place before t
 - **Dry runs on a phone:** `--dry-run` of `app install`, `app uninstall`, `app clear`, `test android`, and `adb --` only prints the steps, so it needs no approval. Run it first and show the user the output before asking. Dry runs of `pref`, `db`, and `app seed` read app-private files, so they need approval too. A command with no dry-run mode rejects `--dry-run` with exit 2 rather than acting for real.
 - **`com.kylecorry.trail_sense.nightly_release` is never touched on a physical device**, even with approval or a grant. tsctl refuses the `nightlyRelease` variant, `adb --` arguments that mention it, and UI input while it is in front. It can't be granted. Don't try to work around this.
 - **The debug variant has the same package as the user's F-Droid, Play, and GitHub install.** If an install fails with a signature mismatch, report it. Never uninstall to "fix" it.
-- **Emulator settings:** tsctl starts emulators with `--gpu swiftshader_indirect -cores 2 -memory 2048 -no-snapshot-save` and won't start a second one. With swiftshader, host memory grows ~125 MB per UI session. When `doctor` or `emu status` reports memory above 4500 MB, restart the emulator (`emu stop`, `emu start`). Ask the user before a long unattended instrumented run.
+- **Emulator settings:** tsctl starts emulators with `--gpu swiftshader_indirect -cores 2 -memory 2048 -no-snapshot-save` and won't start a second one. `-memory` is the emulated phone's RAM, so on Linux tsctl also runs the emulator in a systemd scope capped at 8 GB of host memory, and the kernel kills it if it goes over. With swiftshader, host memory grows ~125 MB per UI session. When `doctor` or `emu status` reports memory above 4500 MB, restart the emulator (`emu stop`, `emu start`). Ask the user before a long unattended instrumented run.
 - **Don't use `--gpu host` by default:** on the user's machine (Iris Xe through Mesa, emulator 37.2.12), it crashed twice on 2026-11-21 with a segfault in `libgfxstream_backend.so`, right after app relaunches. If the emulator ever vanishes from `adb devices`, check `coredumpctl list qemu-system-x86_64`.
 - **Isolation:** there is one emulator and one app data directory, so don't run two verification sessions at once. tsctl only stops an emulator that tsctl started. If the user's own emulator is running, it is reused and left running.
 
@@ -76,6 +76,8 @@ $T resources release emulator
 Always release when done. Repeat acquire before expiry to renew. Expiry never interrupts an active command. If tsctl is killed during a build, the Gradle client retains the Gradle slot until it exits. An abandoned emulator reservation expires at the requested time. Only cooperating tsctl commands share these locks.
 
 `resources status` shows the reservation, active and waiting commands, available host memory, and the last five Gradle invocations (`--last 100` for all retained records). Times are Unix seconds, durations are seconds and memory is MiB. Linux CPU percentage measures the entire host during each invocation, including unrelated processes. Gradle samples Linux host memory and, for emulator tests, host emulator RSS at startup and every ten seconds. Warnings below 4096 MiB available or above 4500 MiB emulator RSS go to stderr. Finish the current batch and check `emu status` before continuing. Monitoring never kills a running test or restarts an emulator.
+
+Gradle commands and `emu start` need 10 GB of available memory. Below that, tsctl runs `gradlew --stop`, which also stops idle daemons used by an IDE, and refuses to start if memory is still short. `emu start` leaves the daemons alone while a tsctl build is running.
 
 ## Launch
 
@@ -241,10 +243,11 @@ $T env display status ; $T env display reset    # always reset when done
 
 - `$T build [variant...]`
 - `$T lint`: detekt, Android lint with `--android`, or regenerate `app/detekt-baseline.xml` with `--baseline`.
-- `$T check`: everything the Android CI workflow runs (debug build, unit tests and detekt) in one Gradle run.
+- `$T check`: everything the Android CI workflow runs (debug build, unit tests, detekt and the permission check).
 - `$T gradle-stop`: stop the Gradle daemons (and with them their Kotlin daemons) to free their memory.
 - Batch related filters in one call, for example `$T test unit '*PackItemListScreenTest' '*WaterPurificationScreenTest'`. Android tests also accept multiple space-separated classes or class#method filters. One connected Gradle task builds and runs them, so include build time in `--timeout`. Wait on the running command or use completion notifications instead of sleeping and checking logs.
 - `$T test unit 'com.kylecorry.trail_sense.tools.beacons*'`. Use the package-qualified name or a `*` wildcard: a bare class name like `Flashlight` finds no tests and Gradle fails.
+- `$T test unit '*PropertyTest' --seed random --multiplier 100`: what the nightly property test workflow runs. A failure reports its seed. Replay it with `--seed <seed>` and the same `--multiplier`.
 - `$T test android com.kylecorry.trail_sense.tools.beacons.ToolBeaconsTest [--timeout 600] [--shard 0/4]`. It pins `ANDROID_SERIAL` to the target, and reports go to `app/build/reports/androidTests/connected`. It first stops the android CLI's UI helper (`com.android.cli.interact.instrumentation`), which `ui` commands leave running; while it runs, every test fails with `UiAutomation not connected`.
 
 **Escape hatch:** `$T adb -- shell <anything>` runs on the resolved target, gated like a destructive action.

@@ -18,7 +18,7 @@ class ARGuidanceManagerTest {
     )
 
     @Test
-    fun startsEmptyAndRefreshWithoutTargetDoesNothing() = runBlocking {
+    fun `refreshing without a target leaves guidance empty`() = runBlocking {
         val manager = ARGuidanceManager()
         manager.updateTargetState(request)
         assertNull(manager.target.value)
@@ -26,7 +26,7 @@ class ARGuidanceManagerTest {
     }
 
     @Test
-    fun refreshPassesRequestAndPublishesLatestState() = runBlocking {
+    fun `refresh passes the request to the target and publishes the latest guidance`() = runBlocking {
         val manager = ARGuidanceManager()
         var state = state("First")
         val target = object : ARGuidanceTarget {
@@ -46,7 +46,7 @@ class ARGuidanceManagerTest {
     }
 
     @Test
-    fun replacingOrClearingTargetImmediatelyClearsState() = runBlocking {
+    fun `replacing or clearing the target immediately clears guidance`() = runBlocking {
         val manager = ARGuidanceManager()
         val first = state("First")
         manager.setTarget(target(first))
@@ -66,7 +66,7 @@ class ARGuidanceManagerTest {
     }
 
     @Test
-    fun selectingSameTargetPreservesState() = runBlocking {
+    fun `selecting the same target preserves guidance`() = runBlocking {
         val manager = ARGuidanceManager()
         val state = state("Target")
         val target = target(state)
@@ -78,7 +78,7 @@ class ARGuidanceManagerTest {
     }
 
     @Test
-    fun equivalentTargetPreservesOriginalTargetAndState() = runBlocking {
+    fun `an equivalent target keeps the original target and guidance`() = runBlocking {
         val manager = ARGuidanceManager()
         val state = state("Target")
         val target = FixedTarget(state)
@@ -92,12 +92,12 @@ class ARGuidanceManagerTest {
     }
 
     @Test
-    fun ignoresRefreshThatCompletesAfterReplacement() = runBlocking {
+    fun `ignores refresh results for a replaced target`() = runBlocking {
         assertStaleRefreshIgnored(target(state("Replacement")))
     }
 
     @Test
-    fun ignoresRefreshThatCompletesAfterCancellation() = runBlocking {
+    fun `ignores refresh results that arrive after cancellation`() = runBlocking {
         assertStaleRefreshIgnored(null)
     }
 

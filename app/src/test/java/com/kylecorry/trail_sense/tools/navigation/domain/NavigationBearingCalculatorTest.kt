@@ -10,7 +10,7 @@ internal class NavigationBearingCalculatorTest {
     private val origin = Coordinate(0.0, 0.0)
 
     @Test
-    fun getDeclinationWithAutoDeclinationReturnsMagneticModelDeclination() {
+    fun `automatic declination uses the magnetic model`() {
         // Value from Sol's WMM2025 model for New York on 2026-06-01
         val declination = NavigationBearingCalculator.getDeclination(
             Coordinate(40.7128, -74.0060),
@@ -23,7 +23,7 @@ internal class NavigationBearingCalculatorTest {
     }
 
     @Test
-    fun getDeclinationWithoutAutoDeclinationReturnsOverride() {
+    fun `manual declination uses the configured value`() {
         val declination = NavigationBearingCalculator.getDeclination(
             origin,
             elevation = 0f,

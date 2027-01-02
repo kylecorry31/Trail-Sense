@@ -93,6 +93,19 @@ object TestUtils {
         return audioManager.isMusicActive
     }
 
+    // WHY: UiAutomator can report a closing dialog as gone while it still receives key presses
+    fun waitForAppFocus() {
+        waitFor {
+            var hasFocus = false
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                hasFocus = ActivityLifecycleMonitorRegistry.getInstance()
+                    .getActivitiesInStage(Stage.RESUMED)
+                    .any { it.hasWindowFocus() }
+            }
+            assertTrue("The app does not have focus", hasFocus)
+        }
+    }
+
     fun back(requireSuccess: Boolean = true) {
         if (requireSuccess) {
             assertTrue(device.pressBack())

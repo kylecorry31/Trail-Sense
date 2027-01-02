@@ -56,7 +56,7 @@ internal class PhotoMapProjectionTest {
         "45, true, 0.0, 30.0, 100, 200",
         "45, true, 5.0, 25.0, 100, 50"
     )
-    fun canProject(
+    fun `projects locations onto a calibrated photo map`(
         rotation: Float,
         useBaseRotation: Boolean,
         latitude: Double,
@@ -81,7 +81,7 @@ internal class PhotoMapProjectionTest {
         "true, 100, 200",
         "false, 50, 80"
     )
-    fun usesConfiguredImageSize(
+    fun `uses configured image size`(
         usePdf: Boolean,
         expectedX: Float,
         expectedY: Float
@@ -100,7 +100,7 @@ internal class PhotoMapProjectionTest {
     }
 
     @Test
-    fun returnsZeroesWhenCalibrationIsEmpty() {
+    fun `returns zeroes when calibration is empty`() {
         val projection = PhotoMapProjection(
             testMap(calibrationPoints = emptyList())
         )

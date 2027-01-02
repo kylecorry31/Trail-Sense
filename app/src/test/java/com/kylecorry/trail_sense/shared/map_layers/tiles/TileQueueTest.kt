@@ -45,7 +45,7 @@ internal class TileQueueTest {
     }
 
     @Test
-    fun enqueueAddsTileToQueue() {
+    fun `enqueue adds tile to queue`() {
         val tile = Tile(0, 0, 1)
         val imageTile1 = ImageTile("test-key-1", tile) { null }
         val imageTile2 = ImageTile("test-key-2", tile) { null }
@@ -58,7 +58,7 @@ internal class TileQueueTest {
     }
 
     @Test
-    fun enqueueDoesNotAddDuplicateKeys() {
+    fun `enqueue does not add duplicate keys`() {
         val tile = Tile(0, 0, 1)
         val imageTile1 = ImageTile("test-key", tile) { null }
         val imageTile2 = ImageTile("test-key", tile) { null }
@@ -70,7 +70,7 @@ internal class TileQueueTest {
     }
 
     @Test
-    fun clearRemovesAllTiles() {
+    fun `clear removes all tiles`() {
         val tile = Tile(0, 0, 1)
         val imageTile = ImageTile("test-key", tile) { null }
         tileQueue.enqueue(imageTile)
@@ -82,12 +82,12 @@ internal class TileQueueTest {
     }
 
     @Test
-    fun getLoadingCountReturnsCorrectCount() {
+    fun `reports how many tiles are loading`() {
         assertEquals(0, tileQueue.getLoadingCount())
     }
 
     @Test
-    fun loadDoesNothingWithoutProjection() = runBlocking {
+    fun `load does nothing without projection`() = runBlocking {
         val tile = Tile(0, 0, 1)
         var called = false
         val imageTile = ImageTile("test-key", tile) {
@@ -104,7 +104,7 @@ internal class TileQueueTest {
     }
 
     @Test
-    fun projectsEachQueuedTileOnlyOnce() = runBlocking {
+    fun `projects each queued tile only once`() = runBlocking {
         val tiles = createTiles(8)
         tileQueue.setMapProjection(mockProjection)
         tileQueue.setDesiredTiles(tiles)
@@ -118,7 +118,7 @@ internal class TileQueueTest {
     }
 
     @Test
-    fun retriesWithoutAnotherFrame() = runBlocking {
+    fun `retries without another frame`() = runBlocking {
         val tile = Tile(0, 0, 1)
         var attempts = 0
         val image = ImageTile("retry", tile, errorRetryDelayMillis = 20) {
@@ -139,7 +139,7 @@ internal class TileQueueTest {
     }
 
     @Test
-    fun canLoad() = runBlocking {
+    fun `loads queued tiles when a projection is available`() = runBlocking {
         val newProjection = mock<IMapViewProjection> {
             on { resolutionPixels } doReturn 20f
             on { center } doReturn Coordinate(1.0, 1.0)
@@ -186,7 +186,7 @@ internal class TileQueueTest {
     }
 
     @Test
-    fun loadsAllTilesWithLimitedConcurrency() = runBlocking {
+    fun `loads all tiles with limited concurrency`() = runBlocking {
         val tiles = createTiles(6)
         var loading = 0
         var maxLoading = 0
@@ -210,7 +210,7 @@ internal class TileQueueTest {
     }
 
     @Test
-    fun startsNextTileWhileAnotherIsStillLoading() = runBlocking {
+    fun `starts next tile while another is still loading`() = runBlocking {
         val tiles = createTiles(3)
         val othersLoaded = CompletableDeferred<Unit>()
         var loadedCount = 0
@@ -236,7 +236,7 @@ internal class TileQueueTest {
     }
 
     @Test
-    fun skipsTilesThatAreNoLongerDesired() = runBlocking {
+    fun `skips tiles that are no longer desired`() = runBlocking {
         val tiles = createTiles(2)
         val second = ImageTile("second", tiles[1]) { mock<Bitmap>() }
         val first = ImageTile("first", tiles[0]) {
@@ -254,7 +254,7 @@ internal class TileQueueTest {
     }
 
     @Test
-    fun retriesFailedTile() = runBlocking {
+    fun `retries failed tile`() = runBlocking {
         val tile = Tile(0, 0, 1)
         val image = mock<Bitmap>()
         var attempts = 0
@@ -281,7 +281,7 @@ internal class TileQueueTest {
     }
 
     @Test
-    fun waitsBeforeRetryingFailedTile() = runBlocking {
+    fun `waits before retrying failed tile`() = runBlocking {
         val tile = Tile(0, 0, 1)
         var attempts = 0
         val imageTile = ImageTile(

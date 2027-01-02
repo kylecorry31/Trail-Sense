@@ -103,6 +103,10 @@
 - Beacons, Paths, and Offline Maps: faster grouped lists and search
 - Hidden beacons, paths, maps, and tide sources marked in the list subtitle and menu
 - Backup: separate errors for invalid backups and backups from newer app versions
+- Augmented reality: new "Snap to path" setting to show paths at their recorded location (thanks to @MrHakan for the contribution)
+- Packing lists: an imported list is named after its file by default (thanks to @kxkxshi for the contribution)
+- Errors: turn off an error banner by tapping it and selecting "Do not show again" (thanks to @kxkxshi for the contribution)
+- Units: minutes are abbreviated as "min" instead of "m"
 - Translation updates
 
 ## Bug Fixes
@@ -132,3 +136,24 @@
 - Water boil timer: keep the original end time when the service restarts
 - Backup: fixed valid backups being rejected because of the app version file
 - Backup: preserve existing data when a restore fails
+- Astronomy: fixed sunset and sunrise alerts being late when the event is after midnight (thanks to @Soham-Rao for the contribution)
+- Beacons: fixed geo links and QR codes that put the place in the search query creating a beacon at 0, 0 with no name (thanks to @Soham-Rao for the contribution)
+- Night theme: dialogs, bottom sheets, pickers, and menus are now red (thanks to @Soham-Rao for the contribution)
+- Paths: fixed running out of memory when exporting long paths (thanks to @Soham-Rao for the contribution)
+- Climate: fixed a crash when entering an extremely large negative elevation (thanks to @happyx94 for the contribution)
+- Altimeter: clearing the sea level pressure during calibration no longer breaks the barometric altitude (thanks to @happyx94 for the contribution)
+- Map: fixed lines disappearing at screen edges, lines and areas jumping while panning when zoomed out, and line labels moving around while panning
+- Climate: fixed jumps in the estimated daily temperature
+- Battery: fixed the deep sleep percentage going above 100%
+- Safe mode: no longer turns on when you close the app yourself
+- Astronomy: fixed missing or inaccurate sun and moon rise, set, and daylight times, especially near midnight and in polar regions
+- Compass: fixed incorrect readings at some device orientations
+- Camera: fixed the field of view, which improves alignment in augmented reality and the sighting compass
+- Camera: fixed a crash when the camera can't be opened
+- Offline maps: fixed importing some geospatial PDF maps
+- Paths and Beacons: fixed times with a UTC offset being lost when importing GPX files
+- Exports: fixed corrupted files when saving over an existing file
+- QR codes: fixed characters such as non-Latin text not being encoded
+- Tides: fixed wrong water levels for tides estimated from a lunitidal interval
+- Location: fixed some MGRS and OSGB coordinates being read or shown incorrectly
+- Climate: fixed insect activity dates and the dry season of some climates

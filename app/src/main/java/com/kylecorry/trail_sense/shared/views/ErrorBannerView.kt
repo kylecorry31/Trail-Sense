@@ -2,8 +2,12 @@ package com.kylecorry.trail_sense.shared.views
 
 import android.content.Context
 import android.util.AttributeSet
+import android.view.View
+import android.widget.CheckBox
+import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.isVisible
+import com.kylecorry.andromeda.alerts.Alerts
 import com.kylecorry.trail_sense.R
 import com.kylecorry.trail_sense.databinding.ViewErrorBannerBinding
 import com.kylecorry.trail_sense.shared.ErrorBannerReason
@@ -20,13 +24,17 @@ class ErrorBannerView(context: Context, attrs: AttributeSet?) : ConstraintLayout
     var onVisibilityChange: () -> Unit = {}
 
     private var onAction: (() -> Unit)? = null
-    private var overallAction: (() -> Unit)? = null
 
     init {
         inflate(context, R.layout.view_error_banner, this)
         binding = ViewErrorBannerBinding.bind(this)
         binding.errorBanner.setOnClickListener {
-            overallAction?.invoke()
+            val error = synchronized(this) {
+                errors.firstOrNull()
+            }
+            if (error != null) {
+                showDetails(error)
+            }
         }
         binding.errorAction.setOnClickListener {
             onAction?.invoke()
@@ -86,10 +94,22 @@ class ErrorBannerView(context: Context, attrs: AttributeSet?) : ConstraintLayout
         binding.errorIcon.setImageResource(error.icon)
         onAction = error.onAction
         binding.errorAction.isVisible = !error.action.isNullOrEmpty()
-        overallAction = if (error.action == null) {
-            error.onAction
-        } else {
-            null
+    }
+
+    private fun showDetails(error: UserError) {
+        val view = inflate(context, R.layout.view_error_banner_details, null)
+        val doNotShowAgain = view.findViewById<CheckBox>(R.id.do_not_show_again)
+        view.findViewById<TextView>(R.id.error_subtitle).text = error.subtitle
+        view.findViewById<View>(R.id.error_subtitle_scroll).isVisible = error.subtitle != null
+        Alerts.dialog(
+            context,
+            error.title,
+            contentView = view
+        ) { cancelled ->
+            if (!cancelled && doNotShowAgain.isChecked) {
+                prefs.errors.setCanShowError(error.reason, false)
+                dismiss(error.reason)
+            }
         }
     }
 

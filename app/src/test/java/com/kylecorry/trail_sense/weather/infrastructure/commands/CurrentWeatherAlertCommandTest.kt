@@ -40,7 +40,7 @@ internal class CurrentWeatherAlertCommandTest {
     }
 
     @Test
-    fun shouldNotAlertIfWeatherMonitorOff(){
+    fun `skips the current weather alert when monitoring is off`(){
         whenever(prefs.shouldMonitorWeather).thenReturn(false)
 
         command.execute(weather)
@@ -48,7 +48,7 @@ internal class CurrentWeatherAlertCommandTest {
         verify(alerter, never()).alert(any())
     }
     @Test
-    fun shouldAlert(){
+    fun `sends a current weather alert when monitoring is enabled`(){
         command.execute(weather)
 
         verify(alerter, times(1)).alert(any())

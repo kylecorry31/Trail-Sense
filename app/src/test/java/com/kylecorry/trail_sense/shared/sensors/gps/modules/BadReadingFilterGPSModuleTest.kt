@@ -25,17 +25,17 @@ class BadReadingFilterGPSModuleTest {
     )
 
     @Test
-    fun rejectsReadingsWithoutAValidFix() = runBlocking<Unit> {
+    fun `rejects readings without a valid fix`() = runBlocking<Unit> {
         assertFalse(module.update(reading(), reading(1).apply { hasValidReading = false }))
     }
 
     @Test
-    fun acceptsFirstReading() = runBlocking<Unit> {
+    fun `accepts first reading`() = runBlocking<Unit> {
         assertTrue(module.update(ModularGPSData(), reading()))
     }
 
     @Test
-    fun acceptsAValidReadingWhenThePreviousFixIsInTheFuture() = runBlocking<Unit> {
+    fun `accepts a valid reading when the previous fix is in the future`() = runBlocking<Unit> {
         val previous = reading().apply { eventTimeElapsedNanos = 201_000_000_000L }
         val current = reading().apply { eventTimeElapsedNanos = 200_000_000_000L }
 
@@ -43,13 +43,13 @@ class BadReadingFilterGPSModuleTest {
     }
 
     @Test
-    fun rejectsOlderReadingsButAllowsSameTimestamp() = runBlocking<Unit> {
+    fun `rejects older readings but allows same timestamp`() = runBlocking<Unit> {
         assertFalse(module.update(reading(), reading(-1)))
         assertTrue(module.update(reading(), reading()))
     }
 
     @Test
-    fun ordersReadingsByElapsedTime() = runBlocking<Unit> {
+    fun `orders readings by elapsed time`() = runBlocking<Unit> {
         val previous = reading()
         val clockMovedBack = reading(1).apply { eventTime = time.minusSeconds(60) }
         assertTrue(module.update(previous, clockMovedBack))
@@ -58,7 +58,7 @@ class BadReadingFilterGPSModuleTest {
     }
 
     @Test
-    fun doesNotModifyEitherReading() = runBlocking<Unit> {
+    fun `does not modify either reading`() = runBlocking<Unit> {
         val previous = reading()
         val candidate = reading(-1, 2.0)
         assertFalse(module.update(previous, candidate))

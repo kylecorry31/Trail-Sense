@@ -41,7 +41,7 @@ class ToolHeaderView(context: Context, attrs: AttributeSet?) : LinearLayout(cont
     }
 
     /**
-     * Shows a measurement, such as "7.0 ft" or "2h 5m", with the units smaller than the numbers
+     * Shows a measurement, such as "7.0 ft" or "2h 5min", with the units smaller than the numbers
      */
     fun showValue(text: String) {
         binding.toolHeaderValue.text = SpannableString(text).apply {

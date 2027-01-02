@@ -75,7 +75,7 @@ class ToolWhiteNoiseTest : ToolTestBase(Tools.WHITE_NOISE) {
 
         isFalse { TestUtils.isPlayingMusic() }
         isChecked(R.id.sleep_timer_switch)
-        hasText(R.id.sleep_timer_duration, "1m 30s")
+        hasText(R.id.sleep_timer_duration, "1min 30s")
     }
 
     @Test

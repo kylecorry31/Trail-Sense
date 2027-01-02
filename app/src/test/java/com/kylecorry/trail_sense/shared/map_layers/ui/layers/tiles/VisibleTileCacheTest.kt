@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 
 class VisibleTileCacheTest {
     @Test
-    fun reusesTilesUntilViewportOrZoomChanges() {
+    fun `reuses tiles until viewport or zoom changes`() {
         val cache = VisibleTileCache(150)
         val bounds = CoordinateBounds(42.0, -71.0, 41.9, -71.1)
         val tiles = cache.get(bounds, 12, 0)
@@ -24,14 +24,14 @@ class VisibleTileCacheTest {
     }
 
     @Test
-    fun preservesAntimeridianTiles() {
+    fun `preserves antimeridian tiles`() {
         val cache = VisibleTileCache(150)
         val bounds = CoordinateBounds(1.0, -179.0, -1.0, 179.0)
         assertTileCoordinatesEqual(TileMath.getTiles(bounds, 5), cache.get(bounds, 5, 0))
     }
 
     @Test
-    fun reducesZoomToStayWithinTileBudget() {
+    fun `reduces zoom to stay within tile budget`() {
         val cache = VisibleTileCache(10)
         val bounds = CoordinateBounds(42.0, -71.0, 41.0, -72.0)
         val tiles = cache.get(bounds, 12, 0)

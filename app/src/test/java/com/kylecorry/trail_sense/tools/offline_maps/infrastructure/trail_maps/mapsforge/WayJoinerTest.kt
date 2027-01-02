@@ -13,7 +13,7 @@ internal class WayJoinerTest {
     private val c = LatLong(0.0, 0.002)
 
     @Test
-    fun joinsWaysThatShareAnEndpoint() {
+    fun `joins ways that share an endpoint`() {
         val lines = WayJoiner.join(listOf(wayOf(a, b), wayOf(b, c)))
 
         assertEquals(1, lines.size)
@@ -21,7 +21,7 @@ internal class WayJoinerTest {
     }
 
     @Test
-    fun joinsWaysDrawnInOppositeDirections() {
+    fun `joins ways drawn in opposite directions`() {
         val lines = WayJoiner.join(listOf(wayOf(a, b), wayOf(c, b)))
 
         assertEquals(1, lines.size)
@@ -29,7 +29,7 @@ internal class WayJoinerTest {
     }
 
     @Test
-    fun extendsTheStartOfTheLine() {
+    fun `extends the start of the line`() {
         val lines = WayJoiner.join(listOf(wayOf(b, c), wayOf(a, b)))
 
         assertEquals(1, lines.size)
@@ -37,7 +37,7 @@ internal class WayJoinerTest {
     }
 
     @Test
-    fun joinsAcrossAGentleBend() {
+    fun `joins across a gentle bend`() {
         val bent = LatLong(0.0005, 0.002)
 
         val lines = WayJoiner.join(listOf(wayOf(a, b), wayOf(b, bent)))
@@ -46,7 +46,7 @@ internal class WayJoinerTest {
     }
 
     @Test
-    fun doesNotJoinAcrossASharpTurn() {
+    fun `does not join across a sharp turn`() {
         val backwards = LatLong(0.0001, 0.0)
 
         val lines = WayJoiner.join(listOf(wayOf(a, b), wayOf(b, backwards)))
@@ -55,7 +55,7 @@ internal class WayJoinerTest {
     }
 
     @Test
-    fun continuesStraightestAtAFork() {
+    fun `continues straightest at a fork`() {
         val branch = LatLong(0.001, 0.0015)
 
         val lines = WayJoiner.join(listOf(wayOf(a, b), wayOf(b, branch), wayOf(b, c)))
@@ -66,7 +66,7 @@ internal class WayJoinerTest {
     }
 
     @Test
-    fun keepsUnconnectedWaysSeparate() {
+    fun `keeps unconnected ways separate`() {
         val far = LatLong(1.0, 1.0)
         val farther = LatLong(1.0, 1.001)
 
@@ -76,7 +76,7 @@ internal class WayJoinerTest {
     }
 
     @Test
-    fun usesTheLayerOfTheFirstWay() {
+    fun `uses the layer of the first way`() {
         val lines = WayJoiner.join(listOf(wayOf(a, b, layer = 3), wayOf(b, c, layer = 1)))
 
         assertEquals(3.toByte(), lines[0].layer)

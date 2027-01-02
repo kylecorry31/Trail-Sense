@@ -27,7 +27,7 @@
                 app:autoSizeMaxTextSize="57sp"
                 app:autoSizeMinTextSize="20sp"
                 app:autoSizeTextType="uniform"
-                tools:text="2h 0m" />
+                tools:text="2h 0min" />
 
             <com.kylecorry.trail_sense.shared.views.ToolHeaderPhraseView
                 android:id="@+id/tool_header_phrase"

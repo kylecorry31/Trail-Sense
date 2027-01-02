@@ -22,14 +22,14 @@ class BearingGuidanceTargetTest {
     private val request = ARGuidanceRefreshRequest(context, start, ZonedDateTime.now())
 
     @Test
-    fun lockedBearingUsesGeographicDestination() = runBlocking {
+    fun `locked bearing uses geographic destination`() = runBlocking {
         val destination = Destination.Bearing(Bearing.from(90f), false, 15f, start)
         val state = BearingGuidanceTarget(destination).refresh(request)
         assertEquals(destination.targetLocation, (state.point as GeographicARPoint).location)
     }
 
     @Test
-    fun unlockedBearingPreservesNorthReference() = runBlocking {
+    fun `unlocked bearing preserves north reference`() = runBlocking {
         for (trueNorth in listOf(true, false)) {
             val destination = Destination.Bearing(Bearing.from(90f), trueNorth, 15f)
             val state = BearingGuidanceTarget(destination).refresh(request)
@@ -40,7 +40,7 @@ class BearingGuidanceTargetTest {
     }
 
     @Test
-    fun bearingWithoutLocationFallsBackToDirection() = runBlocking {
+    fun `bearing without location falls back to direction`() = runBlocking {
         val destination = Destination.Bearing(Bearing.from(45f), true, 0f)
         val state = BearingGuidanceTarget(destination).refresh(request)
         assertEquals(45f, (state.point as SphericalARPoint).coordinate.bearing, 0.001f)

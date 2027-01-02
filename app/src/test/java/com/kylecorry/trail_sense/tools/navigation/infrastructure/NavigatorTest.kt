@@ -34,6 +34,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Timeout
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import org.mockito.kotlin.doReturn
@@ -312,6 +313,7 @@ internal class NavigatorTest {
     }
 
     @Test
+    @Timeout(5)
     fun `an earlier cancellation cannot stop a later navigation pending undo`() = runBlocking {
         navigator.navigateTo(5)
         val first = CompletableDeferred<Boolean>()

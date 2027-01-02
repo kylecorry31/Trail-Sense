@@ -1,5 +1,6 @@
 package com.kylecorry.trail_sense.tools.battery.domain
 
+import com.kylecorry.sol.math.interpolation.Interpolation
 import com.kylecorry.sol.time.Time.hours
 import java.time.Duration
 import kotlin.math.absoluteValue
@@ -47,7 +48,7 @@ class PowerService {
             return null
         }
 
-        val sleepPercent = 100f * totalSleep / totalElapsed
+        val sleepPercent = Interpolation.map(totalSleep.toFloat(), 0f, totalElapsed.toFloat(), 0f, 100f)
 
         return DeepSleep(sleepPercent, Duration.ofMillis(totalElapsed))
     }

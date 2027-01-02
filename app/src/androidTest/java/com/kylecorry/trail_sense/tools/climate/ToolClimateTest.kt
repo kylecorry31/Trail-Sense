@@ -53,4 +53,13 @@ class ToolClimateTest : ToolTestBase(Tools.CLIMATE, Coordinate(42.0, -72.0)) {
             expectedActivityLines.forEach { hasText(it) }
         }
     }
+
+    @Test
+    fun ignoresElevationTooLargeForAFloat() {
+        input(R.id.elevation_input, "-1" + "0".repeat(40))
+
+        selectLocationAndDate()
+
+        hasText("83 °F / 60 °F")
+    }
 }

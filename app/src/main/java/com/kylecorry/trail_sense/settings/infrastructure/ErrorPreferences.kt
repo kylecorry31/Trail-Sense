@@ -9,6 +9,14 @@ class ErrorPreferences(context: Context) : IErrorPreferences {
     private val cache = PreferencesSubsystem.getInstance(context).preferences
 
     override fun canShowError(error: ErrorBannerReason): Boolean {
-        return cache.getBoolean("pref_can_show_error_${error.id}") ?: true
+        return cache.getBoolean(getKey(error)) ?: true
+    }
+
+    override fun setCanShowError(error: ErrorBannerReason, canShow: Boolean) {
+        cache.putBoolean(getKey(error), canShow)
+    }
+
+    private fun getKey(error: ErrorBannerReason): String {
+        return "pref_can_show_error_${error.id}"
     }
 }

@@ -58,7 +58,7 @@
     <string name="compass_azimuth">方位角</string>
     <string name="compass_auto_declination">自动调整磁偏角</string>
     <string name="pref_ruler_calibration_title">刻度尺比例</string>
-    <string name="pref_ruler_calibration_summary">"校准方式：\n\n-  设置该值为1\n\n-  用标准刻度尺测量，观察在标准刻度尺上的一个单位相当于 Trail Sense 刻度尺上的多少个单位\n\n-  在此处填写测量的值。"</string>
+    <string name="pref_ruler_calibration_summary">要校准尺子：\n\n- 将这个值设为 1.\n\n- 使用实体尺子，在 Trail Sense 尺子上测出 1 厘米或 1 英寸的长度。\n\n- 以相同单位在这里输入实体尺子的测量值。</string>
     <string name="pref_compass_sensor_title">指南针</string>
     <string name="sensors">传感器</string>
     <string name="temperature">温度</string>
@@ -433,7 +433,7 @@
     <string name="delete_tide_prompt">删除潮汐？</string>
     <string name="meteor_shower">流星雨</string>
     <string name="pref_meteor_showers_title">流星雨</string>
-    <string name="meteors_per_hour">最多 %d 颗流星/小时</string>
+    <string name="meteors_per_hour">%d 颗流星/小时</string>
     <string name="next">下一张</string>
     <string name="previous">上一张</string>
     <string name="on_map">在地图上</string>
@@ -1739,4 +1739,14 @@
     <string name="close">关闭</string>
     <string name="retry">重试</string>
     <string name="no_gps_signal_using_last_location">无 GPS 信号，正使用最后已知位置</string>
+    <string name="backtrack_stop_automatic_only">仅自动启动时</string>
+    <string name="astronomy_rise_set_direction">（日/月）出/落方向</string>
+    <string name="distance_to_path_start">距起点 %s</string>
+    <string name="distance_to_path_end">距终点 %s</string>
+    <string name="map_snap_to_trail_map">使测量路径吻合地图上的轨迹</string>
+    <string name="navigation_menu_description">不然，导航按钮会打开“信标”</string>
+    <string name="hidden">已隐藏</string>
+    <string name="climate_temperature_amount">气温：%s</string>
+    <string name="climate_precipitation_amount">降水：月度总量 %s</string>
+    <string name="snap_to_path">吻合路径</string>
 </resources>

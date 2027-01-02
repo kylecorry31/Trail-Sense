@@ -12,7 +12,7 @@ class BicubicInterpolatorTest {
 
     @ParameterizedTest
     @ValueSource(ints = [1, 2, 4])
-    fun matchesIndependentSamplesAcrossReusedAndSkippedRows(channels: Int) {
+    fun `matches independent samples across reused and skipped rows`(channels: Int) {
         val source = FloatBitmap(12, 14, channels)
         for (i in source.data.indices) {
             source.data[i] = (i * 47 % 97 - 32) * 0.13f
@@ -34,7 +34,7 @@ class BicubicInterpolatorTest {
     }
 
     @Test
-    fun fallsBackAtEdgesAndMissingSamples() {
+    fun `falls back at edges and missing samples`() {
         val source = FloatBitmap(8, 8, 2)
         val output = FloatBitmap(2, 2, 2)
         fun sample(x: Float, y: Float) = BicubicInterpolator().interpolateGrid(

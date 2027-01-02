@@ -13,7 +13,7 @@ class ElevationChartRangeTest {
         "Meters, 100, 200",
         "Feet, 300, 700"
     )
-    fun theRangeIsRoundInTheUnits(units: DistanceUnits, expectedStart: Float, expectedEnd: Float) {
+    fun `the range is round in the units`(units: DistanceUnits, expectedStart: Float, expectedEnd: Float) {
         val range = ElevationChartRange.of(listOf(103f, 197f), margin = 0f, minimumRange = 10f, units)
 
         assertEquals(expectedStart, Distance.meters(range.start).convertTo(units).value, 0.01f)

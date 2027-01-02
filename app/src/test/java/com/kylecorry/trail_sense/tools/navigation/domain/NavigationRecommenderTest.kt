@@ -24,7 +24,7 @@ internal class NavigationRecommenderTest {
     private val now = Instant.parse("2026-01-02T00:00:00Z")
 
     @Test
-    fun recommendsTheThreeClosestVisibleBeaconsWithin5Km() {
+    fun `recommends the three closest visible beacons within 5 km`() {
         val beacons = listOf(
             beacon(1, 0.04),
             beacon(2, 0.01),
@@ -41,7 +41,7 @@ internal class NavigationRecommenderTest {
     }
 
     @Test
-    fun includesHiddenBeaconsWhenAsked() {
+    fun `includes hidden beacons when asked`() {
         val beacons = listOf(beacon(1, 0.01, visible = false), beacon(2, 0.001, temporary = true))
 
         val nearby = recommender.getNearbyBeacons(location, beacons, true)
@@ -50,7 +50,7 @@ internal class NavigationRecommenderTest {
     }
 
     @Test
-    fun includesHiddenPathsOnlyWhenAsked() {
+    fun `includes hidden paths only when asked`() {
         val visible = path(1, PathOwner.User, Duration.ZERO)
         val hidden = path(2, PathOwner.User, Duration.ZERO).let {
             it.copy(style = it.style.copy(visible = false))
@@ -62,7 +62,7 @@ internal class NavigationRecommenderTest {
     }
 
     @Test
-    fun recommendsTheRecordingBacktrackPathOverAMoreRecentOne() {
+    fun `recommends the recording backtrack path over a more recent one`() {
         val paths = listOf(
             path(1, PathOwner.Backtrack, Duration.ofDays(3)),
             path(2, PathOwner.Backtrack, Duration.ofHours(1))
@@ -73,7 +73,7 @@ internal class NavigationRecommenderTest {
     }
 
     @Test
-    fun ignoresOldBacktrackPathsAndUserPaths() {
+    fun `ignores old backtrack paths and user paths`() {
         val paths = listOf(
             path(1, PathOwner.Backtrack, Duration.ofHours(25)),
             path(2, PathOwner.User, Duration.ofHours(1))
@@ -83,7 +83,7 @@ internal class NavigationRecommenderTest {
     }
 
     @Test
-    fun recommendsTheTwoClosestPathsWithin5Km() {
+    fun `recommends the two closest paths within 5 km`() {
         val paths = (1L..4L).map { path(it, PathOwner.User, Duration.ZERO) }
         val waypoints = mapOf(
             1L to line(1, 0.03),
@@ -98,19 +98,19 @@ internal class NavigationRecommenderTest {
     }
 
     @Test
-    fun measuresTheDistanceToTheClosestPartOfAPath() {
+    fun `measures the distance to the closest part of a path`() {
         val approach = recommender.getPathApproach(location, line(1, 0.01))!!
 
         assertEquals(1112f, approach.distance, 5f)
     }
 
     @Test
-    fun hasNoDistanceToAPathWithoutLength() {
+    fun `has no distance to a path without length`() {
         assertNull(recommender.getPathApproach(location, listOf(point(1, 0.0, 0.0))))
     }
 
     @Test
-    fun followsAPathTowardsItsFarEnd() {
+    fun `follows a path towards its far end`() {
         val points = listOf(point(2, 0.0, 0.02), point(1, 0.0, 0.0))
 
         assertEquals(PathDirection.ToEnd, recommender.getPathDirection(location, points, false))
@@ -122,7 +122,7 @@ internal class NavigationRecommenderTest {
     }
 
     @Test
-    fun hasNoPathDirectionWhenBothEndsAreAsFar() {
+    fun `has no path direction when both ends are as far`() {
         val points = listOf(point(1, 0.0, -0.01), point(2, 0.0, 0.01))
 
         assertNull(recommender.getPathDirection(location, points, false))

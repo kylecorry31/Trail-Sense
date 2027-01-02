@@ -113,6 +113,15 @@ class BatchTest(unittest.TestCase):
         cli.cmd_test_unit(ctx)
         gradle.assert_called_once_with(ctx, ["testDebugUnitTest"])
 
+    @patch.object(cli, "gradle", return_value=0)
+    def test_property_test_overrides_rerun_the_tests(self, gradle):
+        ctx = self.context("test", "unit", "*PropertyTest", "--seed", "random", "--multiplier", "5")
+        cli.cmd_test_unit(ctx)
+        gradle.assert_called_once_with(ctx, [
+            "testDebugUnitTest", "--rerun", "-Dlynx.seed=random", "-Dlynx.iterations.multiplier=5",
+            "--tests", "*PropertyTest", "-PmanualTests",
+        ])
+
     @patch.object(cli, "backup_app_data", return_value=None)
     @patch.object(cli, "gradle", return_value=124)
     def test_connected_run_builds_and_tests_once(self, gradle, backup):
@@ -337,6 +346,9 @@ class ParserTest(unittest.TestCase):
         self.assertEqual(core.parse_audio_tracks(dump, "36"), [{
             "output": "AudioOut_D", "output_flags": "AUDIO_OUTPUT_FLAG_DEEP_BUFFER", "active": True,
             "sample_rate": 44100, "buffer_frames": 4012, "underruns": 1}])
+
+        resized = dump.replace("   4012    2012", "   4012r   2012")
+        self.assertEqual(core.parse_audio_tracks(resized, "36")[0]["buffer_frames"], 4012)
 
     def test_tool_ids_skip_quick_actions_and_resolve_names(self):
         ids = parse_tool_ids("const val BEACONS = 7L\nconst val BUBBLE_LEVEL = 12L\nconst val QUICK_ACTION_FOO = 9L")

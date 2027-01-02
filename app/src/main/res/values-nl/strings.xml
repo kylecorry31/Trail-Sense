@@ -23,7 +23,7 @@
     <string name="pref_show_sun_moon_compass_title">Zon/maan op kompas weergeven</string>
     <string name="pref_show_linear_compass_title">Lineair kompas weergeven</string>
     <string name="pref_show_linear_compass_summary">Als de telefoon verticaal staat</string>
-    <string name="feet_miles">Voet / Mijl</string>
+    <string name="feet_miles">Voet/mijl</string>
     <string name="units_hpa">hPa</string>
     <string name="units_inhg">inHg</string>
     <string name="units_mbar">mbar</string>
@@ -60,7 +60,7 @@
     <string name="compass_declination_override">Geef de afwijking handmatig op</string>
     <string name="override_from_gps">Waarde van GPS gebruiken</string>
     <string name="pref_compass_sensor_title">Kompas</string>
-    <string name="pref_ruler_calibration_summary">Kalibratieprotocol: \n \n- Zet deze waarde op 1. \n \n- Meet de Trail Sense-meetlatwaarde die overeenkomt met één eenheid van een echte meetlat. \n \n- Geef de gemeten waarde hier op.</string>
+    <string name="pref_ruler_calibration_summary">Om de liniaal te kalibreren:\n\n- Zet deze waarde op 1.\n\n- Gebruik een echte liniaal om de lengte van 1 cm of 1 inch op de Trail Sense-liniaal te meten.\n\n- Geef hier de werkelijke gemeten waarde op, in dezelfde eenheid.</string>
     <string name="pref_ruler_calibration_title">Schaal meetlat</string>
     <string name="sensors">Sensoren</string>
     <string name="temperature">Temperatuur</string>
@@ -109,7 +109,7 @@
     <string name="storm_alerts">Stormwaarschuwingen</string>
     <string name="alerts">Waarschuwingen</string>
     <string name="pressure_format">%1$s %2$s</string>
-    <string name="pressure_tendency_format_2">%s / 3u</string>
+    <string name="pressure_tendency_format_2">%s/3u</string>
     <string name="units_inhg_short">in</string>
     <string name="beacon_comment">Notities (Optioneel)</string>
     <string name="maps">Kaarten</string>
@@ -143,7 +143,7 @@
     <string name="direction_east">O</string>
     <string name="direction_south">Z</string>
     <string name="direction_north">N</string>
-    <string name="duration_minute_format">%dm</string>
+    <string name="duration_minute_format">%dmin</string>
     <string name="duration_hour_format">%du</string>
     <string name="miles_per_hour_format">%s mph</string>
     <string name="kilometers_per_hour_format">%s km/u</string>
@@ -365,7 +365,7 @@
     <string name="pref_monitor_weather_summary">Op de achtergrond</string>
     <string name="pref_max_beacon_distance_title">Nabijgelegen bakenafstand</string>
     <string name="pref_num_visible_beacons_title">Bakens in de buurt</string>
-    <string name="app_disclaimer_message_title">Disclaimer / servicevoorwaarden</string>
+    <string name="app_disclaimer_message_title">Disclaimer/servicevoorwaarden</string>
     <string name="disclaimer_message_title">Vrijwaring</string>
     <string name="pref_adjust_for_temperature_title">Temperatuur meenemen</string>
     <string name="pref_adjust_for_temperature_summary">Temperatuur gebruiken in zeeniveau druk-conversies</string>
@@ -437,7 +437,7 @@
     <string name="time">Tijd</string>
     <string name="days_format">%s d</string>
     <string name="hours_format">%s h</string>
-    <string name="minutes_format">%s m</string>
+    <string name="minutes_format">%s min</string>
     <string name="seconds_format">%s s</string>
     <string name="milliseconds_format">%s ms</string>
     <string name="days">Dagen</string>
@@ -538,7 +538,7 @@
     <string name="no_maps">Geen kaarten</string>
     <string name="rename">Hernoemen</string>
     <string name="pref_meteor_showers_title">Meteorenzwermen</string>
-    <string name="meteors_per_hour">Max %d meteoren / h</string>
+    <string name="meteors_per_hour">%d meteoren/h</string>
     <string name="meteor_shower">Meteorenzwerm</string>
     <string name="no_tides">Geen getijden</string>
     <string name="pref_step_length_title">Paslengte</string>
@@ -835,7 +835,7 @@
     <string name="sort_by">Sorteren: %s</string>
     <string name="shortest">Kortste</string>
     <string name="up_to_amount">Tot %s</string>
-    <string name="kwh_per_meter_squared_format">%s kWh /m²</string>
+    <string name="kwh_per_meter_squared_format">%s kWh/m²</string>
     <string name="line_style">Lijnenstijl</string>
     <string name="map_projection_mercator">Mercatorprojectie</string>
     <string name="error">Fout</string>
@@ -872,7 +872,7 @@
     <string name="sensor_summary">Kompas, GPS, hoogtemeter, barometer, enz.</string>
     <string name="historic">Historisch</string>
     <string name="samples">Monsters</string>
-    <string name="temperature_high_low">Hoog / Laag</string>
+    <string name="temperature_high_low">Hoog/Laag</string>
     <string name="altimeter_cache">Hoogtemetercache</string>
     <string name="cloud_stratus_forecast">Kan duiden op mooi weer voor de komende %d uren als het mistig is, anders kan het duiden op neerslag binnenkort.</string>
     <string name="then_weather">dan %s</string>
@@ -1761,4 +1761,10 @@
     <string name="close">Sluiten</string>
     <string name="retry">Opnieuw proberen</string>
     <string name="no_gps_signal_using_last_location">Geen GPS-signaal, laatst bekende locatie gebruiken</string>
+    <string name="alert_mode_alarm">Wekker luiden</string>
+    <string name="hidden">Verborgen</string>
+    <string name="astronomy_rise_set_direction">Opkomst-/ondergangsrichting</string>
+    <string name="climate_temperature_amount">Temperatuur: %s</string>
+    <string name="climate_precipitation_amount">Neerslag: %s maandelijks totaal</string>
+    <string name="snap_to_path">Vastklikken op pad</string>
 </resources>

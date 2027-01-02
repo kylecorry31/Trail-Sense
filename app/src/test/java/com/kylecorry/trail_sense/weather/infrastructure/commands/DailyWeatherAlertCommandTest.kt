@@ -66,7 +66,7 @@ internal class DailyWeatherAlertCommandTest {
     }
 
     @Test
-    fun afterMidnightUsesPreviousForecastDate() {
+    fun `after midnight uses previous forecast date`() {
         whenever(prefs.dailyForecastTime).thenReturn(LocalTime.of(23, 0))
         whenever(timeProvider.getTime()).thenReturn(ZonedDateTime.parse("2022-01-02T00:10Z"))
         val previous = LocalDate.of(2022, 1, 1)
@@ -79,7 +79,7 @@ internal class DailyWeatherAlertCommandTest {
     }
 
     @Test
-    fun shouldNotSendIfDisabled() {
+    fun `skips the daily forecast when notifications are disabled`() {
         whenever(prefs.shouldShowDailyWeatherNotification).thenReturn(false)
 
         command.execute(weather)
@@ -88,7 +88,7 @@ internal class DailyWeatherAlertCommandTest {
     }
 
     @Test
-    fun shouldNotSendIfWeatherMonitorOff() {
+    fun `skips the daily forecast when monitoring is off`() {
         whenever(prefs.shouldMonitorWeather).thenReturn(false)
 
         command.execute(weather)
@@ -97,7 +97,7 @@ internal class DailyWeatherAlertCommandTest {
     }
 
     @Test
-    fun shouldNotSendIfAlreadySent() {
+    fun `sends the daily forecast only once per day`() {
         whenever(prefs.dailyWeatherLastSent).thenReturn(LocalDate.of(2022, 1, 1))
 
         command.execute(weather)
@@ -106,7 +106,7 @@ internal class DailyWeatherAlertCommandTest {
     }
 
     @Test
-    fun shouldNotSendIfTooEarly() {
+    fun `waits until the daily forecast window opens`() {
         whenever(prefs.dailyForecastTime).thenReturn(LocalTime.of(12, 0))
 
         command.execute(weather)
@@ -115,7 +115,7 @@ internal class DailyWeatherAlertCommandTest {
     }
 
     @Test
-    fun shouldNotSendIfTooLate() {
+    fun `skips the daily forecast after the notification window closes`() {
         whenever(prefs.dailyForecastTime).thenReturn(LocalTime.of(2, 0))
 
         command.execute(weather)
@@ -124,7 +124,7 @@ internal class DailyWeatherAlertCommandTest {
     }
 
     @Test
-    fun shouldSendAlert() {
+    fun `sends the daily forecast and records the date`() {
         command.execute(weather)
 
         verify(prefs).dailyWeatherLastSent = LocalDate.of(2022, 1, 1)

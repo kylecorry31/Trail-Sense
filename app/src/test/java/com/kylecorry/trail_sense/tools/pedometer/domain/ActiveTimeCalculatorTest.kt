@@ -13,7 +13,7 @@ internal class ActiveTimeCalculatorTest {
 
     @ParameterizedTest
     @MethodSource("provideActiveTimes")
-    fun calculate(steps: Long, elapsedTime: Duration, expected: Duration) {
+    fun `estimates active time from steps and elapsed time`(steps: Long, elapsedTime: Duration, expected: Duration) {
         assertEquals(expected, calculator.calculate(steps, elapsedTime))
     }
 

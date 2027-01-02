@@ -13,7 +13,7 @@ import java.time.ZonedDateTime
 internal class TideWaterLevelCalculatorFactoryTest {
 
     @Test
-    fun calculate() {
+    fun `calculates water levels from a tide source`() {
         val source = TideSource(
             0, listOf(
                 Tide.high(time(10, 1, 42), 3.25f),
@@ -41,7 +41,7 @@ internal class TideWaterLevelCalculatorFactoryTest {
     }
 
     @Test
-    fun calculateOutsideSupportedYears() {
+    fun `calculates water levels outside the supported years`() {
         val source = TideSource(
             0, listOf(
                 Tide.high(ZonedDateTime.of(1990, 1, 1, 0, 0, 0, 0, ZoneId.of("UTC")), 3f),

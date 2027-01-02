@@ -40,7 +40,7 @@ class ToolAstronomyTest : ToolTestBase(Tools.ASTRONOMY, location) {
             valid.contains(it)
         }
 
-        hasText(R.id.astronomy_title, Regex("([0-9]+h)? ?([0-9]+m)?"))
+        hasText(R.id.astronomy_title, Regex("([0-9]+h)? ?([0-9]+min)?"))
 
         hasText(R.id.display_date, string(R.string.today))
 

@@ -12,7 +12,7 @@ internal class PackItemTest {
 
     @ParameterizedTest
     @MethodSource("providePackedWeight")
-    fun getPackedWeight(
+    fun `packed weight scales with the amount packed`(
         amount: Double,
         weight: Float?,
         units: WeightUnits?,
@@ -34,14 +34,14 @@ internal class PackItemTest {
 
     @ParameterizedTest
     @MethodSource("providePercentPacked")
-    fun getPercentPacked(amount: Double, desiredAmount: Double, expected: Float) {
+    fun `packed percentage reflects the amount relative to the target`(amount: Double, desiredAmount: Double, expected: Float) {
         val item = PackItem(0, 0, "", ItemCategory.Other, amount, desiredAmount = desiredAmount)
         assertEquals(expected, item.percentPacked)
     }
 
     @ParameterizedTest
     @MethodSource("provideFullyPacked")
-    fun isFullyPacked(amount: Double, desiredAmount: Double, expected: Boolean) {
+    fun `checks whether the packed amount meets the target`(amount: Double, desiredAmount: Double, expected: Boolean) {
         val item = PackItem(0, 0, "", ItemCategory.Other, amount, desiredAmount = desiredAmount)
         assertEquals(expected, item.isFullyPacked)
     }

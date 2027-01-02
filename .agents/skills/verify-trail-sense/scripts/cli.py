@@ -33,6 +33,8 @@ DEFAULT_AVD = "Pixel_9A"
 DEFAULT_GPU = "swiftshader_indirect"
 # With swiftshader the host memory grows ~125 MB per UI session; restart above this.
 RSS_RESTART_MB = 4500
+EMULATOR_MAX_MB = 8192
+MIN_AVAILABLE_MB = 10240
 STATE_DIR = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "tsctl"
 CAPTURES = REPO / "captures" / "verify"
 BACKUPS = CAPTURES / "backups"
@@ -474,6 +476,39 @@ def run_gradle(cmd, env, timeout, avd, metrics, ticket_fd):
                 proc.kill()
 
 
+def require_memory(action, stop_daemons):
+    available = available_mb()
+    if available is None or available >= MIN_AVAILABLE_MB:
+        return
+    log(f"Only {available} MB of memory available. Stopping idle Gradle daemons.")
+    stop_daemons()
+    available = available_mb()
+    if available < MIN_AVAILABLE_MB:
+        raise Failed(f"Not starting {action}: {available} MB of memory available, "
+                     f"{MIN_AVAILABLE_MB} MB needed. Close other programs or stop the emulator.")
+
+
+def stop_gradle_daemons():
+    subprocess.run(["./gradlew", "--stop"], cwd=REPO, stdout=sys.stderr)
+
+
+def stop_gradle_daemons_if_idle():
+    try:
+        with coordinator().hold("gradle", "emu start", 0):
+            stop_gradle_daemons()
+    except Failed:
+        log("A Gradle build is running, so its daemons were left alone.")
+
+
+def memory_cap():
+    cap = ["systemd-run", "--user", "--scope", "--slice-inherit", "--collect", "--quiet",
+           "-p", f"MemoryMax={EMULATOR_MAX_MB}M", "-p", "MemorySwapMax=0"]
+    if shutil.which(cap[0]) and subprocess.run([*cap, "true"], capture_output=True).returncode == 0:
+        return cap
+    log("warning: systemd-run is not usable, so the emulator's memory is not capped")
+    return []
+
+
 def gradle(ctx, tasks, serial=None, timeout=None):
     env = dict(os.environ)
     if serial:
@@ -482,6 +517,8 @@ def gradle(ctx, tasks, serial=None, timeout=None):
     if ctx.dry_run:
         ctx.plan((f"ANDROID_SERIAL={serial} " if serial else "") + shlex.join(cmd))
         return 0
+    if tasks != ["--stop"]:
+        require_memory("Gradle", stop_gradle_daemons)
     avd = emulator_avd(serial) if serial and ctx.target.emulator else None
     log("$ " + shlex.join(cmd))
     start = time.monotonic()
@@ -634,6 +671,7 @@ def cmd_emu_start(ctx):
         avd = emulator_avd(running[0])
         return Out({"serial": running[0], "avd": avd, "reused": True},
                    f"Reusing running emulator {running[0]} (avd={avd}); not starting another.")
+    require_memory("the emulator", stop_gradle_daemons_if_idle)
     used = {int(s.split("-")[1]) for s in adb_serials() if s.startswith("emulator-")}
     port = next(p for p in range(5554, 5684, 2) if p not in used)
     serial = f"emulator-{port}"
@@ -648,7 +686,7 @@ def cmd_emu_start(ctx):
     log_file = STATE_DIR / f"{serial}.log"
     log(f"Starting {a.avd} as {serial} (log: {log_file})")
     with open(log_file, "w") as fh:
-        proc = subprocess.Popen(cmd, stdout=fh, stderr=subprocess.STDOUT, start_new_session=True)
+        proc = subprocess.Popen([*memory_cap(), *cmd], stdout=fh, stderr=subprocess.STDOUT, start_new_session=True)
     state = load_state()
     state[serial] = {"pid": proc.pid, "avd": a.avd, "gpu": a.gpu, "started": time.time()}
     save_state(state)
@@ -705,6 +743,11 @@ def cmd_lint(ctx):
 
 def cmd_check(ctx):
     code = gradle(ctx, ["assembleDebug", "testDebugUnitTest", "detekt", "--continue"])
+    cmd = [sys.executable, "scripts/check_permissions.py"]
+    if ctx.dry_run:
+        ctx.plan(shlex.join(cmd))
+    else:
+        code = subprocess.run(cmd, cwd=REPO, stdout=sys.stderr).returncode or code
     return Out({"exit_code": code}, code=code)
 
 
@@ -715,6 +758,11 @@ def cmd_gradle_stop(ctx):
 
 def cmd_test_unit(ctx):
     tasks = ["testDebugUnitTest"]
+    properties = [("lynx.seed", ctx.args.seed), ("lynx.iterations.multiplier", ctx.args.multiplier)]
+    overrides = [f"-D{name}={value}" for name, value in properties if value is not None]
+    if overrides:
+        # WHY: A random seed looks unchanged to Gradle, which would reuse the last result
+        tasks.extend(["--rerun", *overrides])
     filters = [pattern for pattern in ctx.args.filters if pattern]
     for pattern in filters:
         tasks.extend(["--tests", pattern])
@@ -1655,12 +1703,14 @@ def build_parser():
     ln = leaf(top, "lint", cmd_lint, NO_DEVICE_DRY, "detekt, Android lint with --android, or regenerate the detekt baseline with --baseline")
     ln.add_argument("--android", action="store_true")
     ln.add_argument("--baseline", action="store_true", help="regenerate app/detekt-baseline.xml")
-    leaf(top, "check", cmd_check, NO_DEVICE_DRY, "everything the Android CI workflow runs: debug build, unit tests and detekt in one Gradle run")
+    leaf(top, "check", cmd_check, NO_DEVICE_DRY, "everything the Android CI workflow runs: debug build, unit tests, detekt and the permission check")
     leaf(top, "gradle-stop", cmd_gradle_stop, NO_DEVICE_DRY, "stop the Gradle daemons to free their memory (for example before a long training run)")
 
     test = group("test", "unit tests on the JVM or instrumented tests on the target")
     tu = leaf(test, "unit", cmd_test_unit, NO_DEVICE_DRY, "JVM unit tests", "example: tsctl test unit '*BeaconNavigatorTest'")
     tu.add_argument("filters", metavar="filter", nargs="*", help="Gradle --tests pattern")
+    tu.add_argument("--seed", help="property test seed: random, or the seed from a failure to replay it")
+    tu.add_argument("--multiplier", type=positive_int, help="multiply the property test iterations")
     ta = leaf(test, "android", cmd_test_android, DESTRUCTIVE,
               "instrumented tests (destructive: clearPackageData wipes the debug app and AGP uninstalls it; its prefs and db are backed up first)",
               "example: tsctl test android com.kylecorry.trail_sense.tools.beacons.ToolBeaconsTest --timeout 600")

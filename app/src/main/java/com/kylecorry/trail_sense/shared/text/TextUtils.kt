@@ -238,7 +238,7 @@ object TextUtils {
             }
         }
 
-        return total / queryKeywords.size
+        return if (queryKeywords.isEmpty()) 0f else total / queryKeywords.size
     }
 
     private fun expandable(

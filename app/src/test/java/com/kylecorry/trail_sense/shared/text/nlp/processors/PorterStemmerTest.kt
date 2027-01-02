@@ -99,7 +99,7 @@ class PorterStemmerTest {
         "controll, control",
         "roll, roll"
     )
-    fun stemsReferenceWords(word: String, expected: String) {
+    fun `stems reference words`(word: String, expected: String) {
         assertEquals(expected, stemmer.stem(word))
     }
 
@@ -114,7 +114,7 @@ class PorterStemmerTest {
         "gyroscopic, gyroscop",
         "anonymous, anonym"
     )
-    fun countsYAsAVowelWhenItFollowsAConsonant(word: String, expected: String) {
+    fun `counts y as a vowel when it follows a consonant`(word: String, expected: String) {
         assertEquals(expected, stemmer.stem(word))
     }
 
@@ -130,18 +130,18 @@ class PorterStemmerTest {
         "champion, champion",
         "mission, mission"
     )
-    fun onlyRemovesIonAfterSOrT(word: String, expected: String) {
+    fun `only removes ion after s or t`(word: String, expected: String) {
         assertEquals(expected, stemmer.stem(word))
     }
 
     @ParameterizedTest
     @CsvSource("a", "an", "at", "by", "in", "is", "it", "of", "on", "to", "up")
-    fun leavesWordsShorterThanThreeCharactersAlone(word: String) {
+    fun `leaves words shorter than three characters alone`(word: String) {
         assertEquals(word, stemmer.stem(word))
     }
 
     @Test
-    fun stemsAListOfWords() {
+    fun `stems a list of words`() {
         assertEquals(
             listOf("hike", "trail", "elev"),
             stemmer.stem(listOf("hiking", "trails", "elevation"))
@@ -149,12 +149,12 @@ class PorterStemmerTest {
     }
 
     @Test
-    fun processDelegatesToStem() {
+    fun `process delegates to stem`() {
         assertEquals(listOf("navig", "map"), stemmer.process(listOf("navigation", "maps")))
     }
 
     @Test
-    fun additionalReplacementsTakePrecedence() {
+    fun `additional replacements take precedence`() {
         val stemmer = PorterStemmer(mapOf("running" to "run", "cats" to "feline"))
 
         assertEquals("run", stemmer.stem("running"))
@@ -164,14 +164,14 @@ class PorterStemmerTest {
     }
 
     @Test
-    fun additionalReplacementsApplyToShortWords() {
+    fun `additional replacements apply to short words`() {
         val stemmer = PorterStemmer(mapOf("mi" to "mile"))
 
         assertEquals("mile", stemmer.stem("mi"))
     }
 
     @Test
-    fun stemmingIsIdempotent() {
+    fun `stemming is idempotent`() {
         val words = listOf("relational", "conditional", "hopefulness", "adjustment", "gyroscopic")
 
         val stemmed = stemmer.stem(words)
@@ -180,7 +180,7 @@ class PorterStemmerTest {
     }
 
     @Test
-    fun stemsEmptyInput() {
+    fun `stems empty input`() {
         assertEquals("", stemmer.stem(""))
         assertEquals(emptyList<String>(), stemmer.stem(emptyList()))
     }

@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
@@ -52,7 +51,7 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun filtersStarsAndPlanetsBySkyBrightness() {
+    fun `filters stars and planets by sky brightness`() {
         val time = ZonedDateTime.parse("2023-08-13T06:00Z")
         val stars = service.getVisibleStars(boston, time, limitingMagnitude = 3f)
         assertTrue(stars.isNotEmpty())
@@ -67,7 +66,7 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun sunTimesOnTheSummerSolstice() {
+    fun `sun times on the summer solstice`() {
         val times = service.getSunTimes(boston, SunTimesMode.Actual, LocalDate.of(2025, 6, 21))
 
         assertTimeNear(LocalTime.of(5, 7), times.rise)
@@ -77,7 +76,7 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun sunTimesOnTheWinterSolstice() {
+    fun `sun times on the winter solstice`() {
         val times = service.getSunTimes(boston, SunTimesMode.Actual, LocalDate.of(2025, 12, 21))
 
         assertTimeNear(LocalTime.of(7, 11), times.rise)
@@ -86,7 +85,7 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun civilTwilightStartsBeforeSunrise() {
+    fun `civil twilight starts before sunrise`() {
         val date = LocalDate.of(2025, 6, 21)
 
         val actual = service.getSunTimes(boston, SunTimesMode.Actual, date)
@@ -98,7 +97,7 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun lengthOfDayOnTheSolstices() {
+    fun `length of day on the solstices`() {
         val summer = service.getLengthOfDay(boston, SunTimesMode.Actual, LocalDate.of(2025, 6, 21))
         val winter = service.getLengthOfDay(boston, SunTimesMode.Actual, LocalDate.of(2025, 12, 21))
 
@@ -107,7 +106,7 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun theSunIsUpDuringTheDayAndDownAtNight() {
+    fun `the sun is up during the day and down at night`() {
         val noon = ZonedDateTime.of(2025, 6, 21, 12, 0, 0, 0, zone)
         val midnight = ZonedDateTime.of(2025, 6, 21, 0, 0, 0, 0, zone)
 
@@ -116,7 +115,7 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun nextSunriseAndSunsetAreRelativeToTheClock() {
+    fun `next sunrise and sunset are relative to the clock`() {
         val beforeSunrise = serviceAt(ZonedDateTime.of(2025, 6, 21, 3, 0, 0, 0, zone))
         val afterSunset = serviceAt(ZonedDateTime.of(2025, 6, 21, 22, 0, 0, 0, zone))
 
@@ -132,7 +131,7 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun todayAndTomorrowSunTimesFollowTheClock() {
+    fun `today and tomorrow sun times follow the clock`() {
         val clocked = serviceAt(ZonedDateTime.of(2025, 6, 21, 12, 0, 0, 0, zone))
 
         val today = clocked.getTodaySunTimes(boston, SunTimesMode.Actual)
@@ -143,7 +142,7 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun theSunNeverSetsInTheArcticSummer() {
+    fun `the sun never sets in the arctic summer`() {
         val arctic = Coordinate(80.0, 0.0)
         val noon = ZonedDateTime.of(2025, 6, 21, 12, 0, 0, 0, zone)
         val clocked = serviceAt(noon)
@@ -157,7 +156,7 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun theSunNeverRisesInTheArcticWinter() {
+    fun `the sun never rises in the arctic winter`() {
         val arctic = Coordinate(80.0, 0.0)
         val noon = ZonedDateTime.of(2025, 12, 21, 12, 0, 0, 0, zone)
         val clocked = serviceAt(noon)
@@ -171,7 +170,7 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun sunAltitudePeaksAtTheExpectedAngleAtSolarNoon() {
+    fun `sun altitude peaks at the expected angle at solar noon`() {
         // 90 - latitude + solar declination (23.44 degrees at the June solstice)
         val expectedPeak = 90f - 42.36f + 23.44f
 
@@ -182,7 +181,7 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun sunAltitudesCoverTheWholeDay() {
+    fun `sun altitudes cover the whole day`() {
         val altitudes = service.getSunAltitudes(boston, LocalDate.of(2025, 6, 21))
 
         assertEquals(LocalDate.of(2025, 6, 21), altitudes.first().time.atZone(zone).toLocalDate())
@@ -191,7 +190,7 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun centeredAltitudesSpanTwelveHoursEitherSideOfTheTime() {
+    fun `centered altitudes span twelve hours either side of the time`() {
         val time = ZonedDateTime.of(2025, 6, 21, 12, 0, 0, 0, zone)
 
         val altitudes = service.getCenteredSunAltitudes(boston, time)
@@ -201,7 +200,7 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun seasonsAreOppositeInEachHemisphere() {
+    fun `seasons are opposite in each hemisphere`() {
         // The day after each solstice, since seasons are evaluated from the start of the day
         val june = LocalDate.of(2025, 6, 22)
         val december = LocalDate.of(2025, 12, 22)
@@ -213,7 +212,7 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun moonPhaseNearAKnownFullMoonIsFull() {
+    fun `moon phase near a known full moon is full`() {
         // Full moon: 2025-03-14 06:55 UTC
         val phase = service.getMoonPhase(ZonedDateTime.of(2025, 3, 14, 2, 55, 0, 0, zone))
 
@@ -221,7 +220,7 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun moonPhaseNearAKnownNewMoonIsDark() {
+    fun `moon phase near a known new moon is dark`() {
         // New moon: 2025-03-29 10:58 UTC
         val phase = service.getMoonPhase(ZonedDateTime.of(2025, 3, 29, 6, 58, 0, 0, zone))
 
@@ -229,7 +228,7 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun moonIsHalfLitAtQuarterMoon() {
+    fun `moon is half lit at quarter moon`() {
         // First quarter: 2025-03-06 16:32 UTC
         val phase = service.getMoonPhase(ZonedDateTime.of(2025, 3, 6, 11, 32, 0, 0, zone))
 
@@ -237,7 +236,7 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun moonPhaseForADateIsEvaluatedAtNoon() {
+    fun `moon phase for a date is evaluated at noon`() {
         val byDate = service.getMoonPhase(LocalDate.of(2025, 3, 10))
         val atNoon = service.getMoonPhase(ZonedDateTime.of(2025, 3, 10, 12, 0, 0, 0, zone))
 
@@ -245,18 +244,18 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun superMoonIsDetectedOnAKnownSuperMoon() {
+    fun `super moon is detected on a known super moon`() {
         // Full moon at perigee: 2025-11-05
         assertTrue(service.isSuperMoon(LocalDate.of(2025, 11, 5)))
     }
 
     @Test
-    fun superMoonIsNotReportedWhenTheMoonIsNotFull() {
+    fun `super moon is not reported when the moon is not full`() {
         assertFalse(service.isSuperMoon(LocalDate.of(2025, 11, 12)))
     }
 
     @Test
-    fun moonRisesAndSetsOnTheSameCalendarDayMostDays() {
+    fun `moon rises and sets on the same calendar day most days`() {
         val times = service.getMoonTimes(boston, LocalDate.of(2025, 3, 14))
 
         // The full moon rises near sunset and sets near sunrise
@@ -265,21 +264,21 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun findsTheNextFullMoon() = runBlocking {
+    fun `finds the next full moon`() = runBlocking {
         val next = service.findNextEvent(AstronomyEvent.FullMoon, boston, LocalDate.of(2025, 3, 1))
 
         assertDateNear(LocalDate.of(2025, 3, 14), next)
     }
 
     @Test
-    fun findsTheNextNewMoon() = runBlocking {
+    fun `finds the next new moon`() = runBlocking {
         val next = service.findNextEvent(AstronomyEvent.NewMoon, boston, LocalDate.of(2025, 3, 1))
 
         assertDateNear(LocalDate.of(2025, 3, 29), next)
     }
 
     @Test
-    fun findsTheNextQuarterMoon() = runBlocking {
+    fun `finds the next quarter moon`() = runBlocking {
         val next =
             service.findNextEvent(AstronomyEvent.QuarterMoon, boston, LocalDate.of(2025, 3, 1))
 
@@ -288,7 +287,7 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun searchSkipsTheEventWhenStartingDuringIt() = runBlocking {
+    fun `search skips the event when starting during it`() = runBlocking {
         val fullMoon = service.findNextEvent(AstronomyEvent.FullMoon, boston, LocalDate.of(2025, 3, 1))!!
 
         val following = service.findNextEvent(AstronomyEvent.FullMoon, boston, fullMoon)
@@ -298,7 +297,7 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun searchNeverReturnsTheStartDate() = runBlocking {
+    fun `search never returns the start date`() = runBlocking {
         val start = LocalDate.of(2025, 3, 14)
 
         val next = service.findNextEvent(AstronomyEvent.FullMoon, boston, start)
@@ -307,14 +306,14 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun findsTheNextSupermoon() = runBlocking {
+    fun `finds the next supermoon`() = runBlocking {
         val next = service.findNextEvent(AstronomyEvent.Supermoon, boston, LocalDate.of(2025, 10, 10))
 
         assertDateNear(LocalDate.of(2025, 11, 5), next)
     }
 
     @Test
-    fun findsTheNextMeteorShowerPeak() = runBlocking {
+    fun `finds the next meteor shower peak`() = runBlocking {
         val next =
             service.findNextEvent(AstronomyEvent.MeteorShower, boston, LocalDate.of(2025, 8, 1))
 
@@ -323,7 +322,7 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun findsTheNextLunarEclipse() = runBlocking {
+    fun `finds the next lunar eclipse`() = runBlocking {
         val next =
             service.findNextEvent(AstronomyEvent.LunarEclipse, boston, LocalDate.of(2025, 3, 1))
 
@@ -332,7 +331,7 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun findsTheNextSolarEclipse() = runBlocking {
+    fun `finds the next solar eclipse`() = runBlocking {
 
         val next =
             service.findNextEvent(AstronomyEvent.SolarEclipse, cleveland, LocalDate.of(2024, 3, 1))
@@ -342,7 +341,7 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun searchReturnsNullWhenTheEventIsOutsideOfTheSearchWindow() = runBlocking {
+    fun `search returns null when the event is outside of the search window`() = runBlocking {
         val next = service.findNextEvent(
             AstronomyEvent.FullMoon,
             boston,
@@ -354,7 +353,7 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun reportsTheTotalSolarEclipseOverCleveland() {
+    fun `reports the total solar eclipse over cleveland`() {
         val eclipse = service.getSolarEclipse(cleveland, LocalDate.of(2024, 4, 8))
 
         assertNotNull(eclipse)
@@ -367,12 +366,8 @@ internal class AstronomyServiceTest {
         assertTrue(eclipse.peakAltitude > 40f, "alt ${eclipse.peakAltitude}")
     }
 
-    @Disabled(
-        "Sol reports a magnitude of 0.96 (partial) for Dallas and Kerrville, which were on the " +
-                "center line of the 2024-04-08 totality path, and a peak about 5 minutes late"
-    )
     @Test
-    fun reportsTheTotalSolarEclipseOnTheCenterLine() {
+    fun `reports the total solar eclipse on the center line`() {
         // Dallas, TX: totality lasted about 3m50s and was centered near 1:42 PM CDT (2:42 PM EDT)
         val eclipse = service.getSolarEclipse(Coordinate(32.78, -96.80), LocalDate.of(2024, 4, 8))
 
@@ -382,12 +377,12 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun reportsNoSolarEclipseOnOrdinaryDays() {
+    fun `reports no solar eclipse on ordinary days`() {
         assertNull(service.getSolarEclipse(cleveland, LocalDate.of(2024, 4, 15)))
     }
 
     @Test
-    fun reportsTheTotalLunarEclipseOverBoston() {
+    fun `reports the total lunar eclipse over boston`() {
         val eclipse = service.getLunarEclipse(boston, LocalDate.of(2025, 3, 14))
 
         assertNotNull(eclipse)
@@ -397,7 +392,7 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun lunarEclipseWindowIsTheWholeEclipse() {
+    fun `lunar eclipse window is the whole eclipse`() {
         val window = service.getNextLunarEclipseWindow(ZonedDateTime.of(2025, 9, 1, 0, 0, 0, 0, zone))
 
         // Partial phase from 16:27 to 19:57 UTC on 2025-09-07, which isn't visible from Boston
@@ -416,7 +411,7 @@ internal class AstronomyServiceTest {
         "2026-08-25, 0.0, -50.0",
         "2028-01-10, -23.55, -46.63"
     )
-    fun lunarEclipseWindowMatchesALocationThatSeesAllOfIt(date: LocalDate, latitude: Double, longitude: Double) {
+    fun `lunar eclipse window matches a location that sees all of it`(date: LocalDate, latitude: Double, longitude: Double) {
         val time = date.atStartOfDay(zone)
         val location = Coordinate(latitude, longitude)
         val expected = Astronomy.getNextEclipse(time, location, EclipseType.PartialLunar)!!
@@ -429,12 +424,12 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun reportsNoLunarEclipseOnOrdinaryDays() {
+    fun `reports no lunar eclipse on ordinary days`() {
         assertNull(service.getLunarEclipse(boston, LocalDate.of(2025, 3, 25)))
     }
 
     @Test
-    fun reportsThePerseidsOnTheirPeakDay() {
+    fun `reports the perseids on their peak day`() {
         val shower = service.getMeteorShower(boston, LocalDate.of(2025, 8, 12))
 
         assertNotNull(shower)
@@ -442,7 +437,7 @@ internal class AstronomyServiceTest {
     }
 
     @Test
-    fun reportsNoMeteorShowerOnAQuietDay() {
+    fun `reports no meteor shower on a quiet day`() {
         assertNull(service.getMeteorShower(boston, LocalDate.of(2025, 6, 1)))
     }
 

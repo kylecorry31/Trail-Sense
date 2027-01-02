@@ -10,7 +10,7 @@ abstract class BaseMultipartUnitInputView<T, Units : Enum<*>>(
 ) : FrameLayout(context, attrs) {
 
     protected abstract fun createDisplayUnit(units: Units): MultipartUnitInputView.DisplayUnit<Units>
-    protected abstract fun map(amount: Number, secondaryAmount: Number?, unit: Units): T
+    protected abstract fun map(amount: Number, secondaryAmount: Number?, unit: Units): T?
     protected abstract fun getAmount(value: T): Number
     protected abstract fun getSecondaryAmount(value: T): Number?
     protected abstract fun getUnit(value: T): Units

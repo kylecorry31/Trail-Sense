@@ -176,7 +176,7 @@ class ClimateFragment : TrailSenseReactiveFragment(R.layout.fragment_tool_climat
             }
 
             elevationInput.setOnElevationChangeListener {
-                setElevation(it ?: locationSubsystem.elevation)
+                setElevation(it?.takeIf { distance -> distance.value.isFinite() } ?: locationSubsystem.elevation)
             }
 
             locationInput.setOnAutoLocationClickListener {

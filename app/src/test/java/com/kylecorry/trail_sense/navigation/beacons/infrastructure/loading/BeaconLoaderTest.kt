@@ -33,7 +33,7 @@ internal class BeaconLoaderTest {
     }
 
     @Test
-    fun loadsBeacons() = runBlocking {
+    fun `loads beacons`() = runBlocking {
         val expected = listOf(
             Beacon(1, "Test", Coordinate.zero),
             BeaconGroup(1, "Test")
@@ -48,7 +48,7 @@ internal class BeaconLoaderTest {
     }
 
     @Test
-    fun loadsCellSignal() = runBlocking {
+    fun `loads cell signal`() = runBlocking {
         val expected = listOf(
             Beacon(1, "Test", Coordinate.zero),
             BeaconGroup(1, "Test")
@@ -71,7 +71,7 @@ internal class BeaconLoaderTest {
     }
 
     @Test
-    fun doesNotLoadCellSignalWhenFilteredByGroup() = runBlocking {
+    fun `does not load cell signal when filtered by group`() = runBlocking {
         val expected = listOf(
             Beacon(1, "Test", Coordinate.zero),
             BeaconGroup(1, "Test")
@@ -94,7 +94,7 @@ internal class BeaconLoaderTest {
     }
 
     @Test
-    fun doesNotLoadCellSignalWhenPreferenceOff() = runBlocking {
+    fun `does not load cell signal when preference off`() = runBlocking {
         val expected = listOf(
             Beacon(1, "Test", Coordinate.zero),
             BeaconGroup(1, "Test")
@@ -117,7 +117,7 @@ internal class BeaconLoaderTest {
     }
 
     @Test
-    fun searchesBeacons() = runBlocking {
+    fun `searches beacons`() = runBlocking {
         val expected = listOf(
             Beacon(1, "Test", Coordinate.zero),
             BeaconGroup(1, "Test")
@@ -136,7 +136,7 @@ internal class BeaconLoaderTest {
         "Closest, 10 4 11",
         "MostRecent, 4 10 11"
     )
-    fun sortsGroupsByTheirContents(sort: BeaconSortMethod, expected: String) = runBlocking {
+    fun `sorts groups by their contents`(sort: BeaconSortMethod, expected: String) = runBlocking {
         val items = listOf(BeaconGroup(11, "C"), Beacon(4, "A", Coordinate(2.0, 0.0)), BeaconGroup(10, "B"))
         val summaries = mapOf(
             10L to listOf(

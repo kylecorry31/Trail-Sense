@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test
 internal class MapCalibrationValidatorTest {
 
     @Test
-    fun validateReturnsUncalibratedWhenMissingCalibrationPoints() {
+    fun `missing calibration points leave the map uncalibrated`() {
         val map = PhotoMap(
             0,
             "",
@@ -27,7 +27,7 @@ internal class MapCalibrationValidatorTest {
     }
 
     @Test
-    fun validateIsValidForReasonableScale() {
+    fun `accepts a realistic map scale`() {
         val map = map(
             firstLocation = Coordinate(0.0, 0.0),
             secondLocation = Coordinate(0.0, 0.001),
@@ -41,7 +41,7 @@ internal class MapCalibrationValidatorTest {
     }
 
     @Test
-    fun validateReturnsSamePixel() {
+    fun `rejects two calibration points at the same pixel`() {
         val map = map(
             firstLocation = Coordinate(0.0, 0.0),
             secondLocation = Coordinate(0.0, 0.001),
@@ -55,7 +55,7 @@ internal class MapCalibrationValidatorTest {
     }
 
     @Test
-    fun stateReturnsDraftForInvalidCalibration() {
+    fun `a map with invalid calibration stays in draft`() {
         val map = map(
             firstLocation = Coordinate(0.0, 0.0),
             secondLocation = Coordinate(0.0, 0.001),
@@ -67,7 +67,7 @@ internal class MapCalibrationValidatorTest {
     }
 
     @Test
-    fun validateReturnsSameLocation() {
+    fun `rejects two calibration points at the same location`() {
         val map = map(
             firstLocation = Coordinate(0.0, 0.0),
             secondLocation = Coordinate(0.0, 0.0),
@@ -81,7 +81,7 @@ internal class MapCalibrationValidatorTest {
     }
 
     @Test
-    fun validateReturnsImplausibleScaleWhenScaleIsTooSmall() {
+    fun `rejects a map scale that is too small`() {
         val map = map(
             firstLocation = Coordinate(0.0, 0.0),
             secondLocation = Coordinate(0.0, 0.000001),
@@ -95,7 +95,7 @@ internal class MapCalibrationValidatorTest {
     }
 
     @Test
-    fun validateReturnsImplausibleScaleWhenScaleIsTooLarge() {
+    fun `rejects a map scale that is too large`() {
         val map = map(
             firstLocation = Coordinate(0.0, 0.0),
             secondLocation = Coordinate(0.0, 90.0),
@@ -109,7 +109,7 @@ internal class MapCalibrationValidatorTest {
     }
 
     @Test
-    fun validateReturnsSameImageAxisWhenPointsAreInSameImageRow() {
+    fun `rejects calibration points on the same image row`() {
         val map = map(
             firstLocation = Coordinate(0.0, 0.0),
             secondLocation = Coordinate(0.0, 0.001),
@@ -123,7 +123,7 @@ internal class MapCalibrationValidatorTest {
     }
 
     @Test
-    fun validateReturnsSameImageAxisWhenPointsAreInSameImageColumn() {
+    fun `rejects calibration points in the same image column`() {
         val map = map(
             firstLocation = Coordinate(0.0, 0.0),
             secondLocation = Coordinate(0.001, 0.0),
